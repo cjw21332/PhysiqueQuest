@@ -70,6 +70,11 @@ export async function login(email: string, password: string): Promise<User> {
 export async function loginAsAdmin(username: string, password: string): Promise<{requestId: string; email: string} | null> {
   const response = await api.adminLogin({username, password});
   if ('twoFactorRequired' in response) return {requestId: response.requestId, email: response.email};
+  // Only the local development admin may skip the emailed code; anywhere else a code-less session is refused.
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) {
+    await api.logout().catch(() => undefined);
+    throw new Error('Email verification is not available on the server yet. Sign-in was stopped; try again in a few minutes.');
+  }
   session.set(response, getApiBaseUrl());
   announceSuccessfulAuth();
   return null;
