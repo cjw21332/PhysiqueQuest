@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { api, getApiBaseUrl } from '../../lib/api';
 import { clearAuthSession, markSignedOut, session, signedOutByUser } from '../../lib/session';
-import { loginAsAdmin, logout } from '../../lib/auth';
+import { loginAsAdmin, logout, verifyAdminCode } from '../../lib/auth';
 import ForgotPasswordFlow from '../../sections/Forgot Password/ForgotPasswordFlow';
 import { Icon, errorText } from './ui';
 import './admin.css';
@@ -30,6 +30,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState(false);
+  const [challenge, setChallenge] = useState<{ requestId: string; email: string } | null>(null);
+  const [code, setCode] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   // Close the phone/tablet menu after navigating and on Escape.
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -53,15 +55,30 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (session.current()) await check(); else setState('login');
   })(); }, []);
 
-  async function signIn(event: FormEvent) {
+  async function signIn(event: { preventDefault(): void }) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
-    try { await loginAsAdmin(username.trim().toLowerCase(), password); setPassword(''); await check(); }
+    try {
+      const next = await loginAsAdmin(username.trim().toLowerCase(), password);
+      if (next) { setChallenge(next); setCode(''); setNotice(`We emailed a 6-digit code to ${next.email}. It expires in 10 minutes.`); return; }
+      setPassword(''); await check();
+    }
     catch (e) {
       const message = errorText(e, 'Unable to sign in.');
       setError(/invalid (email|username) or password/i.test(message) ? 'Incorrect username or password.' : message);
     }
     finally { setBusy(false); }
   }
+
+  async function verifyCode(event: FormEvent) {
+    event.preventDefault();
+    if (!challenge) return;
+    setBusy(true); setError('');
+    try { await verifyAdminCode(challenge.requestId, code); setChallenge(null); setCode(''); setPassword(''); setNotice(''); await check(); }
+    catch (e) { setError(errorText(e, 'Could not verify the code.')); }
+    finally { setBusy(false); }
+  }
+
+  function backToPassword() { setChallenge(null); setCode(''); setError(''); setNotice(''); }
 
   async function changePassword(event: FormEvent) {
     event.preventDefault();
@@ -94,7 +111,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <p className="adm-login-foot">Restricted to the PhysiqueQuest administrator</p>
     </section>
     <section className="adm-login-panel">
-      {state === 'login' ? <form className="adm-login-form" onSubmit={signIn}>
+      {state === 'login' && challenge ? <form className="adm-login-form" onSubmit={verifyCode}>
+        <h2>Check your email</h2>
+        <p className="adm-sub">Enter the 6-digit verification code to finish signing in.</p>
+        <label className="adm-field">Verification code<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required autoFocus value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} aria-invalid={Boolean(error)} /></label>
+        <div className="adm-login-row" style={{ justifyContent: 'space-between' }}><button type="button" className="adm-link" onClick={backToPassword}>Back</button><button type="button" className="adm-link" disabled={busy} onClick={event => void signIn(event)}>Send a new code</button></div>
+        {error && <p role="alert" className="adm-form-error"><Icon name="alert" size={16} />{error}</p>}
+        {notice && <p role="status" className="adm-form-notice">{notice}</p>}
+        <button className="adm-btn adm-btn-primary adm-btn-block" disabled={busy || code.length !== 6}>{busy ? 'Verifying…' : 'Verify and sign in'}</button>
+        <p className="adm-login-help">5 wrong codes or passwords pause sign-in for 5 minutes.</p>
+      </form> : state === 'login' ? <form className="adm-login-form" onSubmit={signIn}>
         <h2>Sign in</h2>
         <p className="adm-sub">Use the administrator username and password.</p>
         <label className="adm-field">Username<input name="username" autoComplete="username" required autoFocus value={username} onChange={e => setUsername(e.target.value)} placeholder="admin" aria-invalid={Boolean(error)} /></label>

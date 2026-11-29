@@ -1,10 +1,10 @@
-import { Controller, Post, Body, HttpCode, HttpStatus, Get, Delete, Param, Req, Res, UseGuards, NotFoundException, ForbiddenException, UnauthorizedException, Logger } from '@nestjs/common';
+import { Controller, Post, Body, HttpCode, HttpStatus, Get, Delete, Param, Req, Res, UseGuards, NotFoundException, ForbiddenException, BadRequestException, UnauthorizedException, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { PasswordRecoveryService } from './password-recovery.service.js';
 import { PasswordChangeRequestDto, PasswordResetConfirmDto, PasswordResetRequestDto, PasswordResetVerifyDto } from './dto/password-recovery.dto.js';
 import { AuthService } from './auth.service.js';
-import { RegisterDto, LoginDto, AdminLoginDto, AuthResponseDto, RefreshDto } from './dto/auth.dto.js';
+import { RegisterDto, LoginDto, AdminLoginDto, AdminLoginVerifyDto, AuthResponseDto, RefreshDto } from './dto/auth.dto.js';
 import { SessionService } from './session.service.js';
 import { assertDeviceRequest, assertSessionRequest, DEVICE_TOKEN, readRefreshCookie, SESSION_COOKIE, sessionCookieOptions } from './session-cookie.js';
 import { assertLegacyAuthEnabled } from './legacy-auth.js';
@@ -51,15 +51,49 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async sessionAdminLogin(@Body() dto: AdminLoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     assertSessionRequest(req);
-    if (dto.username !== 'admin') throw new UnauthorizedException('Invalid username or password');
+    const ip = req.ip ?? '';
+    await this.verification.assertAdminLoginAllowed(ip);
     const configured = process.env.ADMIN_LOGIN_EMAIL?.trim().toLowerCase();
     const local = !configured && localAdminLoginAllowed(req.get('origin'), req.socket.remoteAddress, process.env.NODE_ENV);
     const email = configured || (local ? 'admin@localhost.invalid' : '');
-    if (!email || (email === 'admin@localhost.invalid' && !localAdminLoginAllowed(req.get('origin'), req.socket.remoteAddress, process.env.NODE_ENV))) throw new UnauthorizedException('Invalid username or password');
-    const result = await this.authService.login({ email, password: dto.password });
-    const user = await this.authService.validateUser(result.user.id);
+    let user: Awaited<ReturnType<AuthService['validateUser']>>;
+    try {
+      if (dto.username !== 'admin' || !email) throw new UnauthorizedException('Invalid username or password');
+      const result = await this.authService.login({ email, password: dto.password }, 5);
+      user = await this.authService.validateUser(result.user.id);
+      if (user.role !== 'admin' || user.emailVerified !== true) throw new UnauthorizedException('Invalid username or password');
+    } catch (error) {
+      if (error instanceof UnauthorizedException) await this.verification.recordAdminLoginFailure(ip);
+      throw error;
+    }
+    // The local development admin has no mailbox, so it skips the emailed code.
+    if (local) {
+      await this.verification.clearAdminLoginFailures(ip);
+      req.user = { userId: String(user._id) };
+      return this.deliver(await this.sessions.issue(user), res);
+    }
+    const { requestId } = await this.verification.requestRegistration(email, 'admin-login');
+    return { twoFactorRequired: true, requestId, email: email.replace(/^(.)[^@]*(@.*)$/, '$1•••$2') };
+  }
+
+  @Post('session/admin-login/verify')
+  @HttpCode(HttpStatus.OK)
+  async sessionAdminLoginVerify(@Body() dto: AdminLoginVerifyDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    assertSessionRequest(req);
+    const ip = req.ip ?? '';
+    await this.verification.assertAdminLoginAllowed(ip);
+    const email = process.env.ADMIN_LOGIN_EMAIL?.trim().toLowerCase();
+    if (!email) throw new UnauthorizedException('Invalid username or password');
+    try {
+      await this.verification.consumeRegistration(email, dto.requestId, dto.code, 'admin-login');
+    } catch {
+      await this.verification.recordAdminLoginFailure(ip);
+      throw new BadRequestException('That code is incorrect or has expired.');
+    }
+    const user = await this.authService.validateUser(await this.authService.userIdForEmail(email));
     if (user.role !== 'admin' || user.emailVerified !== true) throw new UnauthorizedException('Invalid username or password');
-    req.user = { userId: result.user.id };
+    await this.verification.clearAdminLoginFailures(ip);
+    req.user = { userId: String(user._id) };
     return this.deliver(await this.sessions.issue(user), res);
   }
 

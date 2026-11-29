@@ -6,6 +6,8 @@ import { configuredMailProvider } from '../providers/mail.provider.js';
 import { EmailDeliveryProvider } from '../providers/email-delivery.provider.js';
 import { AccountLifecycleFence } from '../privacy/account-lifecycle-fence.js';
 
+const ADMIN_MAX_FAILURES = 5, ADMIN_LOCK_MS = 5 * 60_000;
+type CodePurpose = 'registration' | 'admin-login';
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 @Injectable()
 export class EmailVerificationService implements OnModuleInit {
@@ -20,13 +22,14 @@ export class EmailVerificationService implements OnModuleInit {
       this.db.collection('email_verifications').createIndex({ userId: 1 }),
     ]);
   }
-  private codeHash(requestId: string, code: string) {
-    return createHmac('sha256', process.env.JWT_SECRET!).update(`registration:${requestId}:${code}`).digest('hex');
+  // purpose keeps admin sign-in codes and registration codes from being usable for each other.
+  private codeHash(requestId: string, code: string, purpose: CodePurpose) {
+    return createHmac('sha256', process.env.JWT_SECRET!).update(`${purpose}:${requestId}:${code}`).digest('hex');
   }
-  async requestRegistration(email: string) {
+  async requestRegistration(email: string, purpose: CodePurpose = 'registration') {
     const normalized = email.trim().toLowerCase(), now = new Date();
     if (!this.delivery.isAvailable()) throw new HttpException('Email delivery is unavailable. Please try again later.', 503);
-    const cooldown = hash(`registration:${normalized}`);
+    const cooldown = hash(`${purpose}:${normalized}`);
     try {
       await this.db.collection('auth_rate_limits').updateOne({ _id: cooldown as never, expiresAt: { $lte: now } }, { $set: { hits: 1, expiresAt: new Date(now.getTime() + 60_000) } }, { upsert: true });
     } catch (error) {
@@ -34,20 +37,37 @@ export class EmailVerificationService implements OnModuleInit {
       throw error;
     }
     const requestId = randomBytes(32).toString('hex'), code = String(randomInt(100000, 1000000));
-    await this.db.collection('registration_codes').updateMany({ email: normalized, usedAt: null }, { $set: { usedAt: now } });
-    await this.db.collection('registration_codes').insertOne({ requestId, email: normalized, codeHash: this.codeHash(requestId, code), attempts: 0, usedAt: null, expiresAt: new Date(now.getTime() + 600_000) });
+    await this.db.collection('registration_codes').updateMany({ email: normalized, usedAt: null, purpose: purpose === 'registration' ? { $ne: 'admin-login' } : purpose }, { $set: { usedAt: now } });
+    await this.db.collection('registration_codes').insertOne({ requestId, email: normalized, purpose, codeHash: this.codeHash(requestId, code, purpose), attempts: 0, usedAt: null, expiresAt: new Date(now.getTime() + 600_000) });
     if (!await this.delivery.sendVerificationCode(normalized, code)) {
       await this.db.collection('registration_codes').updateOne({ requestId }, { $set: { usedAt: new Date() } });
       throw new HttpException('Could not send the verification code. Please try again later.', 503);
     }
     return { requestId };
   }
-  async consumeRegistration(email: string, requestId: string, code: string) {
+  /** Admin sign-in lockout: 5 wrong passwords or codes from one address lock it out for 5 minutes. */
+  async assertAdminLoginAllowed(ip: string) {
+    const lock = await this.db.collection('auth_rate_limits').findOne({ _id: hash(`admin-login-failures:${ip}`) as never });
+    if (lock && lock.hits >= ADMIN_MAX_FAILURES && lock.expiresAt > new Date()) {
+      const minutes = Math.max(1, Math.ceil((lock.expiresAt.getTime() - Date.now()) / 60_000));
+      throw new HttpException(`Too many failed attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`, 429);
+    }
+  }
+  async recordAdminLoginFailure(ip: string) {
+    const now = Date.now(), _id = hash(`admin-login-failures:${ip}`) as never, collection = this.db.collection('auth_rate_limits');
+    // A stale record restarts the count instead of locking on old failures.
+    await collection.deleteOne({ _id, expiresAt: { $lte: new Date(now) } });
+    await collection.updateOne({ _id }, { $inc: { hits: 1 }, $set: { expiresAt: new Date(now + ADMIN_LOCK_MS) } }, { upsert: true }).catch((error: { code?: number }) => { if (error.code !== 11000) throw error; });
+  }
+  async clearAdminLoginFailures(ip: string) {
+    await this.db.collection('auth_rate_limits').deleteOne({ _id: hash(`admin-login-failures:${ip}`) as never });
+  }
+  async consumeRegistration(email: string, requestId: string, code: string, purpose: CodePurpose = 'registration') {
     const collection = this.db.collection('registration_codes');
     const filter = { email: email.trim().toLowerCase(), requestId, usedAt: null, expiresAt: { $gt: new Date() }, attempts: { $lt: 5 } };
     const attempted = await collection.findOneAndUpdate(filter, { $inc: { attempts: 1 } }, { returnDocument: 'after' });
     if (!attempted) throw new BadRequestException('Verification code is invalid or expired. Request a new code.');
-    const result = await collection.updateOne({ _id: attempted._id, usedAt: null, expiresAt: { $gt: new Date() }, codeHash: this.codeHash(requestId, code) }, { $set: { usedAt: new Date() } });
+    const result = await collection.updateOne({ _id: attempted._id, usedAt: null, expiresAt: { $gt: new Date() }, codeHash: this.codeHash(requestId, code, purpose) }, { $set: { usedAt: new Date() } });
     if (!result.modifiedCount) throw new BadRequestException('Verification code is invalid or expired.');
   }
   async confirmAccount(userId: string, email: string, requestId: string, code: string) {

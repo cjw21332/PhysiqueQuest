@@ -66,9 +66,17 @@ export async function login(email: string, password: string): Promise<User> {
   }
 }
 
-export async function loginAsAdmin(username: string, password: string): Promise<void> {
+/** Returns the emailed-code challenge, or null when signed in directly (local development admin). */
+export async function loginAsAdmin(username: string, password: string): Promise<{requestId: string; email: string} | null> {
   const response = await api.adminLogin({username, password});
+  if ('twoFactorRequired' in response) return {requestId: response.requestId, email: response.email};
   session.set(response, getApiBaseUrl());
+  announceSuccessfulAuth();
+  return null;
+}
+
+export async function verifyAdminCode(requestId: string, code: string): Promise<void> {
+  session.set(await api.adminLoginVerify({requestId, code}), getApiBaseUrl());
   announceSuccessfulAuth();
 }
 

@@ -3,6 +3,20 @@ import { describe, expect, it, vi } from 'vitest';
 import { AuthThrottleGuard } from '../src/auth/auth-throttle.guard.js';
 
 describe('shared auth throttling', () => {
+  it('leaves admin sign-in to its own failure lockout instead of the shared per-minute cap', async () => {
+    const counts = new Map<string, number>();
+    const model = { findOneAndUpdate: vi.fn(async (filter: { _id: string }) => {
+      const hits = (counts.get(filter._id) ?? 0) + 1;
+      counts.set(filter._id, hits);
+      return { hits };
+    }) };
+    const guard = new AuthThrottleGuard(model as any);
+    const context = (url: string): any => ({ switchToHttp: () => ({ getRequest: () => ({ method: 'POST', url, ip: '192.0.2.1', body: {} }), getResponse: () => ({ setHeader: vi.fn() }) }) });
+    for (let i = 0; i < 30; i++) await guard.canActivate(context('/api/auth/session/login'));
+    await expect(guard.canActivate(context('/api/auth/session/login'))).rejects.toThrow('Too many attempts');
+    await expect(guard.canActivate(context('/api/auth/session/admin-login'))).resolves.toBe(true);
+    await expect(guard.canActivate(context('/api/auth/session/admin-login/verify'))).resolves.toBe(true);
+  });
   it('bounds login attempts across IP and account without storing email/IP', async () => {
     const model = { findOneAndUpdate: vi.fn(async () => ({ hits: 1 })) };
     const guard = new AuthThrottleGuard(model as any);

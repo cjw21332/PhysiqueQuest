@@ -78,7 +78,7 @@ export class AuthService {
     };
   }
 
-  async login(loginDto: LoginDto): Promise<AuthResponseDto> {
+  async login(loginDto: LoginDto, lockoutMinutes = 15): Promise<AuthResponseDto> {
     const { email, password } = loginDto;
 
     // Find user
@@ -95,7 +95,7 @@ export class AuthService {
     const generation = await new AccountLifecycleFence(this.userModel.db).generation(String(user._id));
     const now = new Date();
     if (user.lockoutUntil && user.lockoutUntil > now) {
-      throw new HttpException('Sign-in is paused for 15 minutes after too many failed attempts.', HttpStatus.TOO_MANY_REQUESTS);
+      throw new HttpException(`Sign-in is paused for ${lockoutMinutes} minutes after too many failed attempts.`, HttpStatus.TOO_MANY_REQUESTS);
     }
     if (user.lockoutUntil && user.lockoutUntil <= now) {
       await new AccountLifecycleFence(this.userModel.db).withActiveWrite(String(user._id), async lifecycleSession => this.userModel.updateOne({ _id: user._id }, { $set: { failedLoginAttempts: 0, lockoutUntil: null } }).session(lifecycleSession), generation);
@@ -112,9 +112,9 @@ export class AuthService {
         { returnDocument: 'after' },
       ).session(lifecycleSession), generation);
       if (failedUser && failedUser.failedLoginAttempts >= 5) {
-        const lockoutUntil = new Date(Date.now() + 15 * 60_000);
+        const lockoutUntil = new Date(Date.now() + lockoutMinutes * 60_000);
         await new AccountLifecycleFence(this.userModel.db).withActiveWrite(String(user._id), async lifecycleSession => this.userModel.updateOne({ _id: user._id }, { $set: { lockoutUntil } }).session(lifecycleSession), generation);
-        throw new HttpException('Sign-in is paused for 15 minutes after too many failed attempts.', HttpStatus.TOO_MANY_REQUESTS);
+        throw new HttpException(`Sign-in is paused for ${lockoutMinutes} minutes after too many failed attempts.`, HttpStatus.TOO_MANY_REQUESTS);
       }
       throw new UnauthorizedException('Invalid email or password');
     }
@@ -135,6 +135,12 @@ export class AuthService {
         ...emailStatus(user),
       },
     };
+  }
+
+  async userIdForEmail(email: string) {
+    const user = await this.userModel.findOne({ email: email.trim().toLowerCase(), isActive: true }).select('_id');
+    if (!user) throw new UnauthorizedException('Invalid username or password');
+    return String(user._id);
   }
 
   async validateUser(userId: string): Promise<HydratedDocument<User>> {

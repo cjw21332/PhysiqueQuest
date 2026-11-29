@@ -11,6 +11,7 @@ test('the gateway accepts only expected loopback and same-origin requests', () =
 });
 test('the gateway forwards only dashboard routes with expected methods', () => {
   assert.equal(allowedBackendPath('POST','/api/auth/session/admin-login'),true);
+  assert.equal(allowedBackendPath('POST','/api/auth/session/admin-login/verify'),true);
   assert.equal(allowedBackendPath('GET','/api/admin/dashboard/users'),true);
   assert.equal(allowedBackendPath('GET','/api/auth/session/admin-login'),false);
   assert.equal(allowedBackendPath('POST','/api/workouts'),false);

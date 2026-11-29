@@ -528,8 +528,14 @@ class ApiClient {
     });
   }
 
+  /** Step 1: the password. Production answers with a code emailed to the admin; local development signs in directly. */
   async adminLogin(data: { username: string; password: string }) {
-    return this.request<{user: {id: string; name: string; email: string}; access_token: string; expires_in: number}>('/auth/session/admin-login', {method:'POST',body:JSON.stringify(data)});
+    return this.request<{twoFactorRequired: true; requestId: string; email: string} | {user: {id: string; name: string; email: string}; access_token: string; expires_in: number}>('/auth/session/admin-login', {method:'POST',body:JSON.stringify(data)});
+  }
+
+  /** Step 2: the 6-digit code from the email. */
+  async adminLoginVerify(data: { requestId: string; code: string }) {
+    return this.request<{user: {id: string; name: string; email: string}; access_token: string; expires_in: number}>('/auth/session/admin-login/verify', {method:'POST',body:JSON.stringify(data)});
   }
 
   async checkGoogleAccount(idToken: string, intent: 'login' | 'register') {

@@ -21,6 +21,10 @@ Old `/admin?view=…` links redirect to the matching page.
 
 There is one administrator login: username `admin`. The backend maps that username to the account whose email is in the API's `ADMIN_LOGIN_EMAIL` environment variable. That account must have `role: admin` and a verified email. Email sign-in is not offered on the console, and admin accounts are excluded from the member directory and member counts.
 
+Sign-in has two steps. After the correct password, the API emails a six-digit code to `ADMIN_LOGIN_EMAIL` (same delivery as registration codes; valid 10 minutes, one new code per 60 seconds). The session is issued only after `POST /auth/session/admin-login/verify` accepts that code. The local development admin (`admin@localhost.invalid`, no `ADMIN_LOGIN_EMAIL`) skips the code.
+
+Wrong attempts: 5 wrong passwords or codes from one address pause admin sign-in for 5 minutes (`auth_rate_limits`, failure-based). Admin sign-in is not subject to the shared per-minute auth throttle.
+
 Forgot password uses the standard reset flow: enter the administrator email, receive a six-digit code (EmailJS), and set a new password (8–15 characters with an uppercase letter, a lowercase letter and a number).
 
 Production requirements on the Render API service:

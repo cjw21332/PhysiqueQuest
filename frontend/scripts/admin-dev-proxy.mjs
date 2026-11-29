@@ -1,6 +1,6 @@
 const sessionPattern = /^[a-f0-9]{64}\.[a-f0-9]{64}$/;
 const authPaths = new Set([
-  '/api/auth/session/admin-login', '/api/auth/session/login', '/api/auth/session/refresh',
+  '/api/auth/session/admin-login', '/api/auth/session/admin-login/verify', '/api/auth/session/login', '/api/auth/session/refresh',
   '/api/auth/me', '/api/auth/logout', '/api/auth/admin-initial-password',
   '/api/auth/password-reset/request', '/api/auth/password-reset/verify', '/api/auth/password-reset/confirm',
 ]);

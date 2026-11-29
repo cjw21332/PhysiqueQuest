@@ -67,3 +67,8 @@ export class RefreshDto {
   @IsEmpty({ message: 'Refresh credentials must be supplied by cookie' })
   refresh_token?: never;
 }
+
+export class AdminLoginVerifyDto {
+  @Matches(/^[a-f0-9]{64}$/, { message: 'Your sign-in code has expired. Sign in again to get a new one.' }) requestId: string;
+  @Matches(/^\d{6}$/, { message: 'Enter the 6-digit code sent to the administrator email.' }) code: string;
+}

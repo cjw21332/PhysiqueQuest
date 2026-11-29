@@ -10,9 +10,10 @@ export class AuthThrottleGuard implements CanActivate {
   async canActivate(context: ExecutionContext) {
     const req = context.switchToHttp().getRequest();
     const path = String(req.route?.path ?? req.url.split('?')[0]).replace(/\/+$/, '').toLowerCase();
-    if (req.method !== 'POST' || !/^\/api\/(?:v1\/)?(?:account\/recover|auth\/(?:login|register|admin-initial-password|registration-code\/request|google\/check|verification-code\/(?:request|confirm)|verification\/(?:request|confirm)|session\/(?:login|admin-login|register|google\/(?:login|register)|refresh|migrate))|pose\/analyze|jobs\/nutrition|storage\/uploads)$/.test(path)) return true;
+    if (req.method !== 'POST' || !/^\/api\/(?:v1\/)?(?:account\/recover|auth\/(?:login|register|admin-initial-password|registration-code\/request|google\/check|verification-code\/(?:request|confirm)|verification\/(?:request|confirm)|session\/(?:login|register|google\/(?:login|register)|refresh|migrate))|pose\/analyze|jobs\/nutrition|storage\/uploads)$/.test(path)) return true;
     const refresh = path.endsWith('/refresh');
     const expensive = /\/(?:pose\/analyze|jobs\/nutrition|storage\/uploads)$/.test(path);
+    // Admin sign-in is excluded: it has its own failure-based lockout (EmailVerificationService.assertAdminLoginAllowed).
     const keys: Array<[string, number]> = [[`ip:${req.ip}`, refresh ? 120 : expensive ? 10 : 30]];
     if (typeof req.body?.email === 'string') keys.push([`email:${req.body.email.trim().toLowerCase()}`, 10]);
     for (const [identity, maximum] of keys) {
