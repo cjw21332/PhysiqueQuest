@@ -10794,3 +10794,9 @@ dialog[open]::backdrop { animation: pq-fade-in .22s ease-out; }
    "Log in / Create an account" link come right after the fields, sitting at the bottom when the page is short. */
 :root[data-theme="dark"] .auth-screen { overflow-y: auto; }
 :root[data-theme="dark"] .auth-screen .auth-body { flex: 1 0 auto; overflow: visible; }
+/* The submit button and switch link are part of the page, not a separate panel: same background, no divider. */
+:root[data-theme="dark"] .auth-screen .auth-footer { width: 100%; margin: auto 0 0; padding: 20px 0 max(20px, var(--sab)); border-top: 0; background: transparent; }
+/* Agreement reads as part of the form: no card, sentence first, then the link on its own line (44px tap area). */
+:root[data-theme="dark"] .registration-screen .consent { padding: 0; border: 0; background: transparent; }
+:root[data-theme="dark"] .auth-screen .policy-consent-copy .policy-inline-link { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0; text-align: left; }
+:root[data-theme="dark"] .auth-screen .password-requirements { margin: 8px 0 4px; padding: 0; border: 0; background: transparent; }
