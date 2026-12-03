@@ -4,7 +4,16 @@ export type MailMessage = { template: 'verification' | 'verification-code' | 'pa
 export interface MailProvider { send(message: MailMessage): Promise<boolean>; }
 
 const escape = (value: string) => value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]!));
+export const LOGO_URL = 'https://res.cloudinary.com/hkf3rsym/image/upload/f_png,q_auto/physiquequest-icon';
+/** Every outgoing email carries the PhysiqueQuest logo header, matching the EmailJS templates. */
+export const brandedEmail = (body: string) => `<div style="margin:0;padding:24px 12px;background-color:#EEF2F5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0F172A">`
+  + `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 16px"><tr><td style="padding-right:10px"><img src="${LOGO_URL}" width="36" height="36" alt="PhysiqueQuest" style="display:block;width:36px;height:36px;border:0;border-radius:9px"></td><td style="font-size:18px;line-height:24px;font-weight:700;color:#0F172A">PhysiqueQuest</td></tr></table>`
+  + `<div style="max-width:560px;margin:0 auto;padding:24px;background-color:#FFFFFF;border:1px solid #DDE3EA;border-top:6px solid #22C55E;border-radius:16px;font-size:15px;line-height:24px">${body}</div></div>`;
 export function mailTemplate(message: MailMessage) {
+  const content = mailContent(message);
+  return { ...content, html: brandedEmail(content.html) };
+}
+function mailContent(message: MailMessage) {
   if (message.template === 'feedback') return { subject: message.subject, text: message.text, html: message.html };
   if (message.template === 'verification-code') return { subject: 'Your PhysiqueQuest verification code', text: `Your verification code is ${message.token}. It expires in 10 minutes.`, html: `<p>Your verification code is <strong>${escape(message.token)}</strong>.</p><p>It expires in 10 minutes. If you did not request this, ignore this email.</p>` };
   const verification = message.template === 'verification';

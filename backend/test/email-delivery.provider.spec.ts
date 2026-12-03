@@ -171,3 +171,16 @@ describe('EmailDeliveryProvider feedback alerts', () => {
     expect(await createProvider({ ...emailJsSettings, FEEDBACK_TEMPLATE_ID: 'feedback-template' }).sendFeedback(feedback)).toBe(false);
   });
 });
+
+describe('branded emails', () => {
+  it('puts the PhysiqueQuest logo in every email the backend builds', async () => {
+    const { mailTemplate, LOGO_URL } = await import('../src/providers/mail.provider.js');
+    const messages = [
+      { template: 'verification-code', to: 'a@example.test', token: '123456' },
+      { template: 'password-reset', to: 'a@example.test', token: '123456' },
+      { template: 'verification', to: 'a@example.test', token: 't', verificationUrl: 'https://example.test/v' },
+      { template: 'feedback', to: 'a@example.test', subject: 's', text: 't', html: '<p>hi</p>' },
+    ] as const;
+    for (const message of messages) expect(mailTemplate(message).html).toContain(`<img src="${LOGO_URL}"`);
+  });
+});

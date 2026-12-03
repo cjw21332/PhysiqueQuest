@@ -92,7 +92,8 @@ export class EmailDeliveryProvider {
     const stars = `${'★'.repeat(feedback.rating)}${'☆'.repeat(5 - feedback.rating)}`;
     const from = feedback.userName || feedback.userEmail ? `${feedback.userName ?? 'A user'}${feedback.userEmail ? ` <${feedback.userEmail}>` : ''}` : 'A signed-in user';
     const device = [feedback.platform, feedback.appVersion && `v${feedback.appVersion}`].filter(Boolean).join(' ') || 'unknown device';
-    const subject = `PhysiqueQuest feedback: ${feedback.category} · ${feedback.rating}/5`;
+    // No "/" here: EmailJS escapes it in {{subject}} and inboxes show "5&#x2F;5".
+    const subject = `PhysiqueQuest feedback: ${feedback.category} · ${feedback.rating} of 5`;
     const provider = configuredMailProvider();
     if (provider) {
       const text = `${subject}
