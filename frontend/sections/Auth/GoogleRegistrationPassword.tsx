@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import PasswordStrengthChecker, { validatePassword } from '../../components/PasswordStrengthChecker';
 import PolicyConsent from './PolicyConsent';
+import { EyeIcon } from './AuthForm';
 
 type Props = {
   email: string;
@@ -17,6 +18,8 @@ export default function GoogleRegistrationPassword({ email, error, busy = false,
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [consent, setConsent] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const submitting = useRef(false);
   const [pending, setPending] = useState(false);
   const working = busy || pending;
@@ -60,14 +63,16 @@ export default function GoogleRegistrationPassword({ email, error, busy = false,
         <label className="field">
           <span>Password</span>
           <div className="input-wrap">
-            <input type="password" autoComplete="new-password" required disabled={working} value={password} onChange={event => setPassword(event.target.value)} />
+            <input type={showPassword ? 'text' : 'password'} autoComplete="new-password" required disabled={working} value={password} onChange={event => setPassword(event.target.value)} />
+            <button type="button" className="eye" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}><EyeIcon visible={showPassword}/></button>
           </div>
         </label>
         <PasswordStrengthChecker password={password} />
         <label className="field">
           <span>Confirm password</span>
           <div className="input-wrap">
-            <input type="password" autoComplete="new-password" required disabled={working} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} />
+            <input type={showConfirm ? 'text' : 'password'} autoComplete="new-password" required disabled={working} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} />
+            <button type="button" className="eye" onClick={() => setShowConfirm(value => !value)} aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'} aria-pressed={showConfirm}><EyeIcon visible={showConfirm}/></button>
           </div>
         </label>
         <PolicyConsent checked={consent} onChange={setConsent} disabled={working} openInitially/>

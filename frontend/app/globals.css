@@ -10789,3 +10789,8 @@ dialog[open]::backdrop { animation: pq-fade-in .22s ease-out; }
 .auth-switch button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
 .split-picker .split-hint { margin: 0 0 10px; }
 .split-picker .goal-copy small { display: block; margin-top: 3px; color: var(--muted); }
+
+/* Sign-in, register and Google password: the whole page scrolls and the submit button and
+   "Log in / Create an account" link come right after the fields, sitting at the bottom when the page is short. */
+:root[data-theme="dark"] .auth-screen { overflow-y: auto; }
+:root[data-theme="dark"] .auth-screen .auth-body { flex: 1 0 auto; overflow: visible; }
