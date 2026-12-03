@@ -185,6 +185,12 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
             <PolicyConsent checked={consent} onChange={onConsentChange} disabled={working}/>
           </>
         )}
+        {error && <p className="error" role="alert">{error}</p>}
+      </div>
+      <div className="auth-footer">
+        <button type="submit" className="primary" disabled={working}>
+          {working ? register ? 'Creating account…' : 'Logging in…' : register ? 'Create account' : 'Log in'}
+        </button>
         {onGoogleAuth && (
           <div className="google-auth-action">
             <div className="google-auth-divider"><span>or</span></div>
@@ -199,12 +205,6 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
             </button>
           </div>
         )}
-        {error && <p className="error" role="alert">{error}</p>}
-      </div>
-      <div className="auth-footer">
-        <button type="submit" className="primary" disabled={working}>
-          {working ? register ? 'Creating account…' : 'Logging in…' : register ? 'Create account' : 'Log in'}
-        </button>
         <p className="auth-switch">{register ? 'Already have an account?' : 'New to PhysiqueQuest?'} <button type="button" disabled={working} onClick={() => { onModeChange(register ? 'login' : 'register'); onErrorChange(''); setFieldErrors({}); }}>{register ? 'Log in' : 'Create an account'}</button></p>
       </div>
     </form>

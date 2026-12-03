@@ -10795,7 +10795,8 @@ dialog[open]::backdrop { animation: pq-fade-in .22s ease-out; }
 :root[data-theme="dark"] .auth-screen { overflow-y: auto; }
 :root[data-theme="dark"] .auth-screen .auth-body { flex: 1 0 auto; overflow: visible; }
 /* The submit button and switch link are part of the page, not a separate panel: same background, no divider. */
-:root[data-theme="dark"] .auth-screen .auth-footer { width: 100%; margin: auto 0 0; padding: 20px 0 max(20px, var(--sab)); border-top: 0; background: transparent; }
+:root[data-theme="dark"] .auth-screen .auth-footer { width: 100%; margin: auto 0 0; padding: 8px 0 max(20px, var(--sab)); border-top: 0; background: transparent; }
+:root[data-theme="dark"] .auth-screen .auth-body { padding-bottom: 12px; }
 /* Agreement reads as part of the form: no card, sentence first, then the link on its own line (44px tap area). */
 :root[data-theme="dark"] .registration-screen .consent { padding: 0; border: 0; background: transparent; }
 :root[data-theme="dark"] .auth-screen .policy-consent-copy .policy-inline-link { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0; text-align: left; }
