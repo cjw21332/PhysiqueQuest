@@ -133,6 +133,7 @@ test('a custom program keeps optional reps and weight blank, saves rests, and st
   await page.getByRole('button', { name: /Start Heavy upper/ }).click();
   await page.getByRole('dialog', { name: 'Choose how to train' }).getByRole('button', { name: /Log manually/ }).click();
   await expect(page).toHaveURL(/\/coach\/session$/);
+  await page.getByRole('button', { name: 'Skip warm-up' }).click();
   // Workouts are journaled locally first, so check the session itself for the program's rest and load.
   await page.getByRole('button', { name: 'Options for Incline Dumbbell Press' }).click();
   await expect(page.getByRole('button', { name: 'Decrease between sets rest for Incline Dumbbell Press' }).locator('xpath=..')).toContainText('2:15');

@@ -160,3 +160,30 @@ body:has(.manual-session) .coach-chat-launcher { display: none; }
 .routine-session .ml-alert.is-error { background: color-mix(in srgb, var(--ml-coral) 12%, transparent); color: var(--ml-coral); }
 @media (max-width: 360px) { .routine-session .ml-set { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 46px; gap: 6px; } .routine-session .ml .ml-set-save { width: 46px; } .routine-session .ml-set-type select { width: 40px; } }
 @media (prefers-reduced-motion: reduce) { .routine-session .ml * { transition: none !important; } }
+
+/* Warm-up step (before the first set) */
+.routine-session .ml-warmup { display: grid; gap: 12px; }
+.routine-session .ml-warmup h2 { margin: 0; color: var(--ink); font-size: 22px; line-height: 1.25; }
+.routine-session .ml-warmup-intro { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.routine-session .ml-warmup-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.routine-session .ml .ml-warmup-list button { display: flex; align-items: flex-start; justify-content: flex-start; gap: 12px; width: 100%; min-height: 56px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--ink) 3%, transparent); color: var(--ink); text-align: left; transition: border-color .15s ease, background-color .15s ease; }
+.routine-session .ml .ml-warmup-list button.is-done { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); background: color-mix(in srgb, var(--green) 8%, transparent); }
+.routine-session .ml-warmup-check { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--muted); font-size: 13px; font-weight: 700; }
+.routine-session .is-done .ml-warmup-check { background: var(--green); color: #0c1a10; }
+.routine-session .ml-warmup-text { display: grid; gap: 3px; min-width: 0; }
+.routine-session .ml-warmup-text strong { font-size: 15px; line-height: 1.35; }
+.routine-session .ml-warmup-text em { margin-left: 4px; color: var(--green); font-size: 13px; font-style: normal; font-weight: 600; }
+.routine-session .ml-warmup-text small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.routine-session .ml-warmup-actions { display: grid; gap: 8px; margin-top: 4px; }
+.routine-session .ml .ml-warmup-start { min-height: 50px; border-color: var(--green); background: var(--green); color: #0c1a10; font-weight: 700; }
+.routine-session .ml .ml-warmup-skip { min-height: 44px; border-color: transparent; background: transparent; color: var(--muted); font-weight: 600; }
+
+/* Warm-up sets inside the first exercise of a muscle group */
+.routine-session .ml-warmup-sets { display: grid; gap: 6px; padding: 12px; border: 1px dashed color-mix(in srgb, var(--green) 40%, var(--line)); border-radius: 14px; }
+.routine-session .ml-warmup-sets > strong { display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: 14px; }
+.routine-session .ml-warmup-sets > small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.routine-session .ml .ml-wu-set { display: grid; grid-template-columns: 40px 1fr 1.4fr 32px; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); font-size: 14px; text-align: left; }
+.routine-session .ml-wu-tag { color: var(--green); font-weight: 700; }
+.routine-session .ml-wu-tick { display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid color-mix(in srgb, var(--green) 45%, var(--line)); border-radius: 8px; color: transparent; }
+.routine-session .ml .ml-wu-set.is-done { border-color: color-mix(in srgb, var(--green) 50%, var(--line)); color: var(--muted); }
+.routine-session .ml-wu-set.is-done .ml-wu-tick { border-color: var(--green); background: var(--green); color: #0c1a10; }

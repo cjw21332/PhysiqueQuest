@@ -14,6 +14,35 @@ test('Smith bar defaults to 20 kg and preserves an entered estimate', async ({ p
   await expect.poll(() => state.workout.sets.length).toBe(1);
   expect(state.workout.sets[0]).toMatchObject({ loadKg: 45, barWeightKg: 20 });
 });
+test('a fresh session warms up the day muscles first, then ramps only the first loaded exercise', async ({ page }, info) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const state = await fixture(page);
+  await page.goto('/coach');
+  await page.getByRole('button', { name: 'Resume saved workout' }).click();
+  await page.getByRole('button', { name: 'Resume workout', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Warm up first' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Arm circles/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Thoracic rotations/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Leg swings/ })).toHaveCount(0);
+  const cardio = page.getByRole('button', { name: /Easy cardio/ });
+  await cardio.click();
+  await expect(cardio).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath('warmup-step.png'), fullPage: true, animations: 'disabled' });
+  await page.getByRole('button', { name: 'Done, start workout' }).click();
+  await expect(page.getByRole('navigation', { name: 'Workout routine' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Warm-up sets' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'View Dumbbell Row' }).click();
+  const ramp = page.getByRole('group', { name: 'Warm-up sets' });
+  await expect(ramp.getByRole('button')).toHaveCount(2);
+  await ramp.getByRole('button').first().click();
+  await expect(ramp.getByRole('button').first()).toHaveAttribute('aria-pressed', 'true');
+  await ramp.screenshot({ path: info.outputPath('warmup-sets.png'), animations: 'disabled' });
+  expect(state.workout.sets).toHaveLength(0);
+  await page.reload();
+  await expect(page.getByRole('navigation', { name: 'Workout routine' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Warm up first' })).toHaveCount(0);
+});
 test('previous working set fills editable values without saving them', async ({ page }) => {
   const state = await fixture(page);
   const yesterday = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString();
@@ -260,7 +289,8 @@ test('malformed and other-account drafts do not replace confirmed state',async({
     localStorage.setItem(key,'{broken');
   });
   await page.reload();
-  // The active-session route now restores its workout directly on reload.
+  // The active-session route now restores its workout directly on reload; a lost draft also forgets the warm-up.
+  await skipWarmup(page);
   await expect(page.getByLabel('Reps, set 1',{exact:true})).toHaveValue('12');
 });
 const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
@@ -474,6 +504,13 @@ async function resume(page) {
   await page.goto('/coach');
   await page.getByRole('button', { name: 'Resume saved workout' }).click();
   await page.getByRole('button', { name: 'Resume workout', exact: true }).click();
+  await skipWarmup(page);
+}
+// A fresh session opens on the warm-up step; most tests go straight to logging.
+async function skipWarmup(page) {
+  const skip = page.getByRole('button', { name: 'Skip warm-up' });
+  await expect(skip.or(page.getByRole('navigation', { name: 'Workout routine' }))).toBeVisible();
+  if (await skip.isVisible()) await skip.click();
 }
 test('account pages support direct links and browser history', async ({ page }) => {
   await fixture(page);
@@ -667,6 +704,7 @@ test('saved routine can be logged manually while the WebView is offline', async 
     await page.getByRole('button',{name:'Continue with saved content'}).click();
     await page.getByRole('button',{name:'Start session'}).click();
     await page.getByRole('button',{name:/Log manually/}).click();
+    await skipWarmup(page);
     await page.getByLabel('Reps, set 1',{exact:true}).fill('8');
     await page.getByRole('button',{name:'Save set 1',exact:true}).click();
     await page.getByRole('button',{name:'End session',exact:true}).click();

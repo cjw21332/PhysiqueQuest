@@ -13,10 +13,11 @@ import WorkoutEditor from './WorkoutEditor';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
 import { suggestedWorkingSet } from '../../lib/trainingProgress';
+import { rampWeight, warmupRoutine, warmupSetPlan } from '../../lib/warmup';
 
 type SetType = 'normal' | 'warmup' | 'drop' | 'failure';
 const STATUS_META = { completed: { label: 'Done', icon: 'check-circle' }, 'in progress': { label: 'In progress', icon: 'pulse' }, upcoming: { label: 'Up next', icon: 'clock' }, skipped: { label: 'Skipped', icon: 'minus-circle' } } as const;
-type Draft = { selected: number; values: Record<string, { reps: string; weight: string }>; checkpoint?: string; unit?: 'kg' | 'lbs'; units?: Record<string, 'kg' | 'lbs'>; setTypes?: Record<string, SetType> };
+type Draft = { selected: number; values: Record<string, { reps: string; weight: string }>; checkpoint?: string; unit?: 'kg' | 'lbs'; units?: Record<string, 'kg' | 'lbs'>; setTypes?: Record<string, SetType>; warmedUp?: boolean; warmups?: Record<string, boolean> };
 export function workoutDraftKey(id: string) { return `physiquequest-workout-draft:${getApiBaseUrl()}:${getCurrentUser()?.id ?? 'signed-out'}:${id}`; }
 export function readWorkoutDraft(id: string): Draft {
   try {
@@ -29,7 +30,9 @@ export function readWorkoutDraft(id: string): Draft {
       }
       const units = Object.fromEntries(Object.entries(value.units ?? {}).filter(([, unit]) => unit === 'kg' || unit === 'lbs')) as Draft['units'];
       const setTypes = Object.fromEntries(Object.entries(value.setTypes ?? {}).filter(([, type]) => ['normal','warmup','drop','failure'].includes(String(type)))) as Draft['setTypes'];
-      return { selected: value.selected, values, units, setTypes, unit: value.unit === 'kg' ? 'kg' : 'lbs', checkpoint: typeof value.checkpoint === 'string' && Number.isFinite(Date.parse(value.checkpoint)) ? value.checkpoint : undefined };
+      // Ticked warm-up moves ("move:2") and warm-up sets ("<exerciseId>:w0"); booleans only.
+      const warmups = Object.fromEntries(Object.entries(value.warmups ?? {}).slice(0, 200).filter(([key, done]) => key.length <= 140 && done === true)) as Draft['warmups'];
+      return { selected: value.selected, values, units, setTypes, warmups, warmedUp: value.warmedUp === true, unit: value.unit === 'kg' ? 'kg' : 'lbs', checkpoint: typeof value.checkpoint === 'string' && Number.isFinite(Date.parse(value.checkpoint)) ? value.checkpoint : undefined };
     }
   } catch { /* A damaged or unavailable device draft never replaces server records. */ }
   return { selected: 0, values: {} };
@@ -115,6 +118,11 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
   const sets = record.sets ?? [];
   const total = exercises.reduce((sum, row) => sum + row.sets, 0);
   const completed = sets.filter(set => set.status === 'completed').length;
+  const warmupMoves = warmupRoutine(exercises);
+  const ramps = warmupSetPlan(exercises);
+  // The warm-up step shows once, before anything is logged; ticking or skipping it moves on.
+  const warmingUp = mode === 'manual' && !draft.warmedUp && sets.length === 0 && exercises.length > 0;
+  const toggleWarmup = (key: string) => changeDraft({ ...draftRef.current, warmups: { ...draftRef.current.warmups, [key]: !draftRef.current.warmups?.[key] } });
   const updateRecord = (next: WorkoutSessionRecord) => { recordRef.current = next; setRecord(next); onSaved(next); };
   const persist = useCallback((next: Draft) => {
     draftRef.current = next;
@@ -235,7 +243,19 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
       </form> : <div className="manual-title-edit"><h1>{record.routineName || title}</h1><button type="button" disabled={saving} onClick={() => { setTitleInput(record.routineName || title); setError(''); setEditingTitle(true); }}>Edit</button></div>} onCancel={() => setCancelling(true)}
       initialSeconds={initialSeconds} initialPaused={Boolean(record.pausedAt)} onCheckpoint={checkpoint} controlsDisabled={saving}
       onPause={async paused => { const saved = await attempt(async () => { updateRecord(await api.pauseWorkout(workout._id, { paused, occurredAt: new Date().toISOString(), expectedRevision: recordRef.current.revision ?? 0 })); }); if (!saved) throw new Error('Pause state was not saved. Review the error and retry.'); }}
-      onEnd={end} renderRoutine={mode === 'manual' ? paused => <div className="ml">
+      onEnd={end} renderRoutine={mode === 'manual' ? paused => warmingUp ? <section className="ml ml-warmup" aria-labelledby="ml-warmup-title">
+        <span className="ml-chip"><Icon name="pulse" size={12}/> Warm-up · about {Math.max(5, Math.round(warmupMoves.length * 0.9 + 2))} min</span>
+        <h2 id="ml-warmup-title">Warm up first</h2>
+        <p className="ml-warmup-intro">These moves loosen the joints and muscles this session trains. Tick each one as you finish it.</p>
+        <ol className="ml-warmup-list">{warmupMoves.map((move, index) => { const key = `move:${index}`, done = Boolean(draft.warmups?.[key]); return <li key={move.name}><button type="button" className={done ? 'is-done' : ''} aria-pressed={done} disabled={paused} onClick={() => toggleWarmup(key)}>
+          <span className="ml-warmup-check" aria-hidden="true">{done ? <Icon name="check" size={16}/> : index + 1}</span>
+          <span className="ml-warmup-text"><strong>{move.name} <em>{move.dose}</em></strong><small>{move.cue}</small></span>
+        </button></li>; })}</ol>
+        <div className="ml-warmup-actions">
+          <button type="button" className="ml-warmup-start" disabled={paused} onClick={() => changeDraft({ ...draftRef.current, warmedUp: true })}>{warmupMoves.every((_, index) => draft.warmups?.[`move:${index}`]) ? 'Start workout' : 'Done, start workout'}</button>
+          <button type="button" className="ml-warmup-skip" disabled={paused} onClick={() => changeDraft({ ...draftRef.current, warmedUp: true })}>Skip warm-up</button>
+        </div>
+      </section> : <div className="ml">
         <section className="ml-hero" aria-label="Workout progress">
           <div className="ml-ring-wrap" aria-hidden="true">
             <svg className="ml-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" className="ml-ring-track"/><circle cx="32" cy="32" r="27" className="ml-ring-fill" style={{ strokeDasharray: `${(total ? completed / total : 0) * 169.6} 169.6` }}/></svg>
@@ -278,6 +298,20 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
             <div className="ml-toolbar"><span className="ml-toolbar-label">Weight unit</span><div className="ml-segmented" role="group" aria-label={`Weight unit for ${titleCase(row.name)}`}>{(['lbs', 'kg'] as const).map(value => <button type="button" key={value} aria-pressed={unit === value} disabled={paused || saving} onClick={() => setUnit(value)}>{value}</button>)}</div></div>
             {usesEstimatedBar && <label className="ml-bar">Bar estimate (kg) <input type="number" min="0" max="100" step="0.1" inputMode="decimal" value={barInput} disabled={paused || saving} onChange={event => setBarWeights(current => ({ ...current, [exercise.exerciseId]: event.target.value }))}/></label>}
             {!prescribedWork(exercise.prescription).durationSeconds && <aside className="ml-tip"><span className="ml-tip-icon" aria-hidden="true"><Icon name="lightbulb" size={16}/></span><span><strong>Suggested starting point</strong><p>{historyLoading ? 'Loading your last workout…' : historyError ? 'History is unavailable. Enter your own values.' : suggestion ? suggestion.unknownBar ? 'Check the bar weight and enter your added plates.' : suggestion.note : plannedLoadKg(exercise.prescription) !== undefined ? 'Weight prefilled from your program. Adjust it after the first set.' : 'No previous working set. Enter your own values.'}</p>{suggestion && <small>Suggestions are editable. Adjust to how you feel.</small>}</span></aside>}
+            {ramps[exercise.exerciseId] && (() => {
+              const first = defaultSetValues(sets.find(set => set.setId === `${exercise.exerciseId}:0`), draft.values[`${exercise.exerciseId}:0`], 'normal', 0);
+              // With a bar, the field holds added plates; ramp from the total and show totals.
+              const barInUnit = usesEstimatedBar ? (estimatedBarKg || 0) * (unit === 'lbs' ? 2.2046226218 : 1) : 0;
+              const working = Number(first.weight) > 0 ? Number(first.weight) + barInUnit : 0;
+              return <div className="ml-warmup-sets" role="group" aria-labelledby={`ml-wu-${exercise.exerciseId}`}>
+                <strong id={`ml-wu-${exercise.exerciseId}`}><Icon name="pulse" size={14}/> Warm-up sets</strong>
+                <small>Light ramp-up before your first working set{working ? (usesEstimatedBar ? ' (totals include the bar)' : '') : ', as a share of your working weight'}. Not counted as working sets.</small>
+                {ramps[exercise.exerciseId].map((ramp, index) => { const key = `${exercise.exerciseId}:w${index}`, done = Boolean(draft.warmups?.[key]); const weight = rampWeight(working, ramp.percent, unit);
+                  return <button type="button" key={key} className={`ml-wu-set${done ? ' is-done' : ''}`} aria-pressed={done} disabled={paused || saving} onClick={() => toggleWarmup(key)} aria-label={`Warm-up set ${index + 1}: ${ramp.reps} reps at ${weight === undefined ? `about ${ramp.percent}% of your working weight` : `${weight} ${unit}`}`}>
+                    <span className="ml-wu-tag">W{index + 1}</span><span>{ramp.reps} reps</span><span>{weight === undefined ? `~${ramp.percent}%` : `${weight} ${unit}`}</span><span className="ml-wu-tick" aria-hidden="true"><Icon name="check" size={16}/></span>
+                  </button>; })}
+              </div>;
+            })()}
             <p className="ml-help">{usesEstimatedBar ? 'Enter added plates. Total includes the estimated bar.' : 'Tap a value to edit, then tick to log the set. Blank weight means no added load.'}</p>
             <div className="ml-sets">
             {Array.from({ length: exercise.sets }, (_, index) => {
