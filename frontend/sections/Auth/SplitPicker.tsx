@@ -22,7 +22,7 @@ export default function SplitPicker({ dayCount, value, onChange }: { dayCount: n
     <p className="microcopy split-hint" role="status">{hint}</p>
     {options.length > 0 && <div className="goal-list" role="group" aria-label="Training split">
       {card('', 'Let PhysiqueQuest decide', 'Recommended · built from your goal and data', 'coach-wand')}
-      {options.map(template => card(template.id, template.name, splitSequence(template), 'dumbbell'))}
+      {options.map(template => card(template.id, template.name, [template.athlete ?? template.tag, splitSequence(template)].filter(Boolean).join(' · '), template.athlete ? 'trophy' : template.forConditions ? 'shield' : 'dumbbell'))}
     </div>}
   </div>;
 }

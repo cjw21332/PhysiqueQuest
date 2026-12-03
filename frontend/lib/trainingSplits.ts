@@ -1,4 +1,4 @@
-import { SESSIONS, SPLITS, type ProgramTemplate } from './programCatalog';
+import { ATHLETES, HEALTH_PROGRAMS, SESSIONS, SPLITS, type ProgramTemplate } from './programCatalog';
 
 /** Day counts a split is built for: "3-4" → [3, 4]. Ids match the backend planner's TRAINING_SPLITS. */
 function dayCounts(template: ProgramTemplate) {
@@ -6,9 +6,9 @@ function dayCounts(template: ProgramTemplate) {
   return Array.from({ length: high - low + 1 }, (_, index) => low + index);
 }
 
-/** Built-in splits that fit this many training days a week. */
+/** Every program the app has (splits, athlete programs, condition-friendly programs) that fits this many days a week. */
 export function splitsForDays(count: number) {
-  return SPLITS.filter(template => dayCounts(template).includes(count));
+  return [...SPLITS, ...ATHLETES, ...HEALTH_PROGRAMS].filter(template => dayCounts(template).includes(count));
 }
 
 /** True when the chosen split still fits the selected days, so a day change can clear a stale choice. */

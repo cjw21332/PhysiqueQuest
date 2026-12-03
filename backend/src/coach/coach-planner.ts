@@ -95,6 +95,21 @@ export const TRAINING_SPLITS: Record<string, { days: number[]; rotation: Focus[]
   'bro-5': { days: [5], rotation: [['Chest', ['chest']], ['Back', ['back', 'lat']], ['Shoulders', ['shoulder']], LEGS, ['Arms', ['biceps', 'triceps']]] },
   'ppl-6': { days: [6], rotation: [PUSH, PULL, LEGS] },
   'arnold-6': { days: [6], rotation: [['Chest & Back', ['chest', 'back']], ['Shoulders & Arms', ['shoulder', 'biceps', 'triceps']], ['Legs', ['leg', 'glute', 'quad', 'hamstring', 'core']]] },
+  // Athlete programs (Coach › Programs).
+  'arnold-golden-era': { days: [6], rotation: [['Chest & Back', ['chest', 'back']], ['Shoulders & Arms', ['shoulder', 'biceps', 'triceps']], LEGS] },
+  'ronnie-heavy-mass': { days: [6], rotation: [['Back + Biceps', ['back', 'lat', 'biceps']], ['Chest + Triceps', ['chest', 'triceps']], LEGS, ['Back + Biceps', ['back', 'lat', 'biceps']], ['Shoulders + Triceps', ['shoulder', 'triceps']], LEGS] },
+  'dorian-hit': { days: [4], rotation: [['Chest + Biceps', ['chest', 'biceps']], LEGS, ['Shoulders + Triceps', ['shoulder', 'triceps']], ['Back', ['back', 'lat']]] },
+  'mentzer-heavy-duty': { days: [3], rotation: [['Chest + Back', ['chest', 'back']], LEGS, ['Shoulders + Arms', ['shoulder', 'biceps', 'triceps']]] },
+  'reeves-classic': { days: [3], rotation: [FULL] },
+  'zane-symmetry': { days: [6], rotation: [['Back + Biceps', ['back', 'lat', 'biceps']], ['Legs + Abs', ['leg', 'glute', 'quad', 'hamstring', 'core', 'ab']], ['Chest + Shoulders + Triceps', ['chest', 'shoulder', 'triceps']]] },
+  'cbum-classic': { days: [5], rotation: [PUSH, PULL, LEGS, UPPER, LOWER] },
+  'sulek-volume': { days: [5], rotation: [['Chest', ['chest']], ['Back', ['back', 'lat']], ['Shoulders', ['shoulder']], ['Arms', ['biceps', 'triceps']], LEGS] },
+  // Condition-friendly programs; the planner's condition exclusions still apply on top.
+  'knee-friendly-3': { days: [3], rotation: [['Hips + Hamstrings', ['glute', 'hamstring', 'core']], UPPER, ['Full Body (knee-safe)', ['*']]] },
+  'back-care-3': { days: [3], rotation: [['Core + Lower Body', ['core', 'glute', 'leg']], ['Supported Upper Body', UPPER[1]], ['Full Body (spine-neutral)', ['*']]] },
+  'shoulder-safe-3': { days: [3], rotation: [['Upper Back + Chest', ['back', 'chest']], LOWER, ['Upper Body Control', ['back', 'shoulder', 'biceps', 'triceps']]] },
+  'heart-healthy-3': { days: [3], rotation: [['Circuit A', ['*']], ['Circuit B', ['*']], ['Circuit C', ['*']]] },
+  'asthma-friendly-3': { days: [3], rotation: [['Full Body A', ['*']], ['Full Body B', ['*']], ['Full Body C', ['*']]] },
 };
 
 /** The chosen split when it fits this many training days, else null (the goal rotation is used). */
