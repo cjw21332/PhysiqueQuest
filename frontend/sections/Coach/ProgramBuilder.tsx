@@ -133,13 +133,14 @@ export default function ProgramBuilder({ ctx, initial, isNew, initialDay = 0, on
             <span className="cq-row-copy"><strong>{label}</strong><small>{expanded ? [row.targetMuscle, row.equipment].filter(Boolean).map(value => titleCase(value.toLocaleLowerCase())).join(' · ') || 'Tap to collapse' : summary}</small></span>
             <span className="cq-chevron" aria-hidden="true"><Icon name="chevron-down" size={18}/></span>
           </button>
-          <div className="cq-icon-actions">
-            <button type="button" aria-label={`Move ${label} up`} disabled={index === 0 || busy} onClick={() => move(index, -1)}><Icon name="arrow-up" size={16}/></button>
-            <button type="button" aria-label={`Move ${label} down`} disabled={index === day.exercises.length - 1 || busy} onClick={() => move(index, 1)}><Icon name="arrow-down" size={16}/></button>
-            <button type="button" aria-label={`Remove ${label}`} disabled={busy} onClick={() => removeExercise(index)}><Icon name="trash" size={16}/></button>
-          </div>
         </div>
         {expanded && <div id={`cq-ex-${row.exerciseId}`}>
+        {/* Reorder and remove live inside the open card so collapsed cards keep the full width for the name and summary. */}
+        <div className="cq-card-actions" role="group" aria-label={`Arrange ${label}`}>
+          <button type="button" aria-label={`Move ${label} up`} disabled={index === 0 || busy} onClick={() => move(index, -1)}><Icon name="arrow-up" size={16}/>Up</button>
+          <button type="button" aria-label={`Move ${label} down`} disabled={index === day.exercises.length - 1 || busy} onClick={() => move(index, 1)}><Icon name="arrow-down" size={16}/>Down</button>
+          <button type="button" className="danger" aria-label={`Remove ${label}`} disabled={busy} onClick={() => removeExercise(index)}><Icon name="trash" size={16}/>Remove</button>
+        </div>
         <div className="cq-build-grid">
           <Stepper label="Sets" value={row.sets} min={1} max={10} step={1} onChange={sets => setExercise(index, { sets })}/>
           <label className="cq-field"><span className="cq-field-label">Reps <em>optional</em></span><input inputMode="text" value={row.reps ?? ''} maxLength={20} placeholder={hint.reps} aria-label={`Reps for ${label}`} onChange={event => setExercise(index, { reps: event.target.value })}/></label>
