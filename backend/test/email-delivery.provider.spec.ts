@@ -19,14 +19,19 @@ afterEach(() => {
 });
 
 describe('EmailDeliveryProvider', () => {
-  it('uses the same EmailJS delivery and parameters for registration codes', async () => {
+  it('uses the same EmailJS template for registration codes, worded as email verification', async () => {
     const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(null, { status: 200 }));
     vi.stubGlobal('fetch', fetch);
     const provider = createProvider(emailJsSettings);
     expect(await provider.sendVerificationCode('member@example.com', '123456')).toBe(true);
     const registration = JSON.parse(String(fetch.mock.calls[0][1]?.body));
     await provider.sendPasswordReset('member@example.com', '123456');
-    expect(JSON.parse(String(fetch.mock.calls[1][1]?.body))).toEqual(registration);
+    const reset = JSON.parse(String(fetch.mock.calls[1][1]?.body));
+    const wording = ['title', 'intro', 'note', 'preheader'];
+    const rest = (body: { template_params: Record<string, string> }) => ({ ...body, template_params: Object.fromEntries(Object.entries(body.template_params).filter(([key]) => !wording.includes(key))) });
+    expect(rest(reset)).toEqual(rest(registration));
+    expect(registration.template_params).toMatchObject({ title: 'Verify your email', preheader: 'Your PhysiqueQuest verification code' });
+    expect(reset.template_params.title).toBe('Reset your password');
   });
 
   it('uses the existing legacy mailer for registration codes', async () => {
@@ -55,6 +60,10 @@ describe('EmailDeliveryProvider', () => {
           passcode: '123456',
           time: '10 minutes',
           name: 'Toji',
+          title: 'Reset your password',
+          intro: 'Use this code in PhysiqueQuest to reset your password.',
+          note: "If you didn't ask to reset your password, you can ignore this email. Your password stays the same.",
+          preheader: 'Your PhysiqueQuest password reset code',
         },
       }),
     }));

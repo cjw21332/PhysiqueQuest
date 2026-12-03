@@ -12,6 +12,12 @@ Configuration observed October 21, 2026: `SERVICE_ID=service_pdqqhio`, `TEMPLATE
 | `{{name}}` | First part of the stored name; fallback `there` |
 | `{{passcode}}` | Generated six-digit code, preserved as a string |
 | `{{time}}` | `10 minutes`, from RECOVERY_CODE_VALIDITY_MINUTES |
+| `{{title}}` | `Reset your password` or `Verify your email` (sign-up, email check and admin sign-in codes) |
+| `{{intro}}` | One sentence saying what the code is for |
+| `{{note}}` | What to do if the reader did not ask for the code |
+| `{{preheader}}` | Inbox preview line; the code itself is left out so it never shows on a lock screen |
+
+One template serves every code email. `sendVerificationCode()` sends the verification wording; before December 2026 it reused the reset wording, so sign-up codes arrived headed "Reset your password". **Deploy the backend before pasting the new HTML**, or the old backend sends no `{{title}}` and the heading is blank.
 
 `backend/email-templates/otp.html` is the old dark reference copy. It is not imported, read or uploaded by runtime code. It remains historical; **do not paste it**. Earlier documentation claiming the live dashboard had been updated was not evidence of a saved template or inbox verification.
 
@@ -20,11 +26,11 @@ The replacement files are [HTML](../../docs/emails/otp-template.html) and [plain
 ## Apply in EmailJS
 
 1. **Email Templates → select template_a9s1vuh → Content → HTML code editor (`<>`)**. Replace the entire HTML with `docs/emails/otp-template.html`, then **Save**. Do not paste HTML into the rich-text view as ordinary text.
-2. Set **Subject** to `Reset your password`, **To Email** to `{{email}}`, and **From Name** to `PhysiqueQuest`. Keep the authenticated sender associated with `service_pdqqhio`; do not invent an unverified sender. Leave CC and BCC empty.
+2. Set **Subject** to `{{title}} · PhysiqueQuest`, **To Email** to `{{email}}`, and **From Name** to `PhysiqueQuest`. Keep the authenticated sender associated with `service_pdqqhio`; do not invent an unverified sender. Leave CC and BCC empty.
 3. If a plain-text content field is available, paste `docs/emails/otp-template.txt` there. Otherwise retain it as the fallback copy; do not append it to the HTML body. Save again.
 4. The supplied HTML has no EmailJS branding line. Remove that line if editable in Content. If EmailJS injects it, footer removal is a paid-plan white-label feature; local HTML cannot remove provider-injected branding. Do not upgrade automatically.
 5. Press **Test**, select `service_pdqqhio`, and enter your own recipient as `email`, a test first name as `name`, `012345` as `passcode`, and `10 minutes` as `time`. Send the test. This synthetic code checks formatting only and will not reset an account.
-6. Check the newest message in Gmail desktop and Gmail mobile. Confirm subject/heading, small logo, one row `012345` including its leading zero, and `This code expires in 10 minutes and can be used once.` Check narrow-screen fit, blocked-image fallback and branding. Then request a real app code to confirm the real first name, six digits and expiry match; never log/share that code.
+6. Check the newest message in Gmail desktop and Gmail mobile. Confirm subject/heading, small logo, one row `012345` including its leading zero, and `Expires in 10 minutes · works once`. In the Test dialog also fill `title`, `intro`, `note` and `preheader` with the values in the table above. Check narrow-screen fit, blocked-image fallback and branding. Then request a real app code to confirm the real first name, six digits and expiry match; never log/share that code.
 
 The logo uses the existing public HTTPS Cloudinary asset, not a local path or base64 attachment. Clients may block remote images or transform colors in dark mode; Gmail rendering requires a real inbox check. No dark section, colored band, flexbox, grid or script is authored.
 

@@ -139,6 +139,7 @@ export default function RegisterPage() {
         seriousness: profile.seriousness,
         equipment: profile.equipment,
         days: profile.days,
+        split: profile.split || undefined,
         duration: profile.duration,
         conditions: profile.conditions,
         healthNotes: profile.healthNotes || undefined,

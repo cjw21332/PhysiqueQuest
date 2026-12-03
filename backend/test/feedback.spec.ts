@@ -113,3 +113,39 @@ describe('app feedback team alerts', () => {
     expect(updates).toHaveLength(1);
   });
 });
+
+describe('session feedback', () => {
+  const owner = new Types.ObjectId().toHexString();
+  const chain = (rows: unknown) => ({ sort: () => ({ limit: () => ({ lean: async () => rows }) }) });
+
+  it('validates the overall rating and tags', async () => {
+    const { CreateSessionFeedbackDto } = await import('../src/feedback/dto/feedback.dto.js');
+    const props = async (body: Record<string, unknown>) => (await validate(plainToInstance(CreateSessionFeedbackDto, { sessionRef: 'w1', rating: 4, ...body }))).map(e => e.property);
+    expect(await props({ tags: ['right_length'] })).toEqual([]);
+    expect(await props({ rating: 6 })).toContain('rating');
+    expect(await props({ tags: ['spam'] })).toContain('tags');
+  });
+
+  it('returns the answers already given in that workout, scoped to the user', async () => {
+    const find = vi.fn(() => chain([{ exercise: 'Squat', rpe: 7, difficulty: 'just_right', painLocations: [] }]));
+    const findOne = vi.fn(() => ({ lean: async () => ({ rating: 5, tags: ['great_session'] }) }));
+    const service = new FeedbackService({ find } as never, undefined, undefined, { findOne } as never);
+    const result = await service.forSession(owner, 'workout-1');
+    expect(find).toHaveBeenCalledWith({ userId: new Types.ObjectId(owner), sessionRef: 'workout-1' });
+    expect(result).toEqual({ exercises: [{ exercise: 'Squat', rpe: 7, difficulty: 'just_right', enjoyment: undefined, painLocations: [], notes: undefined }], session: { rating: 5, tags: ['great_session'], notes: undefined } });
+  });
+
+  it('upserts one overall rating per session and encrypts the comment', async () => {
+    vi.stubEnv('HEALTH_DATA_ENCRYPTION_KEY', randomBytes(32).toString('base64'));
+    try {
+      const upserts: any[] = [];
+      const sessionModel = lifecycleModel({ findOneAndUpdate: vi.fn((filter: any, update: any, options: any) => { upserts.push({ filter, update, options }); return { lean: () => ({ exec: async () => ({}) }) }; }) } as any);
+      const service = new FeedbackService({} as never, undefined, undefined, sessionModel as never);
+      expect(await service.saveSession(owner, { sessionRef: 'workout-1', rating: 4, tags: ['too_long', 'too_long'], notes: ' knee felt off ' } as any)).toEqual({ saved: true });
+      expect(upserts[0].filter).toEqual({ userId: new Types.ObjectId(owner), sessionRef: 'workout-1' });
+      expect(upserts[0].options).toMatchObject({ upsert: true });
+      expect(upserts[0].update.$set.tags).toEqual(['too_long']);
+      expect(upserts[0].update.$set.notes).toMatch(/^pqenc:v1:/);
+    } finally { vi.unstubAllEnvs(); }
+  });
+});

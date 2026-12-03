@@ -10,19 +10,31 @@
   Variables sent by the backend: email, subject, category, rating, message, from_user, device, sent_at.
   Double braces escape HTML, so user text cannot inject markup.
 -->
-<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#0f172a">
-  <div style="background:#16a34a;color:#ffffff;padding:16px 20px;border-radius:12px 12px 0 0">
-    <strong style="font-size:18px">New PhysiqueQuest feedback</strong>
-  </div>
-  <div style="border:1px solid #e2e8f0;border-top:0;padding:20px;border-radius:0 0 12px 12px">
-    <table style="border-collapse:collapse;font-size:14px;line-height:1.6">
-      <tr><td style="padding:2px 12px 2px 0;color:#64748b">Type</td><td><strong>{{category}}</strong></td></tr>
-      <tr><td style="padding:2px 12px 2px 0;color:#64748b">Rating</td><td>{{rating}}</td></tr>
-      <tr><td style="padding:2px 12px 2px 0;color:#64748b">From</td><td>{{from_user}}</td></tr>
-      <tr><td style="padding:2px 12px 2px 0;color:#64748b">Device</td><td>{{device}}</td></tr>
-      <tr><td style="padding:2px 12px 2px 0;color:#64748b">Sent</td><td>{{sent_at}}</td></tr>
-    </table>
-    <p style="margin:16px 0 0;padding:14px;background:#f1f5f9;border-radius:8px;white-space:pre-wrap;font-size:15px;line-height:1.55">{{message}}</p>
-    <p style="margin:16px 0 0;color:#64748b;font-size:12px">Also stored in the app_feedback collection and shown in Admin &gt; Engagement.</p>
-  </div>
+<div style="margin:0;padding:24px 12px;background-color:#EEF2F5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0F172A">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;margin:0 auto;background-color:#FFFFFF;border:1px solid #DDE3EA;border-radius:16px">
+    <tr><td height="6" bgcolor="#22C55E" style="height:6px;line-height:6px;font-size:0;background-color:#22C55E;border-radius:16px 16px 0 0">&nbsp;</td></tr>
+    <tr>
+      <td style="padding:24px 24px 8px">
+        <p style="margin:0 0 4px;color:#64748B;font-size:12px;line-height:16px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase">PhysiqueQuest &middot; New feedback</p>
+        <h1 style="margin:0;font-size:22px;line-height:30px;font-weight:700;color:#0F172A">{{category}} &middot; {{rating}}</h1>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:12px 24px 0">
+        <p style="margin:0;padding:16px;background-color:#F8FAFC;border-left:4px solid #22C55E;border-radius:8px;white-space:pre-wrap;font-size:15px;line-height:24px;color:#0F172A">{{message}}</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:20px 24px 8px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;font-size:14px;line-height:22px">
+          <tr><td style="padding:8px 12px 8px 0;border-top:1px solid #E2E8F0;color:#64748B;width:72px">From</td><td style="padding:8px 0;border-top:1px solid #E2E8F0;color:#0F172A">{{from_user}}</td></tr>
+          <tr><td style="padding:8px 12px 8px 0;border-top:1px solid #E2E8F0;color:#64748B">Device</td><td style="padding:8px 0;border-top:1px solid #E2E8F0;color:#0F172A">{{device}}</td></tr>
+          <tr><td style="padding:8px 12px 8px 0;border-top:1px solid #E2E8F0;color:#64748B">Sent</td><td style="padding:8px 0;border-top:1px solid #E2E8F0;color:#0F172A">{{sent_at}}</td></tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:8px 24px 24px;color:#64748B;font-size:12px;line-height:18px">Also saved in the app_feedback collection. Review and reply from Admin &gt; Engagement.</td>
+    </tr>
+  </table>
 </div>

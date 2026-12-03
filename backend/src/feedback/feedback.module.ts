@@ -5,9 +5,10 @@ import { FeedbackService } from './feedback.service.js';
 import { EmailDeliveryProvider } from '../providers/email-delivery.provider.js';
 import { WorkoutFeedback, WorkoutFeedbackSchema } from './schemas/workout-feedback.schema.js';
 import { AppFeedback, AppFeedbackSchema } from './schemas/app-feedback.schema.js';
+import { SessionFeedback, SessionFeedbackSchema } from './schemas/session-feedback.schema.js';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: WorkoutFeedback.name, schema: WorkoutFeedbackSchema }, { name: AppFeedback.name, schema: AppFeedbackSchema }])],
+  imports: [MongooseModule.forFeature([{ name: WorkoutFeedback.name, schema: WorkoutFeedbackSchema }, { name: AppFeedback.name, schema: AppFeedbackSchema }, { name: SessionFeedback.name, schema: SessionFeedbackSchema }])],
   controllers: [FeedbackController],
   providers: [FeedbackService, EmailDeliveryProvider],
   exports: [FeedbackService],

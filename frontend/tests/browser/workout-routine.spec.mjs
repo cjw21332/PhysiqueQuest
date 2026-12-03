@@ -219,6 +219,30 @@ test('lost completion response recovers the completed report',async({page})=>{
   await expect(page.getByRole('heading',{name:'Workout report'})).toBeVisible();
   expect(state.workout.status).toBe('completed');
 });
+test('report shows in-session exercise answers instead of asking again and saves an overall rating', async ({ page }, info) => {
+  await fixture(page);
+  let saved = null;
+  await page.route('**/api/feedback/session/routine-1', route => route.fulfill({ headers, json: { exercises: [{ exercise: 'Push-up', rpe: 7, difficulty: 'just_right', enjoyment: 4, painLocations: [] }], session: null } }));
+  await page.route('**/api/feedback/session', route => { if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers }); saved = route.request().postDataJSON(); return route.fulfill({ headers, json: { saved: true } }); });
+  await resume(page);
+  await page.getByRole('button', { name: 'End session', exact: true }).click();
+  await page.getByRole('button', { name: 'Save and end workout' }).click();
+  await expect(page.getByRole('heading', { name: 'Workout report' })).toBeVisible();
+  await expect(page.getByText('Effort 7/10 · Just right · Enjoyment 4/5')).toBeVisible();
+  await expect(page.getByText('How did Push-Up feel?')).toHaveCount(0);
+  await expect(page.getByText('How did Plank feel?')).toBeVisible();
+  await expect(page.getByText('How was this session overall?')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back to home' }).click();
+  const popup = page.getByRole('dialog', { name: 'How was this session overall?' });
+  await expect(popup).toBeVisible();
+  await popup.getByRole('radio', { name: /^4 stars/ }).check();
+  await popup.getByRole('button', { name: 'Too long' }).click();
+  await popup.getByPlaceholder(/What should change next time/).fill('Shorter rests please');
+  await page.screenshot({ path: info.outputPath('session-feedback.png') });
+  await popup.getByRole('button', { name: 'Send feedback' }).click();
+  await expect(popup).toBeHidden();
+  expect(saved).toEqual({ sessionRef: 'routine-1', rating: 4, tags: ['too_long'], notes: 'Shorter rests please' });
+});
 test('conflict recovery adopts the server pause state',async({page})=>{
   await fixture(page,{conflict:true,pauseConflict:true});
   await resume(page);
@@ -600,6 +624,7 @@ test('ending a workout clears recovery after report Back and after reload, even 
   await page.getByRole('button', { name: 'Save and end workout' }).click();
   await expect(page.getByRole('heading', { name: 'Workout report' })).toBeVisible();
   await page.getByRole('button', { name: 'Back to AI Coach', exact: true }).click();
+  await page.getByRole('dialog', { name: 'How was this session overall?' }).getByRole('button', { name: 'Not now' }).click();
   await expect(page.getByRole('heading', { name: 'AI Coach', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Workout in progress' })).toHaveCount(0);
   await page.reload();

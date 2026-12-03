@@ -51,19 +51,18 @@ test('password recovery keeps every stage and feedback dark', async ({ page }, i
     headers: { 'access-control-allow-origin': '*' },
   }));
   await page.goto('/login');
-  await page.getByText('Forgot Password?', { exact: true }).click();
+  await page.getByText('Forgot password?', { exact: true }).click();
   await page.getByLabel('Email address').last().fill('visual@example.test');
   await expectDarkPalette(page);
-  await page.getByRole('button', { name: 'Send OTP Verification', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Verification code' })).toBeVisible();
+  await page.getByRole('button', { name: 'Send code', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   await expectDarkPalette(page);
   await page.getByLabel('Digit 1 of 6', { exact: true }).fill('123456');
-  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Create new password' })).toBeVisible();
   await expectDarkPalette(page);
-  await page.getByLabel('New Password', { exact: true }).fill('Example123');
-  await page.getByLabel('Confirm New Password', { exact: true }).fill('Example123');
-  await page.getByRole('button', { name: 'Update New Password', exact: true }).click();
+  await page.getByLabel('New password', { exact: true }).fill('Example123');
+  await page.getByLabel('Confirm new password', { exact: true }).fill('Example123');
+  await page.getByRole('button', { name: 'Update password', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Password updated' })).toBeVisible();
   await expectDarkPalette(page);
   await page.screenshot({ path: info.outputPath('recovery-success-dark.png') });

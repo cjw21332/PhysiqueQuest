@@ -3,10 +3,11 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { AccountLifecycleFence } from '../privacy/account-lifecycle-fence.js';
 import { transformFeedbackHealth } from '../privacy/health-encryption.js';
-import { CreateAppFeedbackDto, CreateFeedbackDto } from './dto/feedback.dto.js';
+import { CreateAppFeedbackDto, CreateFeedbackDto, CreateSessionFeedbackDto } from './dto/feedback.dto.js';
 import { AppFeedback } from './schemas/app-feedback.schema.js';
 import { EmailDeliveryProvider } from '../providers/email-delivery.provider.js';
 import { WorkoutFeedback } from './schemas/workout-feedback.schema.js';
+import { SessionFeedback } from './schemas/session-feedback.schema.js';
 
 @Injectable()
 export class FeedbackService {
@@ -14,6 +15,7 @@ export class FeedbackService {
     @InjectModel(WorkoutFeedback.name) private readonly model: Model<WorkoutFeedback>,
     @InjectModel(AppFeedback.name) private readonly appModel?: Model<AppFeedback>,
     private readonly email?: EmailDeliveryProvider,
+    @InjectModel(SessionFeedback.name) private readonly sessionModel?: Model<SessionFeedback>,
   ) {}
 
   async createApp(userId: string, dto: CreateAppFeedbackDto) {
@@ -54,6 +56,36 @@ export class FeedbackService {
     });
     // Never echo ciphertext or private notes back to the client.
     return { id: String(saved!._id), exercise: dto.exercise, saved: true as const };
+  }
+
+  /** Everything the user already answered for one workout, so the report shows it instead of asking again. */
+  async forSession(userId: string, sessionRef: string) {
+    const ref = sessionRef.trim().slice(0, 100);
+    const owner = new Types.ObjectId(userId);
+    const [rows, session] = await Promise.all([
+      this.model.find({ userId: owner, sessionRef: ref }).sort({ updatedAt: -1 }).limit(100).lean(),
+      this.sessionModel?.findOne({ userId: owner, sessionRef: ref }).lean() ?? null,
+    ]);
+    const exercises = rows.map(row => {
+      const plain = transformFeedbackHealth(row as Record<string, any>, false);
+      return { exercise: plain.exercise as string, rpe: plain.rpe as number, difficulty: plain.difficulty as string, enjoyment: plain.enjoyment as number | undefined, painLocations: (plain.painLocations ?? []) as string[], notes: plain.notes as string | undefined };
+    });
+    const overall = session ? transformFeedbackHealth(session as Record<string, any>, false) : null;
+    return { exercises, session: overall ? { rating: overall.rating as number, tags: (overall.tags ?? []) as string[], notes: overall.notes as string | undefined } : null };
+  }
+
+  /** Overall rating for a workout; saving again replaces the earlier answer. */
+  async saveSession(userId: string, dto: CreateSessionFeedbackDto) {
+    if (!this.sessionModel) throw new Error('Session feedback is unavailable.');
+    const owner = new Types.ObjectId(userId);
+    const notes = dto.notes?.trim() || undefined;
+    const record = transformFeedbackHealth({ userId: owner, sessionRef: dto.sessionRef, rating: dto.rating, tags: [...new Set(dto.tags ?? [])], ...(notes && { notes }) }, true);
+    await new AccountLifecycleFence(this.sessionModel.db).withActiveWrite(userId, async session => this.sessionModel!.findOneAndUpdate(
+      { userId: owner, sessionRef: dto.sessionRef },
+      { $set: record, ...(!notes && { $unset: { notes: '' } }) },
+      { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true },
+    ).session(session).lean().exec());
+    return { saved: true as const };
   }
 
   async list(userId: string, limit?: number) {

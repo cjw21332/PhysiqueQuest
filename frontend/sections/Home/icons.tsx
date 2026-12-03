@@ -68,6 +68,7 @@ export function Icon({ name, size = 18 }: { name: string; size?: number }) {
     play: <><path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/></>,
     pause: <><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" stroke="none"/></>,
     logout: <><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></>,
+    mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></>,
     key: <><circle cx="16" cy="7" r="4"/><path d="m13 10-9 9v3h4v-3h3v-3l4-4M17 6h.01"/></>,
     pulse: <path d="M3 12h4l3-8 4 16 3-8h4"/>,
     'weight-loss': <><path d="m3 5 6 6 4-4 7 7M14 14h6V8"/></>,

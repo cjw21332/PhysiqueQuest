@@ -47,6 +47,5 @@ test('registration and all four setup steps work at phone size', async ({ page }
   await page.getByRole('button', { name:'Save profile & continue' }).click();
   expect(saved).toBeUndefined();
   await page.getByLabel('Digit 1 of 6').fill('123456');
-  await page.getByRole('button', { name:'Confirm', exact:true }).click();
   await expect.poll(() => saved?.contactName).toBe('Maria Cruz');
 });

@@ -45,6 +45,7 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
   const submitting = useRef(false);
   const [pending, setPending] = useState(false);
   const [googlePending, setGooglePending] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
   const working = busy || pending || googlePending;
   const register = mode === 'register';
 
@@ -77,6 +78,9 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
               placeholder={confirm ? 'Re-enter password' : 'At least 8 characters'}
               value={value}
               onChange={e => { onChange(e.target.value); clearField(key); }}
+              onKeyUp={e => setCapsLock(e.getModifierState('CapsLock'))}
+              onBlur={() => setCapsLock(false)}
+              maxLength={register ? 15 : undefined}
               autoComplete={register ? 'new-password' : 'current-password'}
               required
               disabled={working}
@@ -94,6 +98,8 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
           </div>
         </label>
         <FieldError id={`auth-${key}-error`} message={fieldErrors[key]}/>
+        {capsLock && !confirm && <small className="auth-field-hint" role="status">Caps Lock is on.</small>}
+        {confirm && value && !fieldErrors.confirm && <small className={`auth-field-hint ${value === password ? 'is-ok' : ''}`} role="status">{value === password ? 'Passwords match.' : 'Passwords don’t match yet.'}</small>}
         {register && !confirm && <PasswordStrengthChecker password={value} />}
       </>
     );
@@ -141,10 +147,11 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
   return (
     <form className={`auth-screen screen-enter ${register ? 'registration-screen' : ''}`} onSubmit={event => void handleContinue(event)} aria-busy={working} noValidate>
       <div className="auth-body">
+        <div className="auth-brand"><img src="/physiquequest-icon.png" width={32} height={32} alt=""/><span>PhysiqueQuest</span></div>
         <div className="auth-heading">
           {register && <span className="registration-eyebrow">YOUR JOURNEY STARTS HERE</span>}
           <h2>{register ? 'Create your account' : 'Welcome back'}</h2>
-          <p>{register ? 'A few details now. A plan built around you next.' : 'Log in to continue your fitness journey.'}</p>
+          <p>{register ? 'A few details now. A plan built around you next.' : 'Log in to pick up your plan, streaks and progress.'}</p>
         </div>
         <div className="segmented">
           <button type="button" disabled={working} aria-pressed={register} className={register ? 'selected' : ''} onClick={() => { onModeChange('register'); onErrorChange(''); setFieldErrors({}); }}>
@@ -171,7 +178,7 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
         </label>
         <FieldError id="auth-email-error" message={fieldErrors.email}/>
         {passwordField('password', 'Password', password, setPassword, showPassword, () => setShowPassword(v => !v))}
-        {!register && <button type="button" className="forgot-password-link" disabled={working} onClick={onForgotPassword}>Forgot Password?</button>}
+        {!register && <button type="button" className="forgot-password-link" disabled={working} onClick={onForgotPassword}>Forgot password?</button>}
         {register && (
           <>
             {passwordField('confirm', 'Confirm password', confirmPassword, setConfirmPassword, showConfirmPassword, () => setShowConfirmPassword(v => !v))}
@@ -198,6 +205,7 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
         <button type="submit" className="primary" disabled={working}>
           {working ? register ? 'Creating account…' : 'Logging in…' : register ? 'Create account' : 'Log in'}
         </button>
+        <p className="auth-switch">{register ? 'Already have an account?' : 'New to PhysiqueQuest?'} <button type="button" disabled={working} onClick={() => { onModeChange(register ? 'login' : 'register'); onErrorChange(''); setFieldErrors({}); }}>{register ? 'Log in' : 'Create an account'}</button></p>
       </div>
     </form>
   );

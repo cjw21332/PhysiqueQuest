@@ -87,3 +87,13 @@
 .scan-reference .review-estimate-screen .review-estimate-note { color: var(--text-secondary); font-size: 12px; line-height: 1.5; margin: 0 0 20px; }
 .scan-reference .review-estimate-screen .scan-choice { margin-bottom: 22px; }
 .scan-reference .review-estimate-screen .review-estimate-footer { gap: 10px; }
+
+/* Pin "Add manually / Save meal" to the bottom of the screen in every state (analysing, analysed, error).
+   Only the review body scrolls; the footer is a fixed-height flex item, so it no longer rides up or
+   leaves a gap when the content is short or scrolled to the end. */
+.scan-reference.scan-view-review .scan-content { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+.scan-reference.scan-view-review .scan-content::after { content: none; display: none; }
+.scan-reference.scan-view-review .review-estimate-screen { flex: 1 1 auto; min-height: 0; }
+.scan-reference.scan-view-review .review-estimate-screen > .review-estimate-header { flex: none; }
+.scan-reference.scan-view-review .review-estimate-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.scan-reference.scan-view-review .review-estimate-footer { position: static; flex: none; margin: 0; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }

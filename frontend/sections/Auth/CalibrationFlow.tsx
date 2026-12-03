@@ -6,6 +6,8 @@ import type { Profile } from '../Home/types';
 import { formatPhoneNumber } from '../../lib/phoneFormatter';
 import { normalizeTrainingDays, TRAINING_DAYS } from '../../lib/trainingDays';
 import { calibrationDraftKey, readCalibrationDraft } from '../../lib/calibrationDraft';
+import { splitFits } from '../../lib/trainingSplits';
+import SplitPicker from './SplitPicker';
 
 type CalibrationData = {
   age: string;
@@ -28,6 +30,7 @@ type CalibrationData = {
   seriousness: string;
   equipment: string[];
   days: string[];
+  split: string;
   duration: string;
   placementConfirmed: boolean;
   conditions: string[];
@@ -39,7 +42,7 @@ type CalibrationData = {
 const initialData: CalibrationData = {
   age: '', height: '', heightInches: '', heightUnit: 'cm', weight: '', weightUnit: 'kg', gender: '', chest: '', chestUnit: 'cm', waist: '', waistUnit: 'cm', arms: '', armsUnit: 'cm', activity: '',
   goal: '', targetWeight: '', targetDate: '', seriousness: '',
-  equipment: [], days: [], duration: '', placementConfirmed: false,
+  equipment: [], days: [], split: '', duration: '', placementConfirmed: false,
   conditions: [], healthNotes: '', contactName: '', contactPhone: '',
 };
 
@@ -119,10 +122,11 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
 
   const toggleDay = (index: number) => {
     const dayId = TRAINING_DAYS[index].legacyId;
-    setData((current) => ({
-      ...current,
-      days: current.days.includes(dayId) ? current.days.filter((day) => day !== dayId) : [...current.days, dayId],
-    }));
+    setData((current) => {
+      const days = current.days.includes(dayId) ? current.days.filter((day) => day !== dayId) : [...current.days, dayId];
+      // A split built for another number of days no longer applies.
+      return { ...current, days, split: splitFits(current.split, days.length) ? current.split : '' };
+    });
   };
 
   async function submitStep(event: FormEvent<HTMLFormElement>) {
@@ -174,7 +178,7 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
       arms: data.arms, armsUnit: data.armsUnit,
       activity: data.activity,
       goal: data.goal, targetWeight: data.targetWeight, targetDate: data.targetDate,
-      seriousness: data.seriousness, equipment: data.equipment, days,
+      seriousness: data.seriousness, equipment: data.equipment, days, ...(data.split && { split: data.split }),
       duration: data.duration, conditions: data.conditions, healthNotes: data.healthNotes.trim(),
       contactName: data.contactName.trim(), contactPhone: data.contactPhone.trim(),
     }); } finally { submitting.current = false; setSaving(false); }
@@ -193,7 +197,7 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
   };
 
   const clearTrainingDays = () => {
-    setData((current) => ({ ...current, days: [] }));
+    setData((current) => ({ ...current, days: [], split: '' }));
   };
 
   const clearSessionInfo = () => {
@@ -325,6 +329,7 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
                 })}
               </div>
             </div>
+            <SplitPicker dayCount={data.days.length} value={data.split} onChange={(split) => setField('split', split)} />
             <div className="section-header">
               <div className="group-title"><b>Session setup</b></div>
               <button type="button" className="ghost clear-section-btn" onClick={clearSessionInfo}>Clear</button>

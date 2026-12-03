@@ -11,6 +11,9 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { TRAINING_SPLITS } from '../../coach/coach-planner.js';
+
+const TRAINING_SPLIT_IDS = Object.keys(TRAINING_SPLITS);
 
 export class CreateProfileDto {
   @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
@@ -102,6 +105,11 @@ export class CreateProfileDto {
   @MaxLength(30)
   duration: string;
 
+  /** Optional training split id; the planner uses it only when it fits the chosen days. */
+  @IsOptional()
+  @IsIn(TRAINING_SPLIT_IDS)
+  split?: string;
+
   @IsArray()
   @ArrayMaxSize(30)
   @IsString({ each: true })
@@ -156,6 +164,7 @@ export class UpdateProfileDto {
   @IsOptional() @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) equipment?: string[];
   @IsOptional() @IsArray() @ArrayMaxSize(7) @IsString({ each: true }) days?: string[];
   @IsOptional() @IsString() @MaxLength(30) duration?: string;
+  @IsOptional() @IsIn([...TRAINING_SPLIT_IDS, '']) split?: string;
   @IsOptional() @IsArray() @ArrayMaxSize(30) @IsString({ each: true }) conditions?: string[];
   @IsOptional() @IsString() @MaxLength(500) healthNotes?: string;
   @IsOptional() @IsString() @MinLength(1) @MaxLength(100) contactName?: string;

@@ -26,6 +26,27 @@ export default function ProgramBuilder({ ctx, initial, isNew, initialDay = 0, on
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [removingDay, setRemovingDay] = useState(false);
+  // Program name and notes stay out of the way when you came to edit a day; a brand-new program starts with them.
+  const [detailsOpen, setDetailsOpen] = useState(isNew && initial.source === 'custom');
+  // Exercise cards collapse to a one-line summary so a long day stays scannable; short days start open.
+  const [open, setOpen] = useState<Set<string>>(() => new Set(initial.days.flatMap(item => item.exercises.length <= 1 ? item.exercises.map(row => row.exerciseId) : [])));
+  const [removed, setRemoved] = useState<{ dayId: string; index: number; row: ProgramExercise } | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(initial), [draft, initial]);
+  const tabs = useRef<HTMLDivElement>(null);
+  const toggleOpen = (id: string) => setOpen(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+  const leave = () => { if (dirty && !busy) setLeaving(true); else onCancel(); };
+  const selectDay = (index: number) => { setDayIndex(index); setRemoved(null); };
+  const onTabKey = (event: React.KeyboardEvent) => {
+    const last = draft.days.length - 1;
+    const next = event.key === 'ArrowRight' ? Math.min(last, dayIndex + 1) : event.key === 'ArrowLeft' ? Math.max(0, dayIndex - 1) : event.key === 'Home' ? 0 : event.key === 'End' ? last : null;
+    if (next === null) return;
+    event.preventDefault(); selectDay(next);
+    requestAnimationFrame(() => tabs.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus());
+  };
+  useEffect(() => { tabs.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [dayIndex]);
+  // Undo for a removed exercise lasts a few seconds, then the removal stands.
+  useEffect(() => { if (!removed) return; const timer = window.setTimeout(() => setRemoved(null), 6000); return () => window.clearTimeout(timer); }, [removed]);
   const day = draft.days[Math.min(dayIndex, draft.days.length - 1)];
   const setDay = (change: (current: typeof day) => typeof day) => setDraft(current => ({ ...current, days: current.days.map((item, index) => index === dayIndex ? change(item) : item) }));
   const setExercise = (index: number, patch: Partial<ProgramExercise>) => setDay(current => ({ ...current, exercises: current.exercises.map((item, i) => i === index ? { ...item, ...patch } : item) }));
@@ -52,26 +73,45 @@ export default function ProgramBuilder({ ctx, initial, isNew, initialDay = 0, on
     finally { setBusy(false); }
   };
 
-  return <form className="cq-builder" onSubmit={event => { event.preventDefault(); void save(); }} aria-label={isNew ? 'Create program' : 'Edit program'}>
-    <header className="cq-subheader pq-page-heading"><button type="button" className="coach-back" onClick={onCancel} disabled={busy} aria-label="Back without saving"><Icon name="arrow" size={20}/></button><h2>{isNew ? 'New program' : 'Edit program'}</h2></header>
+  const title = isNew ? (initial.source === 'custom' ? 'New program' : 'Customize program') : 'Edit program';
+  const removeExercise = (index: number) => {
+    setRemoved({ dayId: day.id, index, row: day.exercises[index] });
+    setDay(current => ({ ...current, exercises: current.exercises.filter((_, i) => i !== index) }));
+  };
+  const undoRemove = () => {
+    if (!removed) return;
+    setDraft(current => ({ ...current, days: current.days.map(item => item.id !== removed.dayId ? item : { ...item, exercises: [...item.exercises.slice(0, removed.index), removed.row, ...item.exercises.slice(removed.index)] }) }));
+    setRemoved(null);
+  };
+  const allOpen = day.exercises.length > 0 && day.exercises.every(row => open.has(row.exerciseId));
 
-    <section className="cq-builder-card">
-      <label className="cq-input"><span>Program name</span><input value={draft.name} maxLength={60} onChange={event => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Summer Push / Pull / Legs" disabled={busy}/></label>
-      <label className="cq-input"><span>Notes <em>optional</em></span><textarea value={draft.notes ?? ''} maxLength={500} rows={2} onChange={event => setDraft({ ...draft, notes: event.target.value })} placeholder="Goal, cues or how to progress" disabled={busy}/></label>
+  return <form className="cq-builder" onSubmit={event => { event.preventDefault(); void save(); }} aria-label={isNew ? 'Create program' : 'Edit program'}>
+    <header className="cq-subheader pq-page-heading"><button type="button" className="coach-back" onClick={leave} disabled={busy} aria-label={dirty ? 'Back (asks before discarding changes)' : 'Back'}><Icon name="arrow" size={20}/></button><h2>{title}</h2></header>
+
+    <section className={`cq-builder-card cq-details ${detailsOpen ? 'is-open' : ''}`}>
+      <button type="button" className="cq-details-toggle" aria-expanded={detailsOpen} aria-controls="cq-program-details" onClick={() => setDetailsOpen(value => !value)}>
+        <span className="cq-row-copy"><small>Program</small><strong>{draft.name.trim() || 'Untitled program'}</strong></span>
+        <span className="cq-details-action">{detailsOpen ? 'Done' : 'Rename · notes'}<Icon name={detailsOpen ? 'chevron-down' : 'edit'} size={15}/></span>
+      </button>
+      {detailsOpen && <div id="cq-program-details" className="cq-details-body">
+        <label className="cq-input"><span>Program name</span><input value={draft.name} maxLength={60} onChange={event => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Summer Push / Pull / Legs" disabled={busy}/></label>
+        <label className="cq-input"><span>Notes <em>optional</em></span><textarea value={draft.notes ?? ''} maxLength={500} rows={2} onChange={event => setDraft({ ...draft, notes: event.target.value })} placeholder="Goal, cues or how to progress" disabled={busy}/></label>
+      </div>}
     </section>
 
-    <div className="cq-block-head"><h3 className="cq-block-title">Training days</h3><span className="cq-hint">{draft.days.length} / 7</span></div>
-    <div className="cq-daytabs" role="tablist" aria-label="Program days">
-      {draft.days.map((item, index) => <button type="button" role="tab" key={item.id} aria-selected={index === dayIndex} onClick={() => setDayIndex(index)}><small>{item.weekday === undefined ? `Day ${index + 1}` : weekdayShort[item.weekday]}</small>{item.title || 'Untitled'}<em>{item.exercises.length}</em></button>)}
+    <div className="cq-block-head"><h3 className="cq-block-title" id="cq-days-label">Training days</h3><span className="cq-hint">{draft.days.length} of 7 · swipe or use arrow keys</span></div>
+    <div className="cq-daytabs" role="tablist" aria-labelledby="cq-days-label" ref={tabs} onKeyDown={onTabKey}>
+      {draft.days.map((item, index) => <button type="button" role="tab" id={`cq-tab-${item.id}`} aria-controls="cq-day-panel" tabIndex={index === dayIndex ? 0 : -1} key={item.id} aria-selected={index === dayIndex} onClick={() => selectDay(index)}><small>{item.weekday === undefined ? `Day ${index + 1}` : weekdayShort[item.weekday]}</small>{item.title || 'Untitled'}<em aria-label={`${item.exercises.length} exercises`}>{item.exercises.length}</em></button>)}
       {draft.days.length < 7 && <button type="button" className="cq-add-day" onClick={addDay} disabled={busy}><Icon name="plus" size={16}/>Add day</button>}
     </div>
 
+    <div id="cq-day-panel" role="tabpanel" aria-labelledby={`cq-tab-${day.id}`} className="cq-day-panel">
     <section className="cq-builder-card" aria-label={`${day.title || 'Day'} settings`}>
       <div className="cq-day-fields">
         <label className="cq-input"><span>Day name</span><input value={day.title} maxLength={60} onChange={event => setDay(current => ({ ...current, title: event.target.value }))} placeholder="e.g. Push" disabled={busy}/></label>
         <label className="cq-input"><span>Weekday</span><select value={day.weekday ?? ''} onChange={event => setDay(current => ({ ...current, weekday: event.target.value === '' ? undefined : Number(event.target.value) }))} disabled={busy}>
           <option value="">Any day</option>
-          {weekdayShort.map((name, index) => <option key={name} value={index} disabled={usedWeekdays.has(index) && day.weekday !== index}>{name}</option>)}
+          {weekdayShort.map((name, index) => <option key={name} value={index} disabled={usedWeekdays.has(index) && day.weekday !== index}>{name}{usedWeekdays.has(index) && day.weekday !== index ? ' (taken)' : ''}</option>)}
         </select></label>
       </div>
       <div className="cq-day-actions">
@@ -80,19 +120,26 @@ export default function ProgramBuilder({ ctx, initial, isNew, initialDay = 0, on
       </div>
     </section>
 
+    {day.exercises.length > 0 && <div className="cq-block-head cq-exercise-head"><h3 className="cq-block-title">Exercises <span className="cq-hint">{day.exercises.length}</span></h3>{day.exercises.length > 1 && <button type="button" className="cq-text-action" onClick={() => setOpen(current => { const next = new Set(current); day.exercises.forEach(row => allOpen ? next.delete(row.exerciseId) : next.add(row.exerciseId)); return next; })}>{allOpen ? 'Collapse all' : 'Expand all'}</button>}</div>}
     <ol className="cq-build-list">{day.exercises.map((row, index) => {
       const hint = suggestFor(row, ctx);
       const label = titleCase(row.name.toLocaleLowerCase());
-      return <li key={row.exerciseId} className="cq-build-item">
+      const expanded = open.has(row.exerciseId);
+      const summary = `${row.sets} × ${row.reps?.trim() || hint.reps}${row.weight !== undefined ? ` · ${row.loadBase ? `${row.loadBase} + ` : ''}${row.weight} ${row.unit}` : ''} · rest ${formatRest(row.restSets)}`;
+      return <li key={row.exerciseId} className={`cq-build-item ${expanded ? 'is-open' : ''}`}>
         <div className="cq-build-head">
           <span className="cq-ex-num" aria-hidden="true">{index + 1}</span>
-          <div className="cq-row-copy"><strong>{label}</strong><small>{[row.targetMuscle, row.equipment].filter(Boolean).map(value => titleCase(value.toLocaleLowerCase())).join(' · ')}</small></div>
+          <button type="button" className="cq-build-toggle" aria-expanded={expanded} aria-controls={`cq-ex-${row.exerciseId}`} onClick={() => toggleOpen(row.exerciseId)}>
+            <span className="cq-row-copy"><strong>{label}</strong><small>{expanded ? [row.targetMuscle, row.equipment].filter(Boolean).map(value => titleCase(value.toLocaleLowerCase())).join(' · ') || 'Tap to collapse' : summary}</small></span>
+            <span className="cq-chevron" aria-hidden="true"><Icon name="chevron-down" size={18}/></span>
+          </button>
           <div className="cq-icon-actions">
             <button type="button" aria-label={`Move ${label} up`} disabled={index === 0 || busy} onClick={() => move(index, -1)}><Icon name="arrow-up" size={16}/></button>
             <button type="button" aria-label={`Move ${label} down`} disabled={index === day.exercises.length - 1 || busy} onClick={() => move(index, 1)}><Icon name="arrow-down" size={16}/></button>
-            <button type="button" aria-label={`Remove ${label}`} disabled={busy} onClick={() => setDay(current => ({ ...current, exercises: current.exercises.filter((_, i) => i !== index) }))}><Icon name="trash" size={16}/></button>
+            <button type="button" aria-label={`Remove ${label}`} disabled={busy} onClick={() => removeExercise(index)}><Icon name="trash" size={16}/></button>
           </div>
         </div>
+        {expanded && <div id={`cq-ex-${row.exerciseId}`}>
         <div className="cq-build-grid">
           <Stepper label="Sets" value={row.sets} min={1} max={10} step={1} onChange={sets => setExercise(index, { sets })}/>
           <label className="cq-field"><span className="cq-field-label">Reps <em>optional</em></span><input inputMode="text" value={row.reps ?? ''} maxLength={20} placeholder={hint.reps} aria-label={`Reps for ${label}`} onChange={event => setExercise(index, { reps: event.target.value })}/></label>
@@ -105,16 +152,20 @@ export default function ProgramBuilder({ ctx, initial, isNew, initialDay = 0, on
           <Stepper label="Rest after exercise" value={row.restNext} min={0} max={600} step={15} format={formatRest} onChange={restNext => setExercise(index, { restNext })}/>
         </div>
         <button type="button" className="cq-suggest-btn" onClick={() => setExercise(index, { sets: hint.sets, reps: hint.reps, unit: hint.unit, weight: hint.weight, restSets: hint.restSets, restNext: hint.restNext })}><Icon name="coach-wand" size={15}/>Use suggestion · {hint.sets} × {hint.reps}{hint.weight !== undefined ? ` @ ${hint.weight} ${hint.unit}${hint.perHand ? ' each' : ''}` : ''}</button>
+        </div>}
       </li>;
     })}</ol>
+    {removed && removed.dayId === day.id && <div className="cq-undo" role="status"><span>Removed {titleCase(removed.row.name.toLocaleLowerCase())}</span><button type="button" onClick={undoRemove}>Undo</button></div>}
     {!day.exercises.length && <p className="cq-empty">No exercises on {day.title || 'this day'} yet. Add as many as you like.</p>}
     <button type="button" className="cq-add-exercise" onClick={() => setPicking(true)} disabled={busy}><Icon name="plus" size={18}/>Add exercise</button>
+    </div>
 
     {error && <p className="cq-inline-error" role="alert">{error}</p>}
-    <div className="cq-actions"><button type="submit" className="primary" disabled={busy}>{busy ? 'Saving…' : isNew ? 'Save program' : 'Save changes'}</button></div>
+    <div className="cq-actions cq-save-bar"><span className={`cq-save-status ${dirty ? 'is-dirty' : ''}`} role="status">{busy ? 'Saving to your account…' : dirty ? 'Unsaved changes' : isNew ? 'Saves to My programs' : 'All changes saved'}</span><button type="submit" className="primary" disabled={busy}>{busy ? 'Saving…' : isNew ? 'Save program' : 'Save changes'}</button></div>
 
-    {picking && <ExercisePicker taken={new Set(day.exercises.map(item => item.exerciseId))} onClose={() => setPicking(false)} onPick={item => { setDay(current => ({ ...current, exercises: [...current.exercises, blankExercise(item, ctx)] })); setPicking(false); }}/>}
+    {picking && <ExercisePicker taken={new Set(day.exercises.map(item => item.exerciseId))} onClose={() => setPicking(false)} onPick={item => { setDay(current => ({ ...current, exercises: [...current.exercises, blankExercise(item, ctx)] })); setOpen(current => new Set(current).add(item.exerciseId)); setPicking(false); }}/>}
     {removingDay && <DeleteConfirmation title="Remove this day?" description={`${day.title || 'This day'} and its ${day.exercises.length} exercises will be removed when you save.`} confirmLabel="Remove day" onCancel={() => setRemovingDay(false)} onConfirm={() => { setDraft(current => ({ ...current, days: current.days.filter((_, index) => index !== dayIndex) })); setDayIndex(0); setRemovingDay(false); }}/>}
+    {leaving && <DeleteConfirmation title="Discard your changes?" description="You have edits that are not saved yet. Leaving now throws them away." confirmLabel="Discard changes" onCancel={() => setLeaving(false)} onConfirm={() => { setLeaving(false); onCancel(); }}/>}
   </form>;
 }
 

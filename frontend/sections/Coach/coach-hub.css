@@ -266,3 +266,49 @@
 /* Bar toggle beside weight (v1.6.6): on means the weight is plates added to a bar. */
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-bar-toggle { flex: none; }
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-bar-toggle button { white-space: nowrap; }
+
+/* Program builder: collapsible program details, compact exercise cards, undo, sticky save bar. */
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-builder .cq-block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 2px 8px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-details { gap: 0; padding: 0; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-details-toggle { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 12px 14px; border: 0; border-radius: inherit; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-details-toggle .cq-row-copy small { font-size: 10.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-details-action { display: inline-flex; flex: none; align-items: center; gap: 6px; color: var(--green); font-size: 13px; font-weight: 600; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-details-body { display: grid; gap: 12px; padding: 0 14px 14px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-day-panel { display: grid; gap: 0; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-day-panel > .cq-builder-card { margin-bottom: 14px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-day-actions { margin-top: 0; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-day-actions .cq-text-action { color: var(--green); }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-text-danger { min-height: 44px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-exercise-head .cq-text-action { min-height: 36px; color: var(--green); }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-build-item { padding: 6px 6px 6px 12px; transition: border-color .15s; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-build-item.is-open { padding-bottom: 13px; border-color: color-mix(in srgb, var(--green) 35%, var(--line)); }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-build-item.is-open > div:last-child { padding-right: 7px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-build-head { gap: 8px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-ex-num { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--bg-tertiary); color: var(--muted); font-size: 12px; font-weight: 700; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-build-item.is-open .cq-ex-num { background: var(--green-light); color: var(--green); }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-build-toggle { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; min-height: 48px; padding: 4px 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-build-toggle .cq-row-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-chevron { display: grid; flex: none; place-items: center; color: var(--muted); transition: transform .15s; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-build-toggle[aria-expanded="true"] .cq-chevron { transform: rotate(180deg); }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-icon-actions button { width: 40px; height: 44px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-undo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; padding: 8px 8px 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-tertiary); color: var(--ink); font-size: 13px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-undo button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--green-light); color: var(--green); font: inherit; font-weight: 700; cursor: pointer; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-save-bar { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 12px; margin: 18px -18px 0; padding: 12px 18px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(8px); }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-save-bar > .primary:not(.cq-start) { flex: 0 1 auto; width: auto; min-width: 150px; padding: 0 20px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-save-status { flex: 1; min-width: 0; color: var(--muted); font-size: 12.5px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-save-status.is-dirty { color: var(--ink); font-weight: 600; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-save-status.is-dirty::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 999px; background: var(--green); vertical-align: 1px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-builder :is(button, input, select, textarea):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (min-width: 768px) {
+  .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-builder { max-width: 920px; margin-inline: auto; }
+}
+@media (max-width: 380px) {
+  .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-day-fields { grid-template-columns: 1fr; }
+  .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-icon-actions button { width: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coach-dark-theme.coach-dark-theme .coach-section.cq-hub :is(.cq-chevron, .cq-build-item) { transition: none; }
+}
+/* Chromium pins sticky boxes inside the scroller's padding, so drop it here to seat the save bar on the nav. */
+.coach-dark-theme.coach-dark-theme .coach-scroll.coach-scroll:has(.cq-builder) { padding-bottom: 0; }
+.coach-dark-theme.coach-dark-theme .coach-scroll.coach-scroll:has(.cq-builder)::after { content: none; display: none; }

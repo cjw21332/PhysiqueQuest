@@ -24,6 +24,8 @@ export type Profile = {
   seriousness?: string;
   equipment?: string[];
   days?: string[];
+  /** Optional training split id; empty means the coach picks the weekly structure. */
+  split?: string;
   conditions?: string[];
   healthConsentAt?: string | null;
   injuries?: string[];

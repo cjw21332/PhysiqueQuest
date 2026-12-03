@@ -1,13 +1,14 @@
 PhysiqueQuest
 
-Reset your password
+{{title}}
 
 Hi {{name}},
 
-Enter the code below in PhysiqueQuest to reset your password.
+{{intro}}
 
-{{passcode}}
+Your code: {{passcode}}
+Expires in {{time}} and works once.
 
-This code expires in {{time}} and can be used once.
+Keep this code private. PhysiqueQuest will never ask for it by phone, chat or email.
 
-If you didn't request this, you can ignore this email.
+{{note}}

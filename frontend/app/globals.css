@@ -320,6 +320,15 @@ dialog.logout-overlay::backdrop { background: transparent; }
 .forgot-password-modal .close-btn { width: 44px; height: 44px; flex-shrink: 0; }
 .forgot-password-modal button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .forgot-password-modal .error-hint { overflow-wrap: anywhere; }
+.forgot-password-modal .modal-header { gap: 12px; }
+.forgot-password-modal .modal-header h3 { flex: 1; }
+.forgot-step-icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--green-light); color: var(--green); }
+.forgot-progress { display: flex; align-items: center; gap: 6px; margin: 0 0 18px; }
+.forgot-progress i { flex: 1; height: 4px; border-radius: 4px; background: var(--line); }
+.forgot-progress i.done { background: var(--green); }
+.forgot-progress span { flex: none; margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.forgot-password-modal .forgot-change-email { display: inline; min-height: 0; padding: 0; margin: 0; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.forgot-password-modal .resend-code-button { min-height: 44px; }
 .policy-draft { height: 100dvh; overflow-y: auto; max-width: 700px; margin-inline: auto; padding: 32px 24px; color: var(--ink); background: var(--surface); }
 .policy-draft h1 { overflow-wrap: anywhere; }
 .policy-draft p { margin-block: 24px; }
@@ -10625,7 +10634,7 @@ body:has(.admin-reference-form) .signed-in-layout :is(.home-content, .scan-conte
 .signed-in-layout.signed-in-layout .health-consent-toggle input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--green); }
 
 /* The chat button floated over form fields on pages with a pinned Save bar. */
-.signed-in-layout:has(.edit-footer, .add-food-footer) .coach-chat-launcher { display: none; }
+.signed-in-layout:has(.edit-footer, .add-food-footer, .review-estimate-footer, .cq-builder, .session-feedback:focus-within) .coach-chat-launcher { display: none; }
 /* Chat: the data-access checkbox becomes a switch that matches the app. */
 .signed-in-layout .coach-chat-consent input[type="checkbox"] { appearance: none; -webkit-appearance: none; position: relative; flex: 0 0 40px; width: 40px; height: 24px; margin: 0; border-radius: 999px; background: var(--line); cursor: pointer; transition: background-color .2s ease; }
 .signed-in-layout .coach-chat-consent input[type="checkbox"]::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); transition: translate .2s ease; }
@@ -10769,3 +10778,14 @@ dialog[open]::backdrop { animation: pq-fade-in .22s ease-out; }
 /* Invalid reset fields get the same coral border as login and register (outranks the dark reset field rule). */
 :root[data-theme='dark'] .forgot-password-modal :is(input, .otp-digit)[aria-invalid="true"] { border-color: #f87171; }
 .forgot-password-modal .password-requirements { margin-bottom: 14px; }
+
+/* Auth polish: brand row, inline hints and the account switch under the main action. */
+.auth-brand { display: flex; align-items: center; gap: 10px; margin: 4px 0 18px; color: var(--ink); font-size: 15px; font-weight: 700; }
+.auth-brand img { width: 32px; height: 32px; border-radius: 9px; }
+.auth-field-hint { display: block; margin: -6px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.auth-field-hint.is-ok { color: var(--green); }
+.auth-switch { margin: 12px 0 0; text-align: center; color: var(--muted); font-size: 13px; }
+.auth-switch button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--green); font: inherit; font-weight: 700; cursor: pointer; }
+.auth-switch button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+.split-picker .split-hint { margin: 0 0 10px; }
+.split-picker .goal-copy small { display: block; margin-top: 3px; color: var(--muted); }

@@ -176,9 +176,8 @@ test('email verification does not complete registration before profile setup',as
   await page.getByLabel('Confirm password',{exact:true}).fill('Testing123!');
   await page.getByRole('checkbox').check();
   await page.getByRole('button',{name:'Create account',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Verification code'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Check your email'})).toBeVisible();
   await page.getByLabel('Digit 1 of 6').fill('123456');
-  await page.getByRole('button',{name:'Confirm',exact:true}).click();
   await expect(page.getByText(/Registration is not complete until you finish your profile/)).toBeVisible();
   await expect(page.getByRole('button',{name:'Continue setup',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Continue setup',exact:true}).click();

@@ -5,37 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="supported-color-schemes" content="light">
-  <title>Reset your password</title>
+  <title>{{title}}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#F7F8FA;color:#111827;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F7F8FA" style="width:100%;background-color:#F7F8FA;">
+<body style="margin:0;padding:0;background-color:#EEF2F5;color:#0F172A;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">{{preheader}}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EEF2F5" style="width:100%;background-color:#EEF2F5;">
     <tr>
       <td align="center" style="padding:32px 12px;">
-        <!--[if mso]><table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="width:100%;max-width:480px;background-color:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;border-spacing:0;">
+        <!--[if mso]><table role="presentation" width="520" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:520px;">
           <tr>
-            <td align="center" style="padding:32px 24px 24px;">
-              <img src="https://res.cloudinary.com/hkf3rsym/image/upload/f_png,q_auto/physiquequest-icon" width="40" height="40" alt="PhysiqueQuest logo" style="display:block;width:40px;height:40px;border:0;">
-              <p style="margin:10px 0 0;color:#111827;font-size:16px;line-height:24px;font-weight:600;">PhysiqueQuest</p>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:0 24px;">
-              <h1 style="margin:0 0 24px;color:#111827;font-size:24px;line-height:32px;font-weight:700;text-align:center;">Reset your password</h1>
-              <p style="margin:0 0 12px;color:#374151;font-size:15px;line-height:24px;font-weight:400;">Hi {{name}},</p>
-              <p style="margin:0 0 24px;color:#374151;font-size:15px;line-height:24px;">Enter the code below in PhysiqueQuest to reset your password.</p>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border:1px solid #E5E7EB;border-radius:8px;">
+            <td align="center" style="padding:0 0 20px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td align="center" style="padding:16px 8px;color:#16A34A;font-size:32px;line-height:44px;font-weight:700;letter-spacing:8px;white-space:nowrap;">{{passcode}}</td>
+                  <td style="padding-right:10px;"><img src="https://res.cloudinary.com/hkf3rsym/image/upload/f_png,q_auto/physiquequest-icon" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;border-radius:9px;"></td>
+                  <td style="color:#0F172A;font-size:18px;line-height:24px;font-weight:700;">PhysiqueQuest</td>
                 </tr>
               </table>
-              <p style="margin:16px 0 0;color:#6B7280;font-size:13px;line-height:21px;text-align:center;">This code expires in {{time}} and can be used once.</p>
             </td>
           </tr>
           <tr>
-            <td align="center" style="padding:28px 24px 32px;">
-              <p style="margin:0;color:#6B7280;font-size:12px;line-height:20px;">If you didn't request this, you can ignore this email.</p>
+            <td bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #DDE3EA;border-radius:16px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td height="6" bgcolor="#22C55E" style="height:6px;line-height:6px;font-size:0;background-color:#22C55E;border-radius:16px 16px 0 0;">&nbsp;</td></tr>
+                <tr>
+                  <td style="padding:32px 28px 8px;">
+                    <h1 style="margin:0 0 16px;color:#0F172A;font-size:24px;line-height:32px;font-weight:700;">{{title}}</h1>
+                    <p style="margin:0 0 8px;color:#334155;font-size:16px;line-height:24px;">Hi {{name}},</p>
+                    <p style="margin:0 0 24px;color:#334155;font-size:16px;line-height:24px;">{{intro}}</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:0 28px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F0FDF4" style="width:100%;background-color:#F0FDF4;border:1px dashed #86EFAC;border-radius:12px;">
+                      <tr><td align="center" style="padding:22px 8px 6px;color:#475569;font-size:12px;line-height:16px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;">Your code</td></tr>
+                      <tr><td align="center" style="padding:0 8px 22px;color:#15803D;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:36px;line-height:44px;font-weight:700;letter-spacing:10px;white-space:nowrap;">{{passcode}}</td></tr>
+                    </table>
+                    <p style="margin:14px 0 0;color:#475569;font-size:14px;line-height:22px;text-align:center;">Expires in <strong style="color:#0F172A;">{{time}}</strong> &middot; works once</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:28px 28px 32px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-top:1px solid #E2E8F0;">
+                      <tr><td style="padding:20px 0 0;color:#475569;font-size:14px;line-height:22px;"><strong style="color:#0F172A;">Keep this code private.</strong> PhysiqueQuest will never ask for it by phone, chat or email.</td></tr>
+                      <tr><td style="padding:12px 0 0;color:#64748B;font-size:13px;line-height:20px;">{{note}}</td></tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
             </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:20px 16px 0;color:#64748B;font-size:12px;line-height:18px;">Sent by PhysiqueQuest because a code was requested for this address.<br>Replies to this email are not monitored.</td>
           </tr>
         </table>
         <!--[if mso]></td></tr></table><![endif]-->

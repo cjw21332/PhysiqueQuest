@@ -78,9 +78,8 @@ test('dark reference onboarding preserves registration, calibration, scrolling, 
   await agreement.getByRole('button', { name: 'Agree and continue' }).click();
   await expect(page.getByLabel('Full name')).toHaveValue('Juan Dela Cruz');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Verification code' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   await page.getByLabel('Digit 1 of 6').fill('123456');
-  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await page.getByRole('button', { name: 'Continue setup', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Personal data' })).toBeVisible();
   await expectReferenceLayout(page, ['.calibration-wizard', '.wizard-heading', '.step-content', '.calibration-footer']);
@@ -150,7 +149,7 @@ test('login uses the dark palette and preserves password visibility', async ({ p
   await page.getByRole('button', { name: 'Show password', exact: true }).click();
   await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'text');
   await capture(page, testInfo, '11-login');
-  await page.getByText('Forgot Password?', { exact: true }).click();
+  await page.getByText('Forgot password?', { exact: true }).click();
   await expect(page.locator('.forgot-password-modal')).toHaveCSS('background-color', 'rgb(11, 15, 21)');
   await expectReferenceLayout(page, ['.forgot-password-modal', '.modal-header', '.modal-footer']);
   await page.getByRole('button', { name: 'Close', exact: true }).click();

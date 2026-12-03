@@ -72,6 +72,36 @@ const FOCUS_BY_GOAL: Record<string, Focus[]> = {
   'General fitness': [['Full Body', ['*']], ['Upper Body', ['chest', 'back', 'shoulder']], ['Lower Body', ['leg', 'glute']], ['Core & Mobility', ['core', 'ab']]],
 };
 
+const UPPER: Focus = ['Upper Body', ['chest', 'back', 'shoulder', 'biceps', 'triceps']];
+const LOWER: Focus = ['Lower Body', ['leg', 'glute', 'quad', 'hamstring', 'core']];
+const PUSH: Focus = ['Push', ['chest', 'shoulder', 'triceps']];
+const PULL: Focus = ['Pull', ['back', 'biceps', 'lat']];
+const LEGS: Focus = ['Legs', ['leg', 'glute', 'quad', 'hamstring']];
+const FULL_A: Focus = ['Full Body A', ['*']];
+const FULL_B: Focus = ['Full Body B', ['*']];
+const FULL: Focus = ['Full Body', ['*']];
+
+/** Optional split chosen at sign-up (ids match the frontend program catalog). Used only when the
+ * number of training days is one the split is designed for; otherwise the goal rotation applies. */
+export const TRAINING_SPLITS: Record<string, { days: number[]; rotation: Focus[] }> = {
+  'fb-ab-2': { days: [2], rotation: [FULL_A, FULL_B] },
+  'ul-2': { days: [2], rotation: [UPPER, LOWER] },
+  fbeod: { days: [3, 4], rotation: [FULL_A, FULL_B] },
+  'fb-u-l-3': { days: [3], rotation: [FULL, UPPER, LOWER] },
+  'u-l-fb-3': { days: [3], rotation: [UPPER, LOWER, FULL] },
+  'ul-4': { days: [4], rotation: [UPPER, LOWER] },
+  'ant-post-4': { days: [4], rotation: [['Anterior', ['chest', 'shoulder', 'quad', 'core']], ['Posterior', ['back', 'hamstring', 'glute']]] },
+  'ppl-ul-5': { days: [5], rotation: [PUSH, PULL, LEGS, UPPER, LOWER] },
+  'bro-5': { days: [5], rotation: [['Chest', ['chest']], ['Back', ['back', 'lat']], ['Shoulders', ['shoulder']], LEGS, ['Arms', ['biceps', 'triceps']]] },
+  'ppl-6': { days: [6], rotation: [PUSH, PULL, LEGS] },
+  'arnold-6': { days: [6], rotation: [['Chest & Back', ['chest', 'back']], ['Shoulders & Arms', ['shoulder', 'biceps', 'triceps']], ['Legs', ['leg', 'glute', 'quad', 'hamstring', 'core']]] },
+};
+
+/** The chosen split when it fits this many training days, else null (the goal rotation is used). */
+export function effectiveSplit(split: string | undefined, sessionCount: number) {
+  return split && TRAINING_SPLITS[split]?.days.includes(sessionCount) ? split : null;
+}
+
 const SETS_BY_GOAL: Record<string, string> = {
   'Build muscle': '3 × 10',
   Strength: '4 × 6',
@@ -187,7 +217,7 @@ export function feedbackSignals(feedback: CoachFeedback[]) {
     .sort((a, b) => a.exercise.localeCompare(b.exercise));
 }
 
-export interface PlanProfile extends BodyIndexProfile { goal: string; age?: string; injuries?: string[]; healthRisks?: string[]; days?: string[]; duration?: string; equipment?: string[]; conditions?: string[]; createdAt?: string | Date; }
+export interface PlanProfile extends BodyIndexProfile { goal: string; age?: string; injuries?: string[]; healthRisks?: string[]; days?: string[]; duration?: string; equipment?: string[]; conditions?: string[]; split?: string; createdAt?: string | Date; }
 
 export class CoachPlanner {
   build(profile: PlanProfile, library: LibraryExercise[], feedback: CoachFeedback[] = []) {
@@ -196,7 +226,8 @@ export class CoachPlanner {
     const available = this.filterByEquipment(library, equipment);
     const scheduled = scheduledWeekdays(profile.days);
     const sessionCount = scheduled.size;
-    const focusRotation = FOCUS_BY_GOAL[profile.goal] ?? FOCUS_BY_GOAL['General fitness'];
+    const split = effectiveSplit(profile.split, sessionCount);
+    const focusRotation = split ? TRAINING_SPLITS[split].rotation : FOCUS_BY_GOAL[profile.goal] ?? FOCUS_BY_GOAL['General fitness'];
     // Resistance training matters more with age, so the program keeps its
     // exercises but applies graduated preventive limits from 35 (AGE_LIMITS).
     const band = ageBand(profile.age);
@@ -230,6 +261,7 @@ export class CoachPlanner {
     const week = Number.isFinite(joinedAt) ? `Week ${Math.max(1, Math.floor((Date.now() - joinedAt) / (7 * 86400000)) + 1)} · ` : '';
     return {
       goal: profile.goal,
+      split,
       weekLabel: `${week}${sessionCount} sessions planned`,
       sessionCount,
       duration,

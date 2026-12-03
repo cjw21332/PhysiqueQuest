@@ -35,6 +35,7 @@ export function coachProgramContext(profile: Profile, values: Record<string, unk
   const contextHash = createHash('sha256').update(JSON.stringify({
     version: 2, goal: profile.goal, days: schedule.days.filter(day => day.isWorkoutDay).map(day => day.index),
     ...(ageBand(profile.age) !== 'under35' && { ageBand: ageBand(profile.age) }),
+    ...(schedule.split && { split: schedule.split }),
     ...(injuries.length && { injuries: sorted(injuries) }),
     ...(healthRisks.length && { healthRisks: sorted(healthRisks) }),
     duration, equipment: sorted(equipment), conditions: sorted(profile.conditions ?? []),

@@ -21,6 +21,8 @@ export function readCalibrationDraft<T extends Record<string, string | string[] 
     for (const field of Object.keys(initial) as (keyof T)[]) {
       const value = saved.data[field];
       const expected = initial[field];
+      // Drafts saved before a field existed keep its default instead of being thrown away.
+      if (value === undefined) continue;
       if (Array.isArray(expected)) {
         if (!Array.isArray(value) || value.length > 10 || value.some(item => typeof item !== 'string' || item.length > 100)) return null;
       } else if (typeof value !== typeof expected || (typeof value === 'string' && value.length > 500)) return null;

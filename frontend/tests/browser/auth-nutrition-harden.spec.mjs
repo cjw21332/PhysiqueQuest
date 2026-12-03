@@ -33,7 +33,7 @@ test('login submits with Enter, preserves failed inputs and prevents duplicate r
 
 test('recovery is keyboard reachable, contains focus and restores its opener', async ({ page }, info) => {
   await page.goto('/login');
-  const opener = page.getByRole('button', { name: 'Forgot Password?' });
+  const opener = page.getByRole('button', { name: 'Forgot password?' });
   await opener.focus();
   await opener.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Reset your password' });
@@ -204,19 +204,18 @@ test('recovery preserves request errors and advances OTP stages with focus', asy
     return route.fulfill({ headers, json: {} });
   });
   await page.goto('/login');
-  await page.getByRole('button', { name: 'Forgot Password?' }).click();
+  await page.getByRole('button', { name: 'Forgot password?' }).click();
   let dialog = page.getByRole('dialog', { name: 'Reset your password' });
   await dialog.getByRole('textbox', { name: 'Email address' }).fill('student@example.test');
-  await dialog.getByRole('button', { name: 'Send OTP Verification' }).click();
+  await dialog.getByRole('button', { name: 'Send code' }).click();
   await expect(dialog.getByRole('alert')).toContainText('Email service unavailable');
   await expect(dialog.getByRole('textbox', { name: 'Email address' })).toHaveValue('student@example.test');
-  await dialog.getByRole('button', { name: 'Send OTP Verification' }).click();
-  dialog = page.getByRole('dialog', { name: 'Verification code', exact: true });
+  await dialog.getByRole('button', { name: 'Send code' }).click();
+  dialog = page.getByRole('dialog', { name: 'Check your email', exact: true });
   await expect(dialog.getByRole('textbox', { name: 'Digit 1 of 6' })).toBeFocused();
   await dialog.getByRole('textbox', { name: 'Digit 1 of 6' }).fill('123456');
-  await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
   dialog = page.getByRole('dialog', { name: 'Set new password' });
-  await expect(dialog.getByLabel('New Password', { exact: true })).toBeFocused();
+  await expect(dialog.getByLabel('New password', { exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 });
@@ -246,7 +245,7 @@ test('auth and recovery fit narrow, short, tablet and desktop viewports', async 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`register-${width}.png`), animations: 'disabled' });
     await page.goto('/login');
-    await page.getByRole('button', { name: 'Forgot Password?' }).click();
+    await page.getByRole('button', { name: 'Forgot password?' }).click();
     const dialog = page.getByRole('dialog', { name: 'Reset your password' });
     const panel = dialog.locator('.forgot-password-modal');
     await expect(panel).toBeVisible();

@@ -4,6 +4,8 @@ import type { Profile } from '../Home/types';
 import MeEditLayout from './MeEditLayout';
 import { Icon } from '../Home/icons';
 import { formatTrainingDays, normalizeTrainingDays, TRAINING_DAYS } from '../../lib/trainingDays';
+import { splitFits } from '../../lib/trainingSplits';
+import SplitPicker from '../Auth/SplitPicker';
 
 type Props = {
   profile: Profile;
@@ -19,13 +21,15 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
     equipment: profile.equipment || [],
     days: normalizeTrainingDays(profile.days || []),
     duration: profile.duration || '',
+    split: profile.split || '',
   });
   const [saving, setSaving] = useState(false);
   const [validationError, setValidationError] = useState('');
 
   const isDirty = JSON.stringify(data.equipment) !== JSON.stringify(profile.equipment || []) ||
     JSON.stringify(data.days) !== JSON.stringify(normalizeTrainingDays(profile.days || [])) ||
-    data.duration !== (profile.duration || '');
+    data.duration !== (profile.duration || '') ||
+    data.split !== (profile.split || '');
 
   const setDuration = (value: string) => setData(curr => ({ ...curr, duration: value }));
 
@@ -37,10 +41,10 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
   });
 
   const toggleDay = (day: string) => {
-    setData(curr => ({
-      ...curr,
-      days: curr.days.includes(day) ? curr.days.filter(selected => selected !== day) : [...curr.days, day],
-    }));
+    setData(curr => {
+      const days = curr.days.includes(day) ? curr.days.filter(selected => selected !== day) : [...curr.days, day];
+      return { ...curr, days, split: splitFits(curr.split, days.length) ? curr.split : '' };
+    });
   };
 
   const handleSave = async () => {
@@ -52,7 +56,9 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
 
     setSaving(true);
     try {
-      if (await onSave({ ...data, days: normalizeTrainingDays(data.days) })) onBack();
+      // Send split only when it changed, so other edits still save on a server that predates splits.
+      const { split, ...rest } = data;
+      if (await onSave({ ...rest, days: normalizeTrainingDays(data.days), ...(split !== (profile.split || '') && { split }) })) onBack();
     } finally {
       setSaving(false);
     }
@@ -88,6 +94,8 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
           })}
         </div>
       </div>
+
+      <SplitPicker dayCount={data.days.length} value={data.split} onChange={split => setData(curr => ({ ...curr, split }))} />
 
       <div className="choice-group">
         <b>Session duration</b>

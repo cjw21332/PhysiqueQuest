@@ -83,3 +83,47 @@
   border-radius: 0;
   background: transparent;
 }
+
+/* Answered in-session: show the answer instead of asking again. */
+.workout-feedback.workout-feedback-answered { display: flex; align-items: flex-start; gap: 12px; }
+.workout-feedback-answered > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.workout-feedback-answered strong { font-size: 13px; color: var(--green); }
+.workout-feedback-answered p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.workout-feedback-answered .workout-feedback-notes { color: var(--muted); font-style: italic; }
+.workout-feedback .workout-feedback-edit { flex: none; width: auto; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-tertiary, #212b3b); color: var(--ink); font-size: 13px; font-weight: 600; }
+
+/* End-of-session rating */
+.session-feedback { display: grid; gap: 16px; margin: 18px 0; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); color: var(--ink); }
+.session-feedback .manual-report-section-title { margin: 0; }
+.session-feedback fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.session-feedback legend, .session-notes > span { margin-bottom: 8px; padding: 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+.session-feedback em { font-style: normal; font-weight: 500; opacity: .8; }
+.session-stars { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.session-stars legend { width: 100%; }
+.session-stars label { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; cursor: pointer; color: #273444; }
+.session-stars label.is-on { color: #22c55e; }
+.session-stars input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.session-stars svg { width: 34px; height: 34px; fill: currentColor; pointer-events: none; transition: transform .12s; }
+.session-stars input { z-index: 1; }
+.session-stars label:hover svg { transform: scale(1.08); }
+.session-stars label:has(input:focus-visible) { outline: 2px solid #4ade80; outline-offset: 1px; }
+.session-stars-word { margin-left: 6px; color: var(--ink); font-size: 14px; font-weight: 600; }
+.session-tags > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.session-feedback .session-tags button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font-size: 13px; font-weight: 500; cursor: pointer; }
+.session-feedback .session-tags button[aria-pressed="true"] { border-color: #22c55e; background: #143b26; color: #4ade80; }
+.session-feedback .session-tags button:focus-visible, .session-feedback-save:focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; }
+.session-notes { display: grid; gap: 0; }
+.session-notes textarea { width: 100%; min-height: 88px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; resize: vertical; box-sizing: border-box; }
+.session-notes textarea:focus-visible { outline: 2px solid #4ade80; outline-offset: 1px; }
+.session-notes small { justify-self: end; margin-top: 4px; color: var(--muted); font-size: 11px; }
+.session-feedback .session-feedback-save { min-height: 50px; border: 0; border-radius: 14px; background: #22c55e; color: #0b0f15; font-size: 15px; font-weight: 700; cursor: pointer; }
+.session-feedback .session-feedback-save:disabled { background: #143b26; color: #4ade80; cursor: default; }
+.session-feedback-note { margin: 0; color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .session-stars svg { transition: none; } }
+
+/* End-of-session popup */
+.session-feedback-dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: 22px; background: #161d27; color: var(--ink); }
+.session-feedback-dialog::backdrop { background: rgba(0, 0, 0, .72); }
+.session-feedback-dialog .session-feedback { margin: 0; border: 0; border-radius: 0; background: transparent; }
+.session-feedback-dialog .session-feedback-skip { display: block; width: calc(100% - 32px); min-height: 46px; margin: -4px 16px 16px; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; }
+.session-feedback-dialog .session-feedback-skip:focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; }

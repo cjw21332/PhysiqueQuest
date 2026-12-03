@@ -4,12 +4,12 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import './whatsNew.css';
 
-export const WHATS_NEW_VERSION = '1.6.9';
+export const WHATS_NEW_VERSION = '1.7.0';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'calendar', title: 'Use a program as your weekly plan', text: 'Open any program in Coach › Programs and tap Use as my weekly plan. Your Today tab follows it, day by day.' },
-  { icon: 'check-circle', title: 'Clearer forms and messages', text: 'Sign-in, registration and password reset now point to the exact field to fix, and searches say when nothing matches.' },
-  { icon: 'chart-bars', title: 'Food carbon, any period', text: 'Scan › Food carbon footprint now has Day, Week, Month, Year and All time, with a chart, your biggest sources and how it compares.' },
-  { icon: 'lightbulb', title: 'Easier to read', text: 'Small labels are larger, faint text is brighter, Log out always keeps you signed out, and screens no longer flash blank.' },
+  { icon: 'dumbbell', title: 'Pick your training split', text: 'Registration and Me › Training preference now offer splits that fit your training days. It is optional: skip it and your coach builds a program for you.' },
+  { icon: 'star', title: 'Rate your session', text: 'Answers you give during a workout now show in the report instead of being asked again, and you can rate the whole session with stars, tags and a comment.' },
+  { icon: 'edit', title: 'Easier day editing', text: 'Editing a program day is cleaner: compact exercise cards, undo for removals, and a save bar that is always in reach.' },
+  { icon: 'mail', title: 'Smoother sign-in and reset', text: 'Clearer sign-in and password reset steps, a code that checks itself as soon as you type it, and fixed Add manually / Save meal buttons on meal review.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).

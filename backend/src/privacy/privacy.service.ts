@@ -109,7 +109,7 @@ export class PrivacyService implements OnModuleInit, OnModuleDestroy {
       if (['users', 'audit_logs', 'background_jobs', 'password_recovery_tokens', 'email_verifications', 'auth_sessions', 'push_devices'].includes(name) || name.startsWith('system.')) continue;
       const records = await this.db.collection(name).find({ $or: [{ userId: id }, { subjectId: id }] }).toArray();
       if (name === 'profiles') records.forEach(record => decryptProfile(record));
-      if (name === 'workout_feedback') records.forEach(record => transformFeedbackHealth(record, false));
+      if (name === 'workout_feedback' || name === 'session_feedback') records.forEach(record => transformFeedbackHealth(record, false));
       if (records.length) data[name] = records;
     }
     await this.audit({ actorId: userId, action: 'account_exported' });

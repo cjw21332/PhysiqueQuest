@@ -29,6 +29,13 @@ function classifyStatus(status: number): EmailDeliveryFailureCode {
   return 'EMAIL_PROVIDER_REJECTED';
 }
 
+type CodePurpose = 'password-reset' | 'verification';
+/** Wording for the shared EmailJS code template ({{title}}, {{intro}}, {{note}}, {{preheader}}); one template serves both purposes. */
+const CODE_COPY: Record<CodePurpose, { title: string; intro: string; note: string; preheader: string }> = {
+  'password-reset': { title: 'Reset your password', intro: 'Use this code in PhysiqueQuest to reset your password.', note: "If you didn't ask to reset your password, you can ignore this email. Your password stays the same.", preheader: 'Your PhysiqueQuest password reset code' },
+  verification: { title: 'Verify your email', intro: 'Use this code in PhysiqueQuest to confirm your email address.', note: "If you didn't try to sign up or sign in to PhysiqueQuest, you can ignore this email.", preheader: 'Your PhysiqueQuest verification code' },
+};
+
 @Injectable()
 export class EmailDeliveryProvider {
   private readonly logger = new Logger(EmailDeliveryProvider.name);
@@ -68,7 +75,7 @@ export class EmailDeliveryProvider {
   async sendVerificationCode(email: string, code: string) {
     const provider = configuredMailProvider();
     if (provider) return provider.send({ template: 'verification-code', to: email, token: code });
-    return (await this.sendPasswordReset(email, code)).ok;
+    return (await this.sendPasswordReset(email, code, 'there', 'verification')).ok;
   }
 
   /** Recipient for feedback alerts: FEEDBACK_NOTIFY_EMAIL, else the lead programmer's address. */
@@ -125,14 +132,14 @@ ${feedback.message}`;
     }
   }
 
-  async sendPasswordReset(email: string, token: string, name = 'there'): Promise<EmailDeliveryResult> {
+  async sendPasswordReset(email: string, token: string, name = 'there', purpose: CodePurpose = 'password-reset'): Promise<EmailDeliveryResult> {
     const provider = configuredMailProvider();
     if (provider) return await provider.send({ template: 'password-reset', to: email, token, name }) ? { ok: true } : { ok: false, code: 'EMAIL_PROVIDER_UNAVAILABLE', reason: 'Mail delivery failed.' };
     const serviceId = this.serviceId();
     const templateId = this.templateId();
     const publicKey = this.publicKey();
     if (serviceId && templateId && publicKey) {
-      return this.sendWithEmailJs(email, token, serviceId, templateId, publicKey, name);
+      return this.sendWithEmailJs(email, token, serviceId, templateId, publicKey, name, purpose);
     }
 
     const endpoint = this.config.get<string>('EMAIL_DELIVERY_URL');
@@ -153,6 +160,7 @@ ${feedback.message}`;
     templateId: string,
     publicKey: string,
     name: string,
+    purpose: CodePurpose = 'password-reset',
   ): Promise<EmailDeliveryResult> {
     const privateKey = this.config.get<string>('EMAILJS_PRIVATE_KEY');
     try {
@@ -169,6 +177,7 @@ ${feedback.message}`;
             passcode: token,
             time: `${OTP_VALIDITY_MINUTES} minutes`,
             name: name.trim().split(/\s+/)[0] || 'there',
+            ...CODE_COPY[purpose],
           },
         }),
         signal: AbortSignal.timeout(10_000),

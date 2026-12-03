@@ -629,6 +629,12 @@ class ApiClient {
   async saveWorkoutFeedback(input: { source: 'manual' | 'pose'; exercise: string; sessionRef?: string; rpe: number; difficulty: string; enjoyment?: number; painLocations: string[]; notes?: string }) {
     await this.request('/feedback', { method: 'POST', body: JSON.stringify(input) });
   }
+  async getSessionFeedback(sessionRef: string) {
+    return this.request<{ exercises: { exercise: string; rpe: number; difficulty: string; enjoyment?: number; painLocations: string[]; notes?: string }[]; session: { rating: number; tags: string[]; notes?: string } | null }>(`/feedback/session/${encodeURIComponent(sessionRef)}`);
+  }
+  async saveSessionFeedback(input: { sessionRef: string; rating: number; tags: string[]; notes?: string }) {
+    await this.request('/feedback/session', { method: 'PUT', body: JSON.stringify(input) });
+  }
   async getWorkoutAiSummary(id: string) {
     if (id.startsWith('local-')) {
       const row = (await journals(this.workoutOwner())).find(row => row.id === id);
