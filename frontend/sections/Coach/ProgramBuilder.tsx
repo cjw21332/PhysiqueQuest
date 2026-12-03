@@ -46,7 +46,7 @@ export default function ProgramBuilder({ ctx, initial, isNew, initialDay = 0, on
   };
   useEffect(() => { tabs.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [dayIndex]);
   // Undo for a removed exercise lasts a few seconds, then the removal stands.
-  useEffect(() => { if (!removed) return; const timer = window.setTimeout(() => setRemoved(null), 6000); return () => window.clearTimeout(timer); }, [removed]);
+  useEffect(() => { if (!removed) return; const timer = window.setTimeout(() => setRemoved(null), 10000); return () => window.clearTimeout(timer); }, [removed]);
   const day = draft.days[Math.min(dayIndex, draft.days.length - 1)];
   const setDay = (change: (current: typeof day) => typeof day) => setDraft(current => ({ ...current, days: current.days.map((item, index) => index === dayIndex ? change(item) : item) }));
   const setExercise = (index: number, patch: Partial<ProgramExercise>) => setDay(current => ({ ...current, exercises: current.exercises.map((item, i) => i === index ? { ...item, ...patch } : item) }));
