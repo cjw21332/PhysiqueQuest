@@ -127,3 +127,20 @@
 .session-feedback-dialog .session-feedback { margin: 0; border: 0; border-radius: 0; background: transparent; }
 .session-feedback-dialog .session-feedback-skip { display: block; width: calc(100% - 32px); min-height: 46px; margin: -4px 16px 16px; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; }
 .session-feedback-dialog .session-feedback-skip:focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; }
+
+/* End-of-session feedback as a compact bottom sheet: anchored to the bottom, capped height, scrolls inside. */
+.session-feedback-dialog { position: fixed; inset: auto 0 0; width: 100%; max-width: 560px; max-height: min(85dvh, 720px); margin: auto auto 0; padding: 10px 0 max(8px, var(--sab, 0px)); border: 1px solid var(--line); border-bottom: 0; border-radius: 22px 22px 0 0; box-sizing: border-box; animation: session-sheet-in 220ms cubic-bezier(.2, .8, .2, 1); }
+.session-feedback-dialog:focus { outline: none; }
+.session-feedback-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+.session-sheet-handle { display: block; width: 40px; height: 4px; margin: 0 auto 4px; border-radius: 999px; background: #273444; }
+.session-sheet-close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); cursor: pointer; }
+.session-sheet-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.session-sheet-close:focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; }
+.session-feedback-dialog .session-feedback { gap: 14px; padding: 8px 20px 12px; }
+.session-feedback-dialog .manual-report-section-title h3 { margin: 0; padding-right: 48px; font-size: 18px; }
+.session-feedback-dialog .session-stars { justify-content: center; }
+.session-feedback-dialog .session-stars legend { text-align: center; }
+.session-feedback-dialog .session-stars-word { flex-basis: 100%; margin: 2px 0 0; text-align: center; }
+.session-feedback-dialog .session-feedback-skip { width: calc(100% - 40px); margin: 0 20px 8px; border: 0; }
+@keyframes session-sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .session-feedback-dialog { animation: none; } }

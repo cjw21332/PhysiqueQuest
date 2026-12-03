@@ -12,14 +12,19 @@ const RATING_WORDS = ['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'];
 /** Asked once when the workout report closes; "Not now", Escape or Android Back skip it and carry on. */
 export function SessionFeedbackDialog({ sessionRef, onDone }: { sessionRef: string; onDone: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => { dialog.current?.showModal(); }, []);
-  return <dialog ref={dialog} className="session-feedback-dialog" aria-labelledby="session-feedback-title" onCancel={event => { event.preventDefault(); onDone(); }}>
-    <SessionFeedback sessionRef={sessionRef} onSaved={() => window.setTimeout(onDone, 900)}/>
+  // Open as a bottom sheet with focus on the sheet itself, so no field grabs focus and the keyboard stays closed.
+  useEffect(() => { const element = dialog.current; element?.showModal(); element?.focus(); }, []);
+  return <dialog ref={dialog} tabIndex={-1} className="session-feedback-dialog" aria-labelledby="session-feedback-title"
+    onCancel={event => { event.preventDefault(); onDone(); }}
+    onClick={event => { if (event.target === event.currentTarget) onDone(); }}>
+    <span className="session-sheet-handle" aria-hidden="true"/>
+    <button type="button" className="session-sheet-close" aria-label="Close" onClick={onDone}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <SessionFeedback sessionRef={sessionRef} compact onSaved={() => window.setTimeout(onDone, 900)}/>
     <button type="button" className="session-feedback-skip" onClick={onDone}>Not now</button>
   </dialog>;
 }
 
-export default function SessionFeedback({ sessionRef, saved, onSaved }: { sessionRef: string; saved?: SessionAnswer | null; onSaved?: () => void }) {
+export default function SessionFeedback({ sessionRef, saved, onSaved, compact = false }: { sessionRef: string; saved?: SessionAnswer | null; onSaved?: () => void; compact?: boolean }) {
   const [rating, setRating] = useState(saved?.rating ?? 0);
   const [tags, setTags] = useState<string[]>(saved?.tags ?? []);
   const [notes, setNotes] = useState(saved?.notes ?? '');
@@ -40,7 +45,7 @@ export default function SessionFeedback({ sessionRef, saved, onSaved }: { sessio
   }
 
   return <section className="session-feedback" aria-labelledby="session-feedback-title">
-    <div className="manual-report-section-title"><div><span>YOUR FEEDBACK</span><h3 id="session-feedback-title">How was this session overall?</h3></div></div>
+    <div className="manual-report-section-title"><div>{!compact && <span>YOUR FEEDBACK</span>}<h3 id="session-feedback-title">How was this session overall?</h3></div></div>
     <fieldset className="session-stars" onChange={touch}>
       <legend>Rate this session from 1 to 5 stars</legend>
       {[1, 2, 3, 4, 5].map(value => <label key={value} className={value <= rating ? 'is-on' : ''}>
@@ -49,6 +54,7 @@ export default function SessionFeedback({ sessionRef, saved, onSaved }: { sessio
       </label>)}
       <span className="session-stars-word" aria-hidden="true">{rating ? RATING_WORDS[rating] : 'Tap a star'}</span>
     </fieldset>
+    {(!compact || rating > 0) && <>
     <fieldset className="session-tags">
       <legend>What stood out? <em>optional</em></legend>
       <div>{TAGS.map(([id, label]) => <button type="button" key={id} aria-pressed={tags.includes(id)} onClick={() => { touch(); setTags(current => current.includes(id) ? current.filter(tag => tag !== id) : [...current, id]); }}>{label}</button>)}</div>
@@ -58,6 +64,7 @@ export default function SessionFeedback({ sessionRef, saved, onSaved }: { sessio
       <small aria-hidden="true">{notes.length}/1000</small>
     </label>
     <button type="button" className="session-feedback-save" onClick={save} disabled={state === 'saving' || state === 'saved'}>{state === 'saving' ? 'Saving…' : state === 'saved' ? 'Feedback saved' : saved ? 'Update feedback' : 'Send feedback'}</button>
+    </>}
     {state === 'saved' && <p role="status" className="session-feedback-note">Thanks — your coach uses this to tune the next sessions.</p>}
     {error && <p role="alert" className="workout-feedback-error">{error}</p>}
   </section>;
