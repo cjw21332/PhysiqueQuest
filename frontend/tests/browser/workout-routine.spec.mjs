@@ -203,7 +203,7 @@ test('manual session saves set type, exercise order and per-exercise rest', asyn
   await expect.poll(() => state.workout.exerciseIds).toEqual(['row', 'push', 'plank']);
   await page.getByRole('button', { name: 'Options for Dumbbell Row' }).click();
   await page.getByRole('button', { name: 'Increase between sets rest for Dumbbell Row' }).click();
-  await expect.poll(() => state.workout.exercises.find(item => item.exerciseId === 'row')?.restBetweenSets).toBe(45);
+  await expect.poll(() => state.workout.exercises.find(item => item.exerciseId === 'row')?.restBetweenSets).toBe(105); // 90 s default + 15
   await page.getByRole('button', { name: 'Remove exercise', exact: true }).click();
   await page.getByRole('dialog', { name: 'Remove this exercise?' }).getByRole('button', { name: 'Remove exercise' }).click();
   await expect.poll(() => state.workout.exerciseIds).toEqual(['push', 'plank']);

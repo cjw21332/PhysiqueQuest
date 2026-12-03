@@ -2,8 +2,10 @@
 // Without history it estimates a 1RM from novice bodyweight-ratio strength standards
 // (scaled for sex, age, activity level and BMI) and prescribes ~3 reps in reserve,
 // so first sessions start deliberately light. Logged bests take over once they exist.
-// Rest: ~3 min for heavy compounds, 2 min for other multi-joint work, 60-90 s for
-// isolation, in line with rest-interval research on strength and hypertrophy.
+// Rest between sets follows one rule for every plan, program and suggestion, set by goal and
+// exercise type: strength 2-5 min on heavy lifts; muscle growth 1-3 min; weight loss
+// (conditioning) 30-90 s; endurance 20-60 s. Big compound lifts rest longer than isolation
+// moves, and beginners get +30 s so form holds while they learn the movements.
 import type { ExerciseKind } from './programCatalog';
 
 export type Unit = 'kg' | 'lbs';
@@ -65,7 +67,15 @@ const PLAN: Record<string, Record<ExerciseKind, [number, string]>> = {
 // Unloaded work (bodyweight, bands) can't add weight, so it uses wider rep ranges taken close to
 // failure; low- and high-rep sets give similar hypertrophy when effort is high.
 const UNLOADED: Record<string, string> = { Strength: '5-10', 'Build muscle': '8-20', 'Weight loss': '10-20', Endurance: '15-30', 'General fitness': '8-15' };
-const REST: Record<ExerciseKind, [number, number]> ={ main: [180, 180], compound: [120, 150], iso: [75, 120], core: [60, 90] };
+// Seconds between sets: main = heavy barbell lifts, compound = other multi-joint work, iso = single-joint, core = trunk.
+export const REST_BY_GOAL: Record<string, Record<ExerciseKind, number>> = {
+  Strength: { main: 240, compound: 180, iso: 90, core: 60 },
+  'Build muscle': { main: 180, compound: 120, iso: 75, core: 60 },
+  'General fitness': { main: 150, compound: 120, iso: 75, core: 60 },
+  'Weight loss': { main: 90, compound: 60, iso: 45, core: 30 },
+  Endurance: { main: 60, compound: 45, iso: 30, core: 30 },
+};
+const BEGINNER_EXTRA_REST = 30;
 const LEVEL: Record<string, number> = { Sedentary: 0.6, Light: 0.7, Moderate: 0.8, Active: 0.95, Athlete: 1.1 };
 
 export function classify(name: string, equipment = '') {
@@ -104,10 +114,11 @@ export function suggestFor(exercise: { exerciseId?: string; name: string; equipm
   const unloaded = kind !== 'core' && (info.load === 'bodyweight' || info.load === 'band');
   let reps = fixed.reps ?? exercise.reps ?? style.reps ?? (unloaded ? UNLOADED[ctx.goal] ?? UNLOADED['General fitness'] : baseReps);
   if (youthOrSenior && lowReps(reps) < 6 && !fixed.reps) reps = '6-8';
-  const [restBase, restNextBase] = REST[kind];
-  const fast = ctx.goal === 'Weight loss' || ctx.goal === 'Endurance';
-  const restSets = style.rest && kind !== 'core' ? style.rest : ctx.goal === 'Strength' && kind === 'main' ? 240 : fast ? Math.max(kind === 'main' ? 120 : 45, round(restBase * 0.67, 15)) : restBase;
-  const restNext = Math.max(restSets, fast ? round(restNextBase * 0.75, 15) : restNextBase);
+  const beginner = (LEVEL[ctx.activity] ?? 0.7) <= 0.7;
+  // A program's own rest (e.g. Heavy Duty, Heart-Healthy) is part of its design and wins for non-core work.
+  const restSets = style.rest && kind !== 'core' ? style.rest : Math.min(300, (REST_BY_GOAL[ctx.goal] ?? REST_BY_GOAL['General fitness'])[kind] + (beginner ? BEGINNER_EXTRA_REST : 0));
+  // Moving to the next exercise adds ~30 s to set up equipment.
+  const restNext = Math.min(300, restSets + 30);
   const base = { sets, reps, unit: ctx.unit, perHand: info.load === 'dumbbell', restSets, restNext };
   if (kind === 'core' || info.load === 'bodyweight' || info.load === 'band' || /\d\s*s\b|sec|min/.test(reps)) return { ...base, basis: 'bodyweight' };
   const target = lowReps(reps);

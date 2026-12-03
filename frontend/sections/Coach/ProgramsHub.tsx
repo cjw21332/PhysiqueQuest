@@ -43,7 +43,9 @@ export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile:
   const openTemplate = (template: ProgramTemplate) => { setNotice(''); setScreen({ kind: 'detail', templateId: template.id }); };
   const create = () => setScreen({ kind: 'build', isNew: true, draft: { id: newId('prog'), name: '', source: 'custom', days: [{ id: newId('day'), title: 'Day 1', exercises: [] }] } });
 
-  if (screen.kind === 'import') return <NoteImport trainingDays={profile.days ?? []} onCancel={() => setScreen({ kind: 'hub' })} onReady={draft => setScreen({ kind: 'build', isNew: true, draft, from: { kind: 'import' } })}/>;
+  if (screen.kind === 'import') return <NoteImport trainingDays={profile.days ?? []} onCancel={() => setScreen({ kind: 'hub' })} onReady={draft => setScreen({ kind: 'build', isNew: true, from: { kind: 'import' },
+    // Notes rarely list rests, so imported exercises get the same rest rule as every other plan.
+    draft: { ...draft, days: draft.days.map(day => ({ ...day, exercises: day.exercises.map(row => { const hint = suggestFor(row, ctx); return { ...row, restSets: hint.restSets, restNext: hint.restNext }; }) })) } })}/>;
   if (screen.kind === 'build') return <ProgramBuilder ctx={ctx} initial={screen.draft} isNew={screen.isNew} initialDay={screen.initialDay} onCancel={() => setScreen(screen.from ?? { kind: 'hub' })} onSaved={saved => { setNotice(`${saved.name} saved to My programs.`); setScreen({ kind: 'detail', program: saved }); }}/>;
   if (screen.kind === 'detail' || screen.kind === 'day') {
     const template = TEMPLATES.find(item => item.id === screen.templateId);

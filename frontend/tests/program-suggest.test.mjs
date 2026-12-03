@@ -59,3 +59,18 @@ test('every split and athlete program resolves to real exercises, adapted to hom
   for (const key of Object.keys(EXERCISES)) assert.ok(['Dumbbells', 'Bodyweight'].includes(adaptToEquipment(key, ['Dumbbells']).equipment), key);
   assert.equal(adaptToEquipment('lateral', ['Bodyweight only', 'Resistance bands']).equipment, 'Resistance bands');
 });
+
+test('rest follows one rule: goal range, compound longer than isolation, beginners +30 s', async () => {
+  const { trainingContext, suggestFor } = await load('programSuggest.ts');
+  const rest = (goal, activity, exercise) => suggestFor(exercise, trainingContext({ weight: '80', goal, activity }));
+  const squat = { name: 'Back Squat', equipment: 'Barbell' }, raise = { name: 'Lateral Raise', equipment: 'Dumbbells' };
+  const within = (value, low, high, label) => assert.ok(value >= low && value <= high, `${label}: ${value}`);
+  within(rest('Strength', 'Active', squat).restSets, 120, 300, 'strength compound 2-5 min');
+  within(rest('Build muscle', 'Active', squat).restSets, 60, 180, 'hypertrophy 1-3 min');
+  within(rest('Endurance', 'Active', raise).restSets, 20, 60, 'endurance 20-60 s');
+  within(rest('Weight loss', 'Active', raise).restSets, 30, 90, 'conditioning 30-90 s');
+  for (const goal of ['Strength', 'Build muscle', 'General fitness', 'Weight loss', 'Endurance']) assert.ok(rest(goal, 'Active', squat).restSets > rest(goal, 'Active', raise).restSets, `${goal}: compound rests longer`);
+  assert.equal(rest('Build muscle', 'Sedentary', raise).restSets, rest('Build muscle', 'Active', raise).restSets + 30, 'beginners get +30 s');
+  const curl = rest('Build muscle', 'Active', { name: 'Dumbbell Curl', equipment: 'Dumbbells' });
+  assert.equal(curl.restNext, curl.restSets + 30, 'next exercise adds set-up time');
+});
