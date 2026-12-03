@@ -120,8 +120,8 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
   const completed = sets.filter(set => set.status === 'completed').length;
   const warmupMoves = warmupRoutine(exercises);
   const ramps = warmupSetPlan(exercises);
-  // The warm-up step shows once, before anything is logged; ticking or skipping it moves on.
-  const warmingUp = mode === 'manual' && !draft.warmedUp && sets.length === 0 && exercises.length > 0;
+  // The warm-up step shows once, before anything is logged, in manual and camera sessions; the camera starts after it.
+  const warmingUp = !draft.warmedUp && sets.length === 0 && exercises.length > 0;
   const toggleWarmup = (key: string) => changeDraft({ ...draftRef.current, warmups: { ...draftRef.current.warmups, [key]: !draftRef.current.warmups?.[key] } });
   const updateRecord = (next: WorkoutSessionRecord) => { recordRef.current = next; setRecord(next); onSaved(next); };
   const persist = useCallback((next: Draft) => {
@@ -243,7 +243,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
       </form> : <div className="manual-title-edit"><h1>{record.routineName || title}</h1><button type="button" disabled={saving} onClick={() => { setTitleInput(record.routineName || title); setError(''); setEditingTitle(true); }}>Edit</button></div>} onCancel={() => setCancelling(true)}
       initialSeconds={initialSeconds} initialPaused={Boolean(record.pausedAt)} onCheckpoint={checkpoint} controlsDisabled={saving}
       onPause={async paused => { const saved = await attempt(async () => { updateRecord(await api.pauseWorkout(workout._id, { paused, occurredAt: new Date().toISOString(), expectedRevision: recordRef.current.revision ?? 0 })); }); if (!saved) throw new Error('Pause state was not saved. Review the error and retry.'); }}
-      onEnd={end} renderRoutine={mode === 'manual' ? paused => warmingUp ? <section className="ml ml-warmup" aria-labelledby="ml-warmup-title">
+      onEnd={end} renderRoutine={mode === 'manual' || warmingUp ? paused => warmingUp ? <section className="ml ml-warmup" aria-labelledby="ml-warmup-title">
         <span className="ml-chip"><Icon name="pulse" size={12}/> Warm-up · about {Math.max(5, Math.round(warmupMoves.length * 0.9 + 2))} min</span>
         <h2 id="ml-warmup-title">Warm up first</h2>
         <p className="ml-warmup-intro">These moves loosen the joints and muscles this session trains. Tick each one as you finish it.</p>
