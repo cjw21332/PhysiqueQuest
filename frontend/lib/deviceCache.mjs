@@ -43,8 +43,16 @@ export function createDeviceCache({ context, storage, now = Date.now, validate =
           saved[key] = { data: entry.data, savedAt: entry.savedAt };
         }
       }
-      if (Object.keys(saved).length) storage()?.setItem(DEVICE_CACHE_STORAGE_KEY, JSON.stringify({ version: 1, scope: active.scope, entries: saved }));
-      else storage()?.removeItem(DEVICE_CACHE_STORAGE_KEY);
+      const write = () => Object.keys(saved).length
+        ? storage()?.setItem(DEVICE_CACHE_STORAGE_KEY, JSON.stringify({ version: 1, scope: active.scope, entries: saved }))
+        : storage()?.removeItem(DEVICE_CACHE_STORAGE_KEY);
+      try { write(); }
+      catch {
+        // Device storage is full: the exercise library is the largest entry and can be downloaded again,
+        // so drop it rather than lose every other screen's offline copy.
+        delete saved['exercise-library'];
+        write();
+      }
     } catch { /* Quota or storage restrictions must not turn a successful save into an error. */ }
   };
   const get = key => {

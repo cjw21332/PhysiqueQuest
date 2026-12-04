@@ -17,3 +17,14 @@ describe('saved program validation', () => {
     expect(savedProgramSchema.safeParse({ ...program, id: '../x' }).success).toBe(false);
   });
 });
+
+import { personalExerciseSchema } from '../src/coach/personal-exercise.schema.js';
+describe('personal exercise validation', () => {
+  const item = { _id: 'personal-1f2e3d4c-aaaa-bbbb', name: 'Cable row', targetMuscle: 'Back', equipment: 'Cable', pose: 'missing' };
+  it('accepts a device-created exercise and rejects foreign ids, blank names and extra fields', () => {
+    expect(personalExerciseSchema.safeParse(item).success).toBe(true);
+    expect(personalExerciseSchema.safeParse({ ...item, _id: 'pq-bench' }).success).toBe(false);
+    expect(personalExerciseSchema.safeParse({ ...item, name: '  ' }).success).toBe(false);
+    expect(personalExerciseSchema.safeParse({ ...item, userId: 'someone-else' }).success).toBe(false);
+  });
+});

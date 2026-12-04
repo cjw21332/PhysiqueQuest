@@ -6,6 +6,7 @@ import { isAuthenticated } from '../../lib/auth';
 import { api } from '../../lib/api';
 import { AUTH_STORAGE_KEY, session } from '../../lib/session';
 import { prepareExerciseCatalog } from '../../lib/prepareExerciseCatalog';
+import { syncPersonalExercises } from '../../lib/personalExercises';
 import { ConnectionContext } from '../../hooks/useBackendConnection';
 import CoachChat from '../../components/CoachChat';
 import OfflineLeaderboard from '../../sections/Quests Section/OfflineLeaderboard';
@@ -64,19 +65,26 @@ export default function AppLayout({
       else preload();
     };
     const sync = () => { if (isAuthenticated() && document.visibilityState === 'visible') void api.syncManualWorkouts().catch(() => {}); };
-    window.addEventListener('physiquequest:connection-restored', sync);
-    window.addEventListener('online', sync);
-    window.addEventListener('focus', sync);
-    sync();
-    preload();
-    window.addEventListener('focus', preload);
+    // Back online (or reopened): push what was done offline, then refresh every saved screen.
+    const catchUp = () => { if (isAuthenticated() && document.visibilityState === 'visible') { sync(); void syncPersonalExercises().catch(() => {}); preload(); } };
+    // connection-restored fires after every successful request, so catch up only after a real loss.
+    let lostConnection = !navigator.onLine;
+    const markLost = () => { lostConnection = true; };
+    const restored = () => { if (lostConnection) { lostConnection = false; catchUp(); } else sync(); };
+    window.addEventListener('physiquequest:connection-lost', markLost);
+    window.addEventListener('offline', markLost);
+    window.addEventListener('physiquequest:connection-restored', restored);
+    window.addEventListener('online', catchUp);
+    window.addEventListener('focus', catchUp);
+    catchUp();
     window.addEventListener('physiquequest:session-ended', endSession);
     window.addEventListener('storage', onStorage);
     return () => {
-      window.removeEventListener('physiquequest:connection-restored', sync);
-      window.removeEventListener('online', sync);
-      window.removeEventListener('focus', sync);
-      window.removeEventListener('focus', preload);
+      window.removeEventListener('physiquequest:connection-lost', markLost);
+      window.removeEventListener('offline', markLost);
+      window.removeEventListener('physiquequest:connection-restored', restored);
+      window.removeEventListener('online', catchUp);
+      window.removeEventListener('focus', catchUp);
       window.removeEventListener('physiquequest:session-ended', endSession);
       window.removeEventListener('storage', onStorage);
     };

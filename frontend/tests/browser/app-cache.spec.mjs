@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 const profile = { name: 'Toji Fushiguro', email: 'member@example.test', goal: 'Build muscle', duration: '45 min', equipment: ['Dumbbells'] };
 const nutrition = { meals: [], water: [] };
 const activity = { state: { level: 2, currentExp: 10, nextLevelExp: 100, dayStreak: 1, earnedPoints: 0 }, dailyMissions: [{ key: 'water', title: 'Drink 8 glasses of water', progress: 1, target: 8, points: 40, complete: false }], badges: [] };
+const savedProgram = { id: 'prog-1', name: 'Garage strength', source: 'custom', days: [{ id: 'day-1', title: 'Push', weekday: 0, exercises: [{ exerciseId: 'row', name: 'Dumbbell row', targetMuscle: 'Back', equipment: 'Dumbbells', sets: 3, reps: '8-10', unit: 'kg', restSets: 90, restNext: 120 }] }] };
 const makePlan = title => ({ goal: 'Build muscle', duration: '45 min', weekLabel: 'Your weekly plan', libraryReady: true, sets: '3 × 10', days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((name, index) => ({ name, index, isWorkoutDay: true, title, equipmentLabel: 'Dumbbells', exercises: [{ exerciseId: 'row', name: 'Dumbbell row', tracking: 'Manual', prescription: '3 × 10' }] })) });
 
 async function setup(page, savedWater = false) {
@@ -18,6 +19,8 @@ async function setup(page, savedWater = false) {
   let nutritionState = savedWater ? { meals: [], water: [{ date: '2026-10-19', glasses: 1 }] } : structuredClone(nutrition);
   let barrier = Promise.resolve();
   const calls = [];
+  let personal = [];
+  let programs = [savedProgram];
   await page.route('**/api/**', async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
@@ -43,6 +46,11 @@ async function setup(page, savedWater = false) {
     if (path.endsWith('/activity/state')) json = activity;
     if (path.endsWith('/notifications')) json = { items: [], reminder: null };
     if (path.endsWith('/coach/plan')) json = makePlan(title);
+    if (path.endsWith('/coach/programs')) json = { items: programs };
+    if (path.includes('/coach/programs/') && request.method() === 'PUT') { const item = request.postDataJSON(); programs = [item, ...programs.filter(row => row.id !== item.id)]; json = { items: programs }; }
+    if (path.endsWith('/coach/personal-exercises')) json = { items: personal };
+    if (path.includes('/coach/personal-exercises/') && request.method() === 'PUT') { const item = request.postDataJSON(); personal = [...personal.filter(row => row._id !== item._id), item]; json = { saved: true }; }
+    if (path.includes('/coach/personal-exercises/') && request.method() === 'DELETE') { personal = personal.filter(row => row._id !== decodeURIComponent(path.split('/').pop())); json = { removed: true }; }
     if (path.endsWith('/settings')) json = { values: {} };
     return route.fulfill({ json, headers });
   });
@@ -51,6 +59,9 @@ async function setup(page, savedWater = false) {
     block(nextMode = 'blocked') { mode = nextMode; barrier = new Promise(resolve => { release = resolve; }); },
     release(nextTitle = title) { title = nextTitle; mode = 'ready'; release?.(); },
     offline() { mode = 'offline'; },
+    get personal() { return personal; },
+    get programs() { return programs; },
+    addPersonal(item) { personal = [...personal, item]; },
     unauthorized() { mode = 'unauthorized'; },
   };
 }
@@ -124,6 +135,69 @@ test('offline tabs open their own screens and personal exercises persist locally
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Scan food and nutrition' }).click();
   await expect(page.getByRole('heading', { name: 'Nutrition', exact: true })).toBeVisible();
   await expect(page.getByText('Offline · showing saved nutrition')).toHaveCount(0);
+});
+
+test('programs saved to the account open offline even when only Home was visited online', async ({ page }) => {
+  const fixture = await setup(page);
+  await page.goto('/home');
+  await expect(page.getByRole('heading', { name: 'Hi, Toji' })).toBeVisible();
+  await page.waitForTimeout(1500);
+  fixture.offline();
+  await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }); window.dispatchEvent(new Event('offline')); });
+  await page.getByRole('button', { name: 'Continue offline' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: /Coach/ }).click();
+  await page.getByRole('tab', { name: 'Programs' }).or(page.getByRole('button', { name: 'Programs', exact: true })).first().click();
+  await expect(page.getByRole('button', { name: /Garage strength/ })).toBeVisible();
+  await expect(page.getByText('Could not load your programs')).toHaveCount(0);
+  // Every other tab still opens from saved data.
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  for (const [tab, heading] of [['Scan food and nutrition', 'Nutrition'], ['Me, account and settings', 'Account & settings'], ['Home', 'Hi, Toji']]) {
+    await nav.getByRole('button', { name: tab, exact: true }).click();
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+  }
+  await nav.getByRole('button', { name: 'Quests', exact: true }).click();
+  await expect(page.getByText('Drink 8 glasses of water')).toBeVisible();
+});
+
+test('a program saved offline shows in My programs and reaches the account after reconnecting', async ({ page }) => {
+  const fixture = await setup(page);
+  await page.goto('/coach/programs');
+  await expect(page.getByRole('button', { name: /Garage strength/ })).toBeVisible();
+  fixture.offline();
+  await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }); window.dispatchEvent(new Event('offline')); });
+  await page.getByRole('button', { name: 'Continue offline' }).click();
+  await page.locator('.cq-split-card').filter({ hasText: 'Upper / Lower' }).first().click();
+  await page.getByRole('button', { name: 'Save program' }).click();
+  await expect(page.getByText(/saved to My programs/)).toBeVisible();
+  await page.getByRole('button', { name: /Back/ }).first().click();
+  await expect(page.locator('.cq-program-row')).toHaveCount(2);
+  expect(fixture.programs).toHaveLength(1);
+  fixture.release();
+  await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: true }); window.dispatchEvent(new Event('online')); });
+  await expect.poll(() => fixture.programs.length, { timeout: 15_000 }).toBe(2);
+});
+
+test('My exercises added offline upload to the account and account exercises come back to the device', async ({ page }) => {
+  const fixture = await setup(page);
+  await page.goto('/me');
+  await expect(page.getByRole('heading', { name: 'Account & settings' })).toBeVisible();
+  await page.waitForTimeout(1000);
+  fixture.offline();
+  await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }); window.dispatchEvent(new Event('offline')); });
+  await page.getByRole('button', { name: 'Continue offline' }).click();
+  await page.getByRole('button', { name: /My exercises/ }).click();
+  await page.getByRole('button', { name: 'New', exact: true }).click();
+  await page.getByLabel('Exercise Name').fill('Offline cable row');
+  await page.getByRole('button', { name: 'Save Exercise' }).click();
+  await expect(page.getByText('Offline Cable Row', { exact: true })).toBeVisible();
+  expect(fixture.personal).toHaveLength(0);
+  fixture.release();
+  await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: true }); window.dispatchEvent(new Event('online')); });
+  await expect.poll(() => fixture.personal.map(item => item.name)).toEqual(['Offline cable row']);
+  fixture.addPersonal({ _id: 'personal-other-device', name: 'Band pull apart', targetMuscle: 'Back', equipment: 'Resistance bands', pose: 'missing' });
+  await page.reload();
+  await expect(page.getByText('Band Pull Apart', { exact: true })).toBeVisible();
+  await expect(page.getByText('Offline Cable Row', { exact: true })).toBeVisible();
 });
 
 test('offline leaderboard shows a preview and reconnects only after a successful check', async ({ page }) => {

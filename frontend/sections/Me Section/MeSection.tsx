@@ -115,7 +115,7 @@ export default function MeSection({ profile, onLogoutRequest }: { profile: Profi
 
       <h3 className="me-group-title">Profile</h3>
       <div className="me-list">
-        <SettingRow icon="exercise-books" title="My exercises" detail="Create exercises on this device" onClick={() => setView('personal-exercises')}/>
+        <SettingRow icon="exercise-books" title="My exercises" detail="Works offline · syncs to your account" onClick={() => setView('personal-exercises')}/>
         <SettingRow icon="user" title="Personal data" detail="Age, height, weight, measurements" onClick={() => setView('edit-personal')}/>
         <SettingRow icon="target" title="Goals" detail={goalDetail} onClick={() => setView('edit-goals')}/>
         <SettingRow icon="library-dumbbells" title="Training preference" detail={`${equipment} · ${daysPerWeek} day${daysPerWeek === 1 ? '' : 's'} · ${currentProfile.duration || '—'}`} onClick={() => { setSaveError(''); setView('edit-training'); }}/>

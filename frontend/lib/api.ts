@@ -7,6 +7,7 @@ import { createDeviceCache } from './deviceCache.mjs';
 import { ApiNetworkError, friendlyRequestMessage, normalizeTransportError } from './apiErrors.mjs';
 import { announceDataChange } from './dataChanges.mjs';
 
+const PROGRESS_METRICS = ['weight', 'chest', 'waist', 'arms', 'benchPress'];
 export const deviceCache = createDeviceCache({
   context: () => {
     if (typeof window === 'undefined') return null;
@@ -612,9 +613,53 @@ class ApiClient {
   async chat(messages: { role: 'user' | 'assistant'; text: string }[], includePersonalData = false, page?: string, signal?: AbortSignal) {
     return this.request<{ reply: string; sources?: { id: string; label: string }[]; privacy: { personalDataIncluded: boolean; historyStored: false; provider: 'openai' } }>('/chat', { method: 'POST', body: JSON.stringify({ messages, includePersonalData, page }), timeoutMs: 60000, signal });
   }
-  async getSavedPrograms(force = false) { return deviceCache.fetch('saved-programs', () => this.request<{ items: SavedProgram[] }>('/coach/programs'), force); }
-  async saveProgram(program: SavedProgram) { const { updatedAt: _updatedAt, ...body } = program; return this.request<{ items: SavedProgram[] }>(`/coach/programs/${encodeURIComponent(program.id)}`, { method: 'PUT', body: JSON.stringify(body) }); }
-  async deleteProgram(id: string) { return this.request<{ items: SavedProgram[] }>(`/coach/programs/${encodeURIComponent(id)}`, { method: 'DELETE' }); }
+  // Program changes made offline wait in a per-account queue (last change per program wins) and are
+  // sent before the next read, so My programs never loses an offline edit.
+  private programQueueKey() { const user = session.current(getApiBaseUrl()); return user?.id ? `physiquequest-program-queue:${getApiBaseUrl()}:${user.id}` : null; }
+  private programQueue(): ({ id: string; program?: SavedProgram })[] {
+    try { const key = this.programQueueKey(); const value = key ? JSON.parse(localStorage.getItem(key) ?? '[]') : []; return Array.isArray(value) ? value.filter(row => row && typeof row.id === 'string') : []; } catch { return []; }
+  }
+  private setProgramQueue(rows: ({ id: string; program?: SavedProgram })[]) {
+    const key = this.programQueueKey(); if (!key) return;
+    if (rows.length) localStorage.setItem(key, JSON.stringify(rows)); else localStorage.removeItem(key);
+  }
+  private async writeProgram(id: string, program?: SavedProgram) {
+    try {
+      if (!program) return await this.request<{ items: SavedProgram[] }>(`/coach/programs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const { updatedAt: _updatedAt, ...body } = program;
+      return await this.request<{ items: SavedProgram[] }>(`/coach/programs/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) });
+    } catch (error) {
+      if (!(error instanceof ApiNetworkError || error instanceof ApiTimeoutError)) throw error;
+      // Offline: keep the change on the device and show it in My programs now.
+      this.setProgramQueue([...this.programQueue().filter(row => row.id !== id), { id, program }]);
+      const current = deviceCache.get<{ items: SavedProgram[] }>('saved-programs').data?.items ?? [];
+      const items = program ? [program, ...current.filter(item => item.id !== id)] : current.filter(item => item.id !== id);
+      deviceCache.publish('saved-programs', { items });
+      return { items };
+    }
+  }
+  /** Sends queued offline program changes; throws (keeping the queue) while still offline. */
+  async flushProgramQueue() {
+    for (const row of this.programQueue()) {
+      try {
+        if (row.program) { const { updatedAt: _updatedAt, ...body } = row.program; await this.request(`/coach/programs/${encodeURIComponent(row.id)}`, { method: 'PUT', body: JSON.stringify(body) }); }
+        else await this.request(`/coach/programs/${encodeURIComponent(row.id)}`, { method: 'DELETE' });
+      } catch (error) {
+        // Offline or server trouble: keep everything queued. A rejected change (e.g. over the program limit) can never succeed, so drop it.
+        if (!(error instanceof ApiRequestError && error.statusCode < 500)) throw error;
+      }
+      // Remove only this exact change; a newer edit to the same program made meanwhile stays queued.
+      this.setProgramQueue(this.programQueue().filter(other => JSON.stringify(other) !== JSON.stringify(row)));
+    }
+  }
+  /** Uploads offline program changes, then reloads My programs; a plain read when nothing is queued. */
+  async syncSavedPrograms(force = false) { return this.getSavedPrograms(force || this.programQueue().length > 0); }
+  async getSavedPrograms(force = false) { return deviceCache.fetch('saved-programs', async () => { await this.flushProgramQueue(); return this.request<{ items: SavedProgram[] }>('/coach/programs'); }, force); }
+  async saveProgram(program: SavedProgram) { return this.writeProgram(program.id, program); }
+  async deleteProgram(id: string) { return this.writeProgram(id); }
+  async getPersonalExercises() { return this.request<{ items: unknown[] }>('/coach/personal-exercises'); }
+  async savePersonalExercise(item: { _id: string; name: string; targetMuscle: string; equipment: string; pose: 'missing' }) { return this.request(`/coach/personal-exercises/${encodeURIComponent(item._id)}`, { method: 'PUT', body: JSON.stringify(item) }); }
+  async deletePersonalExercise(id: string) { return this.request(`/coach/personal-exercises/${encodeURIComponent(id)}`, { method: 'DELETE' }); }
   async getCoachPlan(force = false) { return deviceCache.fetch('coach', () => this.request<CoachPlanRecord>('/coach/plan', { timeoutMs: 30_000 }), force); }
   async checkEquipment(photo: string) {
     return this.request<{status: 'visible_damage' | 'inconclusive'}>('/coach/equipment-check', {
@@ -653,8 +698,10 @@ class ApiClient {
     deviceCache.publish('coach', plan);
     return plan;
   }
+  /** Saves every read the offline screens use, so each tab opens offline even if it was not visited online. */
   async preloadAppData(force = false) {
-    return Promise.allSettled([this.getProfile(force), this.getSettings(force), this.getNutrition(force), this.getActivity(force), this.getCoachPlan(force), this.getAllWorkouts(force)]);
+    return Promise.allSettled([this.getProfile(force), this.getSettings(force), this.getNutrition(force), this.getActivity(force), this.getCoachPlan(force), this.getAllWorkouts(force),
+      this.syncSavedPrograms(force), this.getNotifications(force), this.getWorkoutSummary(force), ...PROGRESS_METRICS.map(metric => this.getProgress(metric, 365, force))]);
   }
   async getNotifications(force = false) { return deviceCache.fetch('notifications', () => this.request<any>('/notifications'), force); }
   async setNotificationReminder(reminder: { enabled: boolean; hour: number; minute: number; timezone: string }) { return this.request<any>('/notifications/reminder', { method: 'PUT', body: JSON.stringify(reminder) }); }
@@ -716,7 +763,7 @@ class ApiClient {
         if (page.length < 365) return all;
       }
     };
-    if (![90, 365].includes(limit) || !['weight', 'chest', 'waist', 'arms', 'benchPress'].includes(metric)) return load();
+    if (![90, 365].includes(limit) || !PROGRESS_METRICS.includes(metric)) return load();
     return deviceCache.fetch(`progress:${metric}` as 'progress:weight' | 'progress:chest' | 'progress:waist' | 'progress:arms' | 'progress:benchPress', load, force);
   }
   async addProgress(data: any) { return this.request<any>('/progress', { method: 'POST', body: JSON.stringify(data) }); }
@@ -743,6 +790,7 @@ class ApiClient {
   async syncManualWorkouts() {
     if (!session.current(getApiBaseUrl())?.token || this.syncing || typeof indexedDB === 'undefined' || !navigator.onLine) return;
     this.syncing = true;
+    let synced = false;
     try {
       const owner = this.workoutOwner();
       for (const row of await journals(owner)) {
@@ -770,6 +818,7 @@ class ApiClient {
               return {...current,serverId,operations:current.operations.slice(1),error:undefined,
                 workout:operation.kind === 'complete' ? {...saved,_id:row.id} : current.workout};
             });
+            synced = true;
           } catch (error) {
             await changeJournal(owner,row.id,current => {
               if (!current) throw error;
@@ -779,7 +828,11 @@ class ApiClient {
           }
         }
       }
-    } finally { this.syncing = false; }
+    } finally {
+      this.syncing = false;
+      // Workouts done offline count toward quests and missions once the server has them.
+      if (synced) void Promise.allSettled([this.getActivity(true), this.getAllWorkouts(true), this.getWorkoutSummary(true)]);
+    }
   }
   async getWorkouts(limit = 20, force = false) { if (limit === 20) return (await this.getAllWorkouts(force)).slice(0, limit); return this.request<WorkoutSessionRecord[]>(`/workouts?limit=${encodeURIComponent(limit)}`); }
   async getAllWorkouts(force = false) {

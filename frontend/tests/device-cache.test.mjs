@@ -185,3 +185,14 @@ test('external changes invalidate dependent views without overwriting the other 
   await other.fetch('profile', async () => ({ name: 'New' }));
   assert.equal(other.get('profile').data.name, 'New');
 });
+
+test('a full device keeps saved programs offline by dropping the re-downloadable exercise library', async () => {
+  const f = fixture();
+  const limited = { ...f.options.storage(), setItem: (key, value) => { if (value.length > 2000) throw new Error('QuotaExceededError'); f.values.set(key, value); } };
+  const cache = createDeviceCache({ ...f.options, storage: () => limited });
+  await cache.fetch('exercise-library', async () => ({ query: 'row', result: { items: [{ name: 'x'.repeat(3000) }] } }));
+  await cache.fetch('saved-programs', async () => ({ items: [{ id: 'prog-1', days: [] }] }));
+  const restored = createDeviceCache({ ...f.options, storage: () => limited });
+  assert.deepEqual(restored.get('saved-programs').data, { items: [{ id: 'prog-1', days: [] }] });
+  assert.equal(restored.get('exercise-library').data, undefined);
+});

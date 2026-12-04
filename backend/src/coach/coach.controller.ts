@@ -5,6 +5,7 @@ import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { CoachService } from './coach.service.js';
 import { SavedProgramsService } from './saved-programs.service.js';
+import { PersonalExercisesService } from './personal-exercises.service.js';
 import { AiRateLimitGuard } from '../common/ai-rate-limit.guard.js';
 
 const EQUIPMENT_VERDICT_SCHEMA = { type: 'object', additionalProperties: false, required: ['status'], properties: { status: { type: 'string', enum: ['visible_damage', 'inconclusive'] } } };
@@ -14,7 +15,7 @@ type AuthenticatedRequest = Request & { user: { userId: string } };
 @Controller('coach')
 @UseGuards(JwtAuthGuard)
 export class CoachController {
-  constructor(private readonly service: CoachService, private readonly programs: SavedProgramsService) {}
+  constructor(private readonly service: CoachService, private readonly programs: SavedProgramsService, private readonly personal: PersonalExercisesService) {}
 
   @Get('status')
   status() { return { status: 'ready', source: 'ExerciseDB V1', media: 'GIF', attribution: 'ExerciseDB by AscendAPI — https://oss.exercisedb.dev' }; }
@@ -61,5 +62,18 @@ export class CoachController {
   @Delete('programs/:id')
   deleteProgram(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
     return this.programs.remove(req.user.userId, id);
+  }
+
+  @Get('personal-exercises')
+  listPersonalExercises(@Req() req: AuthenticatedRequest) {
+    return this.personal.list(req.user.userId);
+  }
+  @Put('personal-exercises/:id')
+  savePersonalExercise(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() body: unknown) {
+    return this.personal.save(req.user.userId, id, body);
+  }
+  @Delete('personal-exercises/:id')
+  deletePersonalExercise(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.personal.remove(req.user.userId, id);
   }
 }

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api } from '../../lib/api';
-import { muscleGroups, primaryEquipment, readPersonalExercises, savePersonalExercises, type PersonalExercise } from '../../lib/personalExercises';
+import { muscleGroups, primaryEquipment, readPersonalExercises, savePersonalExercises, syncPersonalExercises, type PersonalExercise } from '../../lib/personalExercises';
 import { Icon } from '../Home/icons';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
 import styles from './PersonalExercises.module.css';
@@ -20,8 +20,13 @@ export default function PersonalExercises({ onBack, readOnly = false }: { onBack
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState<PersonalExercise | null>(null);
   useEffect(() => {
-    try { setItems(readPersonalExercises()); } catch { setError('Device storage is unavailable. Your exercises cannot be loaded.'); }
+    const load = () => { try { setItems(readPersonalExercises()); } catch { setError('Device storage is unavailable. Your exercises cannot be loaded.'); } };
+    load();
+    // The account copy arrives after a sync; show it without leaving the screen.
+    window.addEventListener('physiquequest-personal-exercises-updated', load);
+    void syncPersonalExercises().catch(() => {});
     void api.getExerciseFilters().then(filters => setOptions([...new Set([...primaryEquipment, ...filters.equipments])])).catch(() => {});
+    return () => window.removeEventListener('physiquequest-personal-exercises-updated', load);
   }, []);
   useEffect(() => {
     if (!showForm) return;
@@ -56,7 +61,7 @@ export default function PersonalExercises({ onBack, readOnly = false }: { onBack
   }
   return <section className={`me-section admin-tools-screen admin-reference ${styles.screen}`} aria-label="Personal exercises">
     <header className="admin-tools-header pq-page-heading"><button type="button" className="coach-back" aria-label="Back to account settings" onClick={onBack}><Icon name="arrow" size={20}/></button><h2>My Exercises</h2><button type="button" className="admin-new-button" disabled={readOnly} onClick={() => openForm()}><Icon name="plus" size={16}/> New</button></header>
-    <div className="admin-tools-scroll"><div className={styles.intro}><span className={styles.introIcon}><Icon name="library-dumbbells" size={20}/></span><div><h3>Your exercise library</h3><p>Exercises you create stay on this device and are only visible to your account here. If you log a workout, its exercise name and results are saved to your account.</p></div></div>
+    <div className="admin-tools-scroll"><div className={styles.intro}><span className={styles.introIcon}><Icon name="library-dumbbells" size={20}/></span><div><h3>Your exercise library</h3><p>Exercises you create are saved on this device right away, even offline, and sync to your account when you are online, so they come back after you sign in on another device.</p></div></div>
       {error && !showForm && <p className="error" role="alert">{error}</p>}
       <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
       <div className="admin-exercise-list">{items.length ? <><div className={styles.listHeading}><h3>Saved Exercises</h3><span>{items.length}</span></div>{items.map(item => <article key={item._id} className={`personal-exercise-row ${styles.row}`}><span className={styles.exerciseIcon}><Icon name="dumbbell" size={20}/></span><div className={styles.exerciseInfo}><b>{titleCase(item.name)}</b><small>{titleCase(item.targetMuscle)} · {titleCase(item.equipment)}</small></div><div className={styles.rowActions}><button type="button" className={`secondary ${styles.actionButton}`} aria-label={`Edit ${titleCase(item.name)}`} onClick={() => openForm(item)}><Icon name="edit" size={17}/><span>Edit</span></button><button type="button" className={`secondary ${styles.actionButton}`} aria-label={`Delete ${titleCase(item.name)}`} onClick={() => setDeleting(item)}><Icon name="trash" size={17}/><span>Delete</span></button></div></article>)}</> : <div className={styles.empty}><span className={styles.exerciseIcon}><Icon name="dumbbell" size={20}/></span><h3>No Exercises Yet</h3><p>Add your own exercise to use it in the exercise library.</p><button type="button" className="primary" onClick={() => openForm()}><Icon name="plus" size={16}/> Add Exercise</button></div>}</div>

@@ -55,7 +55,8 @@ test('failed data refresh reports its endpoint and a successful retry clears the
     if (offline && url.endsWith('/nutrition')) throw new TypeError('Failed to fetch');
     return { ok: true, json: async () => url.endsWith('/nutrition') ? { meals: [], water: [] }
       : url.endsWith('/profile') ? { name: 'Synthetic' } : url.endsWith('/coach/plan') ? { days: [] }
-      : url.includes('/settings') ? { values: {} } : url.includes('/workouts') ? []
+      : url.includes('/settings') ? { values: {} } : url.includes('/workouts/summary') ? { trainingDates: [], personalRecords: [] }
+      : url.includes('/workouts') || url.includes('/progress') ? [] : url.includes('/coach/programs') || url.includes('/notifications') ? { items: [] }
       : { state: {}, dailyMissions: [] } };
   });
   assert.ok((await api.preloadAppData()).every(result => result.status === 'fulfilled'));

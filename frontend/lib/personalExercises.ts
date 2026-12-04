@@ -1,5 +1,5 @@
 import { getCurrentUser } from './auth';
-import { getApiBaseUrl } from './api';
+import { api, getApiBaseUrl } from './api';
 
 export type PersonalExercise = { _id: string; name: string; targetMuscle: string; equipment: string; pose: 'missing' };
 export const primaryEquipment = ['Bodyweight', 'Dumbbells', 'Barbell', 'Cable', 'Machine', 'Kettlebell', 'Resistance bands'];
@@ -10,14 +10,69 @@ function storageKey() {
   if (!user?.id) throw new Error('Sign in to manage your exercises.');
   return `physiquequest-personal-exercises:${encodeURIComponent(getApiBaseUrl())}:${encodeURIComponent(user.id)}`;
 }
+const valid = (item: any): item is PersonalExercise => item && typeof item._id === 'string' && item._id.startsWith('personal-') && typeof item.name === 'string' && typeof item.targetMuscle === 'string' && typeof item.equipment === 'string' && item.pose === 'missing';
 export function readPersonalExercises(): PersonalExercise[] {
   const raw = localStorage.getItem(storageKey());
   if (!raw) return [];
   const value: unknown = JSON.parse(raw);
   if (!Array.isArray(value)) throw new Error('Your saved exercises could not be read.');
-  return value.filter((item): item is PersonalExercise => item && typeof item._id === 'string' && item._id.startsWith('personal-') && typeof item.name === 'string' && typeof item.targetMuscle === 'string' && typeof item.equipment === 'string' && item.pose === 'missing');
+  return value.filter(valid);
 }
-export function savePersonalExercises(items: PersonalExercise[]) {
+
+// Changes made on the device (often offline) wait here until the account has them:
+// ids to upload and ids to delete. The device list stays usable the whole time.
+type Pending = { upserts: string[]; deletes: string[] };
+const pendingKey = () => `${storageKey()}:pending`;
+function readPending(): Pending {
+  try {
+    const raw = localStorage.getItem(pendingKey());
+    // Exercises saved before account sync existed have no queue yet: upload them all once.
+    if (raw === null) return { upserts: readPersonalExercises().map(item => item._id), deletes: [] };
+    const value = JSON.parse(raw);
+    const ids = (list: unknown) => Array.isArray(list) ? list.filter((id): id is string => typeof id === 'string' && id.startsWith('personal-')).slice(0, 500) : [];
+    return { upserts: ids(value?.upserts), deletes: ids(value?.deletes) };
+  } catch { return { upserts: [], deletes: [] }; }
+}
+const writePending = (pending: Pending) => localStorage.setItem(pendingKey(), JSON.stringify(pending));
+const writeList = (items: PersonalExercise[]) => {
   localStorage.setItem(storageKey(), JSON.stringify(items));
   window.dispatchEvent(new Event('physiquequest-personal-exercises-updated'));
+};
+
+export function savePersonalExercises(items: PersonalExercise[]) {
+  const before = new Map(readPersonalExercises().map(item => [item._id, JSON.stringify(item)]));
+  const pending = readPending();
+  const changed = items.filter(item => before.get(item._id) !== JSON.stringify(item)).map(item => item._id);
+  const removed = [...before.keys()].filter(id => !items.some(item => item._id === id));
+  writeList(items);
+  writePending({ upserts: [...new Set([...pending.upserts.filter(id => !removed.includes(id)), ...changed])], deletes: [...new Set([...pending.deletes.filter(id => !changed.includes(id)), ...removed])] });
+  void syncPersonalExercises().catch(() => {});
+}
+
+let syncing: Promise<void> | null = null;
+/** Sends device changes to the account, then keeps the account's list on the device. Safe to call often. */
+export function syncPersonalExercises(): Promise<void> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return Promise.resolve();
+  if (!getCurrentUser()?.token) return Promise.resolve();
+  return syncing ??= (async () => {
+    try {
+      for (const id of readPending().deletes) {
+        await api.deletePersonalExercise(id);
+        const now = readPending(); writePending({ ...now, deletes: now.deletes.filter(other => other !== id) });
+      }
+      for (const id of readPending().upserts) {
+        const item = readPersonalExercises().find(row => row._id === id);
+        if (item) await api.savePersonalExercise(item);
+        // Edited again while uploading: keep it queued for the next sync.
+        const current = readPersonalExercises().find(row => row._id === id);
+        if (!item || JSON.stringify(current) === JSON.stringify(item)) { const now = readPending(); writePending({ ...now, upserts: now.upserts.filter(other => other !== id) }); }
+      }
+      const server = (await api.getPersonalExercises()).items.filter(valid);
+      const pending = readPending();
+      // Anything still queued (a failed or newer edit) wins over the account copy until it uploads.
+      const queued = readPersonalExercises().filter(item => pending.upserts.includes(item._id));
+      writeList([...server.filter(item => !pending.deletes.includes(item._id) && !queued.some(row => row._id === item._id)), ...queued]);
+      writePending(pending);
+    } finally { syncing = null; }
+  })();
 }
