@@ -33,7 +33,7 @@ describe('rotating sessions', () => {
     const h = harness(); const first = await h.service.issue(h.user as any);
     const next = await h.service.refresh(first.refresh_token);
     expect(next.refresh_token).not.toBe(first.refresh_token);
-    h.row.lastUsedAt = new Date(Date.now() - 31_000);
+    h.row.lastUsedAt = new Date(Date.now() - 11_000);
     await expect(h.service.refresh(first.refresh_token)).rejects.toThrow();
     await expect(h.service.refresh(next.refresh_token)).rejects.toThrow();
     await expect(h.service.validate(h.row._id, h.user._id, 0)).rejects.toThrow();

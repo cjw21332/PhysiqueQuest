@@ -13,9 +13,10 @@ const hash = (value: string) => createHash('sha256').update(value).digest('hex')
 const invalid = () => new UnauthorizedException('Session expired. Sign in again.');
 // A phone switching networks can resend a refresh the server already handled. Within this window the
 // resent copy gets the same new token back instead of being treated as a stolen, replayed token.
-const RETRY_GRACE_MS = 30_000;
-let fallbackKey: Buffer | undefined;
-const rotationKey = () => process.env.JWT_SECRET || (fallbackKey ??= randomBytes(32));
+const RETRY_GRACE_MS = 10_000;
+let cachedRotationKey: Buffer | undefined;
+// Its own key, derived from the JWT secret, so the secret is not reused as-is for a second purpose.
+const rotationKey = () => (cachedRotationKey ??= process.env.JWT_SECRET ? createHmac('sha256', process.env.JWT_SECRET).update('refresh-rotation-v1').digest() : randomBytes(32));
 
 @Injectable()
 export class SessionService {
@@ -78,7 +79,7 @@ export class SessionService {
       const latest = await this.sessions.findById(id);
       const resent = latest && !latest.revokedAt && latest.tokenHash === hash(next) && latest.usedHashes.at(-1) === digest
         && Date.now() - new Date(latest.lastUsedAt).getTime() < RETRY_GRACE_MS;
-      if (resent) return this.response(user, id, next);
+      if (resent) { this.logger.log({ event: 'refresh_retry_accepted' }); return this.response(user, id, next); }
       if (latest?.usedHashes.includes(digest)) {
         await this.revoke(id, String(session.userId), generation);
         this.logger.warn({ event: 'refresh_token_reuse' });
