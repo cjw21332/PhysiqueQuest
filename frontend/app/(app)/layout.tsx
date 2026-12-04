@@ -68,7 +68,8 @@ export default function AppLayout({
     // Back online (or reopened): push what was done offline, then refresh every saved screen.
     const catchUp = () => { if (isAuthenticated() && document.visibilityState === 'visible') { sync(); void syncPersonalExercises().catch(() => {}); preload(); } };
     // connection-restored fires after every successful request, so catch up only after a real loss.
-    let lostConnection = !navigator.onLine;
+    // An offline-only start (no token yet, e.g. a sleeping server) also counts as lost, so the first real connection catches up.
+    let lostConnection = !navigator.onLine || Boolean(session.current()?.offlineOnly);
     const markLost = () => { lostConnection = true; };
     const restored = () => { if (lostConnection) { lostConnection = false; catchUp(); } else sync(); };
     window.addEventListener('physiquequest:connection-lost', markLost);

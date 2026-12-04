@@ -3,6 +3,7 @@ import { titleCase } from '../../lib/titleCase';
 
 import { useState } from 'react';
 import { Icon } from '../Home/icons';
+import { useBackendConnection } from '../../hooks/useBackendConnection';
 import type { Profile } from '../Home/types';
 import { useCoachPlan } from '../../hooks/useCoachPlan';
 import type { CoachExercise } from '../../lib/api';
@@ -16,6 +17,7 @@ const hasLoad = (prescription = '') => /(?:@|·)\s*(?:[A-Za-z][A-Za-z .-]{0,30}?
 export default function CoachPlan({ profile, onStart }: { profile: Profile; onStart: (exercises: CoachExercise[], title?: string) => void }) {
   const { plan, loading, error, refresh } = useCoachPlan(profile as unknown as Record<string, unknown>);
   const ctx = useTrainingContext(profile);
+  const online = useBackendConnection();
   const [selectedDay, setSelectedDay] = useState(() => (new Date().getDay() + 6) % 7);
   const [editing, setEditing] = useState(false);
 
@@ -50,7 +52,7 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
         <section className="cq-hero">
           <div className="cq-hero-top">
             <span className="cq-hero-label">{selectedDay === todayIndex ? 'Today' : currentDay?.name ?? 'Selected day'}</span>
-            <button type="button" className="cq-hero-edit" onClick={() => setEditing(true)} disabled={!plan.programVersion}><Icon name="edit" size={14}/>Edit day</button>
+            <button type="button" className="cq-hero-edit" onClick={() => setEditing(true)} disabled={!plan.programVersion || !online} title={online ? undefined : 'Needs an internet connection'}><Icon name="edit" size={14}/>Edit day</button>
           </div>
           <h3 className="cq-hero-title">{titleCase(currentDay.title)}</h3>
           <div className="cq-hero-meta">
@@ -86,7 +88,7 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
         <span className="cq-rest-icon" aria-hidden="true"><Icon name="sun" size={22}/></span>
         <h3>{currentDay?.title ?? 'Rest day'}</h3>
         <p>No workout scheduled for this day. Recovery is part of the plan; the Programs tab has sessions if you want to train.</p>
-        <div className="cq-rest-actions"><button type="button" className="secondary" onClick={() => setEditing(true)} disabled={!plan.programVersion}>Edit day</button></div>
+        <div className="cq-rest-actions"><button type="button" className="secondary" onClick={() => setEditing(true)} disabled={!plan.programVersion || !online} title={online ? undefined : 'Needs an internet connection'}>Edit day</button></div>
       </section>}
     </>}
   </div>;

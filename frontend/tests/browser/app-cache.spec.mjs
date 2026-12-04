@@ -49,6 +49,7 @@ async function setup(page, savedWater = false) {
     if (path.endsWith('/coach/programs')) json = { items: programs };
     if (path.includes('/coach/programs/') && request.method() === 'PUT') { const item = request.postDataJSON(); programs = [item, ...programs.filter(row => row.id !== item.id)]; json = { items: programs }; }
     if (path.endsWith('/coach/personal-exercises')) json = { items: personal };
+    if (path.includes('/coach/personal-exercises/') && request.method() === 'PUT' && request.postDataJSON().name === 'Over the limit') return route.fulfill({ status: 409, json: { message: 'You can keep up to 200 exercises.' }, headers });
     if (path.includes('/coach/personal-exercises/') && request.method() === 'PUT') { const item = request.postDataJSON(); personal = [...personal.filter(row => row._id !== item._id), item]; json = { saved: true }; }
     if (path.includes('/coach/personal-exercises/') && request.method() === 'DELETE') { personal = personal.filter(row => row._id !== decodeURIComponent(path.split('/').pop())); json = { removed: true }; }
     if (path.endsWith('/settings')) json = { values: {} };
@@ -198,6 +199,21 @@ test('My exercises added offline upload to the account and account exercises com
   await page.reload();
   await expect(page.getByText('Band Pull Apart', { exact: true })).toBeVisible();
   await expect(page.getByText('Offline Cable Row', { exact: true })).toBeVisible();
+});
+
+test('an exercise the account refuses stays on the device and does not block later uploads', async ({ page }) => {
+  const fixture = await setup(page);
+  await page.goto('/me');
+  await page.getByRole('button', { name: /My exercises/ }).click();
+  for (const name of ['Over the limit', 'Landmine press']) {
+    await page.getByRole('button', { name: 'New', exact: true }).click();
+    await page.getByLabel('Exercise Name').fill(name);
+    await page.getByRole('button', { name: 'Save Exercise' }).click();
+  }
+  await expect.poll(() => fixture.personal.map(item => item.name)).toEqual(['Landmine press']);
+  await page.reload();
+  await expect(page.getByText('Over The Limit', { exact: true })).toBeVisible();
+  await expect(page.getByText('Landmine Press', { exact: true })).toBeVisible();
 });
 
 test('offline leaderboard shows a preview and reconnects only after a successful check', async ({ page }) => {

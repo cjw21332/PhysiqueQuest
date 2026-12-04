@@ -869,7 +869,15 @@ class ApiClient {
     const row = (await journals(this.workoutOwner())).find(row => row.id === id);
     if (!row) throw new Error('Saved workout unavailable.');
     return row.workout;
-  } return this.request<WorkoutSessionRecord>(`/workouts/${encodeURIComponent(id)}`, { cache: 'no-store' }); }
+  }
+    try { return await this.request<WorkoutSessionRecord>(`/workouts/${encodeURIComponent(id)}`, { cache: 'no-store' }); }
+    catch (error) {
+      // Offline: a finished workout's report opens from the saved history. Active ones never use the copy.
+      const saved = (error instanceof ApiNetworkError || error instanceof ApiTimeoutError) && deviceCache.get<WorkoutSessionRecord[]>('workouts').data?.find(row => row._id === id && row.status === 'completed');
+      if (saved) return saved;
+      throw error;
+    }
+  }
   async saveWorkoutSet(id: string, expectedRevision: number, result: WorkoutSetResult) { if (id.startsWith('local-')) return recordAction(this.workoutOwner(),id,{kind:'sets',data:{expectedRevision,result}}); return this.request<WorkoutSessionRecord>(`/workouts/${encodeURIComponent(id)}/sets`, { method: 'PATCH', body: JSON.stringify({ expectedRevision, result }) }); }
   async updateWorkoutRoutine(id: string, expectedRevision: number, exercises: { exerciseId: string; restBetweenSets: number; restAfterExercise: number; name?: string; equipment?: string; prescription?: string; sets?: number }[], routineName?: string) { if (id.startsWith('local-')) return recordAction(this.workoutOwner(),id,{kind:'routine',data:{expectedRevision,exercises:exercises as WorkoutExerciseSnapshot[],routineName}}); return this.request<WorkoutSessionRecord>(`/workouts/${encodeURIComponent(id)}/routine`, { method: 'PATCH', body: JSON.stringify({ expectedRevision, exercises, routineName }) }); }
   async cancelWorkout(id: string, expectedRevision: number) { if (id.startsWith('local-')) {

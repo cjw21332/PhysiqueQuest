@@ -6,6 +6,7 @@ import { api, type CoachExercise, type ProgramDay, type SavedProgram } from '../
 import { ATHLETES, HEALTH_PROGRAMS, SPLITS, type ProgramTemplate } from '../../lib/programCatalog';
 import { formatLoad, formatRest, sessionMinutes, suggestFor, type TrainingContext } from '../../lib/programSuggest';
 import { useSavedPrograms } from '../../hooks/useSavedPrograms';
+import { useBackendConnection } from '../../hooks/useBackendConnection';
 import { useCoachPlan } from '../../hooks/useCoachPlan';
 import { useTrainingContext } from '../../hooks/useTrainingContext';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
@@ -171,6 +172,8 @@ function ProgramOverview({ program, base, template, owned, planVersion, swaps, e
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(notice);
   const [confirm, setConfirm] = useState<'apply' | 'delete' | null>(null);
+  // Your weekly plan is versioned on the server, so changing it waits for a connection.
+  const online = useBackendConnection();
   const week = programWeek(program);
   const byWeekday = new Map(week.map(item => [item.dayIndex, item.day]));
   const exercises = programExerciseCount(program);
@@ -232,7 +235,7 @@ function ProgramOverview({ program, base, template, owned, planVersion, swaps, e
     {saved && <p className="cq-success" role="status">{saved}</p>}
     {error && !confirm && <p className="cq-inline-error" role="alert">{error}</p>}
     <div className="cq-actions cq-overview-actions">
-      <button type="button" className="primary cq-start" disabled={busy || !week.length} onClick={() => { setError(''); setConfirm('apply'); }}><Icon name="calendar" size={18}/>Use as my weekly plan</button>
+      <button type="button" className="primary cq-start" disabled={busy || !week.length || !online} title={online ? undefined : 'Needs an internet connection'} onClick={() => { setError(''); setConfirm('apply'); }}><Icon name="calendar" size={18}/>Use as my weekly plan</button>
       <p className="cq-fineprint">Replaces the workouts in your Today tab with this program. Logged workouts are kept.</p>
       {owned ? <button type="button" className="secondary danger cq-wide" onClick={() => { setError(''); setConfirm('delete'); }} disabled={busy}><Icon name="trash" size={16}/>Delete program</button>
         : <div className="cq-actions-row">
@@ -252,6 +255,7 @@ function ProgramDayView({ program, base, template, owned, planVersion, day, ctx,
   const weekday = week.find(item => item.day.id === day.id)?.dayIndex ?? day.weekday ?? (new Date().getDay() + 6) % 7;
   const [target, setTarget] = useState(weekday);
   const [applying, setApplying] = useState(false);
+  const online = useBackendConnection();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
@@ -300,7 +304,7 @@ function ProgramDayView({ program, base, template, owned, planVersion, day, ctx,
     {error && !applying && <p className="cq-inline-error" role="alert">{error}</p>}
     <div className="cq-actions">
       <button type="button" className="primary cq-start" disabled={!day.exercises.length || day.exercises.length > 50} onClick={() => onStart(dayToSession(day), `${program.name} · ${day.title}`.slice(0, 80))}><Icon name="play" size={18}/>Start {day.title}</button>
-      <button type="button" className="secondary cq-wide cq-tonal" disabled={!day.exercises.length || busy} onClick={() => { setError(''); setTarget(weekday); setApplying(true); }}><Icon name="calendar" size={16}/>Use for {weekdayLong[weekday]} in my plan</button>
+      <button type="button" className="secondary cq-wide cq-tonal" disabled={!day.exercises.length || busy || !online} title={online ? undefined : 'Needs an internet connection'} onClick={() => { setError(''); setTarget(weekday); setApplying(true); }}><Icon name="calendar" size={16}/>Use for {weekdayLong[weekday]} in my plan</button>
       <div className={`cq-actions-row${owned ? '' : ' single'}`}>
         <button type="button" className="secondary" onClick={() => onEdit(day.id)} disabled={busy}><Icon name="edit" size={16}/>{owned ? 'Edit day' : 'Customize'}</button>
         {owned && <button type="button" className="secondary danger" onClick={() => dayDelete.ask(day)} disabled={busy || !dayDelete.canDelete(day)}><Icon name="trash" size={16}/>Delete day</button>}
