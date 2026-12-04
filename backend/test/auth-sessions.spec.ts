@@ -33,6 +33,7 @@ describe('rotating sessions', () => {
     const h = harness(); const first = await h.service.issue(h.user as any);
     const next = await h.service.refresh(first.refresh_token);
     expect(next.refresh_token).not.toBe(first.refresh_token);
+    h.row.lastUsedAt = new Date(Date.now() - 31_000);
     await expect(h.service.refresh(first.refresh_token)).rejects.toThrow();
     await expect(h.service.refresh(next.refresh_token)).rejects.toThrow();
     await expect(h.service.validate(h.row._id, h.user._id, 0)).rejects.toThrow();
@@ -65,10 +66,18 @@ describe('rotating sessions', () => {
     await h.service.revokeToken(first.refresh_token);
     expect(h.row.revokedAt).toBeInstanceOf(Date);
   });
-  it('fails closed when refreshes race', async () => {
+  it('gives a resent duplicate refresh the same new token instead of revoking', async () => {
     const h = harness(); const first = await h.service.issue(h.user as any);
-    const results = await Promise.allSettled([h.service.refresh(first.refresh_token), h.service.refresh(first.refresh_token)]);
-    expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+    const results = await Promise.all([h.service.refresh(first.refresh_token), h.service.refresh(first.refresh_token)]);
+    expect(results[0].refresh_token).toBe(results[1].refresh_token);
+    expect(h.row.revokedAt).toBeNull();
+    await expect(h.service.refresh(results[0].refresh_token)).resolves.toHaveProperty('access_token');
+  });
+  it('still revokes a replay once the token has rotated again', async () => {
+    const h = harness(); const first = await h.service.issue(h.user as any);
+    const second = await h.service.refresh(first.refresh_token);
+    await h.service.refresh(second.refresh_token);
+    await expect(h.service.refresh(first.refresh_token)).rejects.toThrow();
     expect(h.row.revokedAt).toBeInstanceOf(Date);
   });
 });

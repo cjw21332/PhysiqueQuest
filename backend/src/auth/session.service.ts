@@ -2,7 +2,7 @@ import { AccountLifecycleFence } from '../privacy/account-lifecycle-fence.js';
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { Model, Types } from 'mongoose';
 import { AuthSession } from './session.schema.js';
 import { User } from './schemas/user.schema.js';
@@ -11,6 +11,11 @@ import { emailStatus } from './email-verification.js';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 const invalid = () => new UnauthorizedException('Session expired. Sign in again.');
+// A phone switching networks can resend a refresh the server already handled. Within this window the
+// resent copy gets the same new token back instead of being treated as a stolen, replayed token.
+const RETRY_GRACE_MS = 30_000;
+let fallbackKey: Buffer | undefined;
+const rotationKey = () => process.env.JWT_SECRET || (fallbackKey ??= randomBytes(32));
 
 @Injectable()
 export class SessionService {
@@ -61,7 +66,8 @@ export class SessionService {
     const user = await this.users.findById(session.userId);
     if (!user || !user.isActive || (user.sessionVersion ?? 0) !== session.sessionVersion) throw invalid();
     const digest = hash(token);
-    const next = `${id}.${randomBytes(32).toString('hex')}`;
+    // Derived from the presented token, so a resent duplicate computes the same next token.
+    const next = `${id}.${createHmac('sha256', rotationKey()).update(digest).digest('hex')}`;
     const rotated = await new AccountLifecycleFence(this.sessions.db).withActiveWrite(String(session.userId), async lifecycleSession => this.sessions.findOneAndUpdate(
       { _id: id, tokenHash: digest, revokedAt: null, expiresAt: { $gt: new Date() } },
       // Sliding expiry: an app that keeps opening stays signed in; 30 idle days still end the session.
@@ -70,6 +76,9 @@ export class SessionService {
     ).session(lifecycleSession), generation);
     if (!rotated) {
       const latest = await this.sessions.findById(id);
+      const resent = latest && !latest.revokedAt && latest.tokenHash === hash(next) && latest.usedHashes.at(-1) === digest
+        && Date.now() - new Date(latest.lastUsedAt).getTime() < RETRY_GRACE_MS;
+      if (resent) return this.response(user, id, next);
       if (latest?.usedHashes.includes(digest)) {
         await this.revoke(id, String(session.userId), generation);
         this.logger.warn({ event: 'refresh_token_reuse' });
