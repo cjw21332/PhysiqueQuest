@@ -136,10 +136,38 @@ test('manual workout replaces an unlogged exercise and confirms cancellation', a
   const picker = page.getByRole('dialog', { name: 'Replace exercise' });
   const mine = picker.getByRole('region', { name: /Your weekly split/ });
   // One title-cased row for both spellings, tagged with both days; the exercise being replaced is not offered; the library drops the duplicate name.
+  await expect(picker).toContainText('Swapping out Dumbbell Row');
+  // Layout adapts: bottom sheet on phones, centred dialog on tablets, full height on a landscape phone; the confirm button stays on screen.
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // measure the resting position, not the slide-in
+  for (const [width, height, kind] of [[360, 740, 'sheet'], [1024, 768, 'dialog'], [740, 360, 'full']]) {
+    await page.setViewportSize({ width, height });
+    const box = await picker.boundingBox();
+    if (kind === 'sheet') expect(Math.round(box.y + box.height)).toBe(height);
+    if (kind === 'dialog') expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2), expect(box.y).toBeGreaterThan(0);
+    if (kind === 'full') expect(Math.round(box.height)).toBe(height);
+    const confirmBox = await picker.getByRole('button', { name: 'Choose an exercise' }).boundingBox();
+    expect(confirmBox.y + confirmBox.height).toBeLessThanOrEqual(height);
+    expect(confirmBox.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(mine.getByRole('button')).toHaveCount(1);
-  await expect(mine.getByRole('button')).toContainText('Lat PulldownBack · CableMonThu');
+  await expect(mine.getByRole('button')).toContainText('Lat PulldownBack · CableSame muscleMonThu');
   await expect(picker.getByRole('region', { name: /Exercise library/ }).getByRole('button')).toHaveCount(1);
+  // Muscle chips filter both lists; search has a clear button.
+  await picker.getByRole('group', { name: 'Filter by muscle group' }).getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(picker.getByRole('region', { name: /Exercise library/ })).toContainText('No exercises found');
+  await picker.getByRole('button', { name: 'Clear search and filter' }).click();
+  await picker.getByLabel('Search exercises').fill('lat');
+  await expect(mine.getByRole('button')).toHaveCount(1);
+  await picker.getByRole('button', { name: 'Clear search' }).click();
+  await expect(picker.getByLabel('Search exercises')).toHaveValue('');
+  // A tap selects; only the footer button replaces.
+  const replaceButton = picker.getByRole('button', { name: /Choose an exercise|Replace with/ });
+  await expect(replaceButton).toBeDisabled();
   await picker.getByRole('button', { name: 'Chest press Dumbbells' }).click();
+  await expect(picker.getByRole('button', { name: 'Chest press Dumbbells' })).toHaveAttribute('aria-pressed', 'true');
+  expect(state.workout.exerciseIds).toEqual(['push', 'row', 'plank']);
+  await picker.getByRole('button', { name: 'Replace with Chest Press' }).click();
   await expect(page.getByRole('button', { name: 'Options for Chest Press' })).toBeVisible();
   expect(state.workout.exerciseIds).toEqual(['push', 'press', 'plank']);
   await page.getByRole('button', { name: 'Cancel Workout', exact: true }).click();
@@ -162,7 +190,8 @@ test('working sets save effort on the RPE or RIR scale; warm-ups have no effort'
   await expect(page.getByRole('button', { name: 'RIR 2, set 1' })).toBeVisible();
   await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
   await expect.poll(() => state.workout.sets.find(row => row.setId === 'row:0')?.rpe).toBe(8);
-  await page.getByLabel('Set type for set 1').selectOption('warmup');
+  await page.getByRole('button', { name: /^Set type for set 1:/ }).click();
+  await page.getByRole('radiogroup', { name: 'Set 1 type' }).getByRole('radio', { name: /Warm-up/ }).click();
   await expect(page.getByRole('button', { name: 'RIR 2, set 1' })).toHaveCount(0);
 });
 test('manual redesign supports numeric keypad, ordinary added sets and persistent names', async ({ page }) => {
@@ -189,7 +218,7 @@ test('manual redesign supports numeric keypad, ordinary added sets and persisten
   await reps.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(page.getByLabel('Reps, set 1', { exact: true })).toHaveValue('8');
   await page.getByRole('button', { name: 'Add set', exact: true }).click();
-  await expect(page.getByLabel('Set type for set 2')).toHaveValue('normal');
+  await expect(page.getByRole('button', { name: /^Set type for set 2:/ })).toHaveAttribute('data-set-type', 'normal');
   expect(state.workout.exercises.find(row => row.exerciseId === 'row').sets).toBe(2);
   await page.getByRole('button', { name: 'Save set 2', exact: true }).click();
   await expect.poll(() => state.workout.sets.find(row => row.setId === 'row:1')?.setType).toBe('normal');
@@ -204,7 +233,7 @@ test('manual redesign supports numeric keypad, ordinary added sets and persisten
   await expect(page.getByRole('button', { name: 'Options for My Row' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Strength Day' })).toBeVisible();
-  await expect(page.getByLabel('Set type for set 2')).toHaveValue('normal');
+  await expect(page.getByRole('button', { name: /^Set type for set 2:/ })).toHaveAttribute('data-set-type', 'normal');
   for (const viewport of [{ width: 375, height: 812 }, { width: 812, height: 375 }]) {
     await page.setViewportSize(viewport);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -248,7 +277,8 @@ test('manual session saves set type, exercise order and per-exercise rest', asyn
   const state = await fixture(page);
   await resume(page);
   await expect(page.getByLabel('Weight unit for Push-up')).toBeVisible();
-  await page.getByLabel('Set type for set 1').selectOption('warmup');
+  await page.getByRole('button', { name: /^Set type for set 1:/ }).click();
+  await page.getByRole('radiogroup', { name: 'Set 1 type' }).getByRole('radio', { name: /Warm-up/ }).click();
   await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
   await expect.poll(() => state.workout.sets[0]?.setType).toBe('warmup');
   await page.getByRole('button', { name: 'Reorder Dumbbell Row' }).click();
@@ -261,7 +291,7 @@ test('manual session saves set type, exercise order and per-exercise rest', asyn
   await page.getByRole('dialog', { name: 'Remove this exercise?' }).getByRole('button', { name: 'Remove exercise' }).click();
   await expect.poll(() => state.workout.exerciseIds).toEqual(['push', 'plank']);
   await page.reload();
-  await expect(page.getByLabel('Set type for set 1')).toHaveValue('warmup');
+  await expect(page.getByRole('button', { name: /^Set type for set 1:/ })).toHaveAttribute('data-set-type', 'warmup');
   await expect(page.getByRole('button', { name: 'Options for Dumbbell Row' })).toHaveCount(0);
 });
 test('lost completion response recovers the completed report',async({page})=>{

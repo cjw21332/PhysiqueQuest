@@ -8,9 +8,22 @@ import { useCoachPlan } from '../../hooks/useCoachPlan';
 import { Icon } from '../Home/icons';
 
 export type PickedExercise = { _id: string; name: string; equipment: string; prescription?: string };
-type Row = PickedExercise & { muscle: string; days: string[]; mine: boolean };
+type Row = PickedExercise & { muscle: string; group: string; days: string[]; mine: boolean };
 
 const nameKey = (name: string) => name.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const GROUPS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Full body'] as const;
+/** Coarse muscle group for the filter chips; anything unrecognised stays out of the chips but still shows under All. */
+export function muscleGroup(muscle: string) {
+  const text = muscle.toLowerCase();
+  if (/chest|pec/.test(text)) return 'Chest';
+  if (/back|lat|trap|rhomboid|spine/.test(text)) return 'Back';
+  if (/shoulder|delt/.test(text)) return 'Shoulders';
+  if (/bicep|tricep|forearm|arm|brachi/.test(text)) return 'Arms';
+  if (/quad|hamstring|glute|calf|calves|leg|adductor|abductor|hip/.test(text)) return 'Legs';
+  if (/core|ab|oblique|waist/.test(text)) return 'Core';
+  if (/full|cardio/.test(text)) return 'Full body';
+  return '';
+}
 
 /** Exercises from the weekly plan and My exercises, one row per name, with the weekdays each one is trained. */
 export function splitExercises(plan: Pick<CoachPlanRecord, 'days'> | null, personal: { _id: string; name: string; targetMuscle: string; equipment: string }[]): Row[] {
@@ -22,71 +35,108 @@ export function splitExercises(plan: Pick<CoachPlanRecord, 'days'> | null, perso
       if (!key) continue;
       const row = rows.get(key);
       if (row) { if (!row.days.includes(day.label)) row.days.push(day.label); continue; }
-      rows.set(key, { _id: item.exerciseId, name: item.name, equipment: item.equipment ?? '', muscle: item.targetMuscle || item.group || '', prescription: item.prescription, days: [day.label], mine: false });
+      const muscle = item.targetMuscle || item.group || '';
+      rows.set(key, { _id: item.exerciseId, name: item.name, equipment: item.equipment ?? '', muscle, group: muscleGroup(`${muscle} ${item.group ?? ''}`), prescription: item.prescription, days: [day.label], mine: false });
     }
   }
   for (const item of personal) {
     const key = nameKey(item.name);
-    if (key && !rows.has(key)) rows.set(key, { _id: item._id, name: item.name, equipment: item.equipment, muscle: item.targetMuscle, days: [], mine: true });
+    if (key && !rows.has(key)) rows.set(key, { _id: item._id, name: item.name, equipment: item.equipment, muscle: item.targetMuscle, group: muscleGroup(item.targetMuscle), days: [], mine: true });
   }
   return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export default function ExercisePicker({ busy, error, excluded, onPick, onClose }: {
-  busy: boolean; error: string; excluded: { exerciseId: string; name: string }[];
+const libraryMuscle = (item: ExerciseRecord) => item.targetMuscle || item.targetMuscles?.[0] || item.group || item.bodyParts?.[0] || '';
+const subtitle = (...parts: (string | undefined)[]) => parts.filter(Boolean).map(part => titleCase(part!)).join(' · ') || 'Exercise';
+
+/**
+ * Replace-exercise sheet: your weekly split first (same muscle on top), then the library. Tapping a row selects it;
+ * the footer button confirms, so a tap while scrolling never swaps an exercise by accident.
+ */
+export default function ExercisePicker({ busy, error, excluded, replacing, onPick, onClose }: {
+  busy: boolean; error: string; excluded: { exerciseId: string; name: string }[]; replacing?: { exerciseId: string; name: string };
   onPick: (exercise: PickedExercise) => void; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const { plan, loading: planLoading } = useCoachPlan();
   const [personal] = useState(() => { try { return readPersonalExercises(); } catch { return []; } });
   const [query, setQuery] = useState('');
+  const [group, setGroup] = useState('All');
+  const [selected, setSelected] = useState<PickedExercise | null>(null);
   const [items, setItems] = useState<ExerciseRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchError, setSearchError] = useState('');
   const [retry, setRetry] = useState(0);
+  // No autofocus on the search: on phones it would open the keyboard over the list. showModal focuses the close button.
   useEffect(() => { const opener = document.activeElement as HTMLElement; dialog.current?.showModal(); return () => { dialog.current?.close(); opener?.focus(); }; }, []);
   useEffect(() => {
     let active = true; setLoading(true);
-    const timer = setTimeout(() => { void api.getExercises({ search: query, limit: 20 }).then(result => { if (active) { setItems(result.items); setSearchError(''); } }).catch(() => { if (active) setSearchError('Could not load the exercise library. Check your connection.'); }).finally(() => { if (active) setLoading(false); }); }, 250);
+    const timer = setTimeout(() => { void api.getExercises({ search: query, limit: 30 }).then(result => { if (active) { setItems(result.items); setSearchError(''); } }).catch(() => { if (active) setSearchError('Could not load the exercise library. Check your connection.'); }).finally(() => { if (active) setLoading(false); }); }, 250);
     return () => { active = false; clearTimeout(timer); };
   }, [query, retry]);
 
+  const split = useMemo(() => splitExercises(plan, personal), [plan, personal]);
+  const current = replacing && split.find(row => row._id === replacing.exerciseId || nameKey(row.name) === nameKey(replacing.name));
+  const sameGroup = current?.group || '';
   const taken = useMemo(() => ({ ids: new Set(excluded.map(row => row.exerciseId)), names: new Set(excluded.map(row => nameKey(row.name))) }), [excluded]);
   const available = (id: string, name: string) => !taken.ids.has(id) && !taken.names.has(nameKey(name));
   const search = nameKey(query);
-  const split = useMemo(() => splitExercises(plan, personal), [plan, personal]);
-  const mine = split.filter(row => available(row._id, row.name) && (!search || nameKey(`${row.name} ${row.muscle} ${row.equipment}`).includes(search)));
+  const inGroup = (rowGroup: string) => group === 'All' || rowGroup === group;
+  const mine = split.filter(row => available(row._id, row.name) && inGroup(row.group) && (!search || nameKey(`${row.name} ${row.muscle} ${row.equipment}`).includes(search)))
+    .sort((a, b) => Number(b.group === sameGroup && !!sameGroup) - Number(a.group === sameGroup && !!sameGroup));
   const mineKeys = new Set(split.map(row => nameKey(row.name)));
-  const library = items.filter(item => available(item._id, item.name) && !mineKeys.has(nameKey(item.name)));
+  const library = items.filter(item => available(item._id, item.name) && !mineKeys.has(nameKey(item.name)) && inGroup(muscleGroup(libraryMuscle(item))));
+  const groups = GROUPS.filter(name => split.some(row => row.group === name) || items.some(item => muscleGroup(libraryMuscle(item)) === name));
+  const filtered = !!search || group !== 'All';
+  const reset = () => { setQuery(''); setGroup('All'); searchInput.current?.focus(); };
+  const total = mine.length + library.length;
 
-  const pick = (row: PickedExercise) => { if (!busy) onPick(row); };
-  return <dialog ref={dialog} className="exercise-picker" aria-labelledby="exercise-picker-title" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }} onClick={event => { if (event.target === dialog.current && !busy) onClose(); }}>
+  const row = (item: PickedExercise, title: string, sub: string, tags: React.ReactNode) => {
+    const on = selected?._id === item._id;
+    return <li key={item._id}><button type="button" className={on ? 'is-selected' : ''} aria-pressed={on} disabled={busy} onClick={() => setSelected(on ? null : item)}>
+      <span className="xp-text"><strong>{title}</strong><small>{sub}</small>{tags && <span className="xp-tags">{tags}</span>}</span>
+      <span className="xp-check" aria-hidden="true">{on && <Icon name="check" size={16}/>}</span>
+    </button></li>;
+  };
+
+  return <dialog ref={dialog} className="exercise-picker" aria-labelledby="exercise-picker-title" aria-describedby="exercise-picker-sub" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }} onClick={event => { if (event.target === dialog.current && !busy) onClose(); }}>
     <div className="xp-sheet">
       <span className="xp-grip" aria-hidden="true"/>
-      <header className="xp-head"><h2 id="exercise-picker-title">Replace exercise</h2><button type="button" className="xp-close" disabled={busy} onClick={onClose} aria-label="Close exercise picker"><Icon name="close" size={20}/></button></header>
-      <label className="xp-search"><Icon name="search" size={18}/><span className="visually-hidden">Find an exercise</span><input autoFocus type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search exercises, muscles or equipment"/></label>
-      <p className="xp-help">The replacement starts with fresh sets. Logged exercises stay in your workout.</p>
+      <header className="xp-head">
+        <div><h2 id="exercise-picker-title">Replace exercise</h2><p id="exercise-picker-sub">{replacing ? <>Swapping out <b>{titleCase(replacing.name)}</b>. The new one starts with fresh sets.</> : 'The new exercise starts with fresh sets.'}</p></div>
+        <button type="button" className="xp-close" disabled={busy} onClick={onClose} aria-label="Close exercise picker"><Icon name="close" size={20}/></button>
+      </header>
+      <div className="xp-search">
+        <Icon name="search" size={18}/>
+        <label htmlFor="exercise-picker-search" className="visually-hidden">Search exercises</label>
+        <input id="exercise-picker-search" ref={searchInput} type="search" enterKeyHint="search" autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search exercises"/>
+        {query && <button type="button" className="xp-clear" onClick={() => { setQuery(''); searchInput.current?.focus(); }} aria-label="Clear search"><Icon name="close" size={16}/></button>}
+      </div>
+      {groups.length > 0 && <div className="xp-chips" role="group" aria-label="Filter by muscle group">{['All', ...groups].map(name => <button key={name} type="button" aria-pressed={group === name} onClick={() => setGroup(name)}>{name}</button>)}</div>}
+      <p className="visually-hidden" aria-live="polite">{loading && planLoading ? 'Loading exercises' : `${total} ${total === 1 ? 'exercise' : 'exercises'} shown`}</p>
       <div className="xp-scroll">
         <section aria-labelledby="xp-mine-title">
           <h3 id="xp-mine-title" className="xp-group">Your weekly split<span>{mine.length}</span></h3>
-          {planLoading && !plan ? <p className="xp-note" role="status">Loading your plan…</p>
-            : mine.length ? <ul className="xp-list">{mine.map(row => <li key={row._id}><button type="button" disabled={busy} onClick={() => pick(row)}>
-              <span className="xp-text"><strong>{titleCase(row.name)}</strong><small>{[row.muscle, row.equipment].filter(Boolean).map(titleCase).join(' · ') || 'Exercise'}</small></span>
-              <span className="xp-tags">{row.mine ? <span className="xp-tag is-mine">My exercise</span> : row.days.map(day => <span key={day} className="xp-tag">{day}</span>)}</span>
-            </button></li>)}</ul>
-            : <p className="xp-note">{search ? 'No match in your split.' : 'No other exercises in your weekly plan yet.'}</p>}
+          {planLoading && !plan ? <ul className="xp-list is-loading" aria-hidden="true">{[0, 1, 2].map(index => <li key={index}><span/></li>)}</ul>
+            : mine.length ? <ul className="xp-list">{mine.map(item => row(item, titleCase(item.name), subtitle(item.muscle, item.equipment), <>
+              {sameGroup && item.group === sameGroup && <span className="xp-tag is-match">Same muscle</span>}
+              {item.mine ? <span className="xp-tag is-mine">My exercise</span> : item.days.map(day => <span key={day} className="xp-tag">{day}</span>)}
+            </>))}</ul>
+            : <p className="xp-note">{filtered ? 'No match in your split.' : 'No other exercises in your weekly plan yet.'}</p>}
         </section>
         <section aria-labelledby="xp-library-title">
           <h3 id="xp-library-title" className="xp-group">Exercise library{!loading && <span>{library.length}</span>}</h3>
-          {loading ? <p className="xp-note" role="status">Loading exercises…</p>
-            : library.length ? <ul className="xp-list">{library.map(item => <li key={item._id}><button type="button" disabled={busy} onClick={() => pick({ _id: item._id, name: item.name, equipment: item.equipment || item.equipments?.join(', ') || '' })}>
-              <span className="xp-text"><strong>{titleCase(item.name)}</strong><small>{titleCase(item.equipment || item.equipments?.join(', ') || '') || 'Exercise'}</small></span>
-            </button></li>)}</ul>
-            : !searchError && <p className="xp-note">No exercises found. Try another name.</p>}
-          {searchError && <p className="xp-note is-error" role="alert">{searchError} <button type="button" className="xp-retry" onClick={() => setRetry(value => value + 1)}>Retry</button></p>}
+          {loading ? <ul className="xp-list is-loading" aria-hidden="true">{[0, 1, 2, 3].map(index => <li key={index}><span/></li>)}</ul>
+            : library.length ? <ul className="xp-list">{library.map(item => row({ _id: item._id, name: item.name, equipment: item.equipment || item.equipments?.join(', ') || '' }, titleCase(item.name), subtitle(libraryMuscle(item), item.equipment || item.equipments?.join(', ')), null))}</ul>
+            : !searchError && <p className="xp-note">No exercises found.{filtered && <> <button type="button" className="xp-link" onClick={reset}>Clear search and filter</button></>}</p>}
+          {searchError && <p className="xp-note is-error" role="alert">{searchError} <button type="button" className="xp-link" onClick={() => setRetry(value => value + 1)}>Retry</button></p>}
         </section>
       </div>
-      {error && <p className="xp-note is-error" role="alert">{error}</p>}
+      <footer className="xp-foot">
+        {error && <p className="xp-note is-error" role="alert">{error}</p>}
+        <button type="button" className="xp-confirm" disabled={busy || !selected} onClick={() => selected && onPick(selected)}>{busy ? 'Replacing…' : selected ? `Replace with ${titleCase(selected.name)}` : 'Choose an exercise'}</button>
+      </footer>
     </div>
   </dialog>;
 }

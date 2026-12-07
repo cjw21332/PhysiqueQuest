@@ -12,7 +12,8 @@ export default function SupplementGuide({ profile, onBack }: { profile: Profile;
   const [filter, setFilter] = useState<Filter>('For you');
   const [selected, setSelected] = useState<Supplement | null>(null);
   const top = useRef<HTMLDivElement>(null);
-  useEffect(() => { top.current?.scrollIntoView({ block: 'start' }); }, [selected]);
+  // Scroll only Scan's own content area; scrollIntoView also moved the app shell, pushing the header under the status bar.
+  useEffect(() => { top.current?.closest('.scan-content')?.scrollTo({ top: 0 }); }, [selected]);
 
   const forYou = audience.ordered.filter(audience.fits);
   const shown = filter === 'For you' ? (forYou.length ? forYou : audience.ordered) : filter === 'All' ? audience.ordered : audience.ordered.filter(item => item.category === filter);

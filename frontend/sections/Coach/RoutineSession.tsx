@@ -10,6 +10,7 @@ import WorkoutFeedback, { answerKey, cachedAnswers } from './WorkoutFeedback';
 import { titleCase } from '../../lib/titleCase';
 import WorkoutKeypad, { effortLabel, readEffortScale, type EffortScale } from './WorkoutKeypad';
 import WorkoutEditor from './WorkoutEditor';
+import SetTypeSheet, { SET_TYPES, setTypeBadge } from './SetTypeSheet';
 import ExercisePicker from './ExercisePicker';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
@@ -77,6 +78,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
   const [titleInput, setTitleInput] = useState('');
   const [editor, setEditor] = useState<{ kind: 'routine' | 'rename' | 'replace'; id?: string } | null>(null);
   const [keypad, setKeypad] = useState<{ setId: string; field: 'weight' | 'reps' | 'rpe'; values: SetValues } | null>(null);
+  const [setTypeFor, setSetTypeFor] = useState<{ setId: string; index: number; value: SetType } | null>(null);
   const [effortScale, setEffortScale] = useState<EffortScale>('rpe');
   useEffect(() => { if (!keypad) setEffortScale(readEffortScale()); }, [keypad]);
   const [ending, setEnding] = useState<number | null>(null);
@@ -120,7 +122,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
       rpe: input?.rpe ?? (saved?.rpe !== undefined ? String(saved.rpe) : ''),
     };
   };
-  useEffect(() => { setKeypad(null); setMenu(null); setReordering(null); }, [exercise?.exerciseId]);
+  useEffect(() => { setKeypad(null); setSetTypeFor(null); setMenu(null); setReordering(null); }, [exercise?.exerciseId]);
   const sets = record.sets ?? [];
   const total = exercises.reduce((sum, row) => sum + row.sets, 0);
   const completed = sets.filter(set => set.status === 'completed').length;
@@ -328,7 +330,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
               const bodyweight = /body\s*weight|bodyweight|none/i.test(exercise.equipment);
               const change = (key: 'reps' | 'weight', value: string) => changeDraft({ ...draftRef.current, values: { ...draftRef.current.values, [setId]: { ...values, [key]: value } } });
               return <form key={setId} className={`ml-set is-${setType}${saved?.status === 'completed' ? ' is-done' : saved?.status === 'skipped' ? ' is-skipped' : ''}`} onSubmit={event=>{event.preventDefault();void save(index);}}>
-                <label className="ml-set-type"><span className="visually-hidden">Set type for set {index + 1}</span><select aria-label={`Set type for set ${index + 1}`} disabled={paused || saving} value={setType} onChange={event=>changeDraft({ ...draftRef.current, setTypes: { ...draftRef.current.setTypes, [setId]: event.target.value as SetType } })}><option value="normal" aria-label="Normal set">{index + 1}</option><option value="warmup" aria-label="Warm-up set">W</option><option value="drop" aria-label="Drop set">D</option><option value="failure" aria-label="Failure set">F</option></select></label>
+                <button type="button" className="ml-set-type" data-set-type={setType} aria-haspopup="dialog" aria-label={`Set type for set ${index + 1}: ${SET_TYPES[setType].label}`} disabled={paused || saving} onClick={() => setSetTypeFor({ setId, index, value: setType })}>{setTypeBadge(setType, index)}</button>
                 {!bodyweight && <label className="ml-field"><span className="ml-field-label" aria-hidden="true">{unit}</span><input type="text" inputMode="none" onClick={() => setKeypad({ setId, field: 'weight', values })} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); setKeypad({ setId, field: 'weight', values }); } }} min={0} max={unit === 'kg' ? 1000 : 2204.62} step="any" value={values.weight} placeholder="—" disabled={paused || saving} aria-label={`Weight (${unit}), set ${index + 1}`} onChange={event=>{ if (/^\d*(\.\d*)?$/.test(event.target.value) && event.target.value.length <= 8) change('weight',event.target.value); }}/></label>}
                 {bodyweight && <p className="ml-field ml-static"><span className="ml-field-label">Load</span>Bodyweight</p>}
                 {prescribed.durationSeconds ? <p className="ml-field ml-static"><span className="ml-field-label">Time</span>{prescribed.durationSeconds} sec</p> : <label className="ml-field"><span className="ml-field-label" aria-hidden="true">reps</span><input type="text" inputMode="none" onClick={() => setKeypad({ setId, field: 'reps', values })} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); setKeypad({ setId, field: 'reps', values }); } }} min={1} max={1000} step={1} required value={values.reps} placeholder="0" disabled={paused || saving} aria-label={`Reps, set ${index + 1}`} onChange={event=>{ if (/^\d*$/.test(event.target.value) && event.target.value.length <= 4) change('reps',event.target.value); }}/></label>}
@@ -336,7 +338,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
                   const loadKg = values.weight === '' ? NaN : Number(values.weight) / (unit === 'lbs' ? 2.2046226218 : 1) + (usesEstimatedBar ? estimatedBarKg || 0 : 0);
                   const intensity = oneRepMaxKg && loadKg > 0 ? Math.round(loadKg / oneRepMaxKg * 100) : null;
                   return <div className="ml-set-meta">
-                    <button type="button" className={`ml-effort${values.rpe ? ' is-set' : ''}`} disabled={paused || saving} aria-label={`${values.rpe ? effortLabel(Number(values.rpe), effortScale) : 'Add effort'}, set ${index + 1}`} onClick={() => setKeypad({ setId, field: 'rpe', values })}>{values.rpe ? effortLabel(Number(values.rpe), effortScale) : <><Icon name="plus" size={12}/>{effortScale.toUpperCase()}</>}</button>
+                    <button type="button" className={`ml-effort${values.rpe ? ' is-set' : ''}`} disabled={paused || saving} aria-label={`${values.rpe ? effortLabel(Number(values.rpe), effortScale) : 'Add effort'}, set ${index + 1}`} onClick={() => setKeypad({ setId, field: 'rpe', values })}><span className="ml-effort-pill">{values.rpe ? effortLabel(Number(values.rpe), effortScale) : <><Icon name="plus" size={12}/>{effortScale.toUpperCase()}</>}</span></button>
                     {intensity !== null && intensity <= 150 && <span className="ml-intensity" title="Share of your estimated one-rep max">{intensity}% 1RM</span>}
                   </div>;
                 })()}
@@ -352,12 +354,13 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
         {notice && <p className="ml-alert is-ok" role="status"><Icon name="check-circle" size={16}/>{notice}</p>}
         {error && <p className="ml-alert is-error" role="alert"><Icon name="warning" size={16}/>{error}</p>}
       </div> : undefined}/>
+    {setTypeFor && <SetTypeSheet index={setTypeFor.index} value={setTypeFor.value} onClose={() => setSetTypeFor(null)} onChoose={type => changeDraft({ ...draftRef.current, setTypes: { ...draftRef.current.setTypes, [setTypeFor.setId]: type } })}/>}
     {keypad && <WorkoutKeypad key={`${keypad.setId}:${keypad.field}`} field={keypad.field === 'rpe' ? 'effort' : keypad.field} value={keypad.values[keypad.field] ?? ''} unit={unit} onClose={() => setKeypad(null)} onApply={(value, nextUnit) => {
       if (keypad.field === 'weight') setUnit(nextUnit);
       const values = draftRef.current.values[keypad.setId] ?? keypad.values;
       changeDraft({ ...draftRef.current, values: { ...draftRef.current.values, [keypad.setId]: { ...values, [keypad.field]: value } } });
     }}/>}
-    {editor?.kind === 'replace' && <ExercisePicker busy={saving} error={error} excluded={exercises} onClose={() => setEditor(null)} onPick={item => {
+    {editor?.kind === 'replace' && <ExercisePicker busy={saving} error={error} excluded={exercises} replacing={exercises.find(row => row.exerciseId === editor.id)} onClose={() => setEditor(null)} onPick={item => {
       void changeRoutine(exercises.map(row => row.exerciseId === editor.id ? { ...row, exerciseId: item._id, name: item.name, equipment: item.equipment, prescription: item.prescription || '1 x 10' } : row)).then(ok => { if (ok) { setEditor(null); setMenu(null); } });
     }}/>}
     {editor && editor.kind !== 'replace' && <WorkoutEditor title={editor.kind === 'routine' ? 'Rename routine' : 'Rename exercise'} initialName={editor.kind === 'routine' ? record.routineName || title : exercises.find(row => row.exerciseId === editor.id)?.name || ''} busy={saving} error={error} onClose={() => setEditor(null)} onSave={name => { void changeRoutine(editor.kind === 'routine' ? exercises : exercises.map(row => row.exerciseId === editor.id ? { ...row, name } : row), editor.kind === 'routine' ? name : undefined).then(ok => { if (ok) setEditor(null); }); }}/>}
