@@ -21,6 +21,8 @@ export type SetResult = {
   status: 'completed' | 'skipped';
   source: 'manual' | 'local-video';
   setType?: 'normal' | 'warmup' | 'drop' | 'failure';
+  /** Effort for a working set, 1–10 in half steps. Warm-ups never carry one. */
+  rpe?: number;
   detectedReps?: number;
   side?: 'left' | 'right';
   algorithmVersion?: string;

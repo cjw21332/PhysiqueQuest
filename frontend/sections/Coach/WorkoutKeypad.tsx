@@ -3,7 +3,50 @@ import { Icon } from '../Home/icons';
 
 import { useEffect, useRef, useState } from 'react';
 
-export default function WorkoutKeypad({ field, value, unit, onApply, onClose }: {
+export type EffortScale = 'rpe' | 'rir';
+const EFFORT_KEY = 'pq-effort-scale';
+export const readEffortScale = (): EffortScale => { try { return localStorage.getItem(EFFORT_KEY) === 'rir' ? 'rir' : 'rpe'; } catch { return 'rpe'; } };
+/** "RPE 8" or "RIR 2" for a stored RPE; RIR is 10 − RPE, so RPE 5 and below reads as "RIR 5+". */
+export const effortLabel = (rpe: number, scale: EffortScale) => scale === 'rpe' ? `RPE ${rpe}` : rpe <= 5 ? 'RIR 5+' : `RIR ${10 - rpe}`;
+
+export default function WorkoutKeypad(props: {
+  field: 'weight' | 'reps' | 'effort'; value: string; unit: 'kg' | 'lbs';
+  onApply: (value: string, unit: 'kg' | 'lbs') => void; onClose: () => void;
+}) {
+  return props.field === 'effort' ? <EffortPad value={props.value} onApply={value => props.onApply(value, props.unit)} onClose={props.onClose}/> : <NumberPad {...props} field={props.field}/>;
+}
+
+/** Effort for one working set: quick picks on the RPE or RIR scale. Always saved as RPE. */
+function EffortPad({ value, onApply, onClose }: { value: string; onApply: (rpe: string) => void; onClose: () => void }) {
+  const panel = useRef<HTMLElement>(null);
+  const [rpe, setRpe] = useState(value);
+  const [scale, setScale] = useState<EffortScale>(readEffortScale);
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    panel.current?.focus();
+    return () => { if (previous?.isConnected) previous.focus(); };
+  }, []);
+  const choose = (next: EffortScale) => { setScale(next); try { localStorage.setItem(EFFORT_KEY, next); } catch { /* the choice still applies to this sheet */ } };
+  const picks = scale === 'rpe' ? [5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10] : [5, 6, 7, 8, 9, 10];
+  const hint = scale === 'rpe' ? 'Rate of perceived exertion. 10 means no reps left in the tank.' : 'Reps in reserve: how many more clean reps you could have done.';
+  return <>
+    <div className="keypad-backdrop" aria-hidden="true" onClick={onClose}/>
+    <section ref={panel} tabIndex={-1} className="workout-keypad is-effort" aria-labelledby="keypad-title" onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); onClose(); } }}>
+      <span className="keypad-grip" aria-hidden="true"/>
+      <header><h2 id="keypad-title">Effort</h2><button type="button" className="keypad-cancel" onClick={onClose}>Cancel</button></header>
+      <div className="keypad-display">
+        <output aria-live="polite" className={rpe ? '' : 'is-empty'}>{rpe ? effortLabel(Number(rpe), scale) : scale.toUpperCase()}</output>
+        <button type="button" className="keypad-clear" onClick={() => setRpe('')}>Clear</button>
+      </div>
+      <div className="keypad-units" role="group" aria-label="Effort scale">{(['rpe', 'rir'] as const).map(next => <button key={next} type="button" aria-pressed={scale === next} onClick={() => choose(next)}>{next.toUpperCase()}</button>)}</div>
+      <p className="keypad-hint">{hint}</p>
+      <div className={`keypad-picks is-${scale}`} role="group" aria-label={scale === 'rpe' ? 'RPE' : 'Reps in reserve'}>{picks.map(pick => <button key={pick} type="button" aria-pressed={Number(rpe) === pick} aria-label={effortLabel(pick, scale)} onClick={() => setRpe(String(pick))}>{scale === 'rpe' ? pick : pick === 5 ? '5+' : 10 - pick}</button>)}</div>
+      <button type="button" className="keypad-done" onClick={() => { onApply(rpe); onClose(); }}>Done</button>
+    </section>
+  </>;
+}
+
+function NumberPad({ field, value, unit, onApply, onClose }: {
   field: 'weight' | 'reps'; value: string; unit: 'kg' | 'lbs';
   onApply: (value: string, unit: 'kg' | 'lbs') => void; onClose: () => void;
 }) {

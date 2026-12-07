@@ -293,6 +293,8 @@ export class WorkoutsService implements OnModuleInit {
     // Association is assigned only by applyRecording; ordinary edits cannot
     // detach it and make the same original recording count a second time.
     const result: SetResult = { ...incoming, ...(existing?.sourceRecordingId ? { sourceRecordingId: existing.sourceRecordingId } : {}) };
+    // Effort only describes completed working sets.
+    if (result.setType === 'warmup' || result.status !== 'completed') delete result.rpe;
     if (
       !exercise ||
       result.setIndex >= exercise.sets ||

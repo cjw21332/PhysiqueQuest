@@ -8,17 +8,18 @@ import { Icon } from '../Home/icons';
 import { DEFAULT_REST_SECONDS, exerciseProgress, prescribedWork, plannedLoadKg, plannedLoadUnit, plannedOnBar } from './workoutRoutine';
 import WorkoutFeedback, { answerKey, cachedAnswers } from './WorkoutFeedback';
 import { titleCase } from '../../lib/titleCase';
-import WorkoutKeypad from './WorkoutKeypad';
+import WorkoutKeypad, { effortLabel, readEffortScale, type EffortScale } from './WorkoutKeypad';
 import WorkoutEditor from './WorkoutEditor';
 import ExercisePicker from './ExercisePicker';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
-import { suggestedWorkingSet } from '../../lib/trainingProgress';
+import { estimatedOneRepMax, suggestedWorkingSet } from '../../lib/trainingProgress';
 import { rampWeight, warmupRoutine, warmupSetPlan } from '../../lib/warmup';
 
 type SetType = 'normal' | 'warmup' | 'drop' | 'failure';
 const STATUS_META = { completed: { label: 'Done', icon: 'check-circle' }, 'in progress': { label: 'In progress', icon: 'pulse' }, upcoming: { label: 'Up next', icon: 'clock' }, skipped: { label: 'Skipped', icon: 'minus-circle' } } as const;
-type Draft = { selected: number; values: Record<string, { reps: string; weight: string }>; checkpoint?: string; unit?: 'kg' | 'lbs'; units?: Record<string, 'kg' | 'lbs'>; setTypes?: Record<string, SetType>; warmedUp?: boolean; warmups?: Record<string, boolean> };
+type SetValues = { reps: string; weight: string; rpe?: string };
+type Draft = { selected: number; values: Record<string, SetValues>; checkpoint?: string; unit?: 'kg' | 'lbs'; units?: Record<string, 'kg' | 'lbs'>; setTypes?: Record<string, SetType>; warmedUp?: boolean; warmups?: Record<string, boolean> };
 export function workoutDraftKey(id: string) { return `physiquequest-workout-draft:${getApiBaseUrl()}:${getCurrentUser()?.id ?? 'signed-out'}:${id}`; }
 export function readWorkoutDraft(id: string): Draft {
   try {
@@ -75,7 +76,9 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleInput, setTitleInput] = useState('');
   const [editor, setEditor] = useState<{ kind: 'routine' | 'rename' | 'replace'; id?: string } | null>(null);
-  const [keypad, setKeypad] = useState<{ setId: string; field: 'weight' | 'reps'; values: { weight: string; reps: string } } | null>(null);
+  const [keypad, setKeypad] = useState<{ setId: string; field: 'weight' | 'reps' | 'rpe'; values: SetValues } | null>(null);
+  const [effortScale, setEffortScale] = useState<EffortScale>('rpe');
+  useEffect(() => { if (!keypad) setEffortScale(readEffortScale()); }, [keypad]);
   const [ending, setEnding] = useState<number | null>(null);
   const endDialog = useRef<HTMLDialogElement>(null);
   const completionRequest = useRef<{ endedAt: string; exerciseResults: []; expectedRevision: number } | null>(null);
@@ -90,6 +93,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
   const usesEstimatedBar = /smith|ez.?bar|barbell/i.test(barDescription) && !/t.?bar/i.test(barDescription);
   const suggestion = exercise && !historyLoading && !historyError && !prescribedWork(exercise.prescription).durationSeconds
     ? suggestedWorkingSet(history, exercise.exerciseId, exercise.equipment, record.startedAt, usesEstimatedBar) : null;
+  const oneRepMaxKg = exercise && !historyLoading && !historyError ? estimatedOneRepMax(history, exercise.exerciseId, record.startedAt) : null;
   const hasExerciseDraft = exercise && Object.keys(draft.values).some(key => key.startsWith(`${exercise.exerciseId}:`));
   const plannedUnit = plannedLoadUnit(exercise?.prescription);
   const unit = (exercise && draft.units?.[exercise.exerciseId]) || record.sets?.find(set => set.exerciseId === exercise?.exerciseId && set.loadUnit)?.loadUnit || (hasExerciseDraft ? draft.unit : suggestion?.preferredUnit ?? plannedUnit) || draft.unit || 'lbs';
@@ -97,7 +101,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
   const barInput = exercise ? (barWeights[exercise.exerciseId] ?? String(record.sets?.find(set => set.exerciseId === exercise.exerciseId && set.barWeightKg !== undefined)?.barWeightKg ?? defaultBarKg)) : String(defaultBarKg);
   const estimatedBarKg = Number(barInput);
   const displayedLoad = (set: WorkoutSetResult) => set.barWeightKg !== undefined && set.loadKg !== undefined ? Math.max(0, set.loadKg - set.barWeightKg) * (unit === 'lbs' ? 2.2046226218 : 1) : set.loadUnit === unit && set.loadValue !== undefined ? set.loadValue : (set.loadKg ?? 0) * (unit === 'lbs' ? 2.2046226218 : 1);
-  const defaultSetValues = (saved: WorkoutSetResult | undefined, input: { reps: string; weight: string } | undefined, setType: SetType, index: number) => {
+  const defaultSetValues = (saved: WorkoutSetResult | undefined, input: SetValues | undefined, setType: SetType, index: number): SetValues => {
     const prescribed = prescribedWork(exercise?.prescription);
     const workingIndex = Array.from({ length: index }, (_, i) => {
       const id = `${exercise.exerciseId}:${i}`;
@@ -113,6 +117,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
     return {
       reps: input?.reps ?? String(saved?.status === 'completed' ? saved.reps : suggest?.reps ?? (prescribed.reps || '')),
       weight: input?.weight ?? (saved?.loadKg === undefined ? suggestedWeight : String(Number(displayedLoad(saved).toFixed(2)))),
+      rpe: input?.rpe ?? (saved?.rpe !== undefined ? String(saved.rpe) : ''),
     };
   };
   useEffect(() => { setKeypad(null); setMenu(null); setReordering(null); }, [exercise?.exerciseId]);
@@ -192,7 +197,8 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
     if (usesEstimatedBar && (!barInput.trim() || !Number.isFinite(estimatedBarKg) || estimatedBarKg < 0 || estimatedBarKg > 100)) throw new Error('Enter a bar weight between 0 and 100 kg.');
     const loadKg = addedKg === undefined ? undefined : addedKg + (usesEstimatedBar ? estimatedBarKg : 0);
     if ((!prescribed.durationSeconds && (input?.reps === '' || !Number.isInteger(reps) || reps < 1 || reps > 1000)) || (loadKg !== undefined && (!Number.isFinite(loadKg) || loadKg < 0 || loadKg > 1000))) throw new Error('Enter 1–1000 whole reps and a valid weight, or leave weight blank.');
-    await writeSet({ setId, exerciseId: exercise.exerciseId, setIndex: index, reps, setType: draftRef.current.setTypes?.[setId] ?? existing?.setType ?? 'normal', ...(prescribed.durationSeconds ? { durationSeconds: prescribed.durationSeconds } : {}), ...(loadKg !== undefined ? { loadKg, loadValue: loadKg * (unit === 'lbs' ? 2.2046226218 : 1), loadUnit: unit, ...(usesEstimatedBar ? { barWeightKg: estimatedBarKg } : {}) } : {}), status: 'completed', source: 'manual' });
+    const setType = draftRef.current.setTypes?.[setId] ?? existing?.setType ?? 'normal';
+    await writeSet({ setId, exerciseId: exercise.exerciseId, setIndex: index, reps, setType, ...(setType !== 'warmup' && values.rpe ? { rpe: Number(values.rpe) } : {}), ...(prescribed.durationSeconds ? { durationSeconds: prescribed.durationSeconds } : {}), ...(loadKg !== undefined ? { loadKg, loadValue: loadKg * (unit === 'lbs' ? 2.2046226218 : 1), loadUnit: unit, ...(usesEstimatedBar ? { barWeightKg: estimatedBarKg } : {}) } : {}), status: 'completed', source: 'manual' });
     if (existing?.status !== 'completed') { const done = exerciseProgress(exercise, recordRef.current.sets ?? []) === 'completed'; const seconds = done ? exercise.restAfterExercise ?? DEFAULT_REST_SECONDS : exercise.restBetweenSets ?? DEFAULT_REST_SECONDS; const now = Date.now(); setRestNow(now); setRestUntil(seconds > 0 ? now + seconds * 1000 : 0); if (done) setReviewing(exercise.name); }
     const remainingValues = { ...draftRef.current.values }; delete remainingValues[setId];
     const setTypes = { ...draftRef.current.setTypes }; delete setTypes[setId];
@@ -326,6 +332,14 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
                 {!bodyweight && <label className="ml-field"><span className="ml-field-label" aria-hidden="true">{unit}</span><input type="text" inputMode="none" onClick={() => setKeypad({ setId, field: 'weight', values })} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); setKeypad({ setId, field: 'weight', values }); } }} min={0} max={unit === 'kg' ? 1000 : 2204.62} step="any" value={values.weight} placeholder="—" disabled={paused || saving} aria-label={`Weight (${unit}), set ${index + 1}`} onChange={event=>{ if (/^\d*(\.\d*)?$/.test(event.target.value) && event.target.value.length <= 8) change('weight',event.target.value); }}/></label>}
                 {bodyweight && <p className="ml-field ml-static"><span className="ml-field-label">Load</span>Bodyweight</p>}
                 {prescribed.durationSeconds ? <p className="ml-field ml-static"><span className="ml-field-label">Time</span>{prescribed.durationSeconds} sec</p> : <label className="ml-field"><span className="ml-field-label" aria-hidden="true">reps</span><input type="text" inputMode="none" onClick={() => setKeypad({ setId, field: 'reps', values })} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); setKeypad({ setId, field: 'reps', values }); } }} min={1} max={1000} step={1} required value={values.reps} placeholder="0" disabled={paused || saving} aria-label={`Reps, set ${index + 1}`} onChange={event=>{ if (/^\d*$/.test(event.target.value) && event.target.value.length <= 4) change('reps',event.target.value); }}/></label>}
+                {setType !== 'warmup' && (() => {
+                  const loadKg = values.weight === '' ? NaN : Number(values.weight) / (unit === 'lbs' ? 2.2046226218 : 1) + (usesEstimatedBar ? estimatedBarKg || 0 : 0);
+                  const intensity = oneRepMaxKg && loadKg > 0 ? Math.round(loadKg / oneRepMaxKg * 100) : null;
+                  return <div className="ml-set-meta">
+                    <button type="button" className={`ml-effort${values.rpe ? ' is-set' : ''}`} disabled={paused || saving} aria-label={`${values.rpe ? effortLabel(Number(values.rpe), effortScale) : 'Add effort'}, set ${index + 1}`} onClick={() => setKeypad({ setId, field: 'rpe', values })}>{values.rpe ? effortLabel(Number(values.rpe), effortScale) : <><Icon name="plus" size={12}/>{effortScale.toUpperCase()}</>}</button>
+                    {intensity !== null && intensity <= 150 && <span className="ml-intensity" title="Share of your estimated one-rep max">{intensity}% 1RM</span>}
+                  </div>;
+                })()}
                 <button type="submit" className={`ml-set-save${saved?.status === 'completed' ? ' is-saved' : ''}`} aria-label={`${saved?.status === 'completed' ? 'Update' : 'Save'} set ${index + 1}`} disabled={paused || saving || (historyLoading && !saved && !input)}><Icon name="check" size={20}/></button>
               </form>;
             })}
@@ -338,7 +352,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
         {notice && <p className="ml-alert is-ok" role="status"><Icon name="check-circle" size={16}/>{notice}</p>}
         {error && <p className="ml-alert is-error" role="alert"><Icon name="warning" size={16}/>{error}</p>}
       </div> : undefined}/>
-    {keypad && <WorkoutKeypad key={`${keypad.setId}:${keypad.field}`} field={keypad.field} value={keypad.values[keypad.field]} unit={unit} onClose={() => setKeypad(null)} onApply={(value, nextUnit) => {
+    {keypad && <WorkoutKeypad key={`${keypad.setId}:${keypad.field}`} field={keypad.field === 'rpe' ? 'effort' : keypad.field} value={keypad.values[keypad.field] ?? ''} unit={unit} onClose={() => setKeypad(null)} onApply={(value, nextUnit) => {
       if (keypad.field === 'weight') setUnit(nextUnit);
       const values = draftRef.current.values[keypad.setId] ?? keypad.values;
       changeDraft({ ...draftRef.current, values: { ...draftRef.current.values, [keypad.setId]: { ...values, [keypad.field]: value } } });

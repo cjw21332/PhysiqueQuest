@@ -1,5 +1,13 @@
 import type { WorkoutSessionRecord } from './api';
 
+/** Best Epley estimate (load × (1 + reps / 30)) from earlier working sets of up to 12 reps; null without loaded history. */
+export function estimatedOneRepMax(workouts: WorkoutSessionRecord[], exerciseId: string, before?: string) {
+  const at = before ? Date.parse(before) : Infinity;
+  let best = 0;
+  for (const row of exerciseHistory(workouts, exerciseId)) if (!(Date.parse(row.date) >= at)) for (const set of row.sets) if (set.reps <= 12) best = Math.max(best, set.loadKg! * (1 + set.reps / 30));
+  return best > 0 ? best : null;
+}
+
 /** Completed working sets, including bodyweight sets where no load was logged. */
 export function exerciseAnalytics(workouts: WorkoutSessionRecord[], exerciseId: string) {
   return workouts.filter(workout => workout.status === 'completed').flatMap(workout => {

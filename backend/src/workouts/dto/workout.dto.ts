@@ -62,8 +62,11 @@ export class PauseWorkoutDto {
   @IsOptional() @IsInt() @Min(0) expectedRevision?: number;
 }
 
+/** RPE 1–10 in half steps; RIR is entered on the device and saved as 10 − RIR. */
+export const RPE_STEPS = Array.from({ length: 19 }, (_, index) => 1 + index / 2);
 export class SetResultDto {
   @IsOptional() @IsIn(['normal', 'warmup', 'drop', 'failure']) setType?: 'normal' | 'warmup' | 'drop' | 'failure';
+  @IsOptional() @IsIn(RPE_STEPS) rpe?: number;
   @IsOptional() @IsInt() @Min(0) @Max(86400) durationSeconds?: number;
   @IsString() @MinLength(1) @MaxLength(100) setId: string;
   @IsString() @MinLength(1) @MaxLength(80) exerciseId: string;

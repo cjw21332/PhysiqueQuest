@@ -18,6 +18,23 @@ describe('workout persistence', () => {
     await service.saveSet('507f1f77bcf86cd799439011', String(doc._id), { expectedRevision: 0, result });
     expect(doc.sets[0]).toMatchObject({ loadValue: 10, loadUnit: 'lbs', loadKg: result.loadKg });
   });
+  it('keeps effort on working sets, drops it from warm-ups, and validates half steps', async () => {
+    const doc: any = { _id: new Types.ObjectId(), status: 'active', revision: 0, exercises: [{ exerciseId: 'press', sets: 2 }], sets: [] };
+    const service = new WorkoutsService(lifecycleModel(atomicModel(doc)));
+    const base = { exerciseId: 'press', reps: 8, status: 'completed' as const, source: 'manual' as const };
+    await service.saveSet('507f1f77bcf86cd799439011', String(doc._id), { expectedRevision: 0, result: { ...base, setId: 'press:0', setIndex: 0, rpe: 8.5 } });
+    await service.saveSet('507f1f77bcf86cd799439011', String(doc._id), { expectedRevision: 1, result: { ...base, setId: 'press:1', setIndex: 1, setType: 'warmup', rpe: 6 } });
+    expect(doc.sets.find((set: any) => set.setId === 'press:0').rpe).toBe(8.5);
+    expect(doc.sets.find((set: any) => set.setId === 'press:1')).not.toHaveProperty('rpe');
+    const { plainToInstance } = await import('class-transformer');
+    const { validate } = await import('class-validator');
+    const { SetResultDto } = await import('../src/workouts/dto/workout.dto.js');
+    const errors = async (rpe: unknown) => (await validate(plainToInstance(SetResultDto, { ...base, setId: 'press:0', setIndex: 0, rpe }))).length;
+    expect(await errors(7.5)).toBe(0);
+    expect(await errors(7.3)).toBeGreaterThan(0);
+    expect(await errors(11)).toBeGreaterThan(0);
+  });
+
   it('creates an authenticated owner session and reloads it', async () => {
     const saved = { _id: new Types.ObjectId(), userId: new Types.ObjectId('507f1f77bcf86cd799439011'), exerciseIds: ['press'], status: 'active', startedAt: new Date('2026-10-04T10:00:00Z') };
     const create = vi.fn().mockResolvedValue(saved);

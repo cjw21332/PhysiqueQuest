@@ -149,6 +149,22 @@ test('manual workout replaces an unlogged exercise and confirms cancellation', a
   await expect(page.getByRole('button', { name: 'Cancel Workout', exact: true })).toHaveCount(0);
   expect(state.workout.status).toBe('cancelled');
 });
+test('working sets save effort on the RPE or RIR scale; warm-ups have no effort', async ({ page }) => {
+  const state = await fixture(page);
+  await resume(page);
+  await page.getByRole('button', { name: 'View Dumbbell Row', exact: true }).click();
+  await page.getByRole('button', { name: 'Add effort, set 1' }).click();
+  const effort = page.getByRole('region', { name: 'Effort', exact: true });
+  await effort.getByRole('button', { name: 'RPE 8', exact: true }).click();
+  await effort.getByRole('button', { name: 'RIR', exact: true }).click();
+  await expect(effort.locator('output')).toHaveText('RIR 2');
+  await effort.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'RIR 2, set 1' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
+  await expect.poll(() => state.workout.sets.find(row => row.setId === 'row:0')?.rpe).toBe(8);
+  await page.getByLabel('Set type for set 1').selectOption('warmup');
+  await expect(page.getByRole('button', { name: 'RIR 2, set 1' })).toHaveCount(0);
+});
 test('manual redesign supports numeric keypad, ordinary added sets and persistent names', async ({ page }) => {
   const state = await fixture(page);
   await resume(page);
