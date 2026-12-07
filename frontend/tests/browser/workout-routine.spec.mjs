@@ -167,6 +167,7 @@ test('manual workout replaces an unlogged exercise and confirms cancellation', a
   await picker.getByRole('button', { name: 'Chest press Dumbbells' }).click();
   await expect(picker.getByRole('button', { name: 'Chest press Dumbbells' })).toHaveAttribute('aria-pressed', 'true');
   expect(state.workout.exerciseIds).toEqual(['push', 'row', 'plank']);
+  await expect(picker.getByRole('button', { name: 'Replace with Chest Press' })).toHaveCSS('background-color', 'rgb(34, 197, 94)');
   await picker.getByRole('button', { name: 'Replace with Chest Press' }).click();
   await expect(page.getByRole('button', { name: 'Options for Chest Press' })).toBeVisible();
   expect(state.workout.exerciseIds).toEqual(['push', 'press', 'plank']);

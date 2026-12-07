@@ -79,12 +79,15 @@ export default function ExercisePicker({ busy, error, excluded, replacing, onPic
   const split = useMemo(() => splitExercises(plan, personal), [plan, personal]);
   const current = replacing && split.find(row => row._id === replacing.exerciseId || nameKey(row.name) === nameKey(replacing.name));
   const sameGroup = current?.group || '';
+  const sameMuscle = current?.muscle ? nameKey(current.muscle) : '';
+  // Exact muscle first (tagged), then the same area (e.g. other arm exercises), then the rest.
+  const closeness = (row: Row) => sameMuscle && nameKey(row.muscle) === sameMuscle ? 2 : sameGroup && row.group === sameGroup ? 1 : 0;
   const taken = useMemo(() => ({ ids: new Set(excluded.map(row => row.exerciseId)), names: new Set(excluded.map(row => nameKey(row.name))) }), [excluded]);
   const available = (id: string, name: string) => !taken.ids.has(id) && !taken.names.has(nameKey(name));
   const search = nameKey(query);
   const inGroup = (rowGroup: string) => group === 'All' || rowGroup === group;
   const mine = split.filter(row => available(row._id, row.name) && inGroup(row.group) && (!search || nameKey(`${row.name} ${row.muscle} ${row.equipment}`).includes(search)))
-    .sort((a, b) => Number(b.group === sameGroup && !!sameGroup) - Number(a.group === sameGroup && !!sameGroup));
+    .sort((a, b) => closeness(b) - closeness(a));
   const mineKeys = new Set(split.map(row => nameKey(row.name)));
   const library = items.filter(item => available(item._id, item.name) && !mineKeys.has(nameKey(item.name)) && inGroup(muscleGroup(libraryMuscle(item))));
   const groups = GROUPS.filter(name => split.some(row => row.group === name) || items.some(item => muscleGroup(libraryMuscle(item)) === name));
@@ -120,7 +123,7 @@ export default function ExercisePicker({ busy, error, excluded, replacing, onPic
           <h3 id="xp-mine-title" className="xp-group">Your weekly split<span>{mine.length}</span></h3>
           {planLoading && !plan ? <ul className="xp-list is-loading" aria-hidden="true">{[0, 1, 2].map(index => <li key={index}><span/></li>)}</ul>
             : mine.length ? <ul className="xp-list">{mine.map(item => row(item, titleCase(item.name), subtitle(item.muscle, item.equipment), <>
-              {sameGroup && item.group === sameGroup && <span className="xp-tag is-match">Same muscle</span>}
+              {closeness(item) === 2 && <span className="xp-tag is-match">Same muscle</span>}
               {item.mine ? <span className="xp-tag is-mine">My exercise</span> : item.days.map(day => <span key={day} className="xp-tag">{day}</span>)}
             </>))}</ul>
             : <p className="xp-note">{filtered ? 'No match in your split.' : 'No other exercises in your weekly plan yet.'}</p>}
