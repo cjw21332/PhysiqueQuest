@@ -21,7 +21,7 @@ import {
 } from './dto/workout.dto.js';
 import { WorkoutSession } from './schemas/workout-session.schema.js';
 import { activityDate, calendarWeekday, plannedDayResults, shiftCalendarDate, validCalendarDate, workoutCalendarDate, workoutCreditFilter, type SetResult, type WorkoutRecord } from './workout-contract.js';
-import { personalRecordDays } from './personal-records.js';
+import { personalRecordDays, trainingToday } from './personal-records.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 
 const hash = (value: unknown) =>
@@ -597,6 +597,12 @@ export class WorkoutsService implements OnModuleInit {
   async personalRecordDays(userId: string, timezone = 'UTC') {
     const rows = await this.model.find({ userId: new Types.ObjectId(userId), status: 'completed' }).select('userId endedAt timezone status sets').lean().exec();
     return [...(personalRecordDays(rows, timezone).get(userId) ?? [])];
+  }
+  /** Working sets logged today and whether one beat an earlier best (daily missions). */
+  async trainingToday(userId: string, timezone: string, today: string) {
+    const rows = await this.model.find({ userId: new Types.ObjectId(userId), status: { $in: ['active', 'completed'] } })
+      .select('status origin startedAt timezone dayIndex scheduledDate activityDate sets.exerciseId sets.status sets.loadKg sets.reps sets.setType').lean().exec();
+    return trainingToday(rows as Parameters<typeof trainingToday>[0], timezone, today);
   }
   async creditHistory(userId: string, timezone = 'UTC') {
     try {

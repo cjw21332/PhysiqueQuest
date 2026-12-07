@@ -11,17 +11,21 @@ import { NutritionService } from '../nutrition/nutrition.service.js';
 import { WorkoutsService } from '../workouts/workouts.service.js';
 import { UpdateActivityDto } from './dto/activity.dto.js';
 import { Activity } from './schemas/activity.schema.js';
-import { activityDate, earnsWorkoutCredit } from '../workouts/workout-contract.js';
+import { activityDate, calendarWeekday, earnsWorkoutCredit } from '../workouts/workout-contract.js';
+import { scheduledWeekdays } from '../coach/coach-planner.js';
 import { LeaderboardService } from '../leaderboard/leaderboard.service.js';
 import { User } from '../auth/schemas/user.schema.js';
 import { AccountLifecycleFence } from '../privacy/account-lifecycle-fence.js';
 
 const missionRules = [
-  { key: 'workout', title: 'Complete one workout', target: 1, points: 100 },
+  { key: 'workout', title: 'Train today: log 1 working set', target: 1, points: 100 },
   { key: 'meals', title: 'Log 3 meals', target: 3, points: 60 },
   { key: 'water', title: 'Drink 8 glasses of water', target: 8, points: 40 },
-  { key: 'personal-record', title: 'Beat one personal record', target: 1, points: 150 },
+  // A bonus: not needed for "all missions done", since nobody can set a best every day.
+  { key: 'personal-record', title: 'Bonus: beat a previous best', target: 1, points: 75, bonus: true },
 ] as const;
+/** On a weekday the plan leaves free, the training mission becomes a recovery mission met by the water goal. */
+const REST_DAY_TITLE = 'Rest day: recovery counts (drink 8 glasses)';
 const zoneDate = (date: Date, timezone: string) => {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: timezone,
@@ -95,11 +99,15 @@ export class ActivityService {
     const allMeals = buildMealCountMap(savedMealDates);
     const mealGoal = mealMissionGoal(today, allMeals);
     const allWorkoutDates = new Set(completedWorkouts.map(workout => workout.activityDate || activityDate(workout.endedAt!, timezone)));
-    const dailyMissions = buildDailyMissions({ ...todayStats, records: Number(records.includes(today)) }, mealGoal);
+    // Training days feed the Oathkeeper badge, rest-day missions and goal days; body fields set the quest tier. A missing profile means no plan weeks and the default tier.
+    const profile = this.profiles ? await this.profiles.findOne({ userId: new Types.ObjectId(userId) }).select('userId days height heightInches heightUnit weight weightUnit activity').lean().exec().catch(() => null) as QuestProfile | null : null;
+    const planned = profile?.days?.length ? scheduledWeekdays(profile.days) : new Set<number>();
+    const restDay = (date: string) => planned.size > 0 && !planned.has(calendarWeekday(date));
+    // Older service doubles and a failed read fall back to finished workouts and load records, which is what missions used before.
+    const training = typeof this.workouts.trainingToday === 'function' ? await this.workouts.trainingToday(userId, timezone, today).catch(() => null) : null;
+    const dailyMissions = buildDailyMissions({ meals: todayStats.meals, water: todayStats.water, sets: training?.workingSets ?? todayStats.workouts, beatBest: training?.beatBest ?? records.includes(today), restDay: restDay(today) }, mealGoal);
     const activityDates = buildActivityDates(mealDates, nutrition.water, allWorkoutDates);
 
-    // Training days feed the Oathkeeper badge; body fields set the quest tier. A missing profile means no plan weeks and the default tier.
-    const profile = this.profiles ? await this.profiles.findOne({ userId: new Types.ObjectId(userId) }).select('userId days height heightInches heightUnit weight weightUnit activity').lean().exec().catch(() => null) as QuestProfile | null : null;
     const dayData: DayData = { workouts: allWorkoutDates, records: new Set(records), active: activityDates, water: waterByDate,
       mealsDone: date => (allMeals.get(date) ?? 0) >= mealMissionGoal(date, allMeals) };
     const thisWeek = weekStart(today);
@@ -114,7 +122,8 @@ export class ActivityService {
     const dayStreak = computeStreak(activityDates, today);
     const currentExp = computeExp(allMeals, allWorkoutDates, waterByDate) + records.length * 150 + quests.exp + chain.state.xp;
     const earnedPoints = dailyMissions.filter(m => m.complete).reduce((sum, m) => sum + m.points, 0);
-    const goalDays = new Set([...allWorkoutDates].filter(date => (allMeals.get(date) ?? 0) >= mealMissionGoal(date, allMeals) && (waterByDate.get(date) ?? 0) >= 8 && records.includes(date)));
+    // A goal day completes every required mission: training (or a planned rest day), meals and water. The PR bonus is not required.
+    const goalDays = new Set([...new Set([...allMeals.keys(), ...waterByDate.keys()])].filter(date => (allWorkoutDates.has(date) || restDay(date)) && (allMeals.get(date) ?? 0) >= mealMissionGoal(date, allMeals) && (waterByDate.get(date) ?? 0) >= 8));
     const level = Math.floor(currentExp / 100) + 1;
     const maxLift = liftSummary ? liftSummary.personalRecords.reduce((max: number, record: { loadKg?: number }) => Number.isFinite(record.loadKg) ? Math.max(max, record.loadKg!) : max, 0) : null;
     const badges = buildBadges(completedWorkouts, nutrition.meals, waterByDate, activityDates, records, ranking?.self.points ? ranking.self.rank : null, ranking !== null, { level, goalDays, maxLift });
@@ -123,7 +132,7 @@ export class ActivityService {
       state: {
         timezone,
         questProgress: {
-          workout: Math.min(todayStats.workouts, 1),
+          workout: Math.min(training?.workingSets ?? todayStats.workouts, 1),
           meals: Math.min(todayStats.meals, mealGoal),
           water: Math.min(todayStats.water, 8),
         },
@@ -174,11 +183,13 @@ function computeTodayStats(savedMealDates: string[], completedWorkouts: any[], w
   };
 }
 
-function buildDailyMissions(todayStats: { meals: number, water: number, workouts: number, records: number }, mealGoal: number) {
+export function buildDailyMissions(today: { meals: number; water: number; sets: number; beatBest: boolean; restDay: boolean }, mealGoal: number) {
   return missionRules.map(rule => {
-    const progress = rule.key === 'workout' ? todayStats.workouts :
-                     rule.key === 'meals' ? todayStats.meals :
-                     rule.key === 'water' ? todayStats.water : todayStats.records;
+    // Training on a rest day still counts as training; otherwise the rest day is met by the water goal.
+    if (rule.key === 'workout' && today.restDay && today.sets < 1) return { ...rule, title: REST_DAY_TITLE, target: 8, progress: Math.min(today.water, 8), complete: today.water >= 8, restDay: true };
+    const progress = rule.key === 'workout' ? today.sets :
+                     rule.key === 'meals' ? today.meals :
+                     rule.key === 'water' ? today.water : Number(today.beatBest);
     if (rule.key === 'meals' && mealGoal === 2) return { ...rule, title: 'Build on yesterday: log 2 meals', target: 2, points: progress >= 3 ? 60 : 40, progress: Math.min(progress, 2), complete: progress >= 2 };
     return { ...rule, progress: Math.min(progress, rule.target), complete: progress >= rule.target };
   });

@@ -29,7 +29,7 @@ async function fixtures(page) {
     if (path.endsWith('/workouts')) json = [];
     if (path.endsWith('/settings')) json = { values: {} };
     if (path.endsWith('/activity/state')) json = { state: { level: 7, dayStreak: 12, earnedPoints: 1840, currentExp: 600, nextLevelExp: 1000 }, dailyMissions: [
-      { key: 'workout', title: 'Complete one workout', progress: 0, target: 1, complete: false },
+      { key: 'workout', title: 'Train today: log 1 working set', progress: 0, target: 1, complete: false },
       { key: 'meals', title: 'Log 3 meals', progress: 2, target: 3, complete: false },
       { key: 'water', title: 'Drink 8 glasses of water', progress: 5, target: 8, complete: false },
     ] };

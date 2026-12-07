@@ -33,7 +33,7 @@ describe('private assistant quest computation', () => {
     expect(workouts.personalRecordDays).toHaveBeenCalledExactlyOnceWith(OWNER, 'Asia/Singapore');
     expect(leaderboard.get).not.toHaveBeenCalled();
     expect(findOneAndUpdate).not.toHaveBeenCalled();
-    expect(summary.state).toMatchObject({ level: 4, currentExp: 50, nextLevelExp: 100, dayStreak: 2, earnedPoints: 350, questProgress: { workout: 1, meals: 3, water: 8 } });
+    expect(summary.state).toMatchObject({ level: 4, currentExp: 50, nextLevelExp: 100, dayStreak: 2, earnedPoints: 275, questProgress: { workout: 1, meals: 3, water: 8 } });
     expect(summary.dailyMissions).toHaveLength(4);
     expect(summary.dailyMissions.every(mission => mission.complete)).toBe(true);
     expect(summary.badges.find(badge => badge.id === 'first-pr')).toMatchObject({ earned: true });
@@ -41,6 +41,31 @@ describe('private assistant quest computation', () => {
     expect(summary.badges.find(badge => badge.id === 'streak-30')).toMatchObject({ earned: false, progress: { current: 2, target: 30, unit: 'days' } });
     expect(summary.badges.find(badge => badge.id === 'hydrated')).toMatchObject({ earned: true, progress: { current: 8, target: 8 } });
     expect(summary.badges.find(badge => badge.id === 'top-10')).toMatchObject({ available: false });
+  });
+
+  it('trains on one working set, swaps in a recovery mission on planned rest days, and keeps the PR mission as a bonus', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-29T06:00:00Z')); // a Thursday in Asia/Singapore
+    const { service, workouts, nutrition } = fixture();
+    (workouts as any).trainingToday = vi.fn().mockResolvedValue({ workingSets: 1, beatBest: false });
+    workouts.creditHistory.mockResolvedValue([]); // the session is still open
+    const training = await service.getForAssistant(OWNER);
+    expect(training.dailyMissions[0]).toMatchObject({ key: 'workout', title: 'Train today: log 1 working set', complete: true });
+    expect(training.dailyMissions[3]).toMatchObject({ key: 'personal-record', bonus: true, points: 75, complete: false });
+
+    const profiles = { findOne: () => ({ select: () => ({ lean: () => ({ exec: async () => ({ days: ['Monday', 'Wednesday', 'Friday'] }) }) }) }) };
+    const rest = new ActivityService((service as any).model, nutrition as never, { ...workouts, trainingToday: vi.fn().mockResolvedValue({ workingSets: 0, beatBest: false }) } as never, { get: vi.fn() } as never, (service as any).users, profiles as never);
+    const restDay = await rest.getForAssistant(OWNER);
+    expect(restDay.dailyMissions[0]).toMatchObject({ key: 'workout', restDay: true, target: 8, progress: 8, complete: true });
+  });
+
+  it('counts goal days without requiring a personal record', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-29T06:00:00Z'));
+    const { service, nutrition, workouts } = fixture();
+    const dates = Array.from({ length: 7 }, (_, index) => new Date(Date.UTC(2026, 9, 29 - index)).toISOString().slice(0, 10));
+    nutrition.read.mockResolvedValue({ meals: dates.flatMap(date => [0, 1, 2].map(n => ({ date, scanGroupId: `${date}-${n}`, scanSavedAt: new Date(), protein: 50, carbs: 80, fat: 25 }))), water: dates.map(date => ({ date, glasses: 8 })) });
+    workouts.creditHistory.mockResolvedValue(dates.map(date => ({ status: 'completed', endedAt: new Date(`${date}T01:00:00Z`), activityDate: date })));
+    workouts.personalRecordDays.mockResolvedValue([]);
+    expect((await service.getForAssistant(OWNER)).badges.find(badge => badge.id === 'goal-7')).toMatchObject({ earned: true });
   });
 
   it('preserves leaderboard-backed behavior for the regular application endpoint', async () => {
