@@ -127,11 +127,19 @@ test('revisiting a skipped set saves the displayed prescription and clearing wei
 });
 test('manual workout replaces an unlogged exercise and confirms cancellation', async ({ page }) => {
   const state = await fixture(page);
-  await page.route('**/exercises?*', route => route.fulfill({ headers, json: { items: [{ _id: 'press', name: 'Chest press', equipment: 'Dumbbells' }], total: 1 } }));
+  await page.route('**/exercises?*', route => route.fulfill({ headers, json: { items: [{ _id: 'press', name: 'Chest press', equipment: 'Dumbbells' }, { _id: 'lib-lat', name: 'Lat pulldown', equipment: 'Cable' }], total: 2 } }));
+  const split = (label, index, exercises) => ({ label, index, name: label, title: 'Pull', isWorkoutDay: true, exercises: exercises.map(([exerciseId, name]) => ({ exerciseId, name, group: 'Back', targetMuscle: 'back', equipment: 'cable', tracking: 'Manual' })) });
+  await page.route('**/coach/plan', route => route.fulfill({ headers, json: { libraryReady: true, days: [split('Mon', 0, [['lat', 'lat pulldown'], ['row', 'Dumbbell Row']]), split('Thu', 3, [['lat-2', 'Lat  Pulldown']])] } }));
   await resume(page);
   await page.getByRole('button', { name: 'Options for Dumbbell Row' }).click();
   await page.getByRole('button', { name: 'Replace exercise', exact: true }).click();
-  await page.getByRole('button', { name: 'Chest press Dumbbells' }).click();
+  const picker = page.getByRole('dialog', { name: 'Replace exercise' });
+  const mine = picker.getByRole('region', { name: /Your weekly split/ });
+  // One title-cased row for both spellings, tagged with both days; the exercise being replaced is not offered; the library drops the duplicate name.
+  await expect(mine.getByRole('button')).toHaveCount(1);
+  await expect(mine.getByRole('button')).toContainText('Lat PulldownBack · CableMonThu');
+  await expect(picker.getByRole('region', { name: /Exercise library/ }).getByRole('button')).toHaveCount(1);
+  await picker.getByRole('button', { name: 'Chest press Dumbbells' }).click();
   await expect(page.getByRole('button', { name: 'Options for Chest Press' })).toBeVisible();
   expect(state.workout.exerciseIds).toEqual(['push', 'press', 'plank']);
   await page.getByRole('button', { name: 'Cancel Workout', exact: true }).click();

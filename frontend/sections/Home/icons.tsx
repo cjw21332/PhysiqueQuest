@@ -46,7 +46,7 @@ export function Icon({ name, size = 18 }: { name: string; size?: number }) {
     reorder: <><path d="M8 20V4m-4 4 4-4 4 4M16 4v16m-4-4 4 4 4-4"/></>,
     more: <><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></>,
     'chevron-down': <path d="m6 9 6 6 6-6"/>,
-    backspace: <><path d="M9 5h12v14H9l-7-7zM12 9l6 6m0-6-6 6"/></>,
+    backspace: <><path d="M20 5H9.4a2 2 0 0 0-1.5.7L3 12l4.9 6.3a2 2 0 0 0 1.5.7H20a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"/><path d="m12.5 9.5 5 5m0-5-5 5"/></>,
     minus: <path d="M5 12h14"/>,
     search: <><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.5 4.5"/></>,
     filter: <><path d="M4 6h16M7 12h10M10 18h4"/><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="12" r="1.5"/></>,

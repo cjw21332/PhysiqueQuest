@@ -68,30 +68,34 @@ function EvidencePill({ evidence }: { evidence: Supplement['evidence'] }) {
 }
 
 function SupplementDetail({ item, minor, fits }: { item: Supplement; minor: boolean; fits: boolean }) {
-  const list = (title: string, icon: string, rows: string[], tone = '') =>
-    <section className={`supp-section ${tone}`}><h2><Icon name={icon} size={18}/>{title}</h2><ul>{rows.map(row => <li key={row}>{row}</li>)}</ul></section>;
+  const rows = (items: string[]) => <ul>{items.map(row => <li key={row}>{row}</li>)}</ul>;
+  // Benefits stay open; the rest fold so the page reads as a summary first.
+  const fold = (title: string, icon: string, count: number | null, body: React.ReactNode, tone = '') =>
+    <details className={`supp-fold ${tone}`}><summary><span className="supp-fold-icon" aria-hidden="true"><Icon name={icon} size={18}/></span><strong>{title}</strong>{count !== null && <span className="supp-fold-count">{count}</span>}<Icon name="chevron-down" size={18}/></summary><div className="supp-fold-body">{body}</div></details>;
   return <>
     <section className="supp-detail-hero">
       <div className="supp-tags"><span>{item.category}</span><EvidencePill evidence={item.evidence}/>{fits && <span className="fit">Fits your profile</span>}</div>
-      <p>{item.summary}</p>
+      <p className="supp-detail-summary">{item.summary}</p>
       {minor && item.adultsOnly && <p className="supp-notice warn" role="note"><Icon name="warning" size={18}/><span>Not suggested for anyone under 18 without a doctor.</span></p>}
       <dl className="supp-dose">
-        <div><dt>How much</dt><dd>{item.dose}</dd></div>
-        <div><dt>When</dt><dd>{item.timing}</dd></div>
+        <div><dt><Icon name="target" size={14}/>How much</dt><dd>{item.dose}</dd></div>
+        <div><dt><Icon name="clock" size={14}/>When</dt><dd>{item.timing}</dd></div>
       </dl>
     </section>
-    {list('Benefits', 'check-circle', item.benefits, 'good')}
-    {list('Possible side effects', 'warning', item.sideEffects, 'bad')}
-    {list('Who should be careful', 'health', item.cautions)}
-    {list('Medicine interactions', 'clipboard', item.interactions)}
-    <section className="supp-section"><h2><Icon name="shield" size={18}/>Quality marks to look for</h2>
-      <div className="supp-marks">{item.certifications.map(mark => <span key={mark}><Icon name="check" size={14}/>{mark}</span>)}</div>
-      <p className="supp-section-note">Check the mark on the label, then confirm it on the certifier&apos;s website. No supplement is &quot;FDA approved&quot;; avoid products that claim to be.</p>
-    </section>
-    <section className="supp-section"><h2><Icon name="search" size={18}/>Where to buy</h2><ul>{item.whereToBuy.map(row => <li key={row}>{row}</li>)}</ul>
-      <p className="supp-section-note">Buy sealed products from official stores, check the expiry date, and avoid sellers with no FDA Philippines registration number.</p>
-    </section>
-    <a className="supp-source" href={item.source.url} target="_blank" rel="noreferrer"><Icon name="book-open" size={18}/><span><small>Source</small>{item.source.label}</span><span className="visually-hidden"> (opens in a new tab)</span></a>
-    <p className="supp-disclaimer">General education, not medical advice. Ask a doctor or pharmacist before starting, stopping or combining supplements.</p>
+    <section className="supp-section good"><h2><span className="supp-fold-icon" aria-hidden="true"><Icon name="check-circle" size={18}/></span>Benefits</h2>{rows(item.benefits)}</section>
+    <div className="supp-folds">
+      {fold('Possible side effects', 'warning', item.sideEffects.length, rows(item.sideEffects), 'bad')}
+      {fold('Who should be careful', 'health', item.cautions.length, rows(item.cautions))}
+      {fold('Medicine interactions', 'clipboard', item.interactions.length, rows(item.interactions))}
+      {fold('Quality marks to look for', 'shield', item.certifications.length, <>
+        <div className="supp-marks">{item.certifications.map(mark => <span key={mark}><Icon name="check" size={14}/>{mark}</span>)}</div>
+        <p className="supp-section-note">Check the mark on the label, then confirm it on the certifier&apos;s website. No supplement is &quot;FDA approved&quot;; avoid products that claim to be.</p>
+      </>)}
+      {fold('Where to buy', 'search', null, <>{rows(item.whereToBuy)}<p className="supp-section-note">Buy sealed products from official stores, check the expiry date, and avoid sellers with no FDA Philippines registration number.</p></>)}
+    </div>
+    <footer className="supp-detail-foot">
+      <a className="supp-source" href={item.source.url} target="_blank" rel="noreferrer"><Icon name="book-open" size={18}/><span><small>Source</small>{item.source.label}</span><span className="visually-hidden"> (opens in a new tab)</span></a>
+      <p className="supp-disclaimer">General education, not medical advice. Ask a doctor or pharmacist before starting, stopping or combining supplements.</p>
+    </footer>
   </>;
 }

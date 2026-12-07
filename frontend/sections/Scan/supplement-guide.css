@@ -56,19 +56,34 @@
 .supp-evidence.moderate { background: var(--blue-light); color: var(--gray-dark); }
 .supp-evidence.limited { background: var(--orange-light); color: var(--orange-dark); }
 
-.supp-detail-hero { display: grid; gap: 12px; padding: 18px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
-.supp-detail-hero > p { color: var(--text-secondary); font-size: 14px; }
-.supp-dose { display: grid; gap: 10px; margin: 0; }
-.supp-dose div { padding: 12px 14px; border-radius: 14px; background: var(--green-light); }
-.supp-dose dt { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--green-dark); }
-.supp-dose dd { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.supp-detail-hero { display: grid; gap: 14px; padding: 18px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
+.supp-detail-summary { color: var(--ink); font-size: 15px; line-height: 1.55; }
+.supp-dose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+@media (max-width: 340px) { .supp-dose { grid-template-columns: 1fr; } }
+.supp-dose div { display: grid; align-content: start; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--green-light); }
+.supp-dose dt { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--green-dark); }
+.supp-dose dd { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink); }
 
+.supp-fold-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--soft); color: var(--gray-dark); }
 .supp-section { padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
-.supp-section h2 { display: flex; align-items: center; gap: 8px; }
-.supp-section h2 svg { color: var(--gray-dark); }
-.supp-section.good h2 svg { color: var(--green-dark); }
-.supp-section.bad h2 svg { color: var(--orange-mid); }
-.supp-section ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+.supp-section h2 { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.supp-section.good .supp-fold-icon, .supp-fold.good .supp-fold-icon { background: var(--green-light); color: var(--green-dark); }
+.supp-fold.bad .supp-fold-icon { background: var(--orange-light); color: var(--orange-dark); }
+.supp-section ul, .supp-fold ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.55; color: var(--text-secondary); }
+.supp-section li::marker, .supp-fold li::marker { color: var(--muted); }
+
+.supp-folds { display: grid; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.supp-fold + .supp-fold { border-top: 1px solid var(--line); }
+.supp-fold summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 16px; color: var(--ink); }
+.supp-fold summary::-webkit-details-marker { display: none; }
+.supp-fold summary strong { flex: 1; font-size: 15px; font-weight: 700; }
+.supp-fold summary > svg { flex: none; color: var(--muted); transition: transform .2s; }
+.supp-fold[open] summary > svg { transform: rotate(180deg); }
+.supp-fold summary:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+.supp-fold-count { min-width: 24px; height: 24px; padding: 0 8px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.supp-fold-body { padding: 0 16px 16px 58px; }
+.supp-fold-body ul { margin-top: 0; }
+.supp-detail-foot { display: grid; gap: 10px; margin-top: 4px; }
 .supp-section-note { font-size: 12px; color: var(--muted); margin-top: 10px !important; }
 .supp-marks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .supp-marks span { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--green) 55%, transparent); background: var(--green-light); color: var(--green-dark); font-size: 12px; font-weight: 700; }

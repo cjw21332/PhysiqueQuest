@@ -20,15 +20,16 @@ export default function WorkoutKeypad({ field, value, unit, onApply, onClose }: 
     panel.current?.focus();
     return () => { if (previous?.isConnected) previous.focus(); };
   }, []);
+  const set = (next: string) => { setText(next); conversionSource.current = { text: next, unit: selectedUnit }; setReplace(false); setError(''); };
   const enter = (key: string) => {
-    setError('');
-    if (key === 'Backspace') { const next = text.slice(0, -1); setText(next); conversionSource.current = { text: next, unit: selectedUnit }; setReplace(false); return; }
+    if (key === 'Backspace') { set(text.slice(0, -1)); return; }
     if (!/^\d$/.test(key) && !(key === '.' && field === 'weight')) return;
     const candidate = (replace ? '' : text) + key;
-    const next = candidate.length <= 8 && /^\d*(\.\d*)?$/.test(candidate) ? (candidate === '.' ? '0.' : candidate) : text;
-    setText(next);
-    conversionSource.current = { text: next, unit: selectedUnit };
-    setReplace(false);
+    set(candidate.length <= 8 && /^\d*(\.\d*)?$/.test(candidate) ? (candidate === '.' ? '0.' : candidate) : text);
+  };
+  const nudge = (delta: number) => {
+    const next = Math.max(0, Math.round(((Number(text) || 0) + delta) * 100) / 100);
+    set(field === 'reps' && next === 0 ? '' : String(next));
   };
   const apply = () => {
     const number = Number(text);
@@ -38,21 +39,32 @@ export default function WorkoutKeypad({ field, value, unit, onApply, onClose }: 
     }
     onApply(text, selectedUnit); onClose();
   };
-  return <section ref={panel} tabIndex={-1} className="workout-keypad" aria-labelledby="keypad-title" onKeyDown={event => {
-    if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
-    if (event.key === 'Enter' && event.target === panel.current) { event.preventDefault(); apply(); return; }
-    if (/^\d$/.test(event.key) || event.key === '.' || event.key === ',' || event.key === 'Backspace') { event.preventDefault(); enter(event.key === ',' ? '.' : event.key); }
-  }}>
-    <header><h2 id="keypad-title">{field === 'weight' ? 'Weight' : 'Reps'}</h2><button type="button" onClick={onClose} aria-label="Close keypad"><Icon name="close" size={20}/></button></header>
-    <output aria-live="polite">{text || '—'} <small>{field === 'weight' ? selectedUnit : 'reps'}</small></output>
-    {field === 'weight' && <div className="keypad-units" role="group" aria-label="Weight unit">{(['lbs', 'kg'] as const).map(next => <button key={next} type="button" aria-pressed={selectedUnit === next} onClick={() => {
-      if (next === selectedUnit) return;
-      const source = conversionSource.current;
-      if (source.text !== '') setText(next === source.unit ? source.text : String(Math.round(Number(source.text) * (next === 'lbs' ? 2.2046226218 : 1 / 2.2046226218) * 100) / 100));
-      setError(''); setSelectedUnit(next); setReplace(true);
-    }}>{next}</button>)}</div>}
-    <div className="keypad-digits">{['1','2','3','4','5','6','7','8','9',field === 'weight' ? '.' : '', '0','Backspace'].map((key, index) => <button key={index} type="button" disabled={!key} aria-label={key === 'Backspace' ? 'Delete last digit' : key === '.' ? 'Decimal point' : key || 'Unused key'} onClick={() => enter(key)}>{key === 'Backspace' ? <Icon name="backspace" size={22}/> : key}</button>)}</div>
-    {error && <p role="alert">{error}</p>}
-    <footer><button type="button" onClick={() => { setText(''); conversionSource.current = { text: '', unit: selectedUnit }; setError(''); setReplace(false); }}>Clear</button><button type="button" className="keypad-done" onClick={apply}>Done</button></footer>
-  </section>;
+  const steps = field === 'reps' ? [-1, 1] : selectedUnit === 'kg' ? [-2.5, -1.25, 1.25, 2.5] : [-5, -2.5, 2.5, 5];
+  return <>
+    <div className="keypad-backdrop" aria-hidden="true" onClick={onClose}/>
+    <section ref={panel} tabIndex={-1} className="workout-keypad" aria-labelledby="keypad-title" onKeyDown={event => {
+      if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
+      if (event.key === 'Enter' && event.target === panel.current) { event.preventDefault(); apply(); return; }
+      if (/^\d$/.test(event.key) || event.key === '.' || event.key === ',' || event.key === 'Backspace') { event.preventDefault(); enter(event.key === ',' ? '.' : event.key); }
+    }}>
+      <span className="keypad-grip" aria-hidden="true"/>
+      <header><h2 id="keypad-title">{field === 'weight' ? 'Weight' : 'Reps'}</h2><button type="button" className="keypad-cancel" onClick={onClose}>Cancel</button></header>
+      <div className="keypad-display">
+        <output aria-live="polite" className={text ? '' : 'is-empty'}>{text || '0'}<small>{field === 'weight' ? selectedUnit : 'reps'}</small></output>
+        <button type="button" className="keypad-clear" onClick={() => set('')}>Clear</button>
+      </div>
+      {field === 'weight' && <div className="keypad-units" role="group" aria-label="Weight unit">{(['lbs', 'kg'] as const).map(next => <button key={next} type="button" aria-pressed={selectedUnit === next} onClick={() => {
+        if (next === selectedUnit) return;
+        const source = conversionSource.current;
+        if (source.text !== '') setText(next === source.unit ? source.text : String(Math.round(Number(source.text) * (next === 'lbs' ? 2.2046226218 : 1 / 2.2046226218) * 100) / 100));
+        setError(''); setSelectedUnit(next); setReplace(true);
+      }}>{next}</button>)}</div>}
+      <div className="keypad-nudges" role="group" aria-label={field === 'weight' ? `Adjust weight in ${selectedUnit}` : 'Adjust reps'}>{steps.map(step => <button key={step} type="button" aria-label={`${step > 0 ? 'Add' : 'Subtract'} ${Math.abs(step)} ${field === 'weight' ? selectedUnit : 'rep'}`} onClick={() => nudge(step)}>{step > 0 ? '+' : '−'}{Math.abs(step)}</button>)}</div>
+      <div className="keypad-digits">{['1','2','3','4','5','6','7','8','9',field === 'weight' ? '.' : '', '0','Backspace'].map((key, index) => key === 'Backspace'
+        ? <button key={index} type="button" className="keypad-erase" disabled={!text} aria-label="Delete last digit" onClick={() => enter(key)}><Icon name="backspace" size={24}/></button>
+        : <button key={index} type="button" disabled={!key} aria-label={key === '.' ? 'Decimal point' : key || 'Unused key'} onClick={() => enter(key)}>{key}</button>)}</div>
+      {error && <p className="keypad-error" role="alert"><Icon name="warning" size={16}/>{error}</p>}
+      <button type="button" className="keypad-done" onClick={apply}>Done</button>
+    </section>
+  </>;
 }
