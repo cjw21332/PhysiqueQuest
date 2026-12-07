@@ -143,6 +143,8 @@ export interface LeaderboardEntryRecord {
   rank: number;
   movement: number | 'same';
   isCurrentUser: boolean;
+  /** Lost last week's ranker quest (weekly board only). */
+  fallen?: boolean;
 }
 
 export interface LeaderboardRecord {

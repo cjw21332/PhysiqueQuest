@@ -11,12 +11,16 @@ import { LeaderboardSnapshot } from './schemas/leaderboard-snapshot.schema.js';
 import { workoutCreditFilter, WORKOUT_CREDIT_POINTS } from '../workouts/workout-contract.js';
 import { personalRecordDays } from '../workouts/personal-records.js';
 import { AccountLifecycleFence } from '../privacy/account-lifecycle-fence.js';
+import { advanceRankerState, applyPenalties, assignRankerQuests, shiftWeek, type RankerState, type TableRow } from './ranker-quest.js';
 
 export type LeaderboardPeriod = 'week' | 'month' | 'all';
+/** The competition week (Monday 00:00 UTC) as YYYY-MM-DD; ranker quests and penalties are keyed by it. */
+export const leaderboardWeek = (now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (now.getUTCDay() + 6) % 7)).toISOString().slice(0, 10);
 
 const PERIODS: LeaderboardPeriod[] = ['week', 'month', 'all'];
 
-// Point values mirror the daily-mission rewards in ActivityService.
+// Workout, meal and water points mirror the daily missions. A personal-record day adds 150 here and in XP;
+// the daily "beat a previous best" bonus card (75) is a separate, display-only reward.
 const WORKOUT_POINTS = WORKOUT_CREDIT_POINTS;
 
 const WATER_DAY_POINTS = 40;
@@ -28,6 +32,8 @@ export interface Standing {
   rank: number;
   movement: number | 'same';
   isCurrentUser: boolean;
+  /** Lost last week's ranker quest; shown for this week only. */
+  fallen?: boolean;
 }
 
 @Injectable()
@@ -52,11 +58,14 @@ export class LeaderboardService {
       if (row.generation === undefined || Number.isSafeInteger(row.generation)) generations.set(String(row._id), row.generation ?? 0);
     }
 
-    const [points, hidden, previous] = await Promise.all([
+    if (capture) await this.ensureRankerWeek(now).catch(() => this.logger.warn('Ranker quest pass failed'));
+    const [raw, hidden, previous, penalties] = await Promise.all([
       this.computePoints(start),
       this.hiddenUsers(),
       this.previousRanks(period, boundaryKey),
+      period === 'week' ? this.penalties(boundaryKey) : Promise.resolve(new Map<string, number>()),
     ]);
+    const points = applyPenalties(raw, penalties);
     const names = await this.names();
 
     const ranked = [...names.entries()]
@@ -71,7 +80,7 @@ export class LeaderboardService {
     const toStanding = (entry: { userId: string; name: string; points: number; rank: number }): Standing => {
       const priorRank = previous.get(entry.userId);
       const movement = priorRank === undefined || priorRank === entry.rank ? 'same' : priorRank - entry.rank;
-      return { ...entry, movement, isCurrentUser: entry.userId === userId };
+      return { ...entry, movement, isCurrentUser: entry.userId === userId, ...(penalties.has(entry.userId) ? { fallen: true } : {}) };
     };
 
     const entries = ranked
@@ -95,13 +104,13 @@ export class LeaderboardService {
     };
   }
 
-  /** Sum of period points per user from completed workouts, meals, and water. */
-  private async computePoints(start: Date | null): Promise<Map<string, number>> {
+  /** Sum of period points per user from completed workouts, meals, and water; `end` closes a finished week. */
+  private async computePoints(start: Date | null, end?: Date): Promise<Map<string, number>> {
     const [workouts, nutrition, recordSessions] = await Promise.all([
       this.workouts.aggregate<{ userId: string; day: string }>([
         { $match: { status: 'completed', endedAt: { $type: 'date' }, ...workoutCreditFilter } },
         { $group: { _id: { userId: '$userId', day: { $ifNull: ['$activityDate', { $dateToString: { date: '$endedAt', format: '%Y-%m-%d', timezone: { $ifNull: ['$timezone', 'UTC'] } } }] } }, firstAt: { $min: '$endedAt' } } },
-        ...(start ? [{ $match: { firstAt: { $gte: start } } }] : []),
+        ...(start || end ? [{ $match: { firstAt: { ...(start ? { $gte: start } : {}), ...(end ? { $lt: end } : {}) } } }] : []),
         { $project: { _id: 0, userId: '$_id.userId', day: '$_id.day' } },
       ]),
       this.nutrition.find({}).select('userId meals.id meals.date meals.scanSavedAt meals.scanGroupId scanSaveReceipts.key scanSaveReceipts.mealIds water.date water.glasses').lean().exec(),
@@ -116,7 +125,9 @@ export class LeaderboardService {
     }
 
     const startDate = start ? start.toISOString().slice(0, 10) : '0000-00-00';
-    for (const [id, days] of personalRecordDays(recordSessions)) for (const day of days) if (day >= startDate) add(id, 150);
+    const endDate = end ? end.toISOString().slice(0, 10) : '9999-99-99';
+    const inPeriod = (date: string) => date >= startDate && date < endDate;
+    for (const [id, days] of personalRecordDays(recordSessions)) for (const day of days) if (inPeriod(day)) add(id, 150);
     for (const record of nutrition as { userId: unknown; meals?: { id?: string; date: string; scanSavedAt?: Date | string; scanGroupId?: string }[]; scanSaveReceipts?: { key: string; mealIds: string[] }[]; water?: { date: string; glasses: number }[] }[]) {
       const id = String(record.userId);
       const mealDays = new Map<string, number>();
@@ -125,11 +136,64 @@ export class LeaderboardService {
       }
       for (const [date, count] of mealDays) {
         const earned = mealMissionPoints(count, mealMissionGoal(date, mealDays));
-        if (date >= startDate && earned > 0) add(id, earned);
+        if (inPeriod(date) && earned > 0) add(id, earned);
       }
-      for (const entry of record.water ?? []) if (entry.date && entry.date >= startDate && entry.glasses >= 8) add(id, WATER_DAY_POINTS);
+      for (const entry of record.water ?? []) if (entry.date && inPeriod(entry.date) && entry.glasses >= 8) add(id, WATER_DAY_POINTS);
     }
     return points;
+  }
+
+  /** Ranker penalties that apply to one competition week, by user. */
+  private async penalties(week: string): Promise<Map<string, number>> {
+    const penalties = new Map<string, number>();
+    for await (const row of this.snapshots.db.collection('activity').find({ 'state.rankerQuest.penalty.week': week }, { projection: { userId: 1, 'state.rankerQuest.penalty': 1 } })) {
+      const points = Number((row.state as { rankerQuest?: RankerState } | undefined)?.rankerQuest?.penalty?.points);
+      if (points > 0) penalties.set(String(row.userId), points);
+    }
+    return penalties;
+  }
+
+  /** The final table of a finished competition week, ranked exactly like the live board. */
+  private async weekTable(week: string): Promise<{ table: TableRow[]; hidden: Set<string> }> {
+    const start = new Date(`${week}T00:00:00Z`), end = new Date(`${shiftWeek(week, 1)}T00:00:00Z`);
+    const [raw, hidden, penalties, names] = await Promise.all([this.computePoints(start, end), this.hiddenUsers(), this.penalties(week), this.names()]);
+    const points = applyPenalties(raw, penalties);
+    const table = [...names.entries()].map(([userId, name]) => ({ userId, name, points: points.get(userId) ?? 0 }))
+      .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name) || a.userId.localeCompare(b.userId))
+      .map((entry, index) => ({ ...entry, rank: index + 1 }));
+    return { table, hidden };
+  }
+
+  /**
+   * Once per competition week, for everyone at once: judge last week's ranker quests against last week's final table,
+   * set penalties for this week, and hand out this week's quests. Each write is compare-and-set on the week, so a
+   * second concurrent pass changes nothing. A marker (week key only, no user data) skips the work after it is done.
+   */
+  async ensureRankerWeek(now = new Date()) {
+    const week = leaderboardWeek(now), markers = this.snapshots.db.collection<{ _id: string; at: Date }>('ranker_quest_weeks');
+    if (await markers.findOne({ _id: week })) return;
+    const previous = shiftWeek(week, -1);
+    const { table, hidden } = await this.weekTable(previous);
+    const carried: string[] = [];
+    for await (const row of this.snapshots.db.collection('activity').find({ 'state.rankerQuest.current.week': { $lt: week } }, { projection: { userId: 1 } })) carried.push(String(row.userId));
+    const quests = assignRankerQuests(table, hidden, week);
+    const generations = new Map<string, number>();
+    for await (const row of this.snapshots.db.collection('account_lifecycle').find({ status: 'active' }, { projection: { generation: 1 } })) {
+      if (row.generation === undefined || Number.isSafeInteger(row.generation)) generations.set(String(row._id), row.generation ?? 0);
+    }
+    const subjects = new Set([...quests.keys(), ...carried]);
+    for (const userId of subjects) {
+      if (!Types.ObjectId.isValid(userId) || !generations.has(userId)) continue;
+      const id = new Types.ObjectId(userId);
+      await new AccountLifecycleFence(this.snapshots.db).withActiveWrite(userId, async session => {
+        const activity = this.snapshots.db.collection('activity');
+        const stored = (await activity.findOne({ userId: id }, { session, projection: { 'state.rankerQuest': 1 } }))?.state?.rankerQuest as RankerState | undefined;
+        const next = advanceRankerState(stored, week, table, hidden, userId, quests.get(userId));
+        if (next.processedWeek === stored?.processedWeek) return;
+        await activity.updateOne({ userId: id, 'state.rankerQuest.processedWeek': { $ne: week } }, { $set: { 'state.rankerQuest': next }, $setOnInsert: { userId: id } }, { upsert: true, session });
+      }, generations.get(userId)).catch(error => { if ((error as { code?: number })?.code !== 11000) this.logger.warn('Ranker quest update skipped'); });
+    }
+    await markers.insertOne({ _id: week, at: new Date() }).catch(() => undefined);
   }
 
   private async names(): Promise<Map<string, string>> {

@@ -117,6 +117,28 @@
 .pq-journal-empty { margin: 0; color: var(--violet); font-size: 13px; }
 .pq-journal footer { display: flex; align-items: center; gap: 6px; color: var(--violet); font-size: 12px; }
 .pq-journal footer b { color: var(--violet); }
+/* Ranker quest card (Quests page) and the Fallen tag (leaderboard). Dark palette only. */
+.ranker-card { display: grid; gap: 10px; margin-bottom: 14px; padding: 16px; border-radius: 18px; border: 1px solid rgb(34 197 94 / .45); background: linear-gradient(160deg, #143b26, var(--soft) 60%); }
+.ranker-card.is-danger { border-color: #f87171; background: linear-gradient(160deg, #480909, var(--soft) 70%); }
+.ranker-head { display: flex; align-items: center; gap: 12px; }
+.ranker-head > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ranker-head small { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ranker-head h3 { margin: 0; color: var(--ink); font-size: 17px; font-weight: 800; }
+.ranker-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--green); color: #0b0f15; }
+.ranker-card.is-danger .ranker-icon { background: #f87171; color: #0b0f15; }
+.ranker-status { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+.ranker-status.is-on { background: #143b26; color: var(--green); }
+.ranker-status.is-off { background: #480909; color: #f87171; }
+.ranker-goal, .ranker-live { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+.ranker-live { color: var(--muted); }
+.ranker-live b { color: var(--ink); font-weight: 750; }
+.ranker-stakes { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.ranker-penalty { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px; background: #480909; color: #f87171; font-size: 13px; line-height: 1.45; }
+.ranker-penalty svg { flex: none; margin-top: 2px; }
+.ranker-foot { display: flex; gap: 14px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 600; }
+.ranker-foot span { display: inline-flex; align-items: center; gap: 5px; }
+.lb2 .lb-person em.lb-fallen, .podium-player em.lb-fallen { flex: none; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: #480909; color: #f87171; font-size: 10.5px; font-style: normal; font-weight: 750; }
+
 /* The bonus mission sits apart: dashed outline, never counted toward "all missions done". */
 .quest-v2-mission.bonus:not(.complete) .quest-v2-mission-icon { background: transparent; outline: 1px dashed var(--muted); outline-offset: -1px; }
 .quest-v2-mission-reason { display: block; margin-top: 1px; color: var(--muted); font-size: 11.5px; }

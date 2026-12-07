@@ -10,7 +10,7 @@ const groups = {
   feedback: ['workout_feedback (pain locations and notes encrypted)', 'PROTECTED — TEST COVERAGE INCOMPLETE', 'fence/session; HTTP generation; purged with account', 'feedback unit tests; no lifecycle e2e yet'],
   foodscan: ['food_scan_usage', 'PROTECTED AND TESTED', 'fence/session; stored generation; legacy quarantine', 'lifecycle-all-writers, lifecycle-usage-jobs, foodscan-persistence e2e'],
   jobs: ['analysis_jobs, analysis_results, users', 'PROTECTED AND TESTED', 'fence/session; stored generation; CAS lease', 'analysis-jobs, lifecycle-all-writers, lifecycle-processes e2e'],
-  leaderboard: ['leaderboard_snapshots', 'PROTECTED — TEST COVERAGE INCOMPLETE', 'per-subject fence/session; generations captured before scoring', 'unit tests only'],
+  leaderboard: ['leaderboard_snapshots, activity.state.rankerQuest (weekly ranker pass), ranker_quest_weeks (week key only)', 'PROTECTED — TEST COVERAGE INCOMPLETE', 'per-subject fence/session; generations captured before scoring; ranker writes CAS on the week', 'unit tests only'],
   notifications: ['notifications', 'PROTECTED AND TESTED', 'fence/session; request or reminder generation', 'lifecycle-all-writers e2e and unit tests'],
   nutrition: ['nutrition (meals, water, plans, receipts)', 'PROTECTED AND TESTED', 'fence/session; request and scan generation', 'actual-race, nutrition-integration, concurrency, persistence e2e'],
   profile: ['profiles', 'PROTECTED AND TESTED', 'fence/session; HTTP generation', 'lifecycle-remaining-writers and encryption e2e; unit tests'],

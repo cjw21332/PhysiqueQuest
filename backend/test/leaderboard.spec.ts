@@ -108,6 +108,54 @@ describe('leaderboard', () => {
 });
 
 
+describe('ranker quest week pass', () => {
+  // Separate in-memory collections; the shared fixture answers every collection with one object.
+  const fakeDb = () => {
+    const activity: any[] = [], markers: any[] = [];
+    const iterate = (rows: any[]) => ({ async *[Symbol.asyncIterator]() { yield* rows; } });
+    const rankerOf = (row: any) => row.state?.rankerQuest;
+    const collections: Record<string, any> = {
+      account_lifecycle: { find: () => iterate([A, B, C].map(_id => ({ _id, generation: 0 }))), findOne: async () => ({ status: 'active', generation: 0 }), updateOne: async () => ({ matchedCount: 1 }) },
+      ranker_quest_weeks: { findOne: async (filter: any) => markers.find(row => row._id === filter._id) ?? null, insertOne: async (row: any) => { markers.push(row); } },
+      activity: {
+        find: (filter: any) => iterate(activity.filter(row => filter['state.rankerQuest.penalty.week'] ? rankerOf(row)?.penalty?.week === filter['state.rankerQuest.penalty.week'] : rankerOf(row)?.current?.week < filter['state.rankerQuest.current.week'].$lt)),
+        findOne: async (filter: any) => activity.find(row => String(row.userId) === String(filter.userId)) ?? null,
+        updateOne: vi.fn(async (filter: any, update: any) => {
+          let row = activity.find(item => String(item.userId) === String(filter.userId));
+          if (row && rankerOf(row)?.processedWeek === filter['state.rankerQuest.processedWeek'].$ne) return { matchedCount: 0 };
+          if (!row) activity.push(row = { userId: filter.userId, state: {} });
+          row.state.rankerQuest = update.$set['state.rankerQuest'];
+          return { matchedCount: 1 };
+        }),
+      },
+    };
+    return { activity, db: { collection: (name: string) => collections[name], startSession: async () => ({ inTransaction: () => true, withTransaction: async (callback: () => Promise<unknown>) => callback(), endSession: async () => {} }) } };
+  };
+
+  it('assigns once per week, judges a loss into a capped weekly penalty, and marks the user fallen', async () => {
+    vi.useFakeTimers();
+    try {
+      const day = (userId: string, date: string) => ({ userId, activityDate: date });
+      const service = build({ users: [{ _id: A, name: 'Ana' }, { _id: B, name: 'Ben' }, { _id: C, name: 'Cara' }], workouts: [day(A, '2026-12-01'), day(A, '2026-12-02'), day(A, '2026-12-03'), day(B, '2026-12-01'), day(B, '2026-12-02'), day(C, '2026-12-01')] });
+      const { db, activity } = fakeDb();
+      (service as any).snapshots.db = db;
+
+      vi.setSystemTime(new Date('2026-12-08T12:00:00Z'));
+      await service.ensureRankerWeek();
+      expect(activity.map(row => [String(row.userId), row.state.rankerQuest.current])).toEqual([[A, expect.objectContaining({ week: '2026-12-07', tier: 'hold-throne', startPoints: 300, rivalId: B })]]);
+      await service.ensureRankerWeek(); // the week marker stops a second pass
+      expect(db.collection('activity').updateOne).toHaveBeenCalledTimes(1);
+
+      vi.setSystemTime(new Date('2026-12-15T12:00:00Z')); // A stayed #1 but did not beat 300
+      await service.ensureRankerWeek();
+      expect(activity[0].state.rankerQuest).toMatchObject({ processedWeek: '2026-12-14', streak: 0, penalty: { week: '2026-12-14', points: 45 }, results: [{ outcome: 'lost', finalRank: 1 }] });
+      const board = await service.get(A, 'week', false);
+      expect(board.self).toMatchObject({ points: 255, fallen: true });
+      expect(board.entries.find(entry => entry.userId === B)).not.toHaveProperty('fallen');
+    } finally { vi.useRealTimers(); }
+  });
+});
+
 describe('leaderboard read efficiency', () => {
   it('keeps points, privacy and rank while loading only scoring fields', async () => {
     const selections: string[] = [];

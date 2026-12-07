@@ -224,6 +224,34 @@ test('account dark references preserve all editor navigation and save controls',
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('ranker quest card names the live rival and the Fallen tag marks a penalised player', async ({ page }, info) => {
+  await fixtures(page);
+  const endsAt = new Date(Date.now() + 3 * 86_400_000).toISOString();
+  await page.route('**/activity/state?*', route => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: {
+    state: { level: 7, dayStreak: 12, earnedPoints: 0, currentExp: 600, nextLevelExp: 1000 }, dailyMissions: [],
+    rankerQuest: { current: { week: '2026-12-07', tier: 'take-throne', startRank: 2, startPoints: 900, targetRank: 1 }, live: { rank: 2, points: 700, onTrack: false, rivalName: 'Levi M.', rivalRank: 1, rivalPoints: 760 }, last: null, penalty: null, completions: 3, streak: 2, endsAt },
+  } }));
+  await page.route('**/api/leaderboard**', route => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: {
+    entries: [{ userId: 'a', rank: 1, name: 'Levi M.', points: 760, movement: 'same', isCurrentUser: false }, { userId: 'b', rank: 2, name: 'Toji', points: 700, movement: 'same', isCurrentUser: true }, { userId: 'c', rank: 3, name: 'Rico M.', points: 500, movement: 'same', isCurrentUser: false }, { userId: 'd', rank: 4, name: 'Angel P.', points: 300, movement: 'same', isCurrentUser: false, fallen: true }],
+    self: { userId: 'b', rank: 2, points: 700, movement: 'same', isCurrentUser: true },
+  } }));
+  await page.goto('/quests');
+  const card = page.getByRole('region', { name: 'Take the Throne' });
+  await expect(card).toContainText(/\d+ days? left/); // the fixtures run on a fixed page clock
+  await expect(card).toContainText('Levi M. (#1) is 60 pts ahead of you');
+  await expect(card).toContainText('Behind');
+  await expect(card).toContainText('3 completed');
+  // The page has older off-palette icons, so check the card's own colours against the dark palette.
+  await expect(card).toHaveCSS('border-top-color', 'rgba(34, 197, 94, 0.45)');
+  await expect(card.locator('.ranker-icon')).toHaveCSS('background-color', 'rgb(34, 197, 94)');
+  await expect(card.locator('.ranker-status')).toHaveCSS('background-color', 'rgb(72, 9, 9)');
+  await card.screenshot({ path: info.outputPath('ranker-quest-dark.png'), animations: 'disabled' });
+  await page.getByRole('button', { name: 'Leaderboard', exact: true }).click();
+  const fallen = page.getByRole('listitem').filter({ hasText: 'Angel P.' }).getByText('Fallen');
+  await expect(fallen).toBeVisible();
+  await expect(fallen).toHaveCSS('color', 'rgb(248, 113, 113)');
+});
+
 test('dark quests retain leaderboard period selection and return navigation', async ({ page }, info) => {
   await fixtures(page);
   await page.route('**/api/leaderboard**', route => route.fulfill({ json: new URL(route.request().url()).pathname.endsWith('/strength') ? {

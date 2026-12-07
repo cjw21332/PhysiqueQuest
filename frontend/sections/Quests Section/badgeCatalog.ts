@@ -55,6 +55,8 @@ export function badgeMeta(id: string): Meta {
     case 'oath': return { category: 'personal', tier: tierBy(n, [[4, 'epic'], [12, 'legendary']], 'rare'), glyph: 'calendar', label: `${n}w` };
     case 'self-made': return { category: 'personal', tier: tierBy(n, [[10, 'epic'], [25, 'legendary']], 'rare'), glyph: 'user', label: `${n}` };
     case 'top': return { category: 'ascension', tier: n === 1 ? 'legendary' : n <= 10 ? 'epic' : 'rare', glyph: 'crown', label: `#${n}` };
+    case 'ranker': return { category: 'ascension', tier: tierBy(n, [[3, 'rare'], [14, 'epic'], [30, 'legendary']]), glyph: 'crown', label: `${n}×` };
+    case 'ranker-streak': return { category: 'ascension', tier: 'epic', glyph: 'fire', label: `${n} row` };
     default: return { category: 'questline', tier: 'common', glyph: 'medal' };
   }
 }

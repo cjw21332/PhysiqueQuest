@@ -13,7 +13,8 @@ import { UpdateActivityDto } from './dto/activity.dto.js';
 import { Activity } from './schemas/activity.schema.js';
 import { activityDate, calendarWeekday, earnsWorkoutCredit } from '../workouts/workout-contract.js';
 import { scheduledWeekdays } from '../coach/coach-planner.js';
-import { LeaderboardService } from '../leaderboard/leaderboard.service.js';
+import { LeaderboardService, leaderboardWeek } from '../leaderboard/leaderboard.service.js';
+import { emptyRankerState, shiftWeek, type RankerState } from '../leaderboard/ranker-quest.js';
 import { User } from '../auth/schemas/user.schema.js';
 import { AccountLifecycleFence } from '../privacy/account-lifecycle-fence.js';
 
@@ -83,6 +84,8 @@ export class ActivityService {
   }
 
   private async summary(userId: string, requestedTimezone: string | undefined, includeLeaderboard: boolean, persistChain = includeLeaderboard) {
+    // The weekly ranker pass writes for everyone, so only the user's own app read may start it (never assistant or admin reads).
+    if (includeLeaderboard && persistChain && typeof this.leaderboard.ensureRankerWeek === 'function') await this.leaderboard.ensureRankerWeek().catch(() => undefined);
     const record = await this.model.findOne({ userId: new Types.ObjectId(userId) }).exec();
     const timezone = resolveTimezone(requestedTimezone ?? record?.state?.timezone);
     const [nutrition, workouts, records, ranking, user, liftSummary] = await Promise.all([this.nutrition.read(userId, 'userId meals.id meals.date meals.scanSavedAt meals.scanGroupId meals.protein meals.carbs meals.fat scanSaveReceipts.key scanSaveReceipts.mealIds water.date water.glasses'), this.workouts.creditHistory(userId, timezone), this.workouts.personalRecordDays(userId, timezone), includeLeaderboard ? (persistChain ? this.leaderboard.get(userId, 'all') : this.leaderboard.get(userId, 'all', false)).catch(() => null) : Promise.resolve(null), this.users.findById(userId).select('createdAt').lean().exec(), typeof this.workouts.summary === 'function' ? this.workouts.summary(userId, timezone).catch(() => null) : Promise.resolve(null)]);
@@ -126,7 +129,9 @@ export class ActivityService {
     const goalDays = new Set([...new Set([...allMeals.keys(), ...waterByDate.keys()])].filter(date => (allWorkoutDates.has(date) || restDay(date)) && (allMeals.get(date) ?? 0) >= mealMissionGoal(date, allMeals) && (waterByDate.get(date) ?? 0) >= 8));
     const level = Math.floor(currentExp / 100) + 1;
     const maxLift = liftSummary ? liftSummary.personalRecords.reduce((max: number, record: { loadKg?: number }) => Number.isFinite(record.loadKg) ? Math.max(max, record.loadKg!) : max, 0) : null;
-    const badges = buildBadges(completedWorkouts, nutrition.meals, waterByDate, activityDates, records, ranking?.self.points ? ranking.self.rank : null, ranking !== null, { level, goalDays, maxLift });
+    const ranker = { ...emptyRankerState(), ...(record?.state?.rankerQuest as RankerState | undefined) };
+    const badges = buildBadges(completedWorkouts, nutrition.meals, waterByDate, activityDates, records, ranking?.self.points ? ranking.self.rank : null, ranking !== null, { level, goalDays, maxLift, ranker });
+    const rankerQuest = includeLeaderboard ? await this.rankerView(userId, ranker) : null;
 
     return {
       state: {
@@ -151,7 +156,27 @@ export class ActivityService {
       personalQuestLog: chain.state.recent,
       weeklyChallenges: weeklyChallenges(dayData, thisWeek, today, fitnessTier(profile)),
       badges,
+      rankerQuest,
     };
+  }
+
+  /** This week's ranker quest with live standing, last week's result and any penalty now in force; null when there is nothing to show. */
+  private async rankerView(userId: string, ranker: RankerState) {
+    const week = leaderboardWeek(), current = ranker.current?.week === week ? ranker.current : undefined;
+    const penalty = ranker.penalty?.week === week ? ranker.penalty : null, last = ranker.results[0] ?? null;
+    if (!current && !penalty && !(last && last.week === shiftWeek(week, -1))) return null;
+    let live = null;
+    if (current) {
+      // Read-only: no snapshot capture from this extra read.
+      const board = await this.leaderboard.get(userId, 'week', false).catch(() => null);
+      if (board) {
+        const rival = board.entries.find(entry => entry.userId === current.rivalId);
+        const onTrack = current.tier === 'hold-throne' ? board.self.rank === 1 && board.self.points > current.startPoints : board.self.rank <= current.targetRank;
+        live = { rank: board.self.rank, points: board.self.points, onTrack, ...(rival ? { rivalName: rival.name, rivalRank: rival.rank, rivalPoints: rival.points } : {}) };
+      }
+    }
+    const { rivalId: _rivalId, ...quest } = current ?? {};
+    return { current: current ? quest : null, live, last, penalty, completions: ranker.completions, streak: ranker.streak, endsAt: `${shiftWeek(week, 1)}T00:00:00.000Z` };
   }
 
   // update() is intentionally kept separate — it validates and persists, then delegates to get().
@@ -186,7 +211,8 @@ function computeTodayStats(savedMealDates: string[], completedWorkouts: any[], w
 export function buildDailyMissions(today: { meals: number; water: number; sets: number; beatBest: boolean; restDay: boolean }, mealGoal: number) {
   return missionRules.map(rule => {
     // Training on a rest day still counts as training; otherwise the rest day is met by the water goal.
-    if (rule.key === 'workout' && today.restDay && today.sets < 1) return { ...rule, title: REST_DAY_TITLE, target: 8, progress: Math.min(today.water, 8), complete: today.water >= 8, restDay: true };
+    // No points: the leaderboard and XP only credit training, so the card must not promise any.
+    if (rule.key === 'workout' && today.restDay && today.sets < 1) return { ...rule, title: REST_DAY_TITLE, target: 8, points: 0, progress: Math.min(today.water, 8), complete: today.water >= 8, restDay: true };
     const progress = rule.key === 'workout' ? today.sets :
                      rule.key === 'meals' ? today.meals :
                      rule.key === 'water' ? today.water : Number(today.beatBest);
@@ -237,7 +263,7 @@ function computeExp(allMeals: Map<string, number>, allWorkouts: Set<string>, all
   return currentExp;
 }
 
-function buildBadges(completedWorkouts: any[], meals: { date: string; protein?: number | null; carbs?: number | null; fat?: number | null }[], allWater: Map<string, number>, activityDates: Set<string>, records: string[], rank: number | null, rankingAvailable: boolean, extras: { level: number; goalDays: Set<string>; maxLift: number | null }) {
+function buildBadges(completedWorkouts: any[], meals: { date: string; protein?: number | null; carbs?: number | null; fat?: number | null }[], allWater: Map<string, number>, activityDates: Set<string>, records: string[], rank: number | null, rankingAvailable: boolean, extras: { level: number; goalDays: Set<string>; maxLift: number | null; ranker: RankerState }) {
   const longest = [...activityDates].sort().reduce((state, date) => { const previous = state.previous && new Date(`${state.previous}T00:00:00Z`); const consecutive = previous && new Date(`${date}T00:00:00Z`).getTime() - previous.getTime() === 86400000; const count = consecutive ? state.count + 1 : 1; return { previous: date, count, longest: Math.max(state.longest, count) }; }, { previous: '', count: 0, longest: 0 }).longest;
   const macros = new Map<string, { protein: number; carbs: number; fat: number; complete: boolean }>();
   for (const meal of meals) {
@@ -280,5 +306,8 @@ function buildBadges(completedWorkouts: any[], meals: { date: string; protein?: 
     { id: 'hydration-20', title: 'Reach 20 Hydration Goals', icon: 'water', earned: waterGoalDays >= 20, description: 'Reach the 8-glass hydration goal on 20 separate days.', progress: { current: waterGoalDays, target: 20, unit: 'days' } },
     { id: 'streak-100', title: '100-day streak', icon: 'fire', earned: longest >= 100, description: 'Record activity on 100 consecutive days.', progress: { current: longest, target: 100, unit: 'days' } },
     { id: 'first-workout', title: 'Workout Completed', icon: 'dumbbell', earned: completedWorkouts.length > 0, description: 'Complete your first workout.', progress: { current: Number(completedWorkouts.length > 0), target: 1, unit: 'workout' } },
+    ...([['ranker-1', 'Contender', 1], ['ranker-3', 'Challenger', 3], ['ranker-7', 'Rival', 7], ['ranker-14', 'Warlord', 14], ['ranker-30', 'Sovereign', 30], ['ranker-52', 'Eternal Ranker', 52]] as const).map(([id, title, target]) =>
+      ({ id, title, icon: 'crown', earned: extras.ranker.completions >= target, description: `Complete ${target === 1 ? 'a ranker quest' : `${target} ranker quests`}. Finish a week near the top of the weekly leaderboard to get one.`, progress: { current: Math.min(extras.ranker.completions, target), target, unit: target === 1 ? 'ranker quest' : 'ranker quests' } })),
+    { id: 'ranker-streak-4', title: 'Unbroken Crown', icon: 'crown', earned: extras.ranker.bestStreak >= 4, description: 'Complete 4 ranker quests in a row.', progress: { current: Math.min(extras.ranker.bestStreak, 4), target: 4, unit: 'in a row' } },
   ];
 }

@@ -55,7 +55,7 @@ describe('private assistant quest computation', () => {
     const profiles = { findOne: () => ({ select: () => ({ lean: () => ({ exec: async () => ({ days: ['Monday', 'Wednesday', 'Friday'] }) }) }) }) };
     const rest = new ActivityService((service as any).model, nutrition as never, { ...workouts, trainingToday: vi.fn().mockResolvedValue({ workingSets: 0, beatBest: false }) } as never, { get: vi.fn() } as never, (service as any).users, profiles as never);
     const restDay = await rest.getForAssistant(OWNER);
-    expect(restDay.dailyMissions[0]).toMatchObject({ key: 'workout', restDay: true, target: 8, progress: 8, complete: true });
+    expect(restDay.dailyMissions[0]).toMatchObject({ key: 'workout', restDay: true, points: 0, target: 8, progress: 8, complete: true });
   });
 
   it('counts goal days without requiring a personal record', async () => {

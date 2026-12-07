@@ -5,7 +5,7 @@ import { Icon } from '../Home/icons';
 import BottomNav from '../Home/BottomNav';
 import TabHeader from '../../components/TabHeader';
 import type { Profile } from '../Home/types';
-import { useActivity, type ActivityBadge, type DailyMission, type QuestLogEntry } from '../../hooks/useActivity';
+import { useActivity, type ActivityBadge, type DailyMission, type QuestLogEntry, type RankerQuestView, type RankerTier } from '../../hooks/useActivity';
 import { useLeaderboard } from '../../hooks/useLeaderboard';
 import { useLeaderboardPhotos } from '../../hooks/useLeaderboardPhotos';
 import { useSettings } from '../../hooks/useSettings';
@@ -59,7 +59,8 @@ function movementLabel(movement: LeaderboardEntryRecord['movement']) {
   return typeof movement === 'number' && movement !== 0 ? `${Math.abs(movement)} places ${movement > 0 ? 'up' : 'down'}` : 'No rank change';
 }
 
-type RankRow = { id: string; name: string; rank: number; value: string; sub?: string; movement?: LeaderboardEntryRecord['movement']; isYou?: boolean; photo?: string };
+type RankRow = { id: string; name: string; rank: number; value: string; sub?: string; movement?: LeaderboardEntryRecord['movement']; isYou?: boolean; photo?: string; fallen?: boolean };
+const FallenTag = () => <em className="lb-fallen" title="Lost last week's ranker quest">Fallen</em>;
 
 // Profile photo when the member has one; otherwise initials on a stable hue per name.
 function Avatar({ name, photo, size = 'md' }: { name: string; photo?: string; size?: 'md' | 'lg' }) {
@@ -81,7 +82,7 @@ function Podium({ label, rows }: { label: string; rows: RankRow[] }) {
     {order.map(row => <div className={`podium-player podium-rank-${row.rank}${row.isYou ? ' is-you' : ''}`} key={row.id}>
       {row.rank === 1 ? <span className="lb-crown"><Icon name="crown" size={20}/></span> : <span className="lb-crown-space"/>}
       <span className="lb-podium-avatar"><Avatar name={row.name} photo={row.photo} size="lg"/><span className="lb-medal">{row.rank}</span></span>
-      <strong>{row.isYou ? 'You' : row.name}</strong>
+      <strong>{row.isYou ? 'You' : row.name}{row.fallen && <FallenTag/>}</strong>
       <small>{row.value}</small>
       <div className="podium-step" aria-hidden="true"/>
     </div>)}
@@ -96,7 +97,7 @@ function RankList({ label, rows, total }: { label: string; rows: RankRow[]; tota
       {rows.map(row => <div className={`lb-row${row.isYou ? ' is-you' : ''}`} role="listitem" key={row.id}>
         <span className="lb-rank">{row.rank}</span>
         <Avatar name={row.name} photo={row.photo}/>
-        <span className="lb-person"><strong>{row.name}{row.isYou && <em>You</em>}</strong>{row.sub && <small>{row.sub}</small>}</span>
+        <span className="lb-person"><strong>{row.name}{row.isYou && <em>You</em>}{row.fallen && <FallenTag/>}</strong>{row.sub && <small>{row.sub}</small>}</span>
         <span className="lb-value">{row.value}</span>
         {row.movement !== undefined && <MovementChip movement={row.movement}/>}
       </div>)}
@@ -112,7 +113,7 @@ function RankSkeleton() {
 }
 
 export default function QuestSection({ profile, onLogoutRequest: _onLogoutRequest }: { profile: Profile; onLogoutRequest?: () => void }) {
-  const { activity, dailyMissions, personalQuests, personalQuestLog, weeklyChallenges, badges: savedBadges, loading, error, refresh } = useActivity();
+  const { activity, dailyMissions, personalQuests, personalQuestLog, rankerQuest, weeklyChallenges, badges: savedBadges, loading, error, refresh } = useActivity();
   const [badgeData, setBadgeData] = useState<{ ranking: LeaderboardRecord | null; workouts: WorkoutSessionRecord[] | null; summary: WorkoutSummary | null; nutrition: { water: {date: string; glasses: number}[]; meals: {id?: string; date?: string; scanSavedAt?: string; scanGroupId?: string}[]; scanSaveReceipts?: {key: string; mealIds: string[]}[] } | null }>({ ranking: null, workouts: null, summary: null, nutrition: null });
   const { settings } = useSettings();
   const [screen, setScreen] = useScreenRoute<Screen>('/quests', { quests: '', leaderboard: '/leaderboard', badges: '/badges', personal: '/personal' }, 'quests');
@@ -173,7 +174,7 @@ export default function QuestSection({ profile, onLogoutRequest: _onLogoutReques
     const entries = leaderboard?.entries ?? [];
     const currentName = profile.name.trim() || 'You';
     const strengthValue = (entry: StrengthStanding) => measure === 'relative' ? `${entry.score.toFixed(2)}× BW` : `${entry.maxKg.toFixed(1)} kg`;
-    const questRows: RankRow[] = entries.map(entry => ({ id: entry.userId, name: entry.name, rank: entry.rank, value: `${formatPoints(entry.points)} pts`, movement: entry.movement, isYou: entry.isCurrentUser, photo: rowPhoto(entry.userId, entry.isCurrentUser) }));
+    const questRows: RankRow[] = entries.map(entry => ({ id: entry.userId, name: entry.name, rank: entry.rank, value: `${formatPoints(entry.points)} pts`, movement: entry.movement, isYou: entry.isCurrentUser, photo: rowPhoto(entry.userId, entry.isCurrentUser), fallen: entry.fallen }));
     const strengthRows: RankRow[] = (strength?.entries ?? []).map(entry => ({ id: entry.userId, name: entry.name, rank: entry.rank, value: strengthValue(entry), sub: `${entry.loadKg} kg × ${entry.reps} reps`, isYou: entry.isCurrentUser, photo: rowPhoto(entry.userId, entry.isCurrentUser) }));
     const questSelf = leaderboard && settings.showLeaderboard ? leaderboard.self : null;
     const behind = ranking === 'quests' ? leaderboard?.context : undefined;
@@ -250,6 +251,7 @@ export default function QuestSection({ profile, onLogoutRequest: _onLogoutReques
         </div> : <p role="status">Streak history is unavailable. Refresh to try again.</p>}
         <p>Your streak tracks consecutive days with saved activity.</p>
       </section>
+      {rankerQuest && <RankerQuestCard quest={rankerQuest}/>}
       <QuestList id="missions" title="Daily missions" note="Same for everyone · resets daily" items={dailyMissions} empty="No daily missions are available."/>
       <PersonalJournal quests={personalQuests} log={personalQuestLog} onViewAll={() => setScreen('personal')}/>
       <QuestList id="weekly" title="Weekly challenges" note="Targets grow with last week · resets Monday" items={weeklyChallenges} empty="No weekly challenges are available."/>
@@ -264,13 +266,39 @@ export default function QuestSection({ profile, onLogoutRequest: _onLogoutReques
 
 const questIcon = (key: string) => /workout|train|plan/.test(key) ? 'dumbbell' : /meal|protein/.test(key) ? 'meal' : /water|hydrat/.test(key) ? 'water' : 'trophy';
 
+const RANKER_TITLE: Record<RankerTier, string> = { 'hold-throne': 'Hold the Throne', 'take-throne': 'Take the Throne', podium: 'Break into the Podium', climb: 'Climb the Ranks' };
+const rankerGoal = (quest: NonNullable<RankerQuestView['current']>) => quest.tier === 'hold-throne' ? `Stay #1 and beat your ${formatPoints(quest.startPoints)} pts from last week.`
+  : quest.tier === 'podium' ? `Finish the week in the top 3. You were #${quest.startRank}.`
+  : `Finish the week at #${quest.targetRank} or higher. You were #${quest.startRank}.`;
+
+/** This week's ranker quest: the goal, the live gap to the named rival, the time left and what failing costs. */
+function RankerQuestCard({ quest }: { quest: RankerQuestView }) {
+  const { current, live, last, penalty } = quest;
+  const daysLeft = Math.max(0, Math.ceil((Date.parse(quest.endsAt) - Date.now()) / 86_400_000));
+  const danger = !!current && !!live && !live.onTrack && daysLeft <= 1;
+  const gap = live && live.rivalPoints !== undefined ? live.rivalPoints - live.points : null;
+  return <section className={`ranker-card${danger ? ' is-danger' : ''}${!current && last?.outcome === 'won' ? ' is-won' : ''}`} aria-labelledby="ranker-title">
+    <div className="ranker-head">
+      <span className="ranker-icon" aria-hidden="true"><Icon name="crown" size={20}/></span>
+      <div><small>Ranker quest{current ? ` · ${daysLeft === 0 ? 'ends today' : `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`}` : ''}</small><h3 id="ranker-title">{current ? RANKER_TITLE[current.tier] : last?.outcome === 'won' ? 'Crown defended' : 'Ranker quest failed'}</h3></div>
+      {current && live && <span className={`ranker-status ${live.onTrack ? 'is-on' : 'is-off'}`}>{live.onTrack ? 'On track' : 'Behind'}</span>}
+    </div>
+    {current && <p className="ranker-goal">{rankerGoal(current)}</p>}
+    {current && live && <p className="ranker-live">You are <b>#{live.rank}</b> with <b>{formatPoints(live.points)} pts</b>{live.rivalName && gap !== null ? <>. {live.rivalName} (#{live.rivalRank}) is {gap > 0 ? <><b>{formatPoints(gap)} pts ahead</b> of you</> : gap < 0 ? <><b>{formatPoints(-gap)} pts behind</b> you</> : 'level with you'}.</> : '.'}</p>}
+    {!current && last?.outcome === 'won' && <p className="ranker-goal">You completed last week&apos;s quest. Finish near the top again to get a new one.</p>}
+    {penalty && <p className="ranker-penalty" role="note"><Icon name="warning" size={16}/>You lost last week&apos;s quest: −{formatPoints(penalty.points)} pts on this week&apos;s board, and your row shows Fallen until Monday.</p>}
+    {current && <p className="ranker-stakes">If you fail: −15% of this week&apos;s points (max 250) on next week&apos;s board, and your crown streak resets.</p>}
+    <div className="ranker-foot"><span><Icon name="crown" size={14}/>{quest.completions} completed</span><span><Icon name="fire" size={14}/>{quest.streak} in a row</span></div>
+  </section>;
+}
+
 function QuestList({ id, title, note, items, empty }: { id: string; title: string; note: string; items: DailyMission[]; empty: string }) {
   return <section className="quest-v2-missions" aria-labelledby={`quest-v2-${id}-title`}>
     <div className="quest-v2-section-heading quest-v2-heading-stacked"><h3 id={`quest-v2-${id}-title`}>{title}</h3><span>{note}</span></div>
     {items.length ? <div className="quest-v2-mission-list">{items.map(mission => <div key={mission.key} className={`quest-v2-mission ${mission.complete ? 'complete' : ''}${mission.bonus ? ' bonus' : ''}`} aria-label={`${mission.title}, ${mission.progress} of ${mission.target}${mission.bonus ? ', optional' : ''}`}>
       <span className="quest-v2-mission-icon"><Icon name={mission.complete ? 'check' : questIcon(mission.key)} size={17}/></span>
       <span className="quest-v2-mission-main"><strong>{mission.title}</strong>{mission.reason && <small className="quest-v2-mission-reason">{mission.reason}</small>}<span className="quest-v2-mission-progress"><i><b style={{ width: `${Math.min(mission.progress / mission.target * 100, 100)}%` }}/></i><small>{mission.progress}/{mission.target}</small></span></span>
-      <strong className="quest-v2-mission-points">+{mission.points}</strong>
+      {mission.points > 0 && <strong className="quest-v2-mission-points">+{mission.points}</strong>}
     </div>)}</div> : <p className="quest-v2-empty">{empty}</p>}
   </section>;
 }
