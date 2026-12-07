@@ -4,13 +4,13 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import './whatsNew.css';
 
-export const WHATS_NEW_VERSION = '1.7.0';
+export const WHATS_NEW_VERSION = '1.8.0';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'dumbbell', title: 'Pick your training split', text: 'Registration and Me › Training preference now offer splits that fit your training days. It is optional: skip it and your coach builds a program for you.' },
-  { icon: 'pulse', title: 'Warm up first', text: 'Each session now opens with a short warm-up for the muscles you are training, and the first lift for each muscle group suggests lighter warm-up sets before your working sets.' },
-  { icon: 'star', title: 'Rate your session', text: 'Answers you give during a workout now show in the report instead of being asked again, and you can rate the whole session with stars, tags and a comment.' },
-  { icon: 'edit', title: 'Easier day editing', text: 'Editing a program day is cleaner: compact exercise cards, undo for removals, and a save bar that is always in reach.' },
-  { icon: 'mail', title: 'Smoother sign-in and reset', text: 'Clearer sign-in and password reset steps, a code that checks itself as soon as you type it, and fixed Add manually / Save meal buttons on meal review.' },
+  { icon: 'crown', title: 'Ranker quests', text: 'Finish a week near the top of the weekly leaderboard and next week brings a personal quest sized to your rank. Win it for crown badges; lose it and you drop 15% of your weekly points and show as Fallen for a week.' },
+  { icon: 'target', title: 'Missions that respect rest days', text: 'One working set now completes Train today, a planned rest day counts when you hit your water goal, and beating a previous best is an optional bonus.' },
+  { icon: 'pulse', title: 'Effort on every set', text: 'Rate each working set by RPE or reps in reserve, and see how heavy it was as a share of your estimated one-rep max.' },
+  { icon: 'dumbbell', title: 'Faster manual logging', text: 'A new number pad with quick +/− steps, and Replace exercise now lists the exercises from your weekly split first.' },
+  { icon: 'book-open', title: 'Clearer supplement details', text: 'Dose and timing sit side by side, benefits come first, and the rest folds away until you need it.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).
