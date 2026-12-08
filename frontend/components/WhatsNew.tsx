@@ -4,13 +4,13 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import './whatsNew.css';
 
-export const WHATS_NEW_VERSION = '1.8.0';
+export const WHATS_NEW_VERSION = '1.8.1';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'crown', title: 'Ranker quests', text: 'Finish a week near the top of the weekly leaderboard and next week brings a personal quest sized to your rank. Win it for crown badges; lose it and you drop 15% of your weekly points and show as Fallen for a week.' },
-  { icon: 'target', title: 'Missions that respect rest days', text: 'One working set now completes Train today, a planned rest day counts when you hit your water goal, and beating a previous best is an optional bonus.' },
-  { icon: 'pulse', title: 'Effort on every set', text: 'Rate each working set by RPE or reps in reserve, and see how heavy it was as a share of your estimated one-rep max.' },
-  { icon: 'dumbbell', title: 'Faster manual logging', text: 'A new number pad with quick +/− steps, and Replace exercise now lists the exercises from your weekly split first.' },
-  { icon: 'book-open', title: 'Clearer supplement details', text: 'Dose and timing sit side by side, benefits come first, and the rest folds away until you need it.' },
+  { icon: 'chart-bars', title: 'Scan a nutrition label', text: 'Scan › Scan a nutrition label reads one serving from a packaged food\'s Nutrition Facts. Check the values, then save them like any other scan.' },
+  { icon: 'trend', title: 'Your week at a glance', text: 'Home now has a This week card: average calories and protein against your targets, training days, water goal days and one tip.' },
+  { icon: 'share', title: 'Share your workout', text: 'Finish a workout and share or save a card with your duration, sets, volume and best sets.' },
+  { icon: 'meal', title: 'Recent foods follow you', text: 'Add food suggests the foods you log most, from your account, so they are the same on every device.' },
+  { icon: 'target', title: 'Targets even when AI is busy', text: 'If the AI plan is unavailable, your dietary plan suggests targets from a standard formula instead. Review them before saving.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).
