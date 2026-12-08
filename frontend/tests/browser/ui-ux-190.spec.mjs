@@ -59,7 +59,7 @@ test('quests label points, jump to sections and open where a mission is done', a
 });
 
 test('leaderboard says nobody has points yet instead of ranking a week of zeros', async ({ page }) => {
-  const entry = (id, name, isCurrentUser = false) => ({ userId: id, name, points: 0, rank: 1, movement: 'same', isCurrentUser });
+  const entry = (id, name, isCurrentUser = false) => ({ userId: id, name, points: 0, rank: 1, movement: 1, isCurrentUser });
   const entries = [entry('a', 'Alpha'), entry('ux-user', 'Test', true), entry('c', 'Gamma')].map((item, index) => ({ ...item, rank: index + 1 }));
   await mockApi(page, { leaderboard: { period: 'week', entries, self: entries[1], context: { previousName: 'Alpha', pointsBehind: 0 } } });
   await page.goto('/quests/leaderboard');
@@ -67,4 +67,5 @@ test('leaderboard says nobody has points yet instead of ranking a week of zeros'
   await expect(page.getByText(/to pass/)).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Your standing' })).toContainText('#1');
   await expect(page.locator('.lb-podium')).toHaveCount(0);
+  await expect(page.locator('.lb-move')).toHaveCount(0); // movement means nothing until someone scores
 });
