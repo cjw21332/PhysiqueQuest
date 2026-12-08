@@ -177,15 +177,13 @@ export default function QuestSection({ profile, onLogoutRequest: _onLogoutReques
     const currentName = profile.name.trim() || 'You';
     const strengthValue = (entry: StrengthStanding) => measure === 'relative' ? `${entry.score.toFixed(2)}× BW` : `${entry.maxKg.toFixed(1)} kg`;
     // Display only: equal points share a rank and say "Tied"; the server ranks (used by ranker quests) are unchanged.
-    const shownRank = (points: number) => 1 + entries.filter(other => other.points > points).length;
-    const isTied = (points: number) => entries.filter(other => other.points === points).length > 1;
     const nobodyScored = entries.length > 0 && entries.every(entry => entry.points === 0);
-    const questRows: RankRow[] = entries.map(entry => ({ id: entry.userId, name: entry.name, rank: shownRank(entry.points), value: `${formatPoints(entry.points)} pts`, sub: !nobodyScored && isTied(entry.points) ? 'Tied' : undefined, movement: nobodyScored ? undefined : entry.movement, isYou: entry.isCurrentUser, photo: rowPhoto(entry.userId, entry.isCurrentUser), fallen: entry.fallen }));
+    const questRows: RankRow[] = entries.map(entry => ({ id: entry.userId, name: entry.name, rank: entry.rank, value: `${formatPoints(entry.points)} pts`, movement: nobodyScored ? undefined : entry.movement, isYou: entry.isCurrentUser, photo: rowPhoto(entry.userId, entry.isCurrentUser), fallen: entry.fallen }));
     const strengthRows: RankRow[] = (strength?.entries ?? []).map(entry => ({ id: entry.userId, name: entry.name, rank: entry.rank, value: strengthValue(entry), sub: `${entry.loadKg} kg × ${entry.reps} reps`, isYou: entry.isCurrentUser, photo: rowPhoto(entry.userId, entry.isCurrentUser) }));
     const questSelf = leaderboard && settings.showLeaderboard ? leaderboard.self : null;
     const behind = ranking === 'quests' ? leaderboard?.context : undefined;
     const self = ranking === 'quests'
-      ? questSelf && { rank: shownRank(questSelf.points), value: `${formatPoints(questSelf.points)} pts`, sub: nobodyScored ? 'New period: no points yet' : `${isTied(questSelf.points) ? 'Tied · ' : ''}${activity.dayStreak}-day streak`, movement: nobodyScored ? undefined : questSelf.movement }
+      ? questSelf && { rank: questSelf.rank, value: `${formatPoints(questSelf.points)} pts`, sub: nobodyScored ? 'New period: no points yet' : `${activity.dayStreak}-day streak`, movement: nobodyScored ? undefined : questSelf.movement }
       : strength?.self && { rank: strength.self.rank, value: strengthValue(strength.self), sub: strength.hidden ? 'Hidden from others' : `${strength.self.loadKg} kg × ${strength.self.reps} reps`, movement: undefined };
     const selfPoints = questSelf?.points ?? 0;
     return <section className="quest-section leaderboard-screen lb2" aria-label="Leaderboard">

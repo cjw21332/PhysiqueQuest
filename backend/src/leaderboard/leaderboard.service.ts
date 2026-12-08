@@ -25,6 +25,17 @@ const WORKOUT_POINTS = WORKOUT_CREDIT_POINTS;
 
 const WATER_DAY_POINTS = 40;
 
+/** Points per user, plus the last day each one scored (YYYY-MM-DD), used to break ties. */
+type ScoredPoints = Map<string, number> & { lastDay?: Map<string, string> };
+
+/** Most points first; on equal points, whoever reached that total on an earlier day; then name, then id so every rank is distinct. */
+function standingOrder(lastDay?: Map<string, string>) {
+  return (a: { userId: string; name: string; points: number }, b: { userId: string; name: string; points: number }) =>
+    b.points - a.points
+    || (a.points > 0 ? (lastDay?.get(a.userId) ?? '9999-99-99').localeCompare(lastDay?.get(b.userId) ?? '9999-99-99') : 0)
+    || a.name.localeCompare(b.name) || a.userId.localeCompare(b.userId);
+}
+
 export interface Standing {
   userId: string;
   name: string;
@@ -70,7 +81,7 @@ export class LeaderboardService {
 
     const ranked = [...names.entries()]
       .map(([id, name]) => ({ userId: id, name, points: points.get(id) ?? 0 }))
-      .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name) || a.userId.localeCompare(b.userId))
+      .sort(standingOrder(raw.lastDay))
       .map((entry, index) => ({ ...entry, rank: index + 1 }));
 
     if (!ranked.some(entry => entry.userId === userId)) {
@@ -105,7 +116,7 @@ export class LeaderboardService {
   }
 
   /** Sum of period points per user from completed workouts, meals, and water; `end` closes a finished week. */
-  private async computePoints(start: Date | null, end?: Date): Promise<Map<string, number>> {
+  private async computePoints(start: Date | null, end?: Date): Promise<ScoredPoints> {
     const [workouts, nutrition, recordSessions] = await Promise.all([
       this.workouts.aggregate<{ userId: string; day: string }>([
         { $match: { status: 'completed', endedAt: { $type: 'date' }, ...workoutCreditFilter } },
@@ -117,17 +128,22 @@ export class LeaderboardService {
       this.workouts.find({ status: 'completed', 'sets.status': 'completed' }).select('userId endedAt timezone status sets').lean().exec(),
     ]);
 
-    const points = new Map<string, number>();
-    const add = (id: string, value: number) => points.set(id, (points.get(id) ?? 0) + value);
+    const points: ScoredPoints = new Map<string, number>();
+    const lastDay = new Map<string, string>();
+    const add = (id: string, value: number, day: string) => {
+      points.set(id, (points.get(id) ?? 0) + value);
+      if (day > (lastDay.get(id) ?? '')) lastDay.set(id, day);
+    };
+    points.lastDay = lastDay;
 
     for (const workout of workouts) {
-      if (workout.day) add(String(workout.userId), WORKOUT_POINTS);
+      if (workout.day) add(String(workout.userId), WORKOUT_POINTS, workout.day);
     }
 
     const startDate = start ? start.toISOString().slice(0, 10) : '0000-00-00';
     const endDate = end ? end.toISOString().slice(0, 10) : '9999-99-99';
     const inPeriod = (date: string) => date >= startDate && date < endDate;
-    for (const [id, days] of personalRecordDays(recordSessions)) for (const day of days) if (inPeriod(day)) add(id, 150);
+    for (const [id, days] of personalRecordDays(recordSessions)) for (const day of days) if (inPeriod(day)) add(id, 150, day);
     for (const record of nutrition as { userId: unknown; meals?: { id?: string; date: string; scanSavedAt?: Date | string; scanGroupId?: string }[]; scanSaveReceipts?: { key: string; mealIds: string[] }[]; water?: { date: string; glasses: number }[] }[]) {
       const id = String(record.userId);
       const mealDays = new Map<string, number>();
@@ -136,9 +152,9 @@ export class LeaderboardService {
       }
       for (const [date, count] of mealDays) {
         const earned = mealMissionPoints(count, mealMissionGoal(date, mealDays));
-        if (inPeriod(date) && earned > 0) add(id, earned);
+        if (inPeriod(date) && earned > 0) add(id, earned, date);
       }
-      for (const entry of record.water ?? []) if (entry.date && inPeriod(entry.date) && entry.glasses >= 8) add(id, WATER_DAY_POINTS);
+      for (const entry of record.water ?? []) if (entry.date && inPeriod(entry.date) && entry.glasses >= 8) add(id, WATER_DAY_POINTS, entry.date);
     }
     return points;
   }
@@ -159,7 +175,7 @@ export class LeaderboardService {
     const [raw, hidden, penalties, names] = await Promise.all([this.computePoints(start, end), this.hiddenUsers(), this.penalties(week), this.names()]);
     const points = applyPenalties(raw, penalties);
     const table = [...names.entries()].map(([userId, name]) => ({ userId, name, points: points.get(userId) ?? 0 }))
-      .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name) || a.userId.localeCompare(b.userId))
+      .sort(standingOrder(raw.lastDay))
       .map((entry, index) => ({ ...entry, rank: index + 1 }));
     return { table, hidden };
   }

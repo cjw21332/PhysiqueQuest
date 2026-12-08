@@ -223,13 +223,20 @@ test('manual redesign supports numeric keypad, ordinary added sets and persisten
   expect(state.workout.exercises.find(row => row.exerciseId === 'row').sets).toBe(2);
   await page.getByRole('button', { name: 'Save set 2', exact: true }).click();
   await expect.poll(() => state.workout.sets.find(row => row.setId === 'row:1')?.setType).toBe('normal');
-  await page.locator('.manual-title-edit').getByRole('button', { name: 'Edit', exact: true }).click();
-  await page.getByLabel('Workout session name').fill('Strength Day');
-  await page.locator('.manual-title-edit').getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('button', { name: 'Rename workout', exact: true }).click();
+  const renameWorkout = page.getByRole('dialog', { name: 'Rename workout' });
+  await renameWorkout.getByLabel('Workout session name').fill('Strength Day');
+  await renameWorkout.getByRole('button', { name: 'Save name', exact: true }).click();
+  await expect(renameWorkout).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Strength Day' })).toBeVisible();
   await page.getByRole('button', { name: 'Options for Dumbbell Row' }).click();
   await page.getByRole('button', { name: 'Rename exercise', exact: true }).click();
-  await page.getByRole('dialog', { name: 'Rename exercise' }).getByLabel('Name', { exact: true }).fill('My Row');
+  const renameExercise = page.getByRole('dialog', { name: 'Rename exercise' });
+  // The rename sheet sits at the bottom of the screen, above the keyboard area, with Cancel and Save side by side.
+  const sheet = await renameExercise.boundingBox(), viewport = page.viewportSize();
+  expect(Math.round(sheet.y + sheet.height)).toBeGreaterThanOrEqual(viewport.height - 2);
+  await expect(renameExercise.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible();
+  await renameExercise.getByLabel('Name', { exact: true }).fill('My Row');
   await page.getByRole('button', { name: 'Save name', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Options for My Row' })).toBeVisible();
   await page.reload();

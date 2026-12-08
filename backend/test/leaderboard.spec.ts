@@ -193,3 +193,14 @@ describe('leaderboard read efficiency', () => {
     expect((await request).self).toMatchObject({ userId: A, points: 0, rank: 1 });
   });
 });
+
+describe('leaderboard tie-break', () => {
+  it('gives a points tie to whoever reached the total on an earlier day, not to the alphabet', async () => {
+    const service = build({
+      workouts: [{ userId: A, endedAt: new Date('2099-01-01T10:00:00Z') }, { userId: B, endedAt: new Date('2099-01-03T10:00:00Z') }],
+      users: [{ _id: A, name: 'Zed' }, { _id: B, name: 'Ana' }, { _id: C, name: 'Cara' }],
+    });
+    const result = await service.get(C, 'all');
+    expect(result.entries.map(entry => [entry.name, entry.points, entry.rank])).toEqual([['Zed', 100, 1], ['Ana', 100, 2], ['Cara', 0, 3]]);
+  });
+});

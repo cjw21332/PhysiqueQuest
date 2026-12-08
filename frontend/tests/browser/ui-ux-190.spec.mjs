@@ -65,7 +65,8 @@ test('leaderboard says nobody has points yet instead of ranking a week of zeros'
   await page.goto('/quests/leaderboard');
   await expect(page.getByRole('heading', { name: 'Nobody has points yet' })).toBeVisible();
   await expect(page.getByText(/to pass/)).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Your standing' })).toContainText('#1');
+  await expect(page.getByRole('region', { name: 'Your standing' })).toContainText('#2'); // distinct places from the server, never a shared #1
+  await expect(page.locator('.lb-row .lb-rank')).toHaveText(['1', '2', '3']);
   await expect(page.locator('.lb-podium')).toHaveCount(0);
   await expect(page.locator('.lb-move')).toHaveCount(0); // movement means nothing until someone scores
 });

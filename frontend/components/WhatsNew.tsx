@@ -10,7 +10,7 @@ export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
   { icon: 'dumbbell', title: 'Clearer training setup', text: 'Pick from ten equipment types, including Kettlebell, Smith Machine, EZ Bar and Pull-Up Bar. Pull-ups and hanging moves now need Pull-Up Bar, so add it in Me › Training preference if you have one. Session length shows how many exercises you get, and each split previews your week.' },
   { icon: 'target', title: 'Goals with context', text: 'Goals show your current weight, how much is left and the weekly pace your date implies, plus your estimated daily calories.' },
   { icon: 'dumbbell', title: 'Weights your way', text: 'Coach can show every weight in kg or lbs, and each exercise lists the muscle it targets and the equipment it needs.' },
-  { icon: 'trophy', title: 'Easier quests', text: 'Jump between Quests sections, tap a mission to go where it is done, see points vs XP clearly, and fair leaderboard ties.' },
+  { icon: 'trophy', title: 'Easier quests', text: 'Jump between Quests sections, tap a mission to go where it is done, see points vs XP clearly, and every leaderboard place is distinct: on equal points, whoever got there first ranks higher.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).
