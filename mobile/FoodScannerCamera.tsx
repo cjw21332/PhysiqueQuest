@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import type { FoodPreviewFrame } from '../shared/foodCamera';
 
-export type FoodCameraRequest = { requestId: string; mode: 'photo'; frame: FoodPreviewFrame; facing: 'back' | 'front'; capture: number };
+export type FoodCameraRequest = { requestId: string; mode: 'photo'; frame: FoodPreviewFrame; facing: 'back' | 'front'; capture: number; label?: boolean };
 export type FoodCameraResult = { type: 'photo' | 'cancel' | 'ready' | 'error'; base64?: string; message?: string };
 
 /** Native surface only; scanner controls remain in the existing web layout. */
@@ -48,7 +48,7 @@ export default function FoodScannerCamera({ request, finish }: { request: FoodCa
       onCameraReady={() => { ready.current = true; if (!done.current) finishRef.current({ type: 'ready' }); }}
       onMountError={() => complete({ type: 'error', message: 'Camera could not start. Close other camera apps and reopen the scanner.' })} />}
     <View style={styles.scanFrame} />
-    <Text style={styles.guide}>Only food inside the frame is scanned</Text>
+    <Text style={styles.guide}>{request.label ? 'Fit the Nutrition Facts panel inside the frame' : 'Only food inside the frame is scanned'}</Text>
   </View>;
 }
 const styles = StyleSheet.create({

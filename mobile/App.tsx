@@ -605,6 +605,7 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
               ok?: boolean;
               frame?: CameraFrame;
               facing?: 'back' | 'front';
+              label?: boolean;
               previewContext?: unknown;
               requestId?: string;
               generation?: number;
@@ -691,7 +692,7 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
             if (message.type === 'pose-safety-status' && providerSession && ['pending', 'delivered', 'failed'].includes(message.status ?? '')) setPoseDeliveryStatus(message.status as 'pending' | 'delivered' | 'failed');
             if (message.type === 'food-camera-start' && typeof message.requestId === 'string' && message.requestId.length <= 100 && message.mode === 'photo' && isCameraFrame(message.frame)) {
               stopNativeCamera();
-              setFoodCamera({ requestId: message.requestId, mode: 'photo', frame: message.frame!, facing: message.facing === 'front' ? 'front' : 'back', capture: 0 });
+              setFoodCamera({ requestId: message.requestId, mode: 'photo', frame: message.frame!, facing: message.facing === 'front' ? 'front' : 'back', capture: 0, label: message.label === true });
             }
             if (message.type === 'food-camera-frame' && isCameraFrame(message.frame)) setFoodCamera(current => current && current.requestId === message.requestId ? { ...current, frame: message.frame! } : current);
             if (message.type === 'food-camera-capture') setFoodCamera(current => current && current.requestId === message.requestId && current.mode === 'photo' ? { ...current, capture: current.capture + 1 } : current);

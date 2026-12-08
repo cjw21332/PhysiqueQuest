@@ -55,7 +55,12 @@ test('photo source offers a nutrition label scan', async ({ page }) => {
   await page.goto('/scan');
   await page.getByRole('button', { name: /Scan your meal/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Add a meal photo' });
-  await expect(dialog.getByRole('button', { name: /Scan a nutrition label/ })).toBeVisible();
+  await dialog.getByRole('button', { name: /Scan a nutrition label/ }).click();
+  const camera = page.getByRole('dialog', { name: 'Label Scanner' });
+  await expect(camera).toBeVisible();
+  await expect(camera.getByText('Capture the Nutrition Facts')).toBeVisible();
+  await expect(camera.getByText('Place the Nutrition Facts inside the frame')).toBeVisible();
+  await expect(camera.getByText(/your meal/i)).toHaveCount(0);
 });
 
 test('a formula estimate is labelled when AI recommendations are unavailable', async ({ page }) => {
