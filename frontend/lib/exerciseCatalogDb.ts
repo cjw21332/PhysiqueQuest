@@ -79,7 +79,7 @@ export async function cachedCatalog(query: ExerciseDiscoveryQuery & { page: numb
   }
   rows = rows.filter(item => {
     const row = item as ExerciseRecord & { bodyParts?: string[]; equipments?: string[]; targetMuscles?: string[]; secondaryMuscles?: string[] };
-    return (!query.muscle || row.targetMuscle === query.muscle || row.group === query.muscle) && (!query.equipment || row.equipment === query.equipment || row.equipments?.includes(query.equipment)) &&
+    return (!query.muscle || row.targetMuscle === query.muscle || row.group === query.muscle) && (!query.equipment || row.equipment === query.equipment || row.equipments?.includes(query.equipment) || (query.equipment === 'Pull-up bar' && /\b(pull[- ]?ups?|chin[- ]?ups?|hanging|hang|muscle[- ]?ups?)\b/i.test(row.name))) &&
       (!query.bodyPart || row.bodyParts?.includes(query.bodyPart)) && (!query.target || row.targetMuscles?.includes(query.target)) && (!query.secondary || row.secondaryMuscles?.includes(query.secondary));
   });
   if (!query.sort) rows.sort((a, b) => trackingPriority(a) - trackingPriority(b) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a._id.localeCompare(b._id));

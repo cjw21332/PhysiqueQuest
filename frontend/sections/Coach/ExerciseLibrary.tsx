@@ -16,7 +16,10 @@ import { canTrack, resolveTrackingConfig, type TrackingConfig } from '../../../b
 import PoseTrackerSession from './PoseTrackerSession';
 import { readPersonalExercises, type PersonalExercise } from '../../lib/personalExercises';
 import { useBackendConnection } from '../../hooks/useBackendConnection';
+import ExerciseInsights from './ExerciseInsights';
 
+// Bitalyze's muscle groups, mapped to catalog body parts (Core is the catalog's "waist"; it has no Full Body part).
+const muscleChips = [['Chest', 'chest'], ['Back', 'back'], ['Shoulders', 'shoulders'], ['Upper Arms', 'upper arms'], ['Lower Arms', 'lower arms'], ['Core', 'waist'], ['Upper Legs', 'upper legs'], ['Lower Legs', 'lower legs']] as const;
 // Bitalyze's ten equipment filters, in its order (labels from lib/equipment).
 const equipmentOptions = ['Any equipment', ...['Barbell', 'Dumbbells', 'Bodyweight', 'Kettlebell', 'Cable', 'Machine', 'Smith machine', 'EZ bar', 'Pull-up bar', 'Resistance bands']];
 const metadata = (item: ExerciseRecord) => [item.targetMuscle || item.group, item.equipment, item.difficulty].filter(Boolean).join(' · ');
@@ -72,6 +75,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
   const [fallbackError, setFallbackError] = useState(false);
   const [gifFallbackError, setGifFallbackError] = useState(false);
   const [detail, setDetail] = useState<ExerciseRecord | null>(null);
+  const [quick, setQuick] = useState<'equipment' | 'muscles'>('equipment');
   const [detailError, setDetailError] = useState('');
   const [detailRetry, setDetailRetry] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -225,6 +229,16 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
       <input type="search" aria-label="Search Exercise" placeholder="Search Exercise" maxLength={100} value={searchTerm} onChange={event => { setSearchTerm(event.target.value); setPage(1); }}/>
       {searchTerm && <button type="button" onClick={() => { setSearchTerm(''); setPage(1); }} aria-label="Clear search"><Icon name="close" size={16}/></button>}
     </label>
+    <div className="library-quick">
+      <div className="library-quick-switch" role="group" aria-label="Quick filter by">
+        {(['equipment', 'muscles'] as const).map(mode => <button type="button" key={mode} aria-pressed={quick === mode} onClick={() => setQuick(mode)}>{mode === 'equipment' ? 'Equipment' : 'Muscles'}</button>)}
+      </div>
+      <div className="library-quick-chips" role="group" aria-label={quick === 'equipment' ? 'Equipment' : 'Muscles'}>
+        {quick === 'equipment'
+          ? equipmentOptions.slice(1).map(value => <button type="button" key={value} aria-pressed={equipment === value} onClick={() => { setEquipment(equipment === value ? 'Any equipment' : value); setPage(1); }}><span>{equipmentLabel(value)}</span></button>)
+          : muscleChips.map(([label, value]) => <button type="button" key={value} aria-pressed={bodyPart === value} onClick={() => { setBodyPart(bodyPart === value ? '' : value); setPage(1); }}><span>{label}</span></button>)}
+      </div>
+    </div>
     <div className="library-filter-heading"><button type="button" className="library-filter-toggle" aria-expanded={filtersOpen} aria-controls="library-filter-controls" onClick={() => setFiltersOpen(value => !value)}><Icon name="filter" size={18}/><span>Filters &amp; sorting</span><Icon name="chevron-down" size={16}/></button></div>
     <div id="library-filter-controls" className="library-discovery-controls" hidden={!filtersOpen}>
       <FilterPicker label="Body part" value={bodyPart} options={[{ value: '', label: 'All body parts' }, ...filters.bodyParts.map(value => ({ value, label: titleCase(value) }))]} onChange={value => { setBodyPart(value); setPage(1); }}/>
@@ -273,9 +287,11 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
           {(fallbackError || gifFallbackError || (mediaError && !videoFallbackById[detail._id] && !gifFallbackById[detail._id])) && <button type="button" className="secondary library-media-retry" onClick={() => { setFallbackError(false); setGifFallbackError(false); setDetailRetry(value => value + 1); }}>Retry demonstration</button>}
           {detail.gifUrl && !mediaError && <p className="library-preview-note">{mediaCached ? 'Demonstration available offline.' : 'Demonstration requires a connection.'}</p>}
           <div className="library-recommendation">{detail.recommended && <span>Recommended <b>{detail.recommended}</b></span>}<span className="library-manual-label">{trackingLabel(detail)}</span></div>
-          {detail.description && <p className="library-description">{detail.description}</p>}
+          {detail.description && !detail.targetMuscles?.length && <p className="library-description">{detail.description}</p>}
+          <ExerciseInsights exerciseId={detail._id} primary={detail.targetMuscles?.length ? detail.targetMuscles : detail.targetMuscle ? [detail.targetMuscle] : []} secondary={detail.secondaryMuscles ?? []}>
           <section className="library-instructions"><h4>How to do it</h4>{detail.instructions?.length ? <ol>{detail.instructions.map((step, index) => <li key={index}><span>{index + 1}</span><p>{step.replace(/^Step\s*\d+\s*[:.\-]?\s*/i, '')}</p></li>)}</ol> : <p>No instructions are available for this exercise.</p>}</section>
           {!!detail.checks?.length && <section className="library-form-checks"><h4>Form cues</h4><ul>{detail.checks.map((cue, index) => <li key={index}>{cue}</li>)}</ul></section>}
+          </ExerciseInsights>
           <p className="library-preview-note">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a>.</p>
           <section className="library-tracking-cta" aria-label="Exercise tracking"><div><h4>Track your movement</h4><p>{canTrack(trackingConfigs[detail._id] ?? resolveTrackingConfig(detail)) ? 'Camera tracking is available as an estimate. Review the results after your session.' : 'Camera tracking for this movement is not ready yet. You can still log your workout manually.'}</p></div><button type="button" onClick={() => { setSelected(null); setPreview(detail); }}>View tracking options <Icon name="arrow" size={18}/></button></section>
         </>}

@@ -225,7 +225,7 @@ Authentication/calibration fields use Night Panel, a thin Steel border, 12px cor
 
 ### Chips
 
-Library filters use pill shapes, 7px gaps, 11px text, and 32px visible inner spans. Inactive filters use Night Panel and Steel; selected filters use Progress Green and Night. The 32px visual span is not a universal touch-target recommendation: retain or enlarge the surrounding hit area to satisfy the guide's 44px control requirement. Native Android targets should follow the 48dp requirement recorded in PRODUCT.md.
+Library filters use pill shapes, 7px gaps, 11px text, and 32px visible inner spans. Inactive filters use Night Panel and Steel; selected filters use Progress Green and Night. The 32px visual span is not a universal touch-target recommendation: retain or enlarge the surrounding hit area to satisfy the guide's 44px control requirement. Native Android targets should follow the 48dp requirement recorded in PRODUCT.md. Library quick filters (v1.9.0) sit under search: an Equipment / Muscles switch (Night Panel track, Soft selected segment) above one horizontally scrolling chip row. Equipment chips list Bitalyze's ten types in its order with Title Case labels from `lib/equipment.ts`; muscle chips use Chest, Back, Shoulders, Upper Arms, Lower Arms, Core, Upper Legs and Lower Legs. Tapping a selected chip clears it.
 
 ### Cards / Containers
 

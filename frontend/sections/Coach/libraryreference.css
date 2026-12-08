@@ -109,3 +109,36 @@
 .coach-library .library-copy b { font-size:14px; font-weight:650; line-height:1.35; }
 .coach-library .library-copy small { margin-top:4px; color:var(--muted); font-size:12px; line-height:1.4; }
 .coach-library .library-item:focus-visible, .coach-library .library-filter-toggle:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+
+/* 1.9.0 quick filters (Bitalyze review): Equipment / Muscles switch with one-tap chips, per DESIGN.md chips. */
+.coach-library .library-quick { display: grid; gap: 4px; margin: 10px 0 2px; }
+.coach-library .library-quick-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.coach-library .library-quick-switch button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; }
+.coach-library .library-quick-switch button[aria-pressed="true"] { background: var(--soft); color: var(--ink); }
+.coach-library .library-quick-chips { display: flex; gap: 7px; margin: 0 -2px; padding: 0 2px; overflow-x: auto; scrollbar-width: none; }
+.coach-library .library-quick-chips::-webkit-scrollbar { display: none; }
+.coach-library .library-quick-chips button { flex: none; display: grid; place-items: center; min-height: 44px; padding: 0; border: 0; background: transparent; }
+.coach-library .library-quick-chips button span { display: grid; place-items: center; height: 32px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.coach-library .library-quick-chips button[aria-pressed="true"] span { border-color: var(--green); background: var(--green); color: var(--bg); }
+.coach-library .library-quick-chips button:focus-visible span { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* 1.9.0 exercise detail (Bitalyze review): muscle roles, How to / History tabs, personal notes. */
+.library-muscles h4, .library-notes label span { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
+.library-muscles ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.library-muscles li { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 8px 6px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.library-muscles li b { color: var(--ink); font-size: 13px; font-weight: 600; }
+.library-muscles li span { padding: 3px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 600; }
+.library-muscles li span.is-primary { background: var(--green-light); color: var(--green); }
+.library-detail-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 14px 0 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.library-detail-tabs button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; }
+.library-detail-tabs button[aria-pressed="true"] { background: var(--soft); color: var(--ink); }
+.library-history ol { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.library-history li { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.library-history li b { color: var(--ink); font-size: 13px; }
+.library-history li span, .library-history p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.library-notes { display: grid; gap: 8px; margin: 16px 0 0; }
+.library-notes label { display: flex; align-items: baseline; justify-content: space-between; }
+.library-notes label small, .library-notes div small { color: var(--muted); font-size: 11px; }
+.library-notes textarea { width: 100%; min-height: 88px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; resize: vertical; }
+.library-notes div { display: flex; align-items: center; justify-content: space-between; }
+.library-notes button { min-height: 44px; padding: 0 16px; }

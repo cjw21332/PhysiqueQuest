@@ -330,3 +330,27 @@ test('Me admin denial renders authorization error without sample exercises', asy
   await expect(page.locator('.admin-tools-screen').getByRole('alert')).toContainText('Admin access is required');
   await expect(page.getByText('Sample data', { exact: true })).toHaveCount(0);
 });
+
+test('quick chips filter by Bitalyze equipment and muscle groups, and details show muscle roles, history and notes', async ({ page }) => {
+  const queries = [];
+  const detailed = { ...exercise, targetMuscles: ['delts'], secondaryMuscles: ['triceps'] };
+  await setup(page, (route, url, headers) => { queries.push(url.search); return route.fulfill({ json: { items: [detailed], total: 1, page: 1, pages: 1, limit: 12 }, headers }); }, (route, headers) => route.fulfill({ json: detailed, headers }));
+  const equipmentChips = page.getByRole('group', { name: 'Equipment', exact: true }).getByRole('button');
+  await expect(equipmentChips).toHaveText(['Barbell', 'Dumbbell', 'Bodyweight', 'Kettlebell', 'Cable', 'Machine', 'Smith Machine', 'EZ Bar', 'Pull-Up Bar', 'Resistance Band']);
+  await equipmentChips.filter({ hasText: 'Smith Machine' }).click();
+  await expect(equipmentChips.filter({ hasText: 'Smith Machine' })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => queries.at(-1)).toContain('equipment=Smith+machine');
+  await page.getByRole('group', { name: 'Quick filter by' }).getByRole('button', { name: 'Muscles' }).click();
+  await page.getByRole('group', { name: 'Muscles', exact: true }).getByRole('button', { name: 'Core' }).click();
+  await expect.poll(() => queries.at(-1)).toContain('waist');
+  await page.getByRole('button', { name: /Backend seated press/i }).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('.library-muscles')).toContainText('DeltsPrimary');
+  await expect(dialog.locator('.library-muscles')).toContainText('TricepsSecondary');
+  await dialog.getByRole('button', { name: 'History' }).click();
+  await expect(dialog.getByText(/No sessions yet/)).toBeVisible();
+  await dialog.getByRole('textbox', { name: /Notes/ }).fill('Tuck elbows');
+  await dialog.getByRole('button', { name: 'Save note' }).click();
+  await expect(dialog.getByRole('button', { name: 'Save note' })).toBeDisabled();
+  expect(await page.evaluate(() => localStorage.getItem('pq-exercise-note:api-press'))).toBe('Tuck elbows');
+});
