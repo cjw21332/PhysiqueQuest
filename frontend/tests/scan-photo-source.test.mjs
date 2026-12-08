@@ -16,8 +16,10 @@ test('meal scanning offers camera capture and photo upload into the same analysi
   assert.match(camera, /Analyse meal/);
   assert.match(scan, /aria-label="Upload a meal photo"/);
   assert.match(scan, /setCameraOpen\(true\)/);
-  assert.match(scan, /onClick=\{\(\)=>uploadInput\.current\?\.click\(\)\}/);
-  assert.match(scan, /onCapture=\{file=>\{setCameraOpen\(false\);setDescription\(''\);setUploadPending\(file\);setDescriptionOpen\(true\);\}\}/);
+  assert.match(scan, /onClick=\{\(\)=>\{scanMode\.current='meal';uploadInput\.current\?\.click\(\);\}\}/);
+  assert.match(scan, /onCapture=\{file=>\{setCameraOpen\(false\);setDescription\(''\);if\(scanMode\.current==='label'\)\{onPhoto\(file\);return;\}setUploadPending\(file\);setDescriptionOpen\(true\);\}\}/);
+  // A nutrition label photo skips the meal description and goes to the label reader.
+  assert.match(scan, /scanMode\.current==='label' \? await api\.analyzeLabel\(/);
   assert.match(scan, /setUploadPending\(file\)/);
   assert.match(scan, /setUploadPending\(null\);onPhoto\(file,value\)/);
   assert.match(scan, /<FoodDescriptionDialog/);

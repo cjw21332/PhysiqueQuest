@@ -43,6 +43,8 @@ export default function ScanSection({ profile }: { profile: Profile }) {
   const [descriptionOpen,setDescriptionOpen]=useState(false);
   const [description,setDescription]=useState('');
   const scanDescription=useRef('');
+  // 'label' reads a Nutrition Facts panel instead of estimating a plated meal; retries keep the same mode.
+  const scanMode=useRef<'meal'|'label'>('meal');
   const analysisRequest=useRef<AbortController | null>(null);
   const analysisGeneration=useRef(0);
   const cancelAnalysis=useCallback(()=>{ analysisGeneration.current++; analysisRequest.current?.abort(); analysisRequest.current=null; },[]);
@@ -121,7 +123,7 @@ export default function ScanSection({ profile }: { profile: Profile }) {
     try{
       const image=await toScanImage(file);
       if (controller.signal.aborted || generation !== analysisGeneration.current) return;
-      const result = await api.analyzeImage(image, undefined, foodDescription, controller.signal);
+      const result = scanMode.current==='label' ? await api.analyzeLabel(image, undefined, controller.signal) : await api.analyzeImage(image, undefined, foodDescription, controller.signal);
       if (controller.signal.aborted || generation !== analysisGeneration.current) return;
       setAnalysis(result);
       setScanStatus('ready');
@@ -205,23 +207,28 @@ export default function ScanSection({ profile }: { profile: Profile }) {
   </section>;
   return <section className={`scan-section scan-reference scan-view-${view}`}>
     <input ref={uploadInput} className="visually-hidden" type="file" accept="image/*,.heic,.heif" aria-label="Upload a meal photo" onChange={e=>{const file=e.target.files?.[0];if(file){setDescription('');setPhotoSourceOpen(false);setUploadPending(file);}e.target.value='';}}/>
-    {cameraOpen && <FoodCamera onClose={()=>setCameraOpen(false)} onCapture={file=>{setCameraOpen(false);setDescription('');setUploadPending(file);setDescriptionOpen(true);}} onGallery={()=>{setCameraOpen(false);uploadInput.current?.click();}} />}
+    {cameraOpen && <FoodCamera onClose={()=>setCameraOpen(false)} onCapture={file=>{setCameraOpen(false);setDescription('');if(scanMode.current==='label'){onPhoto(file);return;}setUploadPending(file);setDescriptionOpen(true);}} onGallery={()=>{setCameraOpen(false);uploadInput.current?.click();}} />}
     {uploadPending && !descriptionOpen && <PhotoConfirmation file={uploadPending} onCancel={()=>setUploadPending(null)} onConfirm={()=>setDescriptionOpen(true)}/>}
     {uploadPending && descriptionOpen && <FoodDescriptionDialog value={description} onChange={setDescription} onClose={()=>setDescriptionOpen(false)} onAnalyse={value=>{const file=uploadPending;setDescriptionOpen(false);setUploadPending(null);onPhoto(file,value);}}/>}
     {photoSourceOpen&&<div className="scan-source-overlay" onClick={()=>setPhotoSourceOpen(false)}>
       <section className="scan-source-dialog" role="dialog" aria-modal="true" aria-labelledby="scan-source-title" onClick={event=>event.stopPropagation()}>
         <h2 id="scan-source-title">Add a meal photo</h2>
         <p>Take a new photo or choose one from your device.</p>
-        <button type="button" className="scan-source-option" autoFocus onClick={()=>{setPhotoSourceOpen(false);setCameraOpen(true);}}>
+        <button type="button" className="scan-source-option" autoFocus onClick={()=>{scanMode.current='meal';setPhotoSourceOpen(false);setCameraOpen(true);}}>
           <span className="scan-source-icon"><Icon name="camera" size={21}/></span>
           <span><strong>Take a photo</strong><small>Open your camera</small></span>
           <Icon name="arrow" size={17}/>
         </button>
-        <button type="button" className="scan-source-option" onClick={()=>uploadInput.current?.click()} data-source="upload">
+        <button type="button" className="scan-source-option" onClick={()=>{scanMode.current='meal';uploadInput.current?.click();}} data-source="upload">
           <span className="scan-source-icon"><Icon name="image" size={21}/></span>
           <span><strong>Upload a photo</strong><small>Choose from your photos or files</small></span>
           <Icon name="arrow" size={17}/>
         </button>
+        {!preview&&<button type="button" className="scan-source-option" onClick={()=>{scanMode.current='label';setPhotoSourceOpen(false);setCameraOpen(true);}} data-source="label">
+          <span className="scan-source-icon"><Icon name="chart-bars" size={21}/></span>
+          <span><strong>Scan a nutrition label</strong><small>Read one serving from a packaged food&apos;s Nutrition Facts</small></span>
+          <Icon name="arrow" size={17}/>
+        </button>}
         {preview&&<button type="button" className="scan-source-option" onClick={openSampleReview}><span className="scan-source-icon"><Icon name="meal" size={21}/></span><span><strong>View sample estimate</strong><small>Preview only · no photo analysis</small></span><Icon name="arrow" size={17}/></button>}
         <button type="button" className="scan-source-cancel" onClick={()=>setPhotoSourceOpen(false)}>Cancel</button>
       </section>

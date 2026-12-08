@@ -159,6 +159,14 @@
 .hm.hm.hm .hm-extra-nutrients .food-value { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; color: var(--hm-muted); font-size: 13px; }
 .hm.hm.hm .hm-extra-nutrients .food-value b { color: var(--hm-ink); }
 
+.hm.hm.hm .hm-weekly { display: grid; gap: 12px; }
+.hm.hm.hm .hm-weekly-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.hm.hm.hm .hm-weekly-stats > div { min-width: 0; padding: 12px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-md); }
+.hm.hm.hm .hm-weekly-stats dt { color: var(--hm-muted); font-size: 12px; }
+.hm.hm.hm .hm-weekly-stats dd { margin: 4px 0 0; color: var(--hm-ink); font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.hm.hm.hm .hm-weekly-stats dd small { color: var(--hm-muted); font-size: 12px; font-weight: 500; }
+.hm.hm.hm .hm-weekly-highlight { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--hm-ink); font-size: 14px; line-height: 1.5; }
+.hm.hm.hm .hm-weekly-highlight svg { flex: 0 0 auto; margin-top: 2px; color: var(--hm-green); }
 .hm.hm.hm .hm-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .hm.hm.hm .hm-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; min-height: 140px; padding: 16px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-lg); background: var(--hm-card); color: var(--hm-ink); text-align: left; transition: border-color .15s ease, transform .12s ease; }
 .hm.hm.hm .hm-tile:hover { border-color: #22c55e55; }

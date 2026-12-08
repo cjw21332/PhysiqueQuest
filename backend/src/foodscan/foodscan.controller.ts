@@ -53,19 +53,30 @@ export class FoodScanController {
   @Post()
   @HttpCode(HttpStatus.OK)
   async analyze(@Req() req: ScanRequest, @Body() body: unknown): Promise<AnalyzeResponse> {
+    return this.tracked(req, onUsage => this.service.analyze(body, req.requestId ?? 'unknown', onUsage, req.user!.userId));
+  }
+
+  /** POST /api/nutrition/scan/label: reads a Nutrition Facts panel. Same guards, rate limits and usage records as a food scan. */
+  @Post('label')
+  @HttpCode(HttpStatus.OK)
+  async analyzeLabel(@Req() req: ScanRequest, @Body() body: unknown): Promise<AnalyzeResponse> {
+    return this.tracked(req, onUsage => this.service.analyzeLabel(body, req.requestId ?? 'unknown', onUsage, req.user!.userId));
+  }
+
+  private async tracked(req: ScanRequest, run: (onUsage: (usage: TokenUsage | null) => void) => Promise<AnalyzeResponse>): Promise<AnalyzeResponse> {
     const requestId = req.requestId ?? 'unknown';
     const id = await this.usage.begin(req.user!.userId, requestId, process.env.OPENAI_MODEL?.trim() || OPENAI_MODEL);
     let observed: TokenUsage | null = null;
     let incompleteUsage = false;
     try {
-      const result = await this.service.analyze(body, requestId, usage => {
+      const result = await run(usage => {
         if (!usage) { incompleteUsage = true; return; }
         if (!observed) observed = usage;
         else {
           const add = (a: number | null, b: number | null) => a === null || b === null ? null : a + b;
           observed = { input: add(observed.input, usage.input), output: add(observed.output, usage.output), total: add(observed.total, usage.total) };
         }
-      }, req.user!.userId);
+      });
       await this.usage.finish(id, 'success', observed, undefined, !incompleteUsage);
       return result;
     } catch (error) {

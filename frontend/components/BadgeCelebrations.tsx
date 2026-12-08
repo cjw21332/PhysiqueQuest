@@ -10,6 +10,7 @@ import { BadgeIcon } from '../sections/Quests Section/QuestSection';
 import { BADGE_CATEGORIES, TIER_LABEL, badgeMeta } from '../sections/Quests Section/badgeCatalog';
 import { Icon } from '../sections/Home/icons';
 import OutcomeDialog from './OutcomeDialog';
+import { exportImage } from '../lib/shareImage';
 import './badgeCelebrations.css';
 
 type Snapshot = { known: Record<string, boolean>; announced: string[]; pending: string[] };
@@ -143,25 +144,10 @@ export default function BadgeCelebrations() {
   const exportCard = async (action: 'share' | 'save') => {
     setBusy(true); setError(''); setOutcome(null);
     try {
-      const blob = await makeCard();
-      const file = new File([blob], `PhysiqueQuest-${badge!.id}.png`, { type: 'image/png' });
-      if (window.ReactNativeWebView) {
-        const encoded = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Could not read the image.')); reader.onerror = () => reject(new Error('Could not read the image.')); reader.readAsDataURL(blob); });
-        const requestId = `badge-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        await new Promise<void>((resolve, reject) => {
-          const timeout = setTimeout(() => { window.removeEventListener('physiquequest:badge-export', handler); reject(new Error('The device did not respond. Please try again.')); }, 20000);
-          const handler = (event: Event) => { const detail = (event as CustomEvent).detail; if (detail?.requestId !== requestId) return; clearTimeout(timeout); window.removeEventListener('physiquequest:badge-export', handler); if (detail.error) reject(new Error(detail.error)); else resolve(); };
-          window.addEventListener('physiquequest:badge-export', handler);
-          window.ReactNativeWebView!.postMessage(JSON.stringify({ type: 'badge-export', requestId, image: encoded, name: file.name, intent: action }));
-        });
-        setOutcome(action === 'save' ? { kind: 'success', title: 'Image saved', message: 'Your achievement is saved in Pictures / PhysiqueQuest.' } : { kind: 'info', title: 'Ready to share', message: 'Choose an app to share your achievement. A copy was saved to Pictures / PhysiqueQuest.' });
-      } else if (action === 'share') {
-        if (!navigator.share || !navigator.canShare?.({ files: [file] })) throw new Error('Image sharing is unavailable on this device. Save the image and share it from your gallery.');
-        await navigator.share({ files: [file], title: 'PhysiqueQuest achievement' });
-        setOutcome({ kind: 'success', title: 'Ready to celebrate', message: 'Your achievement was handed to the sharing app.' });
-      } else {
-        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000); setOutcome({ kind: 'info', title: 'Download started', message: 'Your achievement image is downloading to your device.' });
-      }
+      const result = await exportImage(await makeCard(), `PhysiqueQuest-${badge!.id}.png`, action, 'PhysiqueQuest achievement');
+      if (result === 'device') setOutcome(action === 'save' ? { kind: 'success', title: 'Image saved', message: 'Your achievement is saved in Pictures / PhysiqueQuest.' } : { kind: 'info', title: 'Ready to share', message: 'Choose an app to share your achievement. A copy was saved to Pictures / PhysiqueQuest.' });
+      else if (result === 'shared') setOutcome({ kind: 'success', title: 'Ready to celebrate', message: 'Your achievement was handed to the sharing app.' });
+      else setOutcome({ kind: 'info', title: 'Download started', message: 'Your achievement image is downloading to your device.' });
     } catch (cause) { if (!(cause instanceof DOMException && cause.name === 'AbortError')) setError(cause instanceof Error ? cause.message : 'Could not create the image. Please try again.'); }
     finally { setBusy(false); }
   };

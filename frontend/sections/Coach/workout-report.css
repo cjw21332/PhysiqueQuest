@@ -31,4 +31,9 @@
 .manual-report-exercise li strong { text-align: right; font-weight: 500; }
 .manual-report-empty { margin-top: 14px; }
 .manual-report-home { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; margin-top: 24px; border: 0; border-radius: 14px; background: var(--green); color: var(--surface); font-size: 15px; font-weight: 600; }
+.manual-report-share { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 24px; }
+.manual-report-share button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 1px solid var(--green); border-radius: 14px; background: transparent; color: var(--green); font-size: 14px; font-weight: 600; }
+.manual-report-share button:disabled { opacity: .5; }
+.manual-report-share p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 12px; }
+.manual-report-share p[role="alert"] { color: var(--danger, #f87171); }
 .manual-report button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }

@@ -6,6 +6,8 @@ import { mealNames, type MealName } from './types';
 import { api, type FoodCandidate, type FoodDetail } from '../../lib/api';
 import { Icon } from '../Home/icons';
 import { previewFoods } from './nutritionPresentation';
+import { recentFoodNames } from './recentFoods';
+import { localDateString } from '../../lib/progressDates';
 
 type FoodSelection = FoodCandidate & { detail?: FoodDetail };
 type SavedFood = {
@@ -58,6 +60,13 @@ export default function AddFood({
       const stored = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
       if (Array.isArray(stored)) setRecent(stored.filter((value): value is string => typeof value === 'string').slice(0, 6));
     } catch { /* Use the suggested foods when there is no saved history. */ }
+    // The account diary is the source of truth so recents follow the user across devices; the device copy above is the offline fallback.
+    let active = true;
+    void api.getNutrition().then(data => {
+      const names = recentFoodNames(Array.isArray(data?.meals) ? data.meals : [], localDateString(new Date()));
+      if (active && names.length) setRecent(names);
+    }).catch(() => { /* Offline: keep the device copy. */ });
+    return () => { active = false; };
   }, [preview]);
 
   const fetchResults = useCallback(async (search: string) => {

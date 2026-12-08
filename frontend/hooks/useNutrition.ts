@@ -23,5 +23,5 @@ export function useNutrition(date?: string) {
   const updateMeal = useCallback(async (id: string, meal: Partial<FoodEntry>) => { await api.updateMeal(id, meal); }, []);
   const deleteMeal = useCallback(async (id: string) => { await api.deleteMeal(id); }, []);
   const setWater = useCallback(async (glasses: number) => { await api.setWater({ date: day, glasses }); }, [day]);
-  return { dietaryPlan: data?.dietaryPlan ?? null, previousCalorieTarget: data?.previousCalorieTarget ?? null, meals: data?.meals ?? [], water: data?.water?.find(entry => entry.date === day)?.glasses ?? 0, loading, error, refresh, addMeal, addMealsFromScan, updateMeal, deleteMeal, setWater };
+  return { dietaryPlan: data?.dietaryPlan ?? null, previousCalorieTarget: data?.previousCalorieTarget ?? null, meals: data?.meals ?? [], water: data?.water?.find(entry => entry.date === day)?.glasses ?? 0, waterLog: data?.water ?? [], loading, error, refresh, addMeal, addMealsFromScan, updateMeal, deleteMeal, setWater };
 }

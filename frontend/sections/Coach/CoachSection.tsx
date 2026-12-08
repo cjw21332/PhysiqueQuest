@@ -85,7 +85,6 @@ export default function CoachSection({ profile }: { profile: Profile }) {
   }, [view, refreshRecovery]);
   const { settings } = useSettings();
   const [toast, setToast] = useState('');
-  const say = (message: string) => { setToast(message); };
   const goHome = () => navigate('/home');
   const startSession = async (selected = sessionExercises, title = sessionTitle) => {
     if (starting.current) return;
@@ -133,7 +132,7 @@ export default function CoachSection({ profile }: { profile: Profile }) {
         </>}
         {view === 'review' && <CameraCheck onBack={() => setView('library')} onStart={() => void startSession()}/>}
         {view === 'session' && workout?.status === 'active' && <RoutineSession title={sessionTitle} onCancel={() => { setWorkout(null); setRecoverable(null); setView('plan'); }} mode={sessionMode} workout={workout} thresholdSeconds={settings.threshold} contactName={profile.contactName??''} contactPhone={profile.contactPhone??''} onSaved={setWorkout} onComplete={saved=>{setWorkout(saved);setRecoverable(null);try { sessionStorage.setItem('physiquequest-last-workout-report', saved._id); } catch {} setView('report');}}/>}
-        {view === 'report' && workout?.status === 'completed' && <WorkoutReport workout={workout} title={workout.routineName || sessionTitle} exercises={sessionExercises} onBack={() => setView('plan')} onHome={goHome} onShare={() => say('Sharing is not available yet.')}/>}
+        {view === 'report' && workout?.status === 'completed' && <WorkoutReport workout={workout} title={workout.routineName || sessionTitle} exercises={sessionExercises} onBack={() => setView('plan')} onHome={goHome}/>}
       </div>
       {hub && <BottomNav coachIcon="coach-wand" />}
       {choiceOpen && <SessionChoice busy={startingSession} error={actionError} onClose={() => { setChoiceOpen(false); setActionError(''); }} onChoose={chooseSession} onReviewVideo={() => { setChoiceOpen(false); setView('review'); }} />}

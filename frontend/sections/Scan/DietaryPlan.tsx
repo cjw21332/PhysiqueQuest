@@ -45,7 +45,7 @@ export default function DietaryPlan({ saved, profile, meals: loggedMeals, onBack
   const hasUnsavedChanges = !!saved && (['goal', 'calories', 'protein', 'carbs', 'fat', 'activity'] as const).some(key => (draft[key] ?? '') !== (saved[key] ?? ''));
   const recommend = async () => {
     setBusy(true); setMessage('');
-    try { const proposal = await api.recommendDietaryPlan(); setDraft({ ...proposal, activity, startedAt: saved?.startedAt }); setTab('Custom Goals'); setMessage('AI recommendation ready to review. Save it to apply your targets.'); }
+    try { const { source, ...proposal } = await api.recommendDietaryPlan(); setDraft({ ...proposal, activity, startedAt: saved?.startedAt }); setTab('Custom Goals'); setMessage(source === 'formula' ? 'AI is unavailable, so this is a formula estimate (Mifflin-St Jeor) from your profile. Review it, then save to apply your targets.' : 'AI recommendation ready to review. Save it to apply your targets.'); }
     catch (error) { setMessage(error instanceof Error ? error.message : 'Could not generate a recommendation.'); }
     finally { setBusy(false); }
   };

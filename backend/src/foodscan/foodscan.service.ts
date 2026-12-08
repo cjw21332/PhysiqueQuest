@@ -9,6 +9,7 @@ import { UsdaService } from './services/usda.service.js';
 import { foodSearchTerms } from './services/food-synonyms.js';
 import { researchedRecipeByName } from './services/researched-recipes.js';
 import { researchNutrition } from './services/web-nutrition.js';
+import { labelItemFromReading, LABEL_UNREADABLE, readNutritionLabel } from './services/nutrition-label.js';
 import { issueEvidenceProof } from './services/evidence-proof.js';
 import { attributeEvidence } from './services/evidence-attribution.js';
 import type { TokenUsage } from './foodscan-usage.service.js';
@@ -81,6 +82,18 @@ export class FoodScanService {
    * a DTO so Zod stays the single authority for the contract; the body is typed
    * `unknown` at the controller so the global ValidationPipe skips it.
    */
+  /** Reads a photographed Nutrition Facts panel into one reviewable scan item, using the same request contract as analyze(). */
+  async analyzeLabel(rawBody: unknown, requestId: string, onUsage: ((usage: TokenUsage | null) => void) | undefined, userId: string): Promise<AnalyzeResponse> {
+    const body = analyzeRequestSchema.parse(rawBody);
+    let image;
+    try { image = this.schemas.normalizeImagePayload(body.image, body.mimeType); }
+    catch (err) { if (err instanceof ImagePayloadError) throw imageErrorToAppError(err); throw err; }
+    const item = labelItemFromReading(await readNutritionLabel(image.base64, image.mimeType, onUsage), userId);
+    if (!item) throw new AppError(ErrorCode.INVALID_REQUEST, LABEL_UNREADABLE);
+    const totals = { kcal: item.kcal, protein_g: item.protein_g, carbs_g: item.carbs_g, fat_g: item.fat_g };
+    return analyzeResponseSchema.parse({ request_id: requestId, items: [item], unmatched: [], totals, degraded: false });
+  }
+
   async analyze(rawBody: unknown, requestId: string, onUsage?: (usage: TokenUsage | null) => void, userId?: string): Promise<AnalyzeResponse> {
     const cfg = this.config.value;
 

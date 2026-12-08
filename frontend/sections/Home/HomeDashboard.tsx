@@ -15,6 +15,8 @@ import { formatLocalDate } from '../../lib/localDate.mjs';
 import type { Profile } from './types';
 import { nutritionTargets } from '../Scan/types';
 import { planTargets } from '../Scan/DietaryPlan';
+import { useWorkoutSummary } from '../../hooks/useWorkoutSummary';
+import { WATER_GOAL_GLASSES, weeklyInsight } from './weeklyInsight';
 
 export default function HomeDashboard({ profile, onNotify }: {
   profile: Profile;
@@ -23,9 +25,10 @@ export default function HomeDashboard({ profile, onNotify }: {
 }) {
   const { push: navigate } = useRouter();
   const { activity, dailyMissions, loading: activityLoading, error: activityError, refresh: refreshActivity } = useActivity();
-  const { meals, dietaryPlan, loading: nutritionLoading, error: nutritionError, refresh: refreshNutrition } = useNutrition();
+  const { meals, waterLog, dietaryPlan, loading: nutritionLoading, error: nutritionError, refresh: refreshNutrition } = useNutrition();
   const targets = dietaryPlan ? planTargets(dietaryPlan) : nutritionTargets;
   const macroTargets = { Protein: targets.protein, Carbs: targets.carbs, Fats: targets.fats };
+  const { summary: workoutSummary } = useWorkoutSummary();
   const { plan, loading: planLoading, error: planError, refresh: refreshPlan } = useCoachPlan();
   const { items: notifications } = useNotifications();
   const unread = notifications.filter(item => item.unread).length;
@@ -139,6 +142,23 @@ export default function HomeDashboard({ profile, onNotify }: {
         <div className="hm-extra-nutrients"><AdditionalNutrition entries={todayMeals}/></div>
       </div>}
     </section>
+
+    {!nutritionLoading && !nutritionError && (() => {
+      const week = weeklyInsight({ today, meals, water: waterLog, trainingDates: workoutSummary?.trainingDates ?? [], recordDates: (workoutSummary?.personalRecords ?? []).flatMap(record => !record.date ? [] : record.date.includes('T') ? [formatLocalDate(new Date(record.date))] /* timestamps count on the user's local day */ : [record.date.slice(0, 10)]), calorieTarget: targets.calories, proteinTarget: targets.protein });
+      return <section className="hm-block" aria-labelledby="hm-week-title">
+        <div className="hm-block-head"><h2 id="hm-week-title">This week</h2></div>
+        <div className="hm-card hm-weekly">
+          <dl className="hm-weekly-stats">
+            <div><dt>Avg calories</dt><dd>{week.avgCalories === null ? '—' : week.avgCalories.toLocaleString()}<small> / {week.calorieTarget.toLocaleString()}</small></dd></div>
+            <div><dt>Avg protein</dt><dd>{week.avgProtein === null ? '—' : `${week.avgProtein} g`}<small> / {week.proteinTarget} g</small></dd></div>
+            <div><dt>Training days</dt><dd>{week.trainingDays}<small> / 7</small></dd></div>
+            <div><dt>Water goal hit</dt><dd>{week.waterGoalDays}<small> {week.waterGoalDays === 1 ? 'day' : 'days'} ({WATER_GOAL_GLASSES}+ glasses)</small></dd></div>
+          </dl>
+          <p className="hm-weekly-highlight"><Icon name="trend" size={16}/> {week.highlight}</p>
+          <p className="hm-note">Last 7 days, including today. Averages count only days with logged food.</p>
+        </div>
+      </section>;
+    })()}
 
     <section className="hm-block" aria-labelledby="hm-journey-title">
       <div className="hm-block-head"><h2 id="hm-journey-title">Your journey</h2></div>

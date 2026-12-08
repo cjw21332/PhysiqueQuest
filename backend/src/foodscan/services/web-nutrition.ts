@@ -4,7 +4,8 @@ import { openAIResponse, OPENAI_MODEL } from '../../common/openai.js';
 import { currentDeadline, remainingMs } from '../../common/foodscan/deadline-context.js';
 import type { TokenUsage } from '../foodscan-usage.service.js';
 
-const entrySchema = z.object({ name: z.string().min(1).max(120), url: z.string().url().max(600), kcal: z.number().min(0).max(950), protein: z.number().min(0).max(100), carbs: z.number().min(0).max(100), fat: z.number().min(0).max(100) }).refine(x => x.protein + x.carbs + x.fat <= 105);
+// `url` is set for web research; `label` marks values read from a Nutrition Facts panel the user photographed.
+const entrySchema = z.object({ name: z.string().min(1).max(120), url: z.string().url().max(600).optional(), label: z.literal(true).optional(), kcal: z.number().min(0).max(950), protein: z.number().min(0).max(100), carbs: z.number().min(0).max(100), fat: z.number().min(0).max(100) }).refine(x => x.protein + x.carbs + x.fat <= 105).refine(x => Boolean(x.url) !== Boolean(x.label));
 type Entry = z.infer<typeof entrySchema>;
 const key = () => process.env.JWT_SECRET?.trim();
 const sign = (body: string, secret: string) => createHmac('sha256', secret).update('scan-web-v1:' + body).digest('base64url');
@@ -25,8 +26,16 @@ export function verifiedWebNutrition(ref: string, userId: string) {
     const data = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8')) as { entry: unknown; userId: string; exp: number };
     if (data.userId !== userId || !Number.isFinite(data.exp) || data.exp < Date.now()) return undefined;
     const e = entrySchema.parse(data.entry);
-    return { nutrition_ref: ref, description: e.name, source: `Web nutrition estimate: ${e.url}`, kcal_per_100g: e.kcal, protein_g_per_100g: e.protein, carbs_g_per_100g: e.carbs, fat_g_per_100g: e.fat };
+    return { nutrition_ref: ref, description: e.name, source: e.label ? 'Nutrition Facts label (read by AI)' : `Web nutrition estimate: ${e.url}`, kcal_per_100g: e.kcal, protein_g_per_100g: e.protein, carbs_g_per_100g: e.carbs, fat_g_per_100g: e.fat };
   } catch { return undefined; }
+}
+
+/** Signs per-100 g values read from a photographed Nutrition Facts label so the scan save can trust them. */
+export function labelNutrition(values: { name: string; kcal: number; protein: number; carbs: number; fat: number }, userId: string) {
+  const parsed = entrySchema.safeParse({ ...values, label: true });
+  if (!parsed.success) return undefined;
+  const ref = reference(parsed.data, userId);
+  return ref ? verifiedWebNutrition(ref, userId) : undefined;
 }
 
 export async function researchNutrition(name: string, userId: string, onUsage?: (usage: TokenUsage | null) => void) {
@@ -43,6 +52,7 @@ export async function researchNutrition(name: string, userId: string, onUsage?: 
     // Extract the URL, then require it to match an actual search result.
     if (typeof raw.url === 'string') raw.url = raw.url.match(/^https:\/\/[^\s)]+/)?.[0] ?? raw.url;
     const entry = entrySchema.parse(raw);
+    if (!entry.url) return undefined;
     const url = new URL(entry.url); if (url.protocol !== 'https:' || !response.citations?.some(citation => { try { const cited = new URL(citation); return cited.protocol === 'https:' && cited.hostname === url.hostname && cited.pathname.replace(/\/$/, '') === url.pathname.replace(/\/$/, ''); } catch { return false; } })) return undefined;
     const ref = reference(entry, userId); return ref ? verifiedWebNutrition(ref, userId) : undefined;
   } catch { onUsage?.(null); return undefined; }

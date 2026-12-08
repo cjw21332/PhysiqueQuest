@@ -596,7 +596,7 @@ class ApiClient {
 
   async getNutrition(force = false) { return deviceCache.fetch('nutrition', () => this.request<any>('/nutrition', { timeoutMs: 15_000 }), force); }
   async setDietaryPlan(data: { goal: string; calories: number; protein: number; carbs: number; fat: number; activity?: string; startedAt?: string }) { return this.request<any>('/nutrition/plan', { method: 'PUT', body: JSON.stringify(data) }); }
-  async recommendDietaryPlan() { return this.request<{ goal: string; calories: number; protein: number; carbs: number; fat: number }>('/nutrition/plan/recommend', { method: 'POST', body: '{}' }); }
+  async recommendDietaryPlan() { return this.request<{ goal: string; calories: number; protein: number; carbs: number; fat: number; source?: 'formula' }>('/nutrition/plan/recommend', { method: 'POST', body: '{}' }); }
   async addMeal(data: unknown) { return this.request<any>('/nutrition/meals', { method: 'POST', body: JSON.stringify(data) }); }
   async updateMeal(id: string, data: unknown) { return this.request<any>(`/nutrition/meals/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) }); }
   async deleteMeal(id: string) { return this.request<any>(`/nutrition/meals/${encodeURIComponent(id)}`, { method: 'DELETE' }); }
@@ -979,6 +979,11 @@ class ApiClient {
       signal,
       body: JSON.stringify({ image: image.base64, mimeType: image.mimeType, ...(description?.trim() ? { description: description.trim() } : {}) }),
     });
+  }
+
+  /** Reads one serving from a photographed Nutrition Facts panel; returns the same shape as a food scan so the review flow is shared. */
+  async analyzeLabel(image: { base64: string; mimeType: string }, timeoutMs: number = SCAN_TIMEOUT_MS, signal?: AbortSignal) {
+    return this.request<ScanAnalysis>('/nutrition/scan/label', { method: 'POST', timeoutMs, signal, body: JSON.stringify({ image: image.base64, mimeType: image.mimeType }) });
   }
 
   async searchFoods(query: string) {

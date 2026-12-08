@@ -4,6 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { openAIResponse, OPENAI_MODEL } from '../common/openai.js';
 import { Model, Types } from 'mongoose';
 import { NutritionService } from './nutrition.service.js';
+import { formulaRecommendation } from './dietary-formula.js';
 import { Profile } from '../profile/schemas/profile.schema.js';
 
 @Injectable()
@@ -31,6 +32,8 @@ export class DietaryRecommendationService {
       if (!['Clean Bulk', 'Weight Loss', 'Maintenance', 'Hypertrophy'].includes(String(plan.goal)) || !validNumber(plan.calories, 1200, 5000) || !validNumber(plan.protein, 1, 80) || !validNumber(plan.carbs, 1, 80) || !validNumber(plan.fat, 1, 80) || Number(plan.protein) + Number(plan.carbs) + Number(plan.fat) !== 100) throw new Error('Invalid recommendation');
       return { goal: plan.goal, calories: plan.calories, protein: plan.protein, carbs: plan.carbs, fat: plan.fat };
     } catch {
+      const fallback = formulaRecommendation(profile);
+      if (fallback) return fallback;
       throw new ServiceUnavailableException('AI recommendations are unavailable right now. You can still set your targets manually.');
     }
   }

@@ -16,6 +16,7 @@ describe('dietary recommendations', () => {
     const prompt = generateContent.mock.calls[0][0][0].content;
     expect(prompt).toContain('"proteinGrams":12');
     expect(prompt).not.toContain('Private meal');
-    await expect(service.recommend('507f1f77bcf86cd799439011')).rejects.toThrow('AI recommendations are unavailable');
+    // Malformed model output falls back to the Mifflin-St Jeor estimate instead of failing.
+    await expect(service.recommend('507f1f77bcf86cd799439011')).resolves.toEqual({ goal: 'Maintenance', calories: 2510, protein: 30, carbs: 45, fat: 25, source: 'formula' });
   });
 });

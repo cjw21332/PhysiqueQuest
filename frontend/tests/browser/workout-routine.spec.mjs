@@ -295,6 +295,26 @@ test('manual session saves set type, exercise order and per-exercise rest', asyn
   await expect(page.getByRole('button', { name: /^Set type for set 1:/ })).toHaveAttribute('data-set-type', 'warmup');
   await expect(page.getByRole('button', { name: 'Options for Dumbbell Row' })).toHaveCount(0);
 });
+test('report saves a shareable workout card image', async ({ page }, info) => {
+  const state = await fixture(page);
+  await resume(page);
+  await page.getByRole('button', { name: 'View Dumbbell Row' }).click();
+  await page.getByLabel('Reps, set 1', { exact: true }).fill('8');
+  await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
+  await expect.poll(() => state.workout.sets.length).toBe(1);
+  await page.getByRole('button', { name: 'End session', exact: true }).click();
+  await page.getByRole('button', { name: 'Save and end workout' }).click();
+  await expect(page.getByRole('heading', { name: 'Workout report' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Share workout card/ })).toBeEnabled();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save image', exact: true }).click();
+  const file = await download;
+  await file.saveAs(info.outputPath('workout-card.png'));
+  expect(file.suggestedFilename()).toMatch(/^PhysiqueQuest-workout-\d{4}-\d{2}-\d{2}\.png$/);
+  const bytes = await (await file.createReadStream()).toArray();
+  expect(Buffer.concat(bytes).subarray(1, 4).toString()).toBe('PNG');
+  await expect(page.getByText('Your workout card is downloading.')).toBeVisible();
+});
 test('lost completion response recovers the completed report',async({page})=>{
   const state=await fixture(page,{loseCompletionReply:true});
   await resume(page);

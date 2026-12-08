@@ -5,6 +5,7 @@ import type { MealFromScanDto } from '../src/nutrition/dto/nutrition.dto.js';
 // Scans may be logged up to 30 days back, so the fixture uses today's date.
 const TODAY = new Date().toISOString().slice(0, 10);
 import { issueEvidenceProof } from '../src/foodscan/services/evidence-proof.js';
+import { labelItemFromReading } from '../src/foodscan/services/nutrition-label.js';
 
 /**
  * The scan-to-meal helper turns a scan response into nutrition rows.
@@ -96,6 +97,15 @@ describe('NutritionService.addMealsFromScan', () => {
   it('recalculates a reviewed recipe from its server-owned reference and rejects forged values', async () => {
     await service.addMealsFromScan(USER_ID, payload({ items: [{ food_name: 'pork sinigang', found: true, nutrition_ref: 'recipe:bjmp-pork-sinigang', est_weight_g: 272.72, kcal: 1, protein_g: 1, carbs_g: 1, fat_g: 1 }] }));
     expect(pushedMeals()[0]).toMatchObject({ calories: 226.4, protein: 10.1, carbs: 4.6, fat: 18.6, nutritionProvider: 'Philippine food-service recipe estimate' });
+  });
+  it('saves a nutrition-label item from its signed reference and rejects it for another user', async () => {
+    vi.stubEnv('JWT_SECRET', 'test-evidence-secret');
+    const item = labelItemFromReading({ readable: true, product_name: 'Oat crackers', serving_size_g: 30, kcal: 120, protein_g: 3, carbs_g: 20, fat_g: 3.5, confidence: 0.9 }, USER_ID)!;
+    // The client may only change the weight; values are recomputed from the signed per-100 g record (2 servings here).
+    await service.addMealsFromScan(USER_ID, payload({ items: [{ ...item, est_weight_g: 60, kcal: 1, protein_g: 1, carbs_g: 1, fat_g: 1 }] as never }));
+    expect(pushedMeals()[0]).toMatchObject({ name: 'Oat crackers', calories: 240, protein: 6, carbs: 40, fat: 7, nutritionProvider: 'Nutrition Facts label (read by AI)', source: 'Scanned' });
+    await expect(service.addMealsFromScan('64b7f1c2a1b2c3d4e5f60719', payload({ items: [item] as never }))).rejects.toThrow(BadRequestException);
+    vi.unstubAllEnvs();
   });
   it('rejects an unknown recipe reference', async () => {
     await expect(service.addMealsFromScan(USER_ID, payload({ items: [{ food_name: 'pork sinigang', found: true, nutrition_ref: 'recipe:unknown', est_weight_g: 100, kcal: 1, protein_g: 1, carbs_g: 1, fat_g: 1 }] }))).rejects.toThrow(BadRequestException);
