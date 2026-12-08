@@ -51,7 +51,7 @@ describe('leaderboard', () => {
     const service = build({ workouts: [{ userId: A }, { userId: B }], users: [{ _id: A, name: 'Ana' }] });
     const result = await service.get(A, 'all');
     expect(result.entries.map(entry => entry.userId)).toEqual([A]);
-    expect((service as any).users.find).toHaveBeenCalledWith(expect.objectContaining({ isActive: { $ne: false }, deletedAt: null }));
+    expect((service as any).users.find).toHaveBeenCalledWith(expect.objectContaining({ isActive: { $ne: false }, deletedAt: null, role: { $ne: 'admin' } }));
   });
   it('includes visible new accounts with zero points without exposing hidden accounts', async () => {
     const service = build({ users: [{ _id: A, name: 'Ana' }, { _id: B, name: 'Ben' }, { _id: C, name: 'Cara' }], settings: [{ userId: B, values: { showLeaderboard: false } }] });
@@ -175,7 +175,7 @@ describe('leaderboard read efficiency', () => {
     expect(selections).toContain('userId meals.id meals.date meals.scanSavedAt meals.scanGroupId scanSaveReceipts.key scanSaveReceipts.mealIds water.date water.glasses');
     expect(selections).toContain('userId values.showLeaderboard');
     expect(settings.find).toHaveBeenCalledWith({ 'values.showLeaderboard': false });
-    expect(users.find).toHaveBeenCalledWith({ isActive: { $ne: false }, deletedAt: null });
+    expect(users.find).toHaveBeenCalledWith({ isActive: { $ne: false }, deletedAt: null, role: { $ne: 'admin' } });
   });
 
   it('starts privacy and history reads while the scoring read is pending', async () => {

@@ -41,10 +41,9 @@ async function toLastStep(page, open = true) {
   await page.getByRole('button',{name:'Skip body measurements',exact:true}).click();
   await page.getByRole('button',{name:'Next: Goals',exact:true}).click();
   await page.getByRole('button',{name:/Build muscle Resistance training/}).click();
-  await page.getByRole('button',{name:'Consistent',exact:true}).click();
   await page.getByRole('button',{name:'Skip weight target & date',exact:true}).click();
   await page.getByRole('button',{name:'Next: Training',exact:true}).click();
-  await page.getByRole('button',{name:'Bodyweight only',exact:true}).click();
+  await page.getByRole('button',{name:/^Bodyweight/}).click();
   await page.getByRole('button',{name:'Monday',exact:true}).click();
   await page.getByRole('button',{name:'30 min',exact:true}).click();
   await page.getByRole('button',{name:'Skip camera guidance',exact:true}).click();

@@ -26,7 +26,7 @@ test('logout, photo chooser, public library and profile errors share the dark pa
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.locator('.logout-modal')).toHaveCount(0);
   await page.goto('/scan');
-  await page.getByRole('button', { name: /Scan your meal/ }).click();
+  await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('dialog').getByRole('button', { name: /barcode/i })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Take a photo/ })).toBeVisible();

@@ -86,6 +86,21 @@ export default function CoachChat() {
   }, []);
 
   useEffect(() => { bottom.current?.scrollIntoView({ block: 'nearest' }); }, [messages, busy]);
+  // The launcher slides away while the page scrolls down (so it never covers rewards or links) and returns on scroll up.
+  const [launcherTucked, setLauncherTucked] = useState(false);
+  useEffect(() => {
+    const last = new WeakMap<EventTarget, number>();
+    const onScroll = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || target.closest('dialog')) return;
+      const previous = last.get(target) ?? 0, top = target.scrollTop;
+      last.set(target, top);
+      if (Math.abs(top - previous) < 6) return;
+      setLauncherTucked(top > previous && top > 40);
+    };
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+  }, []);
 
   const ask = async (question: string) => {
     const value = question.trim();
@@ -145,7 +160,7 @@ export default function CoachChat() {
   };
 
   return <>
-    <button ref={opener} type="button" className="coach-chat-launcher" aria-label="Open Phiq coach" onClick={() => { dialog.current?.showModal(); }}>
+    <button ref={opener} type="button" className={`coach-chat-launcher${launcherTucked ? ' is-tucked' : ''}`} aria-label="Open Phiq coach" onClick={() => { dialog.current?.showModal(); }}>
       <img src="/phiq-logo.png" alt="" /><span aria-hidden="true" />
     </button>
     <dialog ref={dialog} className="coach-chat-dialog" aria-labelledby="coach-chat-title" onClose={() => opener.current?.focus()}>

@@ -1,10 +1,12 @@
 import { outboundFetch } from '../common/outbound.js';
 import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
-import { commonMovementScore } from '../coach/movement-curation.js';
+import { commonMovementScore, PULL_UP_BAR_MOVES } from '../coach/movement-curation.js';
+export { PULL_UP_BAR_MOVES };
 
 export const SOURCE = 'ExerciseDB V1';
 const PARTS: Record<string, string[]> = { Chest: ['chest'], Back: ['back'], Legs: ['upper legs', 'lower legs'], Core: ['waist'], Shoulders: ['shoulders'], Arms: ['upper arms', 'lower arms'], Cardio: ['cardio'] };
-const EQUIPMENT: Record<string, string[]> = { Dumbbells: ['dumbbell'], Barbell: ['barbell', 'olympic barbell', 'EZ bar', 'trap bar'], Bodyweight: ['bodyweight'], 'Resistance bands': ['resistance band'], Cable: ['cable'], Machine: ['leverage machine', 'smith machine', 'sled machine', 'elliptical machine', 'stepmill machine', 'stationary bike'], Kettlebell: ['kettlebell'] };
+// App equipment (Bitalyze's ten, minus Pull-up bar, which ExerciseDB files under bodyweight) to ExerciseDB's raw names.
+export const EQUIPMENT: Record<string, string[]> = { Barbell: ['barbell', 'olympic barbell', 'trap bar'], Dumbbells: ['dumbbell'], Bodyweight: ['bodyweight'], Kettlebell: ['kettlebell'], Cable: ['cable'], Machine: ['leverage machine', 'sled machine', 'elliptical machine', 'stepmill machine', 'stationary bike'], 'Smith machine': ['smith machine'], 'EZ bar': ['EZ bar'], 'Resistance bands': ['resistance band'] };
 export type RawExercise = { exerciseId: string; name: string; gifUrl: string; bodyParts: string[]; equipments: string[]; targetMuscles: string[]; secondaryMuscles: string[]; instructions: string[] };
 type Envelope = { success: boolean; data: RawExercise[] | RawExercise; meta?: { total?: number; hasNextPage?: boolean; nextCursor?: string } };
 export type CatalogQuery = { search?: string; muscle?: string; equipment?: string; bodyPart?: string; target?: string; secondary?: string; sort?: 'name-asc' | 'name-desc' | 'body-part' | 'equipment' | 'recent'; page?: number; limit?: number };
@@ -160,7 +162,7 @@ export class ExerciseDbService {
 
   private equipmentAliases(value: string): string[] {
     if (value.includes(',')) return value.split(',').flatMap(item => this.equipmentAliases(item.trim()));
-    if (value === 'Bodyweight only') return ['bodyweight'];
+    if (value === 'Bodyweight only' || value === 'Pull-up bar') return ['bodyweight'];
     const key = Object.keys(EQUIPMENT).find(label => label.toLowerCase() === value.toLowerCase() || label.toLowerCase().replace(/s$/, '') === value.toLowerCase().replace(/s$/, ''));
     return key ? EQUIPMENT[key] : value && !['All', 'Any equipment', 'Full gym'].includes(value) ? [value.toLowerCase()] : [];
   }

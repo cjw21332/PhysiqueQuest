@@ -20,6 +20,19 @@
 .account-dark-theme .quests-reference .quest-v2-section-heading { margin-bottom: 6px; }
 .account-dark-theme .quests-reference .quest-v2-section-heading h3 { font-size: 14px; font-weight: 600; }
 .account-dark-theme .quests-reference .quest-v2-mission { min-height: 68px; gap: 12px; }
+/* 1.9.0: jump chips, streak legend, missions that open where they are done, badge progress, personal-quest action. */
+.account-dark-theme .quests-reference .quest-jump { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.account-dark-theme .quests-reference .quest-jump button { min-width: 0; min-height: 44px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; }
+.quests-reference .streak-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 0; color: var(--muted); font-size: 11px; }
+.quests-reference .streak-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.quests-reference .streak-legend i { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 4px; background: var(--soft); color: var(--ink); }
+.quests-reference .streak-legend i.active { background: var(--green); }
+.quests-reference .streak-legend i.unavailable { opacity: .3; }
+.quests-reference button.quest-v2-mission.is-actionable { display: flex; align-items: center; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.quests-reference button.quest-v2-mission.is-actionable > svg:last-child { flex: none; color: var(--muted); }
+.quests-reference .quest-v2-mission-points small { color: var(--muted); font-size: 11px; font-weight: 500; }
+.quests-reference .quest-v2-badge-progress { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+.quests-reference .pq-train { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; }
 .account-dark-theme .quests-reference .quest-v2-mission-main > strong { font-size: 13px; }
 .account-dark-theme .quests-reference .quest-v2-mission-icon { width: 34px; height: 34px; flex-basis: 34px; border-radius: 8px; }
 .account-dark-theme .quests-reference .quest-v2-mission-progress { max-width: 150px; }

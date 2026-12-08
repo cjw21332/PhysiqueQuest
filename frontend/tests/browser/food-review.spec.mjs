@@ -20,7 +20,7 @@ test('reviews a scan, replaces a food, adds another and saves only included item
     await route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
   });
   await page.goto('/scan');
-  await page.getByRole('button', { name: /Scan your meal/ }).click();
+  await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
   await page.getByLabel('Upload a meal photo').setInputFiles({ name: 'meal.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aP8AAAAASUVORK5CYII=', 'base64') });
   await expect(page.getByRole('heading', { name: 'Ready to scan?' })).toBeVisible();
   await page.getByRole('button', { name: 'Confirm and analyse' }).click();

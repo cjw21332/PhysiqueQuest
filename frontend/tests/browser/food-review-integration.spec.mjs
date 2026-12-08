@@ -46,7 +46,7 @@ test('browser review saves through the authenticated backend to isolated MongoDB
       return route.fulfill({ json });
     });
     await page.goto('/scan');
-    await page.getByRole('button', { name: /Scan your meal/ }).click();
+    await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
     await page.getByLabel('Upload a meal photo').setInputFiles({ name: 'synthetic.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aP8AAAAASUVORK5CYII=', 'base64') });
     await expect(page.getByRole('heading', { name: 'Review your meal' })).toBeVisible();
     await page.locator('.detected-items li').first().getByRole('button', { name: 'Change food' }).click();

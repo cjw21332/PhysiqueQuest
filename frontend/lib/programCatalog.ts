@@ -145,11 +145,12 @@ export function templateDays(template: ProgramTemplate) {
 /** Swaps gym-only exercises for dumbbell or bodyweight versions when the profile lacks a full gym. */
 export function adaptToEquipment(key: string, equipment: string[] = []) {
   const item = EXERCISES[key];
-  const owned = equipment.map(value => value.toLowerCase());
-  if (!owned.length || owned.some(value => value.includes('full gym'))) return item;
-  const hasDumbbells = owned.some(value => value.includes('dumbbell'));
-  const hasBands = owned.some(value => value.includes('band'));
-  const fits = (candidate: CatalogExercise) => candidate.equipment === 'Bodyweight' || (hasDumbbells && candidate.equipment === 'Dumbbells') || (hasBands && candidate.equipment === 'Resistance bands');
+  if (!equipment.length || equipment.includes('Full gym')) return item;
+  // Same matching as lib/equipment ownsEquipment; kept inline because this file is loaded import-free by unit tests.
+  const norm = (value: string) => value.toLowerCase().replace(/ only$/, '').replace(/s$/, '').trim();
+  const owned = equipment.map(norm);
+  const hasDumbbells = owned.includes('dumbbell');
+  const fits = (candidate: CatalogExercise) => norm(candidate.equipment) === 'bodyweight' || owned.includes(norm(candidate.equipment));
   let current = item;
   for (let step = 0; step < 3 && !fits(current); step++) {
     const next = (hasDumbbells && current.db) || current.bw;

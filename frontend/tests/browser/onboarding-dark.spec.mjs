@@ -103,7 +103,6 @@ test('dark reference onboarding preserves registration, calibration, scrolling, 
   await expect(page.getByLabel('Age', { exact: true })).toHaveValue('24');
   await page.getByRole('button', { name: 'Next: Goals', exact: true }).click();
   await page.getByRole('button', { name: /Build muscle Resistance training/ }).click();
-  await page.getByRole('button', { name: 'Consistent', exact: true }).click();
   await page.locator('.calibration-scroll').evaluate(el => { el.scrollTop = 0; });
   await capture(page, testInfo, '05-goals');
   await page.locator('.calibration-scroll').evaluate(el => { el.scrollTop = el.scrollHeight; });
@@ -112,7 +111,7 @@ test('dark reference onboarding preserves registration, calibration, scrolling, 
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('button', { name: /Build muscle Resistance training/ })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Next: Training', exact: true }).click();
-  await page.getByRole('button', { name: 'Dumbbells', exact: true }).click();
+  await page.getByRole('button', { name: /^Dumbbell/ }).click();
   for (const day of ['Monday', 'Wednesday', 'Friday', 'Saturday']) await page.getByRole('button', { name: day, exact: true }).click();
   await page.getByRole('button', { name: '45 min', exact: true }).click();
   await page.locator('.calibration-scroll').evaluate(el => { el.scrollTop = 0; });
@@ -122,7 +121,7 @@ test('dark reference onboarding preserves registration, calibration, scrolling, 
   await capture(page, testInfo, '08-training-scrolled');
   await page.getByRole('button', { name: 'Next: Health info', exact: true }).click();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.locator('.equipment').filter({ hasText: 'Dumbbells' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.equipment').filter({ hasText: 'Dumbbell' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Next: Health info', exact: true }).click();
   await page.getByRole('checkbox', { name: 'Knee injury', exact: true }).check();
   await page.locator('.calibration-scroll').evaluate(el => { el.scrollTop = 0; });

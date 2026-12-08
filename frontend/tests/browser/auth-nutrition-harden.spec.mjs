@@ -268,7 +268,7 @@ test('Expo photo result opens confirmation and retake requests a new native came
     window.ReactNativeWebView = { postMessage: value => window.foodMessages.push(JSON.parse(value)) };
   });
   await page.goto('/scan');
-  await page.getByRole('button', { name: /Scan your meal/i }).click();
+  await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
   await page.getByRole('button', { name: /Take.*photo|Open camera/i }).click();
   await expect.poll(() => page.evaluate(() => window.foodMessages.filter(m => m.type === 'food-camera-start').length)).toBeGreaterThan(0);
   const count = await page.evaluate(() => {

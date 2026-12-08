@@ -1,5 +1,5 @@
 import { fitnessTier, type BodyIndexProfile } from '../profile/body-index.js';
-import { commonMovementScore, matchesFocus, movementFamily, primaryCategory, suitableStrengthMovement } from './movement-curation.js';
+import { commonMovementScore, matchesFocus, movementFamily, primaryCategory, PULL_UP_BAR_MOVES, suitableStrengthMovement } from './movement-curation.js';
 
 const WEEKDAYS = [
   { label: 'Mon', name: 'Monday', index: 0 },
@@ -293,11 +293,14 @@ export class CoachPlanner {
   private filterByEquipment(library: LibraryExercise[], equipment: string[]): LibraryExercise[] {
     if (equipment.includes('Full gym') || equipment.length === 0) return library;
     const wanted = equipment.map(value => value.toLowerCase());
+    const hasBar = wanted.includes('pull-up bar');
     return library.filter(exercise => {
       const available = exercise.equipment.trim().toLowerCase();
       if (!available) return false;
       const normalize = (value: string) => value.replace(' only', '').replace(/s$/, '').trim();
-      return wanted.some(value => normalize(value) === normalize(available)) || available.includes('bodyweight');
+      // Bodyweight always fits, except hanging moves, which need a pull-up bar.
+      if (available.includes('bodyweight')) return hasBar || !PULL_UP_BAR_MOVES.test(exercise.name);
+      return wanted.some(value => normalize(value) === normalize(available));
     });
   }
 

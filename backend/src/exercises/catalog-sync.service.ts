@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { createConnection, type Connection } from 'mongoose';
 import { randomUUID } from 'node:crypto';
-import { CatalogQuery, ExerciseDbService, normalizeExercise, SOURCE } from './exercisedb.service.js';
+import { CatalogQuery, EQUIPMENT, ExerciseDbService, normalizeExercise, PULL_UP_BAR_MOVES, SOURCE } from './exercisedb.service.js';
 
 // Catalog collections are separate from the application's legacy exercises.
 @Injectable()
@@ -116,7 +116,8 @@ export class CatalogSyncService implements OnModuleInit, OnModuleDestroy {
       filter.$or = ['name', 'bodyParts', 'equipments', 'targetMuscles', 'secondaryMuscles', 'instructions'].map(field => ({ [field]: { $regex: safe, $options: 'i' } }));
     }
     if (query.muscle && query.muscle !== 'All') filter.bodyParts = { $in: ({ Chest: ['chest'], Back: ['back'], Legs: ['upper legs', 'lower legs'], Core: ['waist'], Shoulders: ['shoulders'], Arms: ['upper arms', 'lower arms'] } as Record<string, string[]>)[query.muscle] ?? [query.muscle.toLowerCase()] };
-    if (query.equipment && !['Any equipment', 'All'].includes(query.equipment)) filter.equipments = { $in: ({ Dumbbells: ['dumbbell'], Bodyweight: ['bodyweight'], Machine: ['leverage machine', 'smith machine', 'sled machine', 'elliptical machine', 'stepmill machine', 'stationary bike'], 'Resistance bands': ['resistance band'], Barbell: ['barbell', 'olympic barbell', 'EZ bar', 'trap bar'], Cable: ['cable'], Kettlebell: ['kettlebell'] } as Record<string, string[]>)[query.equipment] ?? [query.equipment] };
+    if (query.equipment === 'Pull-up bar') Object.assign(filter, { equipments: { $in: ['bodyweight', 'assisted'] }, name: { $regex: PULL_UP_BAR_MOVES.source, $options: 'i' } });
+    else if (query.equipment && !['Any equipment', 'All'].includes(query.equipment)) filter.equipments = { $in: EQUIPMENT[query.equipment] ?? [query.equipment] };
     if (query.bodyPart) filter.$and = [{ bodyParts: query.bodyPart }];
     if (query.target) filter.targetMuscles = query.target;
     if (query.secondary) filter.secondaryMuscles = query.secondary;

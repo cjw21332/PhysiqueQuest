@@ -367,7 +367,7 @@ test('Scan nutrition, estimate, and log use the dark reference palette', async (
   await expect(page.locator('.scan-calories-remaining')).toHaveCSS('font-size', '14px');
   await capture(page, info, 'scan-dark-dashboard');
 
-  await page.getByRole('button', { name: /Scan your meal/ }).click();
+  await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
   await page.getByRole('button', { name: 'View sample estimate' }).click();
   await expect(page.getByRole('heading', { name: 'Review estimate' })).toBeVisible();
   await expect(page.locator('.scan-warning')).toHaveCSS('background-color', 'rgb(72, 9, 9)');

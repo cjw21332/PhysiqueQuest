@@ -83,10 +83,10 @@ export class CreateProfileDto {
   @IsDateString()
   targetDate?: string;
 
+  @IsOptional()
   @IsString()
-  @MinLength(1)
   @MaxLength(40)
-  seriousness: string;
+  seriousness?: string;
 
   @IsArray()
   @ArrayMinSize(1)

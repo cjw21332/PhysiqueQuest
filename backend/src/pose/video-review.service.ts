@@ -24,7 +24,7 @@ export class VideoReviewService {
       const value = parsed as Record<string, unknown>;
       const str = (item: unknown) => typeof item === 'string' ? item.slice(0, 200) : 'Unknown';
       const list = (item: unknown) => Array.isArray(item) ? item.filter((entry): entry is string => typeof entry === 'string').slice(0, 5).map(entry => entry.slice(0, 400)) : [];
-      const allowed = ['Dumbbells', 'Barbell', 'Bodyweight', 'Cable', 'Machine', 'Kettlebell', 'Resistance bands'];
+      const allowed = ['Dumbbells', 'Barbell', 'Bodyweight', 'Cable', 'Machine', 'Kettlebell', 'Resistance bands', 'Smith machine', 'EZ bar'];
       const equipmentName = String(value.equipment).trim().toLowerCase();
       const equipment = allowed.find(item => item.toLowerCase() === equipmentName) ?? (/\bmachine\b/.test(equipmentName) ? 'Machine' : 'Unknown');
       return { exercise: str(value.exercise), equipment, generalBodyPart: str(value.generalBodyPart), specificMuscles: Array.isArray(value.specificMuscles) ? list(value.specificMuscles).join(', ') || 'Unknown' : str(value.specificMuscles), estimatedReps: Number.isInteger(value.estimatedReps) && Number(value.estimatedReps) >= 0 && Number(value.estimatedReps) <= 500 ? value.estimatedReps : null, formObservations: list(value.formObservations), corrections: list(value.corrections), instructions: list(value.instructions) };

@@ -1,5 +1,6 @@
 'use client';
 import { titleCase } from '../../lib/titleCase';
+import { equipmentLabel } from '../../lib/equipment';
 
 import { useEffect, useRef, useState } from 'react';
 import { api, type ExerciseCatalog, type ExerciseRecord, type ExerciseFilters, type ExerciseDiscoveryQuery } from '../../lib/api';
@@ -16,7 +17,8 @@ import PoseTrackerSession from './PoseTrackerSession';
 import { readPersonalExercises, type PersonalExercise } from '../../lib/personalExercises';
 import { useBackendConnection } from '../../hooks/useBackendConnection';
 
-const equipmentOptions = ['Any equipment', 'Dumbbells', 'Barbell', 'Bodyweight', 'Cable', 'Machine', 'Kettlebell', 'Resistance bands'];
+// Bitalyze's ten equipment filters, in its order (labels from lib/equipment).
+const equipmentOptions = ['Any equipment', ...['Barbell', 'Dumbbells', 'Bodyweight', 'Kettlebell', 'Cable', 'Machine', 'Smith machine', 'EZ bar', 'Pull-up bar', 'Resistance bands']];
 const metadata = (item: ExerciseRecord) => [item.targetMuscle || item.group, item.equipment, item.difficulty].filter(Boolean).join(' · ');
 const videoFallbackById = exerciseVideoFallbacks as Record<string, { url: string; sourceName: string; relation: 'exact' | 'equivalent' | 'related' }>;
 const gifFallbackById = exerciseGifFallbacks as Record<string, { url: string; sourceName: string; relation: 'exact' | 'equivalent' | 'related' }>;
@@ -226,7 +228,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
     <div className="library-filter-heading"><button type="button" className="library-filter-toggle" aria-expanded={filtersOpen} aria-controls="library-filter-controls" onClick={() => setFiltersOpen(value => !value)}><Icon name="filter" size={18}/><span>Filters &amp; sorting</span><Icon name="chevron-down" size={16}/></button></div>
     <div id="library-filter-controls" className="library-discovery-controls" hidden={!filtersOpen}>
       <FilterPicker label="Body part" value={bodyPart} options={[{ value: '', label: 'All body parts' }, ...filters.bodyParts.map(value => ({ value, label: titleCase(value) }))]} onChange={value => { setBodyPart(value); setPage(1); }}/>
-      <FilterPicker label="Equipment type" value={equipment} options={[...new Map([...equipmentOptions, ...filters.equipments, equipment].map(value => [value.toLowerCase(), value])).values()].map(value => ({ value, label: titleCase(value) }))} onChange={value => { setEquipment(value); setPage(1); }}/>
+      <FilterPicker label="Equipment type" value={equipment} options={[...equipmentOptions, ...filters.equipments, equipment].filter((value, index, all) => all.findIndex(other => titleCase(equipmentLabel(other)).toLowerCase() === titleCase(equipmentLabel(value)).toLowerCase()) === index).map(value => ({ value, label: titleCase(equipmentLabel(value)) }))} onChange={value => { setEquipment(value); setPage(1); }}/>
       <FilterPicker label="Target muscle" value={target} options={[{ value: '', label: 'All target muscles' }, ...filters.targetMuscles.map(value => ({ value, label: titleCase(value) }))]} onChange={value => { setTarget(value); setPage(1); }}/>
       <FilterPicker label="Secondary muscle" value={secondary} options={[{ value: '', label: 'All secondary muscles' }, ...filters.secondaryMuscles.map(value => ({ value, label: titleCase(value) }))]} onChange={value => { setSecondary(value); setPage(1); }}/>
       <FilterPicker label="Sort by" value={sort || ''} options={[{ value: '', label: 'Camera options first' }, { value: 'name-asc', label: 'Name A–Z' }, { value: 'name-desc', label: 'Name Z–A' }, { value: 'body-part', label: 'Body part' }, { value: 'equipment', label: 'Equipment' }]} onChange={value => { setSort((value || undefined) as ExerciseDiscoveryQuery['sort']); setPage(1); }}/>

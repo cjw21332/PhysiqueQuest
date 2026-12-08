@@ -49,7 +49,7 @@ export default function MeSection({ profile, onLogoutRequest }: { profile: Profi
   const [view, setView] = useScreenRoute<MeView>('/me', { settings: '', 'personal-exercises': '/personal-exercises', 'edit-personal': '/personal-data', 'edit-goals': '/goals', 'edit-training': '/training', 'edit-health': '/health', 'edit-emergency': '/emergency-contact', 'app-feedback': '/feedback' }, 'settings');
   const [notice, setNotice] = useState('');
   const [saveError, setSaveError] = useState('');
-  const backFromJourneyEditor = () => { setSaveError(''); if (new URLSearchParams(window.location.search).get('from') === 'goals') router.push('/goals'); else setView('settings'); };
+  const backFromJourneyEditor = () => { setSaveError(''); const from = new URLSearchParams(window.location.search).get('from'); if (from === 'goals') router.push('/goals'); else if (from === 'programs') router.push('/coach/programs'); else setView('settings'); };
   const [level, setLevel] = useState<number | null>(null);
   useEffect(() => { let active = true; const saved = deviceCache.get<any>('activity').data; if (Number.isFinite(saved?.state?.level)) setLevel(saved.state.level); api.getActivity().then(result => { if (active && Number.isFinite(result.state?.level)) setLevel(result.state.level); }).catch(() => {}); return () => { active = false; }; }, []);
   useEffect(() => { if (!connected) { setPhotoOpen(false); setPasswordOpen(false); } }, [connected]);

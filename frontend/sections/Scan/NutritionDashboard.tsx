@@ -134,8 +134,6 @@ export default function NutritionDashboard({
       </section>
       {missingFoods.length > 0 && <p className="meal-multiple-hint" role="status">Some nutrition is missing for {missingFoods.map(item => item.name).join(', ')}. Totals show known values only; edit these foods to complete your daily summary.</p>}
 
-      <AdditionalNutrition entries={meals}/>
-      <FoodCarbon entries={historyMeals} anchor={day}/>
       {readOnly && <div className="scan-dashboard-scan is-locked" aria-disabled="true">
         <span className="scan-dashboard-scan-icon"><Icon name="lock" size={20} /></span>
         <span className="scan-dashboard-scan-copy"><strong>Meal scanning is paused</strong><small>Available again once you&apos;re connected</small></span>
@@ -143,8 +141,8 @@ export default function NutritionDashboard({
       {!readOnly && <button type="button" className="scan-dashboard-scan" onClick={onScan}>
         <span className="scan-dashboard-scan-icon"><Icon name="camera" size={22} /></span>
         <span className="scan-dashboard-scan-copy">
-          <strong>Scan your meal</strong>
-          <small>Snap your plate — we&apos;ll estimate the macros</small>
+          <strong>Add food</strong>
+          <small>Snap your plate, scan a label or search</small>
         </span>
         <Icon name="arrow" size={18} />
       </button>}
@@ -156,6 +154,10 @@ export default function NutritionDashboard({
       </section>
 
       <WaterTracker readOnly={readOnly} water={water} onWater={onWater}/>
+
+      {/* Secondary detail sits below logging so the main actions are on the first screen. */}
+      <AdditionalNutrition entries={meals}/>
+      <FoodCarbon entries={historyMeals} anchor={day}/>
 
       <section className="scan-dashboard-more" aria-labelledby="scan-more-heading">
         <h2 id="scan-more-heading">More</h2>

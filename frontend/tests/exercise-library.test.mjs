@@ -52,6 +52,8 @@ test('the plan renders its loading, error and rest-day states (Programs and Libr
       if (name.endsWith('/PoseTrackerEntry')) return { default: () => null };
       if (name.endsWith('/ProgramDayEditor')) return { default: () => null };
       if (name.endsWith('/useBackendConnection')) return { useBackendConnection: () => true };
+      if (name.endsWith('/equipment')) return { equipmentLabel: value => value, ownsEquipment: () => true, toggleEquipmentChoice: value => value, EQUIPMENT_CHOICES: [], FULL_GYM: 'Full gym' };
+    if (name.endsWith('/weightDisplay')) return { convertWeightsInText: text => text, readWeightDisplay: () => 'logged', saveWeightDisplay: () => {} };
       if (name.endsWith('/useTrainingContext')) return { useTrainingContext: () => ({ bodyKg: 75, heightCm: 175, age: 30, female: false, goal: 'General fitness', activity: '', unit: 'kg', records: [] }) };
       if (name.endsWith('/programSuggest')) return { suggestFor: () => ({ sets: 3, reps: '10', unit: 'kg', perHand: false, restSets: 90, restNext: 120, basis: 'bodyweight' }), formatLoad: () => '', formatRest: () => '1:30' };
       return require(name);

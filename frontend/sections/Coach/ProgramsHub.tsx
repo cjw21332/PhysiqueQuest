@@ -1,5 +1,7 @@
 'use client';
+import { equipmentLabel as labelFor } from '../../lib/equipment';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Icon } from '../Home/icons';
 import type { Profile } from '../Home/types';
 import { api, type CoachExercise, type ProgramDay, type SavedProgram } from '../../lib/api';
@@ -19,7 +21,7 @@ type Ref = { templateId?: string; program?: SavedProgram };
 type Screen = { kind: 'hub' } | { kind: 'import' } | ({ kind: 'detail' } & Ref) | ({ kind: 'day'; dayId: string } & Ref) | { kind: 'build'; draft: SavedProgram; isNew: boolean; initialDay?: number; from?: Screen };
 type StartFn = (exercises: CoachExercise[], title: string) => void;
 const TEMPLATES = [...SPLITS, ...ATHLETES, ...HEALTH_PROGRAMS];
-export const equipmentLabel = (equipment: string[] = []) => equipment.length ? equipment.join(', ') : 'Full gym';
+export const equipmentLabel = (equipment: string[] = []) => equipment.length ? equipment.map(labelFor).join(', ') : 'Full Gym';
 const sourceLabel = { custom: 'Custom', split: 'Split', athlete: 'Athlete' } as const;
 const pageLabel = (template?: ProgramTemplate, program?: SavedProgram) => template?.kind === 'athlete' ? 'Athlete program' : template && HEALTH_PROGRAMS.includes(template) ? 'Health program' : template ? 'Training split' : program?.source === 'custom' ? 'My program' : 'Saved program';
 const initials = (name = '') => name.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
@@ -35,6 +37,7 @@ function SubHeader({ title, backLabel, onBack, disabled }: { title: string; back
 }
 
 export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile: Profile; onStart: StartFn; onOpenPlan: () => void }) {
+  const router = useRouter();
   const ctx = useTrainingContext(profile);
   const { programs, loading, error, refresh } = useSavedPrograms();
   const { plan } = useCoachPlan();
@@ -95,7 +98,7 @@ export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile:
       <h3 id="cq-plan-heading" className="cq-block-title">Your PhysiqueQuest plan</h3>
       <button type="button" className="cq-plan-card" onClick={onOpenPlan}>
         <span className="cq-plan-badge"><Icon name="coach-wand" size={18}/></span>
-        <span><strong>Your weekly plan</strong><small>{plan.goal || profile.goal || 'General fitness'} · {plan.sessionCount} sessions a week · {plan.duration}</small></span>
+        <span><strong>Your weekly plan</strong><small>{plan.goal || profile.goal || 'General fitness'} · {plan.sessionCount} sessions a week · {plan.duration}</small><small className="cq-plan-drives">Drives your Today tab</small></span>
         <WeekDots days={plan.days.filter(day => day.isWorkoutDay).map(day => day.index)} label={`${plan.sessionCount} training days`}/>
       </button>
     </section>}
@@ -114,7 +117,7 @@ export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile:
 
     <section className="cq-block" aria-labelledby="cq-split-heading">
       <h3 id="cq-split-heading" className="cq-block-title">Training splits</h3>
-      <p className="cq-equipment-note"><Icon name="dumbbell" size={14}/><span>Matched to your equipment: <b>{equipmentLabel(profile.equipment)}</b>. Change it in Me › Training preferences and these update automatically.</span></p>
+      <p className="cq-equipment-note"><Icon name="dumbbell" size={14}/><span>Matched to your equipment: <b>{equipmentLabel(profile.equipment)}</b>. These update automatically when it changes.</span><button type="button" className="cq-link cq-equipment-change" onClick={() => router.push('/me/training?from=programs')}>Change</button></p>
       <div className="cq-chips" role="group" aria-label="Filter splits by days per week">{filters.map(value => <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value === 'All' ? 'All' : `${value} days`}</button>)}</div>
       <div className="cq-list">{splits.map(split => <button type="button" key={split.id} className="cq-split-card" onClick={() => openTemplate(split)}>
         <span className="cq-split-days" aria-hidden="true"><b>{split.daysPerWeek}</b><small>days</small></span>

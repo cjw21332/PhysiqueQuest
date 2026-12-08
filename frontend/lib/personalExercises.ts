@@ -2,7 +2,7 @@ import { getCurrentUser } from './auth';
 import { api, ApiRequestError, getApiBaseUrl } from './api';
 
 export type PersonalExercise = { _id: string; name: string; targetMuscle: string; equipment: string; pose: 'missing' };
-export const primaryEquipment = ['Bodyweight', 'Dumbbells', 'Barbell', 'Cable', 'Machine', 'Kettlebell', 'Resistance bands'];
+export const primaryEquipment = ['Bodyweight', 'Barbell', 'Dumbbells', 'Kettlebell', 'Cable', 'Machine', 'Smith machine', 'EZ bar', 'Pull-up bar', 'Resistance bands'];
 export const muscleGroups = ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core', 'Full body'];
 
 function storageKey() {

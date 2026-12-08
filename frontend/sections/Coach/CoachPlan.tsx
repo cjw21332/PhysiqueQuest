@@ -1,7 +1,9 @@
 'use client';
 import { titleCase } from '../../lib/titleCase';
+import { equipmentLabel } from '../../lib/equipment';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { convertWeightsInText, readWeightDisplay, saveWeightDisplay, type WeightDisplay } from '../../lib/weightDisplay';
 import { Icon } from '../Home/icons';
 import { useBackendConnection } from '../../hooks/useBackendConnection';
 import type { Profile } from '../Home/types';
@@ -20,6 +22,9 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
   const online = useBackendConnection();
   const [selectedDay, setSelectedDay] = useState(() => (new Date().getDay() + 6) % 7);
   const [editing, setEditing] = useState(false);
+  const [weights, setWeights] = useState<WeightDisplay>('logged');
+  useEffect(() => setWeights(readWeightDisplay()), []);
+  const chooseWeights = (value: WeightDisplay) => { setWeights(value); saveWeightDisplay(value); };
 
   if (loading) return <div className="cq-today"><div className="profile-load-state" role="status" aria-label="Loading plan" aria-busy="true"><div className="section-placeholder" aria-hidden="true" /></div></div>;
   if (error || !plan) return <div className="cq-today"><div className="profile-load-state" role="alert"><h2>Could not load your plan</h2><p>{error || 'Your profile is required to build a plan.'}</p><button type="button" onClick={() => void refresh()}>Try again</button></div></div>;
@@ -42,7 +47,7 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
       <div className="cq-week-grid">{plan.days.map((day, index) => {
         const date = new Date(monday); date.setDate(monday.getDate() + index);
         return <button type="button" key={day.index} disabled={editing} aria-pressed={selectedDay === index} className={`cq-day day-button ${selectedDay === index ? 'selected' : ''} ${day.isWorkoutDay ? 'has-session' : ''} ${index === todayIndex ? 'is-today' : ''}`} aria-label={`${day.name}, ${day.isWorkoutDay ? 'workout day' : 'recovery day'}`} onClick={() => setSelectedDay(index)}>
-          <span className="day-label">{day.name.slice(0, 1)}</span><b>{date.getDate()}</b><span className="day-dot" aria-hidden="true" />
+          <span className="day-label">{day.name.slice(0, 2)}</span><b>{date.getDate()}</b><span className="day-dot" aria-hidden="true" />
         </button>;
       })}</div>
     </section>
@@ -65,13 +70,21 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
         </section>
         {!plan.libraryReady ? <div><h3>Exercises coming soon</h3><p>Your coach needs published exercises in the library before it can fill this session.</p></div> : <>
           <section aria-label="Suggested exercises">
+            {rows.some(row => /\d\s*(kg|lbs?)\b/i.test(`${row.exercise.prescription} ${row.hint.weight !== undefined ? formatLoad(row.hint) : ''}`)) && <div className="cq-weight-units" role="group" aria-label="Show weights in">
+              <span>Show weights in</span>
+              {(['logged', 'kg', 'lbs'] as const).map(option => <button type="button" key={option} aria-pressed={weights === option} className={weights === option ? 'active' : ''} onClick={() => chooseWeights(option)}>{option === 'logged' ? 'As logged' : option}</button>)}
+            </div>}
             <ol className="cq-exercises cq-compact">{rows.map(({ exercise, hint }, index) => <li key={exercise.exerciseId ?? `${exercise.name}-${index}`} className="cq-exercise exercise-item">
               <span className="cq-ex-num" aria-hidden="true">{index + 1}</span>
               <div className="cq-ex-body">
                 <strong>{titleCase(exercise.name)}</strong>
-                <small>{exercise.prescription || plan.sets}{!hasLoad(exercise.prescription) && hint.weight !== undefined && <> · <span className="cq-suggested">{formatLoad(hint)}</span></>}</small>
-                <small className="cq-ex-rest"><Icon name="clock" size={12}/>Rest {formatRest(exercise.restBetweenSets ?? hint.restSets)} · {formatRest(exercise.restAfterExercise ?? hint.restNext)} before next</small>
-                {exercise.feedbackTip && <small className="cq-ex-feedback" role="note"><Icon name="coach-wand" size={12}/>{exercise.feedbackTip}</small>}
+                {(exercise.targetMuscle || exercise.equipment) && <span className="cq-ex-tags">{[exercise.targetMuscle, exercise.equipment && equipmentLabel(exercise.equipment)].filter(Boolean).map(tag => <i key={tag}>{titleCase(tag)}</i>)}</span>}
+                <small>{convertWeightsInText(exercise.prescription || plan.sets, weights)}{!hasLoad(exercise.prescription) && hint.weight !== undefined && <> · <span className="cq-suggested">{convertWeightsInText(formatLoad(hint), weights)}</span></>}</small>
+                <small className="cq-ex-rest"><Icon name="clock" size={12}/>{(() => {
+                  const between = exercise.restBetweenSets ?? hint.restSets, after = exercise.restAfterExercise ?? hint.restNext;
+                  return `Rest ${formatRest(between)} between sets${after !== between ? ` · ${formatRest(after)} before next exercise` : ''}`;
+                })()}</small>
+                {exercise.feedbackTip && <small className="cq-ex-feedback" role="note"><Icon name="coach-wand" size={12}/>{convertWeightsInText(exercise.feedbackTip, weights)}</small>}
               </div>
               {/* Manual is the default, so only camera-tracked exercises get a badge. */}
               {exercise.tracking === 'AI tracked' && <span className="cq-badge">AI tracked</span>}

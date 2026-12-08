@@ -1,0 +1,70 @@
+import { test, expect } from '@playwright/test';
+
+// 1.9.0 UI/UX plan (docs/UI-UX-Improvement-Plan.md): setup pickers, goals context, Quests navigation and honest leaderboard states.
+const profile = { name: 'Test', goal: 'Weight loss', targetWeight: '75', targetDate: '2099-01-01', age: '30', height: '170', heightUnit: 'cm', weight: '80', weightUnit: 'kg', gender: 'Male', activity: 'Moderate', equipment: ['Full gym'], days: ['Monday', 'Wednesday', 'Friday'], duration: '60 min', split: '' };
+const mission = (key, title, target, progress, points) => ({ key, title, target, progress, points, complete: progress >= target });
+
+async function mockApi(page, { leaderboard } = {}) {
+  await page.addInitScript(() => sessionStorage.setItem('pq-whats-new-shown', '1'));
+  await page.route('**/api/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    let json = {};
+    if (path.endsWith('/auth/session/refresh')) json = { access_token: 'test', expires_in: 3600, user: { id: 'ux-user', name: 'Test', email: 'test@example.test', emailVerified: true } };
+    else if (path.endsWith('/profile')) json = profile;
+    else if (path.endsWith('/activity/state')) json = { state: { timezone: 'UTC', questProgress: { workout: 0, meals: 0, water: 0 }, level: 3, currentExp: 30, nextLevelExp: 100, dayStreak: 0, earnedPoints: 0, activityDates: [], accountCreatedAt: '2026-01-01T00:00:00Z' }, dailyMissions: [mission('workout', 'Train today: log 1 working set', 1, 0, 100), mission('meals', 'Log 3 meals', 3, 0, 60), mission('water', 'Drink 8 glasses of water', 8, 8, 40)], weeklyChallenges: [], personalQuests: [], badges: [] };
+    else if (path.endsWith('/leaderboard')) json = leaderboard ?? { period: 'week', entries: [], self: null, context: null };
+    else if (path.endsWith('/settings')) json = { showLeaderboard: true };
+    else if (path.endsWith('/nutrition')) json = { meals: [], water: [] };
+    else if (path.endsWith('/notifications')) json = { items: [] };
+    else if (path.endsWith('/workouts')) json = [];
+    else if (path.endsWith('/coach/plan')) json = { days: [] };
+    await route.fulfill({ json });
+  });
+}
+
+test('training preference explains equipment, duration, days and previews splits on your week', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/me/training');
+  await expect(page.getByRole('button', { name: /^Dumbbell/ })).toContainText('Included in Full Gym');
+  await page.getByRole('button', { name: /^Dumbbell/ }).click();
+  await expect(page.getByRole('button', { name: /^Full Gym/ })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: /^Dumbbell/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('About 8 exercises per workout.')).toBeVisible();
+  await page.getByRole('button', { name: '20 min', exact: true }).click();
+  await expect(page.getByText('About 3 exercises per workout.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Monday', exact: true })).toHaveText('Mo');
+  await expect(page.getByRole('group', { name: 'Training split' }).getByText(/Mon .+ · Wed .+ · Fri /).first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('goals show where you stand, the implied pace and no commitment question', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/me/goals');
+  await expect(page.getByText('How serious are you?')).toHaveCount(0);
+  const summary = page.locator('.goal-progress-summary');
+  await expect(summary).toContainText('80 kg');
+  await expect(summary).toContainText('5 kg');
+  await expect(summary).toContainText(/per week to reach it by this date/);
+  await expect(page.getByText(/estimated daily target is about/)).toContainText('kcal');
+});
+
+test('quests label points, jump to sections and open where a mission is done', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/quests');
+  await expect(page.getByRole('navigation', { name: 'Jump to a section' }).getByRole('button')).toHaveText(['Today', 'Personal', 'Weekly', 'Badges']);
+  await expect(page.getByText('+60 pts')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Drink 8 glasses/ })).toHaveCount(0); // finished missions stay plain rows
+  await page.getByRole('button', { name: /Log 3 meals.*Opens Scan/ }).click();
+  await expect(page).toHaveURL(/\/scan$/);
+});
+
+test('leaderboard says nobody has points yet instead of ranking a week of zeros', async ({ page }) => {
+  const entry = (id, name, isCurrentUser = false) => ({ userId: id, name, points: 0, rank: 1, movement: 'same', isCurrentUser });
+  const entries = [entry('a', 'Alpha'), entry('ux-user', 'Test', true), entry('c', 'Gamma')].map((item, index) => ({ ...item, rank: index + 1 }));
+  await mockApi(page, { leaderboard: { period: 'week', entries, self: entries[1], context: { previousName: 'Alpha', pointsBehind: 0 } } });
+  await page.goto('/quests/leaderboard');
+  await expect(page.getByRole('heading', { name: 'Nobody has points yet' })).toBeVisible();
+  await expect(page.getByText(/to pass/)).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Your standing' })).toContainText('#1');
+  await expect(page.locator('.lb-podium')).toHaveCount(0);
+});

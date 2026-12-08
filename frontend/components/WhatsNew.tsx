@@ -4,13 +4,13 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import './whatsNew.css';
 
-export const WHATS_NEW_VERSION = '1.8.1';
+export const WHATS_NEW_VERSION = '1.9.0';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'chart-bars', title: 'Scan a nutrition label', text: 'Scan › Scan a nutrition label reads one serving from a packaged food\'s Nutrition Facts. Check the values, then save them like any other scan.' },
-  { icon: 'trend', title: 'Your week at a glance', text: 'Home now has a This week card: average calories and protein against your targets, training days, water goal days and one tip.' },
-  { icon: 'share', title: 'Share your workout', text: 'Finish a workout and share or save a card with your duration, sets, volume and best sets.' },
-  { icon: 'meal', title: 'Recent foods follow you', text: 'Add food suggests the foods you log most, from your account, so they are the same on every device.' },
-  { icon: 'target', title: 'Targets even when AI is busy', text: 'If the AI plan is unavailable, your dietary plan suggests targets from a standard formula instead. Review them before saving.' },
+  { icon: 'plus', title: 'One Add food button', text: 'Scan now opens with Add food right under your daily summary: snap your plate, scan a label, or search and pick a recent food from one place.' },
+  { icon: 'dumbbell', title: 'Clearer training setup', text: 'Pick from ten equipment types, including Kettlebell, Smith Machine, EZ Bar and Pull-Up Bar. Pull-ups and hanging moves now need Pull-Up Bar, so add it in Me › Training preference if you have one. Session length shows how many exercises you get, and each split previews your week.' },
+  { icon: 'target', title: 'Goals with context', text: 'Goals show your current weight, how much is left and the weekly pace your date implies, plus your estimated daily calories.' },
+  { icon: 'dumbbell', title: 'Weights your way', text: 'Coach can show every weight in kg or lbs, and each exercise lists the muscle it targets and the equipment it needs.' },
+  { icon: 'trophy', title: 'Easier quests', text: 'Jump between Quests sections, tap a mission to go where it is done, see points vs XP clearly, and fair leaderboard ties.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).

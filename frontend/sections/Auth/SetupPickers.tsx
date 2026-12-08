@@ -1,0 +1,59 @@
+'use client';
+import { Icon } from '../Home/icons';
+import { EQUIPMENT_CHOICES, FULL_GYM, toggleEquipmentChoice } from '../../lib/equipment';
+
+/** Shared by onboarding (CalibrationFlow) and Me › Goals / Training preference so both always offer the same choices. */
+
+export const GOAL_OPTIONS = [
+  { title: 'Weight loss', detail: 'Calorie deficit + conditioning', icon: 'weight-loss' },
+  { title: 'Build muscle', detail: 'Hypertrophy split, higher protein', icon: 'library-dumbbells' },
+  { title: 'Strength', detail: 'Low reps, progressive overload', icon: 'strength' },
+  { title: 'Endurance', detail: 'Circuit and interval focus', icon: 'pulse' },
+  { title: 'General fitness', detail: 'Balanced weekly plan', icon: 'health' },
+];
+
+export function GoalPicker({ value, onChange }: { value: string; onChange: (goal: string) => void }) {
+  return <div className="goal-list" role="group" aria-label="Training goal">
+    {GOAL_OPTIONS.map(option => <button type="button" key={option.title} className={`goal-card ${value === option.title ? 'chosen' : ''}`} aria-pressed={value === option.title} onClick={() => onChange(option.title)}>
+      <span className={`goal-icon goal-icon-${option.icon}`}><Icon name={option.icon} size={20}/></span>
+      <span className="goal-copy"><b>{option.title}</b><small>{option.detail}</small></span>
+      <span className={`radio ${value === option.title ? 'checked' : ''}`} aria-hidden="true"/>
+    </button>)}
+  </div>;
+}
+
+// Mirrors CoachPlanner.filterByEquipment: Full gym uses the whole library; any other choice adds its own exercises, and bodyweight exercises are always included.
+
+export function EquipmentPicker({ value, onChange }: { value: string[]; onChange: (equipment: string[]) => void }) {
+  const fullGym = value.includes(FULL_GYM);
+  return <>
+    <p className="microcopy equipment-hint">Pick everything you have. Bodyweight exercises are always included.</p>
+    <div className="equipment-grid equipment-grid-detailed">
+      {EQUIPMENT_CHOICES.map(option => {
+        const selected = value.includes(option.value);
+        const included = fullGym && !selected;
+        return <button type="button" key={option.value} className={`equipment equipment-detailed ${option.value === FULL_GYM ? 'equipment-preset' : ''} ${selected ? 'on' : ''} ${included ? 'included' : ''}`} aria-pressed={selected} onClick={() => onChange(toggleEquipmentChoice(value, option.value))}>
+          <span className="checkbox">{(selected || included) && <Icon name="check" size={13}/>}</span>
+          <span className="equipment-copy"><b><Icon name={option.icon} size={15}/> {option.label}</b><small>{included ? 'Included in Full Gym' : option.detail}</small></span>
+        </button>;
+      })}
+    </div>
+  </>;
+}
+
+// Mirrors EXERCISES_BY_DURATION in backend/src/coach/coach-planner.ts.
+export const EXERCISES_PER_DURATION: Record<string, number> = { '20 min': 3, '30 min': 4, '45 min': 6, '60 min': 8 };
+
+export function DurationPicker({ value, onChange }: { value: string; onChange: (duration: string) => void }) {
+  const selected = /^\d+$/.test(value) ? `${value} min` : value;
+  return <div className="choice-group duration-picker">
+    <b id="duration-picker-label">Session duration</b>
+    <div className="chips duration-chips" role="group" aria-labelledby="duration-picker-label">
+      {Object.keys(EXERCISES_PER_DURATION).map(option => <button type="button" key={option} className={`chip ${selected === option ? 'active' : ''}`} aria-pressed={selected === option} onClick={() => onChange(option)}>{option}</button>)}
+    </div>
+    <p className="microcopy" role="status">{EXERCISES_PER_DURATION[selected] ? `About ${EXERCISES_PER_DURATION[selected]} exercises per workout.` : 'Choose how long a typical session can be.'}</p>
+  </div>;
+}
+
+/** Two letters (Mo, Tu…) so the two T and two S days can be told apart; full names stay in the accessible label. */
+export const dayChipLabel = (label: string) => label.slice(0, 2);

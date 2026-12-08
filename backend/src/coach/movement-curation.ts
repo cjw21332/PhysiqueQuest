@@ -1,3 +1,5 @@
+/** Bodyweight movements that need a bar to hang from. */
+export const PULL_UP_BAR_MOVES = /\b(pull[- ]?ups?|chin[- ]?ups?|hanging|hang|muscle[- ]?ups?)\b/i;
 // Ranking is a recommendation policy, not a claim of upstream popularity.
 export function commonMovementScore(name: string): number {
   const basic = name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(dumbbell|barbell|bodyweight|cable|band|kettlebell)\b/g, '').replace(/\s+/g, ' ').trim();

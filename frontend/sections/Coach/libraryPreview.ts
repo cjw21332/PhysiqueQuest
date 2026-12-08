@@ -36,7 +36,6 @@ export const libraryPreview: LibraryExercise[] = [
   },
 ];
 export const libraryMuscles = ['All', 'Chest', 'Back', 'Legs', 'Core', 'Shoulders', 'Arms'];
-export const libraryEquipment = ['Any equipment', 'Dumbbells', 'Bodyweight', 'Resistance bands', 'Full gym'];
 export function filterLibrary(items: LibraryExercise[], search: string, muscle: string, equipment: string) {
   const query = search.trim().toLowerCase();
   return items.filter(item => (!query || item.name.toLowerCase().includes(query)) && (muscle === 'All' || item.muscle === muscle) && (equipment === 'Any equipment' || item.equipment === equipment));

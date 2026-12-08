@@ -212,8 +212,8 @@ export default function ScanSection({ profile }: { profile: Profile }) {
     {uploadPending && descriptionOpen && <FoodDescriptionDialog value={description} onChange={setDescription} onClose={()=>setDescriptionOpen(false)} onAnalyse={value=>{const file=uploadPending;setDescriptionOpen(false);setUploadPending(null);onPhoto(file,value);}}/>}
     {photoSourceOpen&&<div className="scan-source-overlay" onClick={()=>setPhotoSourceOpen(false)}>
       <section className="scan-source-dialog" role="dialog" aria-modal="true" aria-labelledby="scan-source-title" onClick={event=>event.stopPropagation()}>
-        <h2 id="scan-source-title">Add a meal photo</h2>
-        <p>Take a new photo or choose one from your device.</p>
+        <h2 id="scan-source-title">Add food</h2>
+        <p>Snap your plate, scan a packaged food&apos;s label, or search for what you ate.</p>
         <button type="button" className="scan-source-option" autoFocus onClick={()=>{scanMode.current='meal';setPhotoSourceOpen(false);setCameraOpen(true);}}>
           <span className="scan-source-icon"><Icon name="camera" size={21}/></span>
           <span><strong>Take a photo</strong><small>Open your camera</small></span>
@@ -229,6 +229,11 @@ export default function ScanSection({ profile }: { profile: Profile }) {
           <span><strong>Scan a nutrition label</strong><small>Read one serving from a packaged food&apos;s Nutrition Facts</small></span>
           <Icon name="arrow" size={17}/>
         </button>}
+        <button type="button" className="scan-source-option" onClick={()=>{setPhotoSourceOpen(false);add(selectedMeal);}} data-source="search">
+          <span className="scan-source-icon"><Icon name="search" size={21}/></span>
+          <span><strong>Search or pick a recent food</strong><small>Find it by name; your recent foods are one tap away</small></span>
+          <Icon name="arrow" size={17}/>
+        </button>
         {preview&&<button type="button" className="scan-source-option" onClick={openSampleReview}><span className="scan-source-icon"><Icon name="meal" size={21}/></span><span><strong>View sample estimate</strong><small>Preview only · no photo analysis</small></span><Icon name="arrow" size={17}/></button>}
         <button type="button" className="scan-source-cancel" onClick={()=>setPhotoSourceOpen(false)}>Cancel</button>
       </section>

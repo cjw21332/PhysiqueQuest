@@ -53,8 +53,8 @@ test('add food suggests foods from the account diary, most frequent first', asyn
 test('photo source offers a nutrition label scan', async ({ page }) => {
   await mockApi(page);
   await page.goto('/scan');
-  await page.getByRole('button', { name: /Scan your meal/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'Add a meal photo' });
+  await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add food' });
   await dialog.getByRole('button', { name: /Scan a nutrition label/ }).click();
   const camera = page.getByRole('dialog', { name: 'Label Scanner' });
   await expect(camera).toBeVisible();

@@ -63,6 +63,15 @@
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-ex-body > small { color: var(--muted); font-size: 12px; line-height: 1.45; }
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-suggested { color: var(--green); font-weight: 600; }
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-ex-rest { display: inline-flex; align-items: center; gap: 4px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-plan-drives { color: var(--green); font-weight: 600; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-equipment-change { flex: none; min-height: 44px; margin-left: auto; padding: 0 10px; font-weight: 600; }
+/* 1.9.0: muscle/equipment tags, "Show weights in" toggle and a Start bar that stays reachable once the hero scrolls away. */
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-ex-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-ex-tags i { padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: 11px; font-style: normal; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-weight-units { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-weight-units span { margin-right: 4px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-weight-units button { min-width: 48px; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font-size: 12px; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-weight-units button.active { border-color: var(--green); background: var(--green-light); color: var(--green); font-weight: 600; }
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-badge { flex: none; padding: 4px 9px; border-radius: 999px; background: var(--green-light); color: var(--green); font-size: 11px; }
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-ex-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0 0; }
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-ex-stats > div { min-width: 0; padding: 8px 8px 7px; border-radius: 10px; background: var(--surface); }

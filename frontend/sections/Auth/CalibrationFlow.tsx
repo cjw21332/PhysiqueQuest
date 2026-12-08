@@ -8,6 +8,7 @@ import { normalizeTrainingDays, TRAINING_DAYS } from '../../lib/trainingDays';
 import { calibrationDraftKey, readCalibrationDraft } from '../../lib/calibrationDraft';
 import { splitFits } from '../../lib/trainingSplits';
 import SplitPicker from './SplitPicker';
+import { DurationPicker, EquipmentPicker, GoalPicker, dayChipLabel } from './SetupPickers';
 
 type CalibrationData = {
   age: string;
@@ -27,7 +28,6 @@ type CalibrationData = {
   goal: string;
   targetWeight: string;
   targetDate: string;
-  seriousness: string;
   equipment: string[];
   days: string[];
   split: string;
@@ -41,19 +41,11 @@ type CalibrationData = {
 
 const initialData: CalibrationData = {
   age: '', height: '', heightInches: '', heightUnit: 'cm', weight: '', weightUnit: 'kg', gender: '', chest: '', chestUnit: 'cm', waist: '', waistUnit: 'cm', arms: '', armsUnit: 'cm', activity: '',
-  goal: '', targetWeight: '', targetDate: '', seriousness: '',
+  goal: '', targetWeight: '', targetDate: '',
   equipment: [], days: [], split: '', duration: '', placementConfirmed: false,
   conditions: [], healthNotes: '', contactName: '', contactPhone: '',
 };
 
-const goalOptions = [
-  { title: 'Weight loss', detail: 'Work toward your weight goal', icon: 'weight-loss' },
-  { title: 'Build muscle', detail: 'Resistance training for muscle growth', icon: 'dumbbell' },
-  { title: 'Strength', detail: 'Strength-focused exercise choices', icon: 'strength' },
-  { title: 'Endurance', detail: 'Cardio and conditioning sessions', icon: 'pulse' },
-  { title: 'General fitness', detail: 'Balanced weekly plan', icon: 'health' },
-];
-const equipmentOptions = ['Bodyweight only', 'Dumbbells', 'Resistance bands', 'Full gym'];
 const activityOptions = ['Sedentary', 'Light', 'Moderate', 'Active', 'Athlete'];
 const conditionOptions = ['Knee injury', 'Lower back pain', 'Shoulder impingement', 'Hypertension', 'Asthma', 'Heart condition', 'None of these'];
 
@@ -107,12 +99,6 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
     setError('');
   };
 
-  const toggleEquipment = (value: string) => setData((current) => {
-    const equipment = current.equipment.includes(value)
-      ? current.equipment.filter((item) => item !== value)
-      : [...current.equipment, value];
-    return { ...current, equipment };
-  });
 
   const toggleCondition = (value: string) => setData((current) => {
     if (value === 'None of these') return { ...current, conditions: current.conditions.includes(value) ? [] : [value] };
@@ -151,7 +137,6 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
     }
     if (step === 2) {
       if (!data.goal) { setError('Choose a primary training goal.'); return; }
-      if (!data.seriousness) { setError('Choose your training commitment level.'); return; }
       setStep(3);
       return;
     }
@@ -178,7 +163,7 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
       arms: data.arms, armsUnit: data.armsUnit,
       activity: data.activity,
       goal: data.goal, targetWeight: data.targetWeight, targetDate: data.targetDate,
-      seriousness: data.seriousness, equipment: data.equipment, days, ...(data.split && { split: data.split }),
+      equipment: data.equipment, days, ...(data.split && { split: data.split }),
       duration: data.duration, conditions: data.conditions, healthNotes: data.healthNotes.trim(),
       contactName: data.contactName.trim(), contactPhone: data.contactPhone.trim(),
     }); } finally { submitting.current = false; setSaving(false); }
@@ -189,7 +174,7 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
   };
 
   const clearGoals = () => {
-    setData((current) => ({ ...current, goal: '', targetWeight: '', targetDate: '', seriousness: '' }));
+    setData((current) => ({ ...current, goal: '', targetWeight: '', targetDate: '' }));
   };
 
   const clearEquipment = () => {
@@ -285,23 +270,13 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
               <div className="group-title"><b>Training goals</b></div>
               <button type="button" className="ghost clear-section-btn" onClick={clearGoals}>Clear</button>
             </div>
-            <div className="goal-list">
-              {goalOptions.map((option) => (
-                <button type="button" key={option.title} className={`goal-card ${data.goal === option.title ? 'chosen' : ''}`} aria-pressed={data.goal === option.title} onClick={() => setField('goal', option.title)}>
-                  <span className={`goal-icon goal-icon-${option.icon}`}><Icon name={option.icon} size={20} /></span>
-                  <span className="goal-copy"><b>{option.title}</b><small>{option.detail}</small></span>
-                  <span className={`radio ${data.goal === option.title ? 'checked' : ''}`} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
+            <GoalPicker value={data.goal} onChange={(goal) => setField('goal', goal)} />
             <div className="group-title"><b>Weight target & date</b><small>Optional</small></div>
             <button type="button" className="ghost calibration-skip" onClick={()=>skipped.includes('targets') ? restore('targets') : skip('targets', { targetWeight: '', targetDate: '' })}>{skipped.includes('targets') ? 'Add weight target & date' : 'Skip weight target & date'}</button>
             {!skipped.includes('targets') && <div className="field-grid target-grid">
               <UnitNumberField label="Target weight" value={data.targetWeight} unit={data.weightUnit} units={['kg', 'lbs']} min={data.weightUnit === 'kg' ? 25 : 55} max={data.weightUnit === 'kg' ? 350 : 772} step="0.1" onChange={(value) => setField('targetWeight', value)} onUnitChange={(unit) => { const convert = (value: string) => value ? (unit === 'lbs' ? Number(value) * 2.2046226218 : Number(value) / 2.2046226218).toFixed(1) : ''; setField('targetWeight', convert(data.targetWeight)); setField('weight', convert(data.weight)); setField('weightUnit', unit as CalibrationData['weightUnit']); }} />
               <label className="field"><span>Target date</span><div className="input-wrap"><input type="date" value={data.targetDate} onChange={(event) => setField('targetDate', event.target.value)} aria-label="Target date" /></div></label>
             </div>}
-            <ChoiceGroup label="Training commitment" options={['Casual', 'Consistent', 'Hardcore']} value={data.seriousness} onChange={(value) => setField('seriousness', value)} />
-            <p className="microcopy">{data.seriousness ? 'Saved with your profile. Your schedule and session length shape your plan.' : 'Choose the commitment level that best describes you.'}</p>
           </>}
 
           {step === 3 && <>
@@ -310,12 +285,7 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
                 <div className="group-title"><b>Equipment available</b></div>
                 <button type="button" className="ghost clear-section-btn" onClick={clearEquipment}>Clear</button>
               </div>
-              <div className="equipment-grid">
-                {equipmentOptions.map((option) => {
-                  const selected = data.equipment.includes(option);
-                  return <button type="button" key={option} className={`equipment ${selected ? 'on' : ''}`} aria-pressed={selected} onClick={() => toggleEquipment(option)}><span className="checkbox">{selected && <Icon name="check" size={13} />}</span>{option}</button>;
-                })}
-              </div>
+              <EquipmentPicker value={data.equipment} onChange={(equipment) => setData((current) => ({ ...current, equipment }))} />
             </div>
             <div className="choice-group">
               <div className="section-header">
@@ -325,16 +295,16 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
               <div className="day-grid">
                 {TRAINING_DAYS.map((day, index) => {
                   const selected = data.days.includes(day.legacyId);
-                  return <button type="button" key={day.value} className={`day ${selected ? 'active' : ''}`} aria-label={`${day.value}${selected ? ', selected' : ''}`} aria-pressed={selected} onClick={() => toggleDay(index)}>{day.value.charAt(0)}</button>;
+                  return <button type="button" key={day.value} className={`day ${selected ? 'active' : ''}`} aria-label={`${day.value}${selected ? ', selected' : ''}`} aria-pressed={selected} onClick={() => toggleDay(index)}>{dayChipLabel(day.label)}</button>;
                 })}
               </div>
             </div>
-            <SplitPicker dayCount={data.days.length} value={data.split} onChange={(split) => setField('split', split)} />
+            <SplitPicker dayCount={data.days.length} days={data.days} value={data.split} onChange={(split) => setField('split', split)} />
             <div className="section-header">
               <div className="group-title"><b>Session setup</b></div>
               <button type="button" className="ghost clear-section-btn" onClick={clearSessionInfo}>Clear</button>
             </div>
-            <ChoiceGroup label="Session duration" options={['20 min', '30 min', '45 min', '60 min']} value={data.duration} onChange={(value) => setField('duration', value)} />
+            <DurationPicker value={data.duration} onChange={(value) => setField('duration', value)} />
             <div className="group-title"><b>Camera guidance</b><small>Optional</small></div>
             <button type="button" className="ghost calibration-skip" onClick={()=>skipped.includes('camera') ? restore('camera') : skip('camera', { placementConfirmed: false })}>{skipped.includes('camera') ? 'Show camera guidance' : 'Skip camera guidance'}</button>
             {!skipped.includes('camera') && <div className="placement-card">

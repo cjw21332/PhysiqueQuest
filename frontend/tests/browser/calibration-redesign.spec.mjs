@@ -32,11 +32,10 @@ test('registration and all four setup steps work at phone size', async ({ page }
   await page.screenshot({ path:info.outputPath('step-1.png') });
   await page.getByRole('button', { name:'Next: Goals' }).click();
   await page.screenshot({ path:info.outputPath('step-2.png') });
-  await page.getByRole('button', { name:/Build muscle Resistance training/ }).click();
-  await page.getByRole('button', { name:'Consistent', exact:true }).click();
+  await page.getByRole('button', { name:/^Build muscle/ }).click();
   await page.getByRole('button', { name:'Next: Training' }).click();
   await page.screenshot({ path:info.outputPath('step-3.png') });
-  await page.getByRole('button', { name:'Dumbbells', exact:true }).click();
+  await page.getByRole('button', { name:/^Dumbbell/ }).click();
   await page.getByRole('button', { name:'Monday', exact:true }).click();
   await page.getByRole('button', { name:'30 min', exact:true }).click();
   await page.getByRole('button', { name:'Next: Health info' }).click();

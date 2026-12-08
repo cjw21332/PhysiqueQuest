@@ -197,7 +197,8 @@ export class LeaderboardService {
   }
 
   private async names(): Promise<Map<string, string>> {
-    const users = await this.users.find({ isActive: { $ne: false }, deletedAt: null }).select('name').lean().exec();
+    // Admin accounts run the app; they are not competitors, so they are left out of rankings and ranker quests.
+    const users = await this.users.find({ isActive: { $ne: false }, deletedAt: null, role: { $ne: 'admin' } }).select('name').lean().exec();
     return new Map((users as { _id: unknown; name?: string }[]).map(user => [String(user._id), user.name ?? 'Athlete']));
   }
 

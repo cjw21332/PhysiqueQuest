@@ -70,8 +70,9 @@ export class Profile {
   @Prop()
   targetDate?: string;
 
-  @Prop({ required: true })
-  seriousness: string;
+  // Kept for existing answers; onboarding no longer asks it (1.9.0) because nothing in the plan used it.
+  @Prop()
+  seriousness?: string;
 
   // Training Preference (Step 3)
   @Prop({ type: [String], required: true })

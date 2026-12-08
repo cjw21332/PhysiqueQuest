@@ -89,8 +89,8 @@ test('library highlights available camera options and keeps filters usable on mo
   await page.getByRole('button', { name: /Equipment type:/ }).click();
   const picker = page.getByRole('dialog', { name: 'Equipment type' });
   await expect(picker).toBeVisible();
-  await picker.getByRole('button', { name: 'Dumbbells' }).click();
-  await expect(page.getByRole('button', { name: /Equipment type: Dumbbells/ })).toBeVisible();
+  await picker.getByRole('button', { name: 'Dumbbell', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Equipment type: Dumbbell/ })).toBeVisible();
   const clear = page.getByRole('button', { name: 'Clear filters' });
   await expect(page.locator('#library-filter-controls').getByRole('button', { name: 'Clear filters' })).toBeVisible();
   for (const width of [320, 390, 768, 1280]) {

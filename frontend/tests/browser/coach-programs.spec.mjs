@@ -66,7 +66,7 @@ test('Today shows personalised loads and rest, and the Programs tab lists splits
   await expect(splitCards).toHaveCount(11);
   await expect(page.getByRole('region', { name: 'For injuries & conditions' }).locator('.cq-split-card')).toHaveCount(5);
   await expect(page.locator('.cq-athlete-card')).toHaveCount(8);
-  await expect(page.getByText('Matched to your equipment:')).toContainText('Dumbbells');
+  await expect(page.getByText('Matched to your equipment:')).toContainText('Dumbbell');
   await page.getByRole('button', { name: '4 days', exact: true }).click();
   await expect(splitCards).toHaveCount(3);
   for (const width of [320, 390]) { await page.setViewportSize({ width, height: 800 }); expect(await noOverflow(page)).toBe(true); }
@@ -90,7 +90,7 @@ test('splits adapt live to equipment changes, athlete programs do not, and saved
   state.profile = { ...state.profile, equipment: ['Bodyweight only'] };
   await announceProfileChange(page);
   await expect(page.locator('.cq-exercise', { hasText: 'Push-Up' }).first()).toBeVisible();
-  await expect(page.locator('.cq-exercise').filter({ hasText: /Barbell|Dumbbell|Cable|Machine|Resistance bands/ })).toHaveCount(0);
+  await expect(page.locator('.cq-exercise').filter({ hasText: /Barbell|Dumbbell|Cable|Machine|Resistance Band/i })).toHaveCount(0);
   await page.getByRole('button', { name: 'Save program', exact: true }).click();
   await expect(page.getByText(/saved to My programs/)).toBeVisible();
   expect(JSON.stringify(state.puts[0])).toContain('Barbell Bench Press');

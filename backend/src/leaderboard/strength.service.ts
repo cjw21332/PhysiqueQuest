@@ -53,7 +53,7 @@ export class StrengthService {
     const candidates = [...best.values()].filter(item => item.exerciseId === selected);
     const ids = candidates.map(item => item.userId).filter(Types.ObjectId.isValid).map(id => new Types.ObjectId(id));
     const [users, profiles] = await Promise.all([
-      this.users.find({ isActive: { $ne: false }, deletedAt: null }).select('name').lean().exec(),
+      this.users.find({ isActive: { $ne: false }, deletedAt: null, role: { $ne: 'admin' } }).select('name').lean().exec(),
       this.profiles.collection.find({ userId: { $in: ids } }, { projection: { userId: 1, weight: 1, weightUnit: 1 } }).toArray(),
     ]);
     const names = new Map(users.map(user => [String(user._id), user.name]));

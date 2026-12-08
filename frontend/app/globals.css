@@ -10033,6 +10033,28 @@ body:has(.admin-reference-form) .signed-in-layout :is(.home-content, .scan-conte
 .coach-chat-avatar { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: var(--green); }
 .coach-chat-launcher > span { position: absolute; top: 0; right: 0; width: 11px; height: 11px; border: 2px solid var(--surface); border-radius: 50%; background: var(--green-dark); }
 .coach-chat-launcher:hover { filter: brightness(1.06); }
+/* Slides off to the side while the page scrolls down; keyboard focus always brings it back. */
+.coach-chat-launcher { transition: transform 220ms ease, opacity 220ms ease; }
+.coach-chat-launcher.is-tucked:not(:focus-visible) { transform: translateX(calc(100% + 32px)); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .coach-chat-launcher { transition: none; } }
+
+/* 1.9.0 shared setup pickers (onboarding + Me): equipment tiles explain what they include, duration says what you get, goals show where you stand. */
+.equipment.equipment-detailed { align-items: flex-start; height: auto; text-align: left; }
+.equipment-copy { display: grid; gap: 3px; min-width: 0; }
+.equipment-copy b { display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: 13px; font-weight: 600; }
+.equipment-copy small { color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.35; }
+.equipment.included { opacity: .72; }
+.equipment-grid .equipment.equipment-preset { grid-column: 1 / -1; }
+.equipment-hint { margin: 0 0 10px; }
+.duration-picker .microcopy { margin: 8px 0 0; }
+.duration-picker .duration-chips .chip { white-space: nowrap; }
+.goal-calories { margin: 10px 0 0; }
+.goal-calories b { color: var(--ink); }
+.goal-progress-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.goal-progress-summary span { display: block; color: var(--muted); font-size: 11px; }
+.goal-progress-summary b { color: var(--ink); font-size: 15px; }
+.goal-progress-summary p { grid-column: 1 / -1; margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.goal-progress-summary p.is-warning { color: var(--amber); }
 .coach-chat-dialog { position: fixed; inset: auto max(16px, calc((100vw - 480px) / 2 + 16px)) max(16px, calc(var(--sab, 0px) + 16px)) auto; box-sizing: border-box; display: none; flex-direction: column; width: min(440px, calc(100vw - 32px)); height: min(760px, calc(100dvh - var(--sat, 0px) - var(--sab, 0px) - 32px)); max-height: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--ink); overflow: hidden; box-shadow: 0 20px 56px rgb(25 34 51 / 22%); }
 .coach-chat-dialog::backdrop { background: rgb(25 34 51 / 28%); backdrop-filter: blur(2px); }
 .coach-chat-dialog[open] { display: flex; }
