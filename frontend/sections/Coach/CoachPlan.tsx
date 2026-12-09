@@ -12,6 +12,8 @@ import type { CoachExercise } from '../../lib/api';
 import { formatLoad, formatRest, suggestFor } from '../../lib/programSuggest';
 import ProgramDayEditor from './ProgramDayEditor';
 import { useTrainingContext } from '../../hooks/useTrainingContext';
+import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
+import { catchUpSession } from '../../lib/catchUp';
 
 const hasLoad = (prescription = '') => /(?:@|·)\s*(?:[A-Za-z][A-Za-z .-]{0,30}?\s*\+\s*)?\d+(?:\.\d+)?\s*(?:kg|lbs?)\b/i.test(prescription);
 
@@ -20,6 +22,7 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
   const { plan, loading, error, refresh } = useCoachPlan(profile as unknown as Record<string, unknown>);
   const ctx = useTrainingContext(profile);
   const online = useBackendConnection();
+  const { workouts } = useWorkoutHistory();
   const [selectedDay, setSelectedDay] = useState(() => (new Date().getDay() + 6) % 7);
   const [editing, setEditing] = useState(false);
   const [weights, setWeights] = useState<WeightDisplay>('logged');
@@ -33,12 +36,16 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
   const todayIndex = (new Date().getDay() + 6) % 7;
   const monday = new Date(); monday.setDate(monday.getDate() - todayIndex);
   const isWorkoutDay = currentDay?.isWorkoutDay ?? false;
-  const rows = (currentDay?.exercises ?? []).map(exercise => {
+  const toRow = (exercise: CoachExercise) => {
     const [, sets, reps] = exercise.prescription?.match(/^(\d+)\s*[×x]\s*(\d+(?:-\d+)?(?:\s*s\b)?)/i) ?? [];
     const hint = suggestFor(exercise, ctx, {}, { sets: sets ? Number(sets) : undefined, reps });
     const prescription = hasLoad(exercise.prescription) || hint.weight === undefined ? exercise.prescription : `${exercise.prescription || plan.sets} @ ${hint.weight} ${hint.unit}`;
     return { exercise, hint, session: { ...exercise, prescription, restBetweenSets: exercise.restBetweenSets ?? hint.restSets, restAfterExercise: exercise.restAfterExercise ?? hint.restNext } as CoachExercise };
-  });
+  };
+  const rows = (currentDay?.exercises ?? []).map(toRow);
+  // Missed training days this week fold into today's session; the saved program is untouched.
+  const catchUp = selectedDay === todayIndex && plan.libraryReady ? catchUpSession(plan.days, workouts, plan.duration) : null;
+  const missedNames = catchUp ? catchUp.missed.map(day => titleCase(day.title)).join(', ').replace(/, ([^,]*)$/, ' and $1') : '';
   const totalSets = rows.reduce((sum, row) => sum + row.hint.sets, 0);
 
   return <div className="cq-today">
@@ -54,6 +61,17 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
 
     {editing && currentDay && plan.programVersion ? <ProgramDayEditor key={currentDay.index} day={currentDay} version={plan.programVersion} onCancel={() => setEditing(false)} onSaved={async () => { await refresh(); setEditing(false); }}/> : <>
       {isWorkoutDay ? <>
+        {catchUp && <section className="cq-catchup" aria-labelledby="cq-catchup-title">
+          <div className="cq-catchup-head">
+            <span className="cq-catchup-icon" aria-hidden="true"><Icon name="trend" size={18}/></span>
+            <div><h3 id="cq-catchup-title">Catch up on {missedNames}</h3><p>You missed {missedNames} this week. Today can cover {catchUp.missed.length > 1 ? 'them' : 'it'} with compound lifts at 2–3 sets each, so every muscle group still gets its work in. Your program and the rest of the week stay the same.</p></div>
+          </div>
+          <details className="cq-catchup-list">
+            <summary>{catchUp.exercises.length} lifts · {catchUp.totalSets} sets</summary>
+            <ol>{catchUp.exercises.map(exercise => <li key={exercise.exerciseId}><b>{titleCase(exercise.name)}</b><span>{convertWeightsInText(exercise.prescription ?? '', weights)}</span><small>{exercise.catchUpFrom ? `From ${titleCase(exercise.catchUpFrom)}` : 'Today'}</small></li>)}</ol>
+          </details>
+          <button type="button" className="cq-catchup-start primary" onClick={() => onStart(catchUp.exercises.map(exercise => toRow(exercise).session), catchUp.title)}><Icon name="play" size={16}/>Start catch-up session</button>
+        </section>}
         <section className="cq-hero">
           <div className="cq-hero-top">
             <span className="cq-hero-label">{selectedDay === todayIndex ? 'Today' : currentDay?.name ?? 'Selected day'}</span>

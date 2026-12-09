@@ -4,13 +4,11 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import './whatsNew.css';
 
-export const WHATS_NEW_VERSION = '1.9.0';
+export const WHATS_NEW_VERSION = '1.9.1';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'plus', title: 'One Add food button', text: 'Scan now opens with Add food right under your daily summary: snap your plate, scan a label, or search and pick a recent food from one place.' },
-  { icon: 'dumbbell', title: 'Clearer training setup', text: 'Pick from ten equipment types, including Kettlebell, Smith Machine, EZ Bar and Pull-Up Bar. Pull-ups and hanging moves now need Pull-Up Bar, so add it in Me › Training preference if you have one. Session length shows how many exercises you get, and each split previews your week.' },
-  { icon: 'target', title: 'Goals with context', text: 'Goals show your current weight, how much is left and the weekly pace your date implies, plus your estimated daily calories.' },
-  { icon: 'dumbbell', title: 'Weights your way', text: 'Coach can show every weight in kg or lbs, and each exercise lists the muscle it targets and the equipment it needs.' },
-  { icon: 'trophy', title: 'Easier quests', text: 'Jump between Quests sections, tap a mission to go where it is done, see points vs XP clearly, and every leaderboard place is distinct: on equal points, whoever got there first ranks higher.' },
+  { icon: 'trend', title: 'Catch up on missed days', text: 'Missed a workout earlier this week? Coach Today offers a catch-up session: today\'s main lifts plus one compound lift for each muscle group you missed, at 2–3 sets each and within your usual time. Your program and the rest of the week stay the same.' },
+  { icon: 'trophy', title: 'Every place is distinct', text: 'Leaderboard places no longer tie at 1 or 2. On equal points, whoever got there first ranks higher.' },
+  { icon: 'edit', title: 'Easier renaming', text: 'Renaming an exercise or your workout during a session now opens a clear sheet with Cancel and Save.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).

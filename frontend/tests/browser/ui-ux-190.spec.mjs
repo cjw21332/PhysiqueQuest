@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 const profile = { name: 'Test', goal: 'Weight loss', targetWeight: '75', targetDate: '2099-01-01', age: '30', height: '170', heightUnit: 'cm', weight: '80', weightUnit: 'kg', gender: 'Male', activity: 'Moderate', equipment: ['Full gym'], days: ['Monday', 'Wednesday', 'Friday'], duration: '60 min', split: '' };
 const mission = (key, title, target, progress, points) => ({ key, title, target, progress, points, complete: progress >= target });
 
-async function mockApi(page, { leaderboard } = {}) {
+async function mockApi(page, { leaderboard, coachPlan } = {}) {
   await page.addInitScript(() => sessionStorage.setItem('pq-whats-new-shown', '1'));
   await page.route('**/api/**', async route => {
     const path = new URL(route.request().url()).pathname;
@@ -17,7 +17,7 @@ async function mockApi(page, { leaderboard } = {}) {
     else if (path.endsWith('/nutrition')) json = { meals: [], water: [] };
     else if (path.endsWith('/notifications')) json = { items: [] };
     else if (path.endsWith('/workouts')) json = [];
-    else if (path.endsWith('/coach/plan')) json = { days: [] };
+    else if (path.endsWith('/coach/plan')) json = coachPlan ?? { days: [] };
     await route.fulfill({ json });
   });
 }
@@ -69,4 +69,27 @@ test('leaderboard says nobody has points yet instead of ranking a week of zeros'
   await expect(page.locator('.lb-row .lb-rank')).toHaveText(['1', '2', '3']);
   await expect(page.locator('.lb-podium')).toHaveCount(0);
   await expect(page.locator('.lb-move')).toHaveCount(0); // movement means nothing until someone scores
+});
+
+test('missed training days fold into today as a compound catch-up without changing the program', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 9, 9, 0)); // a Wednesday: Monday and Tuesday are in the past
+  const ex = (exerciseId, name, targetMuscle, prescription = '4 × 8-10') => ({ exerciseId, name, group: targetMuscle, targetMuscle, equipment: 'Barbell', tracking: 'Manual', prescription });
+  const day = (index, name, title, exercises) => ({ index, name, label: name.slice(0, 3), title, focus: null, isWorkoutDay: exercises.length > 0, exercises });
+  const days = [
+    day(0, 'Monday', 'Push', [ex('bench', 'Barbell Bench Press', 'Pectorals'), ex('fly', 'Cable Fly', 'Pectorals', '3 × 12')]),
+    day(1, 'Tuesday', 'Pull', [ex('row', 'Barbell Row', 'Lats'), ex('curl', 'Barbell Curl', 'Biceps', '3 × 12')]),
+    day(2, 'Wednesday', 'Legs', [ex('squat', 'Barbell Back Squat', 'Quads', '5 × 5'), ex('legext', 'Leg Extension', 'Quads', '3 × 12')]),
+    day(3, 'Thursday', 'Upper', [ex('bench', 'Barbell Bench Press', 'Pectorals')]),
+    day(4, 'Friday', 'Lower', [ex('squat', 'Barbell Back Squat', 'Quads')]),
+    day(5, 'Saturday', 'Rest', []), day(6, 'Sunday', 'Rest', []),
+  ];
+  await mockApi(page, { coachPlan: { programVersion: 'v1', goal: 'Build muscle', weekLabel: 'Week 1', sessionCount: 5, duration: '60 min', libraryReady: true, sets: '3 × 10', days } });
+  await page.goto('/coach');
+  const card = page.getByRole('region', { name: 'Catch up on Push and Pull' });
+  await expect(card).toBeVisible();
+  await card.getByText(/lifts · .* sets/).click();
+  await expect(card.getByRole('listitem')).toHaveText([/Barbell Back Squat.*3 × 5.*Today/, /Barbell Row.*From Pull/, /Barbell Bench Press.*From Push/]);  // The regular Legs session is still there, unchanged.
+  await expect(page.getByRole('heading', { name: 'Legs', level: 3 })).toBeVisible();
+  await card.getByRole('button', { name: 'Start catch-up session' }).click();
+  await expect(page.getByRole('dialog', { name: 'Choose how to train' })).toBeVisible();
 });
