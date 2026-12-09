@@ -85,10 +85,10 @@ const steps = [
 ];
 
 const faqs = [
-  ['Is PhysiqueQuest free?', 'Yes. Download and use it at no cost.'],
-  ['Why isn’t it on the Play Store?', 'We distribute it directly for now, which is why Android asks you to allow the install. It is the same app, signed by us.'],
-  ['Do you have an iPhone app?', 'Not yet. PhysiqueQuest is an Android app for now.'],
-  ['How do I update?', 'Download the newest version from this page and install it over the old one. Your account and progress stay.'],
+  ['Is PhysiqueQuest free?', 'Yes! PhysiqueQuest is free to download and use.'],
+  ['Why isn’t PhysiqueQuest available on Google Play?', 'PhysiqueQuest is currently distributed directly through our website. As a result, Android may require additional installation permissions. The APK is digitally signed by our development team.'],
+  ['Is PhysiqueQuest available on iOS?', 'Not yet. PhysiqueQuest is currently available exclusively on Android.'],
+  ['How do I update PhysiqueQuest?', 'Download the latest version from this website and install it over your existing version. Your account and fitness progress will be retained.'],
 ];
 
 export default function Home() {
@@ -172,7 +172,7 @@ export default function Home() {
         </section>
 
         <section id="faq" className="pq-section pq-faq">
-          <h2>Questions</h2>
+          <h2>Frequently Asked Questions</h2>
           <div className="pq-glass pq-faq-list">
             {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
           </div>
@@ -180,15 +180,15 @@ export default function Home() {
 
         <section className="pq-final pq-glass">
           <h2>Your next personal record starts today.</h2>
-          <p>Download PhysiqueQuest and get your first plan.</p>
-          <DownloadButton label="Get the app" />
+          <p>Download PhysiqueQuest and get your first personalized workout plan.</p>
+          <DownloadButton />
         </section>
       </main>
 
       <footer className="pq-footer">
-        <span>© {new Date().getFullYear()} PhysiqueQuest</span>
-        <a href={`${APP_ORIGIN}/privacy`}>Privacy</a>
-        <a href={`${APP_ORIGIN}/terms`}>Terms</a>
+        <span>© {new Date().getFullYear()} PhysiqueQuest. All rights reserved.</span>
+        <a href={`${APP_ORIGIN}/privacy`}>Privacy Policy</a>
+        <a href={`${APP_ORIGIN}/terms`}>Terms of Use</a>
       </footer>
     </div>
   );
