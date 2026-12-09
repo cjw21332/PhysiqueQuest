@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import { useState } from 'react';
-import { Icon } from '../../sections/Home/icons';
+import { Icon } from '../components/Icon';
 
 const screens = [
   { key: 'home', label: 'Home', icon: 'home', title: 'Your day at a glance', body: 'Level, streak and points up top, today’s session one tap away, and the missions that earn you points.' },
@@ -16,7 +16,7 @@ export default function Tour() {
   const [active, setActive] = useState(0);
   return (
     <div className="pq-tour">
-      <div className="pq-tour-list" role="tablist" aria-label="App screens">
+      <div className="pq-tour-list pq-glass" role="tablist" aria-label="App screens">
         {screens.map((s, i) => (
           <button key={s.key} type="button" role="tab" id={`tour-tab-${s.key}`} aria-selected={active === i} aria-controls="tour-panel"
             className={active === i ? 'on' : ''} onClick={() => setActive(i)}>
@@ -30,9 +30,9 @@ export default function Tour() {
       <div className="pq-tour-stage" id="tour-panel" role="tabpanel" aria-labelledby={`tour-tab-${screens[active].key}`}>
         <div className="pq-device">
           {screens.map((s, i) => (
-            <Image key={s.key} src={`/landing/${s.key}.png`} alt={i === active ? `PhysiqueQuest ${s.key} screen: ${s.title}` : ''} aria-hidden={i !== active}
+            <Image key={s.key} src={`/landing/${s.key}.webp`} alt={i === active ? `PhysiqueQuest ${s.key} screen: ${s.title}` : ''} aria-hidden={i !== active}
               // Eager: stacked, hidden lazy images are never requested, so tab switches showed a blank phone (~20 KB each).
-              width={780} height={1688} sizes="(max-width: 860px) 280px, 340px" loading="eager" className={i === active ? 'on' : ''} />
+              width={780} height={1688} loading="eager" className={i === active ? 'on' : ''} />
           ))}
         </div>
       </div>

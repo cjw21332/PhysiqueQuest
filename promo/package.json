@@ -1,0 +1,26 @@
+{
+  "name": "physiquequest-promo",
+  "private": true,
+  "description": "Promotional download site for the PhysiqueQuest Android app (static, deployed on Vercel).",
+  "scripts": {
+    "dev": "next dev --port 3100",
+    "build": "next build",
+    "start": "npx serve out"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "motion": "^15.0.2",
+    "next": "^16.4.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.8",
+    "@types/node": "^22.15.30",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.6",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3"
+  }
+}

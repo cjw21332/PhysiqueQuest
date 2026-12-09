@@ -1,11 +1,12 @@
-// Captures the real app screens shown on /download, with demo data only (no real accounts).
+// Captures the real app screens shown on the promo site (promo/), with demo data only (no real accounts).
 // Usage: start `npm run dev` in frontend, then `node scripts/capture-landing-shots.mjs`.
 import { chromium } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
 const BASE = process.env.BASE_URL || 'http://localhost:3000';
-const OUT = new URL('../public/landing/', import.meta.url);
+const OUT = new URL('../../promo/public/landing/', import.meta.url);
 const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
 
 const profile = { name: 'Alex', email: 'alex@example.test', goal: 'Build muscle', weight: '72', weightUnit: 'kg', targetWeight: '78', targetDate: '2027-04-30', duration: '45 min', equipment: ['Dumbbells', 'Barbell'], days: ['Monday', 'Tuesday', 'Thursday', 'Saturday'], createdAt: '2026-09-01', photo: '' };
@@ -56,7 +57,7 @@ for (const name of shots) {
   await mock(page);
   await page.goto(`${BASE}/${name}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: fileURLToPath(new URL(`${name.split("/").at(-1)}.png`, OUT)), animations: 'disabled' });
+  await sharp(await page.screenshot({ animations: 'disabled' })).webp({ quality: 82 }).toFile(fileURLToPath(new URL(`${name.split("/").at(-1)}.webp`, OUT)));
   console.log('saved', name);
   await page.close();
 }

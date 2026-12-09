@@ -1,28 +1,18 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
 import Image from 'next/image';
-import { Spotlight } from '../../components/ui/spotlight-new';
-import { BentoGrid, BentoGridItem } from '../../components/ui/bento-grid';
-import { Icon } from '../../sections/Home/icons';
+import { Spotlight } from '../components/ui/spotlight-new';
+import { BentoGrid, BentoGridItem } from '../components/ui/bento-grid';
+import { Icon } from '../components/Icon';
 import Reveal from './Reveal';
 import Tour from './Tour';
-import './download.css';
+import './site.css';
 
 // shortcut: bump these three on each APK release (the file is a GitHub Release asset, too big for git).
 const VERSION = '1.9.2';
 const SIZE = '189 MB';
 const SHA256 = 'e6532c2243317696c765c93228407574b35178b0f6a81a0b948e68b6e7d47ce6';
 const APK_URL = `https://github.com/cjw21332/PhysiqueQuest/releases/download/v${VERSION}/PhysiqueQuest-v${VERSION}.apk`;
-
-export const metadata: Metadata = {
-  title: 'PhysiqueQuest: your AI fitness coach | Download for Android',
-  description: 'An AI coach that plans your training, teaches form, tracks food and keeps you consistent. Free download for Android.',
-  openGraph: {
-    title: 'PhysiqueQuest: your AI fitness coach',
-    description: 'Plan, train, track and level up. Free download for Android.',
-    images: ['/physiquequest-icon.png'],
-  },
-};
+// Policies live with the app itself.
+const APP_ORIGIN = 'https://physiquequest-web.onrender.com';
 
 const green = 'hsla(142, 70%, 60%, .10)';
 const spot = {
@@ -31,27 +21,30 @@ const spot = {
   gradientThird: 'radial-gradient(50% 50% at 50% 50%, hsla(142, 70%, 60%, .05) 0, hsla(142, 70%, 45%, .02) 80%, transparent 100%)',
 };
 
-const card = 'rounded-2xl p-5 border-[var(--line)] bg-[var(--soft)] dark:border-[var(--line)] dark:bg-[var(--soft)] hover:border-[#22c55e80] [&_.font-bold]:text-[var(--ink)] [&_.font-bold]:text-lg [&_.font-bold]:font-[inherit] [&_.text-xs]:font-[inherit] [&_.text-xs]:text-[var(--muted)] [&_.text-xs]:text-[0.95rem] [&_.text-xs]:leading-relaxed';
+// Bento cards restyled as glass; the Aceternity source stays untouched.
+const card = 'pq-glass rounded-3xl p-5 border-transparent bg-transparent dark:border-transparent dark:bg-transparent [&_.font-bold]:text-[var(--ink)] [&_.font-bold]:text-lg [&_.font-bold]:font-[inherit] [&_.text-xs]:font-[inherit] [&_.text-xs]:text-[var(--muted)] [&_.text-xs]:text-[0.95rem] [&_.text-xs]:leading-relaxed';
 
 function DownloadButton({ label = 'Download for Android' }: { label?: string }) {
   return (
     <a className="pq-cta" href={APK_URL} download>
-      <Icon name="smartphone" size={20} />
-      <span>{label}</span>
+      <Icon name="smartphone" size={22} />
+      <span><small>Free APK · v{VERSION}</small>{label}</span>
     </a>
   );
 }
 
-/** Real app screens (captured with demo data by scripts/capture-landing-shots.mjs). */
+/** Real app screens (captured with demo data by frontend/scripts/capture-landing-shots.mjs). */
 function HeroPhones() {
   return (
     <div className="pq-hero-phones">
       <div className="pq-device pq-device-back" aria-hidden="true">
-        <Image src="/landing/scan.png" alt="" width={780} height={1688} sizes="260px" priority />
+        <Image src="/landing/scan.webp" alt="" width={780} height={1688} priority />
       </div>
       <div className="pq-device pq-device-front">
-        <Image src="/landing/home.png" alt="PhysiqueQuest home screen with level, streak, today's session and daily missions" width={780} height={1688} sizes="(max-width: 860px) 280px, 320px" priority />
+        <Image src="/landing/home.webp" alt="PhysiqueQuest home screen with level, streak, today's session and daily missions" width={780} height={1688} priority />
       </div>
+      <div className="pq-float pq-float-a pq-glass" aria-hidden="true"><Icon name="fire" size={18} /><span><b>12-day</b> streak</span></div>
+      <div className="pq-float pq-float-b pq-glass" aria-hidden="true"><Icon name="trophy" size={18} /><span><b>#2</b> this week</span></div>
     </div>
   );
 }
@@ -88,53 +81,57 @@ const features = [
 const steps = [
   ['Download', `Tap the button on your Android phone. It's ${SIZE}, so Wi-Fi is best.`],
   ['Allow & install', 'Open the file. If asked, allow “Install unknown apps”. If Play Protect asks, tap “Install anyway”.'],
-  ['Start your quest', 'Create your account, set your goal and get your first plan in minutes.'],
+  ['Start your quest', 'Create your account, set your goal and get your first plan.'],
 ];
 
 const faqs = [
   ['Is PhysiqueQuest free?', 'Yes. Download and use it at no cost.'],
   ['Why isn’t it on the Play Store?', 'We distribute it directly for now, which is why Android asks you to allow the install. It is the same app, signed by us.'],
-  ['Do you have an iPhone app?', 'Not yet. On iPhone or a computer you can use PhysiqueQuest in your browser with the same account.'],
+  ['Do you have an iPhone app?', 'Not yet. PhysiqueQuest is an Android app for now.'],
   ['How do I update?', 'Download the newest version from this page and install it over the old one. Your account and progress stay.'],
 ];
 
-export default function DownloadPage() {
+export default function Home() {
   return (
     <div className="pq-site">
-      <nav className="pq-nav">
-        <Link href="/download" className="pq-brand">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/physiquequest-icon.png" alt="" width={32} height={32} />PhysiqueQuest
-        </Link>
-        <div className="pq-nav-links">
-          <a href="#tour">App tour</a>
-          <a href="#features">Features</a>
-          <a href="#install">How to install</a>
-          <a href="#faq">FAQ</a>
+      <div className="pq-orbs" aria-hidden="true"><i /><i /><i /></div>
+      <header className="pq-nav-wrap">
+        <nav className="pq-nav pq-glass" aria-label="Main">
+          <a href="#top" className="pq-brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/physiquequest-icon.png" alt="" width={30} height={30} />PhysiqueQuest
+          </a>
+          <div className="pq-nav-links">
+            <a href="#tour">App tour</a>
+            <a href="#features">Features</a>
+            <a href="#install">Install</a>
+            <a href="#faq">FAQ</a>
+          </div>
           <a className="pq-nav-cta" href={APK_URL} download>Download</a>
-        </div>
-      </nav>
+        </nav>
+      </header>
 
-      <main>
+      <main id="top">
         <section className="pq-hero relative overflow-hidden">
           <Spotlight {...spot} />
           <div className="pq-hero-inner">
             <Reveal className="pq-hero-copy">
-              <span className="t-stagger-line t-stagger-line--1 pq-pill">New in {VERSION}: catch-up plans for missed days</span>
+              <span className="t-stagger-line t-stagger-line--1 pq-pill pq-glass">New in {VERSION}: catch-up plans for missed days</span>
               <h1 className="t-stagger-line t-stagger-line--2">Your AI fitness coach, <em>in your pocket.</em></h1>
               <p className="t-stagger-line t-stagger-line--3 pq-lede">PhysiqueQuest plans your workouts, teaches proper form, tracks your food and turns every session into progress you can see.</p>
-              <div className="t-stagger-line t-stagger-line--4 pq-cta-row">
-                <DownloadButton />
-                <Link href="/login" className="pq-ghost">Open in browser</Link>
-              </div>
-              <p className="t-stagger-line t-stagger-line--5 pq-meta">Free · Android · v{VERSION} · {SIZE}</p>
+              <div className="t-stagger-line t-stagger-line--4 pq-cta-row"><DownloadButton /></div>
+              <ul className="t-stagger-line t-stagger-line--5 pq-facts" aria-label="At a glance">
+                <li><b>Free</b><span>to download</span></li>
+                <li><b>5-in-1</b><span>tools in one app</span></li>
+                <li><b>Android</b><span>{SIZE} · v{VERSION}</span></li>
+              </ul>
             </Reveal>
             <HeroPhones />
           </div>
         </section>
 
         <section className="pq-strip" aria-label="Highlights">
-          {[['coach', 'AI coach'], ['camera', 'Form tracking'], ['meal', 'Food scan'], ['trophy', 'Quests & ranks']].map(([i, t]) => <span key={t}><Icon name={i} size={18} />{t}</span>)}
+          {[['coach', 'AI coach'], ['camera', 'Form tracking'], ['meal', 'Food scan'], ['trophy', 'Quests & ranks']].map(([i, t]) => <span key={t} className="pq-glass"><Icon name={i} size={18} />{t}</span>)}
         </section>
 
         <section id="tour" className="pq-section">
@@ -161,11 +158,11 @@ export default function DownloadPage() {
 
         <section id="install" className="pq-section">
           <Reveal className="pq-head">
-            <p className="t-stagger-line t-stagger-line--1 pq-eyebrow">Up and running in 2 minutes</p>
+            <p className="t-stagger-line t-stagger-line--1 pq-eyebrow">Three quick steps</p>
             <h2 className="t-stagger-line t-stagger-line--2">How to install</h2>
           </Reveal>
           <ol className="pq-steps">
-            {steps.map(([t, b], i) => <li key={t}><span className="pq-num">{i + 1}</span><h3>{t}</h3><p>{b}</p></li>)}
+            {steps.map(([t, b], i) => <li key={t} className="pq-glass"><span className="pq-num">{i + 1}</span><h3>{t}</h3><p>{b}</p></li>)}
           </ol>
           <details className="pq-check">
             <summary>Verify your download (optional)</summary>
@@ -176,21 +173,22 @@ export default function DownloadPage() {
 
         <section id="faq" className="pq-section pq-faq">
           <h2>Questions</h2>
-          {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          <div className="pq-glass pq-faq-list">
+            {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          </div>
         </section>
 
-        <section className="pq-final">
+        <section className="pq-final pq-glass">
           <h2>Your next personal record starts today.</h2>
-          <p>Download PhysiqueQuest and get your first plan in minutes.</p>
-          <DownloadButton label="Get the app, free" />
+          <p>Download PhysiqueQuest and get your first plan.</p>
+          <DownloadButton label="Get the app" />
         </section>
       </main>
 
       <footer className="pq-footer">
         <span>© {new Date().getFullYear()} PhysiqueQuest</span>
-        <Link href="/privacy">Privacy</Link>
-        <Link href="/terms">Terms</Link>
-        <Link href="/login">Sign in</Link>
+        <a href={`${APP_ORIGIN}/privacy`}>Privacy</a>
+        <a href={`${APP_ORIGIN}/terms`}>Terms</a>
       </footer>
     </div>
   );
