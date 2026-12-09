@@ -1,13 +1,34 @@
-import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Logger, HttpCode, HttpStatus, Injectable, NotFoundException, OnModuleInit, Post } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, Logger, Query, Res, HttpCode, HttpStatus, Injectable, NotFoundException, OnModuleInit, Post } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { IsEmail, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { Types, type Connection } from 'mongoose';
+import { createHash, randomBytes } from 'node:crypto';
+import type { Response } from 'express';
+import { outboundFetch } from '../common/outbound.js';
 import { ResendVerificationDto } from './dto/email-verification.dto.js';
 import { EmailDeliveryProvider } from '../providers/email-delivery.provider.js';
 
 export const EARLY_ACCESS_MESSAGE = 'PhysiqueQuest is invite-only during early access. Sign up for early access at physiquequest.vercel.app and we will let you know when your spot is ready.';
 export const ACCOUNT_EXISTS_MESSAGE = 'This email already has a PhysiqueQuest account, so it does not need early access. Open the app and log in.';
+const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
+// shortcut: APK lives on public GitHub Releases; this link only keeps it off the website. Move to private storage to hide it fully.
+const APK_RELEASES = 'https://api.github.com/repos/cjw21332/PhysiqueQuest/releases/latest';
+const APK_FALLBACK = 'https://github.com/cjw21332/PhysiqueQuest/releases/download/v1.9.2/PhysiqueQuest-v1.9.2.apk';
+let apkCache: { url: string; at: number } | null = null;
+/** Newest release's APK (cached 10 min), so a new release needs no backend change. */
+export async function latestApkUrl() {
+  if (apkCache && Date.now() - apkCache.at < 600_000) return apkCache.url;
+  try {
+    const res = await outboundFetch(APK_RELEASES, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'PhysiqueQuest-API' }, signal: AbortSignal.timeout(5_000) });
+    const release = await res.json() as { assets?: { name: string; browser_download_url: string }[] };
+    const url = release.assets?.find(asset => asset.name.endsWith('.apk'))?.browser_download_url;
+    if (url?.startsWith('https://github.com/cjw21332/PhysiqueQuest/releases/download/')) { apkCache = { url, at: Date.now() }; return url; }
+  } catch { /* fall back below */ }
+  return process.env.APK_DOWNLOAD_URL?.trim() || APK_FALLBACK;
+}
+const apiPublicUrl = () => (process.env.API_PUBLIC_URL?.trim() || 'https://physiquequest-api.onrender.com').replace(/\/+$/, '');
+
 export type EarlyAccessStatus = 'pending' | 'invited';
 const trim = ({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value;
 const NAME = /^[\p{L}\p{M}' .-]+$/u;
@@ -61,6 +82,13 @@ export class EarlyAccessService implements OnModuleInit {
     return { received: true };
   }
 
+  /** APK address for a valid personal link of a still-invited person, else null. */
+  async downloadUrlFor(token: string) {
+    if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+    const row = await this.rows.findOne({ downloadTokenHash: sha256(token), status: 'invited' }, { projection: { _id: 1 } });
+    return row ? latestApkUrl() : null;
+  }
+
   async isInvited(email: string) {
     return Boolean(await this.rows.findOne({ email: email.trim().toLowerCase(), status: 'invited' }, { projection: { _id: 1 } }));
   }
@@ -106,11 +134,13 @@ export class EarlyAccessService implements OnModuleInit {
         throw new ConflictException({ code: 'ACCOUNT_EXISTS', message: 'This person already has an account, so no invite is needed. Their request was removed.' });
       }
     }
-    const row = await this.rows.findOneAndUpdate({ _id: new Types.ObjectId(id) }, { $set: { status, invitedAt: status === 'invited' ? new Date() : null } }, { returnDocument: 'after' });
+    // Each invite gets a fresh personal download token (only its hash is stored); revoking removes it.
+    const token = status === 'invited' ? randomBytes(32).toString('base64url') : null;
+    const row = await this.rows.findOneAndUpdate({ _id: new Types.ObjectId(id) }, { $set: { status, invitedAt: status === 'invited' ? new Date() : null, downloadTokenHash: token ? sha256(token) : null } }, { returnDocument: 'after' });
     if (!row) throw new NotFoundException('Sign-up not found');
     if (status !== 'invited') return { saved: true, emailed: false };
     // Inviting (or inviting again) sends the email; its outcome is kept so the admin can resend.
-    const emailed = await this.email.sendInvite({ to: row.email, firstName: row.firstName });
+    const emailed = await this.email.sendInvite({ to: row.email, firstName: row.firstName, downloadUrl: `${apiPublicUrl()}/api/early-access/download?t=${token}` });
     await this.rows.updateOne({ _id: row._id }, { $set: { inviteEmail: emailed ? 'sent' : 'failed', inviteEmailAt: new Date() } });
     return { saved: true, emailed };
   }
@@ -126,4 +156,14 @@ export class EarlyAccessController {
   @Post('check')
   @HttpCode(HttpStatus.OK)
   check(@Body() dto: ResendVerificationDto) { return this.earlyAccess.checkCanRegister(dto.email); }
+
+  /** Personal download link from the invite email: redirects to the APK, or explains why not. */
+  @Get('download')
+  async download(@Query('t') token = '', @Res() res: Response) {
+    const url = await this.earlyAccess.downloadUrlFor(token);
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    if (url) return res.redirect(302, url);
+    res.status(404).type('html').send('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhysiqueQuest</title><body style="font-family:system-ui,sans-serif;background:#0b0f15;color:#f8fafc;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center"><div><h1 style="font-size:1.5rem">This download link isn\'t valid</h1><p style="color:#94a3b8;max-width:36ch">PhysiqueQuest is invite-only during early access. Use the newest link from your invite email, or sign up at <a style="color:#4ade80" href="https://physiquequest.vercel.app/#early-access">physiquequest.vercel.app</a>.</p></div></body>');
+  }
 }

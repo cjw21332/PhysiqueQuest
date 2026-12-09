@@ -8,11 +8,10 @@ import Nav from './Nav';
 import { EarlyAccessButton, EarlyAccessDialog } from './EarlyAccess';
 import './site.css';
 
-// shortcut: bump these three on each APK release (the file is a GitHub Release asset, too big for git).
+// shortcut: bump these on each APK release. The APK is only linked from invite emails (backend /early-access/download).
 const VERSION = '1.9.2';
 const SIZE = '189 MB';
 const SHA256 = '5c24a82706b5b5acd27261a66d926de678636e9436a301f9b168f25dc7f7c965';
-const APK_URL = `https://github.com/cjw21332/PhysiqueQuest/releases/download/v${VERSION}/PhysiqueQuest-v${VERSION}.apk`;
 
 const green = 'hsla(142, 70%, 60%, .10)';
 const spot = {
@@ -73,7 +72,7 @@ const features = [
 const steps = [
   ['Sign Up', 'Tap Get early access and leave your first name, last name, and email. It takes ten seconds.'],
   ['Get Your Invite', 'We invite testers in small waves and reach out by email when your spot opens. Only invited emails can create an account before launch.'],
-  ['Install & Start', `Download the app below on your Android device (${SIZE}, Wi-Fi recommended), then create your account with your invited email.`],
+  ['Install & Start', `Open your invite email on your Android phone and tap your personal download link (${SIZE}, Wi-Fi recommended). Then create your account with that same email.`],
 ];
 
 const faqs = [
@@ -81,7 +80,7 @@ const faqs = [
   ['How does early access work?', 'Sign up with your name and email. We pick testers in small waves and contact you when your spot opens. Anyone can install the app, but only invited emails can create an account until launch.'],
   ['Why isn’t PhysiqueQuest available on Google Play?', 'PhysiqueQuest is currently distributed directly through our website. As a result, Android may require additional installation permissions. The APK is digitally signed by our development team.'],
   ['Is PhysiqueQuest available on iOS?', 'Not yet. PhysiqueQuest is currently available exclusively on Android.'],
-  ['How do I update PhysiqueQuest?', 'Download the latest version from this website and install it over your existing version. Your account and fitness progress will be retained.'],
+  ['How do I update PhysiqueQuest?', 'Open the download link from your invite email again. It always gets the latest version; install it over your existing app. Your account and fitness progress will be retained.'],
 ];
 
 export default function Home() {
@@ -151,7 +150,7 @@ export default function Home() {
             {steps.map(([t, b], i) => <li key={t} className="pq-rise pq-glass"><span className="pq-num">{i + 1}</span><h3>{t}</h3><p>{b}</p></li>)}
           </ol>
           </Reveal>
-          <p className="pq-invited">Already invited? <a href={APK_URL} download><Icon name="smartphone" size={16} />Download v{VERSION} for Android</a></p>
+          <p className="pq-invited"><Icon name="smartphone" size={16} />The app download is invite-only: your personal link arrives in your invite email.</p>
           <details className="pq-check">
             <summary>Verify Your Download (Optional)</summary>
             <p>SHA-256 of PhysiqueQuest-v{VERSION}.apk</p>

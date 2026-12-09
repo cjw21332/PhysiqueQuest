@@ -42,7 +42,13 @@ describe('early access gate', () => {
   it('emails the invite and records the outcome; revoking sends nothing', async () => {
     const { svc, rows, email } = service(false);
     expect(await svc.setStatus('a'.repeat(24), 'invited')).toEqual({ saved: true, emailed: true });
-    expect(email.sendInvite).toHaveBeenCalledWith({ to: 'ana@example.com', firstName: 'Ana' });
+    const sent = email.sendInvite.mock.calls[0][0] as { to: string; firstName: string; downloadUrl: string };
+    expect(sent).toMatchObject({ to: 'ana@example.com', firstName: 'Ana' });
+    const token = new URL(sent.downloadUrl).searchParams.get('t')!;
+    expect(sent.downloadUrl).toMatch(/^https:\/\/physiquequest-api\.onrender\.com\/api\/early-access\/download\?t=[A-Za-z0-9_-]{43}$/);
+    const stored = rows.findOneAndUpdate.mock.calls[0][1].$set.downloadTokenHash as string;
+    expect(stored).toHaveLength(64);
+    expect(stored).not.toContain(token);
     expect(rows.updateOne).toHaveBeenCalledWith({ _id: 'x' }, { $set: expect.objectContaining({ inviteEmail: 'sent' }) });
     email.sendInvite.mockResolvedValueOnce(false);
     expect(await svc.setStatus('a'.repeat(24), 'invited')).toEqual({ saved: true, emailed: false });
@@ -60,6 +66,18 @@ describe('early access gate', () => {
     expect(email.sendInvite).not.toHaveBeenCalled();
     expect(rows.deleteOne).toHaveBeenCalled();
     expect(await svc.removeExistingAccountRequests()).toBe(1);
+  });
+
+  it('only a valid token of a still-invited person unlocks the download', async () => {
+    const { svc, rows } = service(true);
+    expect(await svc.downloadUrlFor('not-a-token')).toBeNull();
+    expect(rows.findOne).not.toHaveBeenCalled();
+    rows.findOne.mockResolvedValueOnce(null);
+    expect(await svc.downloadUrlFor('a'.repeat(43))).toBeNull();
+    rows.findOne.mockResolvedValueOnce({ _id: 1 });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ assets: [{ name: 'PhysiqueQuest-v9.9.9.apk', browser_download_url: 'https://github.com/cjw21332/PhysiqueQuest/releases/download/v9.9.9/PhysiqueQuest-v9.9.9.apk' }] }))));
+    expect(await svc.downloadUrlFor('a'.repeat(43))).toBe('https://github.com/cjw21332/PhysiqueQuest/releases/download/v9.9.9/PhysiqueQuest-v9.9.9.apk');
+    vi.unstubAllGlobals();
   });
 
   it('keeps invited people who created their account after requesting', async () => {

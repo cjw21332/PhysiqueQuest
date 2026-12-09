@@ -85,7 +85,7 @@ Source: `app/page.tsx` (content), `app/site.css` (all styling), `app/Nav.tsx`, `
 - Every CTA (hero, final, nav pill, menu item) opens one native `<dialog>` (`app/EarlyAccess.tsx`) via the `pq:early-access` window event; `/#early-access` opens it on load, for social links.
 - The form posts first name, last name and email to `POST {NEXT_PUBLIC_API_URL}/early-access` (default: the Render API). Opening the dialog pings `/health` to wake the free-tier API.
 - The dialog is fixed to the viewport centre (`inset: 0; margin: auto`, which the Tailwind reset would otherwise zero) and scrolls inside itself on short screens.
-- The APK link stays only as "Already invited?" under How early access works; uninvited people can install but cannot create an account (backend gate, `EARLY_ACCESS_GATE`).
+- The site has no APK link. Each invite email carries a personal link (`GET /api/early-access/download?t=…`) that the API checks against the invite before redirecting to the latest GitHub Release APK. Uninvited people also cannot create an account (backend gate, `EARLY_ACCESS_GATE`).
 - The nav tightens and darkens after 12px of scroll.
 - The mobile menu is a disclosure button (`aria-expanded`, Escape closes) with an opaque panel.
 

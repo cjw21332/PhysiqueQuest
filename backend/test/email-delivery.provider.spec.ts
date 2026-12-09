@@ -185,18 +185,19 @@ describe('EmailDeliveryProvider early-access invites', () => {
   it('falls back to the shared feedback template and sends the invite body', async () => {
     const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(null, { status: 200 }));
     vi.stubGlobal('fetch', fetch);
-    expect(await createProvider({ ...emailJsSettings, FEEDBACK_TEMPLATE_ID: 'feedback-template' }).sendInvite({ to: 'ana@example.test', firstName: 'Ana <b>' })).toBe(true);
+    expect(await createProvider({ ...emailJsSettings, FEEDBACK_TEMPLATE_ID: 'feedback-template' }).sendInvite({ to: 'ana@example.test', firstName: 'Ana <b>', downloadUrl: 'https://api.example.test/api/early-access/download?t=abc' })).toBe(true);
     const body = JSON.parse(String(fetch.mock.calls[0][1]?.body));
     expect(body).toMatchObject({ template_id: 'feedback-template', template_params: { email: 'ana@example.test', subject: 'Ana <b>, your PhysiqueQuest early access is ready' } });
     expect(body.template_params.body_html).toContain('You&rsquo;re in, Ana &lt;b&gt;.');
-    expect(body.template_params.body_html).toContain('https://physiquequest.vercel.app/#install');
+    expect(body.template_params.body_html).toContain('href="https://api.example.test/api/early-access/download?t=abc"');
+    expect(body.template_params.body_html).not.toContain('releases/download');
   });
   it('prefers INVITE_TEMPLATE_ID and skips when no template is set', async () => {
     const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(null, { status: 200 }));
     vi.stubGlobal('fetch', fetch);
-    expect(await createProvider(emailJsSettings).sendInvite({ to: 'a@example.test', firstName: 'A' })).toBe(false);
+    expect(await createProvider(emailJsSettings).sendInvite({ to: 'a@example.test', firstName: 'A', downloadUrl: 'u' })).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
-    await createProvider({ ...emailJsSettings, FEEDBACK_TEMPLATE_ID: 'f', INVITE_TEMPLATE_ID: 'i' }).sendInvite({ to: 'a@example.test', firstName: 'A' });
+    await createProvider({ ...emailJsSettings, FEEDBACK_TEMPLATE_ID: 'f', INVITE_TEMPLATE_ID: 'i' }).sendInvite({ to: 'a@example.test', firstName: 'A', downloadUrl: 'u' });
     expect(JSON.parse(String(fetch.mock.calls[0][1]?.body)).template_id).toBe('i');
   });
 });

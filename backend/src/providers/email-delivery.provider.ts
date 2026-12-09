@@ -16,8 +16,7 @@ export type EmailDeliveryFailureCode =
 /** One in-app feedback entry, emailed to the team as soon as it is saved. */
 export type FeedbackEmail = { rating: number; category: string; message: string; platform?: string; appVersion?: string; userName?: string; userEmail?: string; sentAt: Date };
 /** Early-access invite: tells an invited tester their spot is ready. */
-export type InviteEmail = { to: string; firstName: string };
-export const EARLY_ACCESS_INSTALL_URL = 'https://physiquequest.vercel.app/#install';
+export type InviteEmail = { to: string; firstName: string; downloadUrl: string };
 export const DEFAULT_FEEDBACK_NOTIFY_EMAIL = 'waletcharlesjames3@gmail.com';
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]!));
 
@@ -34,11 +33,11 @@ export function feedbackEmailHtml(f: { category: string; rating: string; message
     + `<tr><td style="padding:20px 24px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;font-size:14px;line-height:22px">${row('From', f.from)}${row('Device', f.device)}${row('Sent', f.sentAt)}</table></td></tr>`
     + `<tr><td style="padding:8px 24px 24px;color:#64748B;font-size:12px;line-height:18px">Also saved in the app_feedback collection. Review and reply from Admin &gt; Engagement.</td></tr>`);
 }
-export function inviteEmailHtml(name: string, email: string) {
+export function inviteEmailHtml(name: string, email: string, downloadUrl: string) {
   const step = (n: number, text: string) => `<tr><td width="36" valign="top" style="padding:8px 0"><span style="display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:13px;background-color:#DCFCE7;color:#15803D;font-weight:700">${n}</span></td><td style="padding:10px 0;color:#0F172A">${text}</td></tr>`;
   return card(`<tr><td style="padding:24px 24px 4px"><p style="margin:0 0 4px;color:#16A34A;font-size:12px;line-height:16px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase">Early access</p><h1 style="margin:0;font-size:24px;line-height:32px;font-weight:700;color:#0F172A">You&rsquo;re in, ${escapeHtml(name)}.</h1><p style="margin:8px 0 0;font-size:15px;line-height:24px;color:#334155">Your PhysiqueQuest spot is ready. Two quick steps and you&rsquo;re training.</p></td></tr>`
-    + `<tr><td style="padding:16px 24px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:15px;line-height:22px">${step(1, 'Download the Android app from our site.')}${step(2, `Create your account with this email: <b>${escapeHtml(email)}</b>`)}</table></td></tr>`
-    + `<tr><td style="padding:20px 24px 8px"><a href="${EARLY_ACCESS_INSTALL_URL}" style="display:inline-block;padding:14px 24px;border-radius:12px;background-color:#22C55E;color:#04130A;font-weight:700;font-size:16px;text-decoration:none">Download PhysiqueQuest</a></td></tr>`
+    + `<tr><td style="padding:16px 24px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:15px;line-height:22px">${step(1, 'Open this email on your Android phone and tap Download PhysiqueQuest. The link is just for you.')}${step(2, `Create your account with this email: <b>${escapeHtml(email)}</b>`)}</table></td></tr>`
+    + `<tr><td style="padding:20px 24px 8px"><a href="${escapeHtml(downloadUrl)}" style="display:inline-block;padding:14px 24px;border-radius:12px;background-color:#22C55E;color:#04130A;font-weight:700;font-size:16px;text-decoration:none">Download PhysiqueQuest</a></td></tr>`
     + `<tr><td style="padding:12px 24px 24px;color:#64748B;font-size:13px;line-height:20px">Thanks for testing PhysiqueQuest before launch. Tell us what works and what doesn&rsquo;t in Me &rsaquo; Send feedback. Only invited emails can create an account, so use the address this was sent to.</td></tr>`);
 }
 
@@ -172,11 +171,11 @@ ${feedback.message}`;
 
 Your PhysiqueQuest early access spot is ready.
 
-1. Download the Android app: ${EARLY_ACCESS_INSTALL_URL}
+1. On your Android phone, download the app with your personal link: ${invite.downloadUrl}
 2. Create your account with this email address: ${invite.to}
 
 Thanks for testing PhysiqueQuest before launch. Tell us what works and what doesn't in Me > Send feedback.`;
-      const html = `<h2 style="margin:0 0 12px">You're in, ${escapeHtml(name)}.</h2><p>Your PhysiqueQuest early access spot is ready.</p><ol><li><a href="${EARLY_ACCESS_INSTALL_URL}">Download the Android app</a></li><li>Create your account with this email address: <b>${escapeHtml(invite.to)}</b></li></ol><p>Thanks for testing PhysiqueQuest before launch. Tell us what works and what doesn't in Me &rsaquo; Send feedback.</p>`;
+      const html = `<h2 style="margin:0 0 12px">You're in, ${escapeHtml(name)}.</h2><p>Your PhysiqueQuest early access spot is ready.</p><ol><li><a href="${escapeHtml(invite.downloadUrl)}">Download the Android app</a> (your personal link)</li><li>Create your account with this email address: <b>${escapeHtml(invite.to)}</b></li></ol><p>Thanks for testing PhysiqueQuest before launch. Tell us what works and what doesn't in Me &rsaquo; Send feedback.</p>`;
       return provider.send({ template: 'invite', to: invite.to, subject, text, html }).catch(() => false);
     }
     const serviceId = this.serviceId(), publicKey = this.publicKey();
@@ -194,7 +193,7 @@ Thanks for testing PhysiqueQuest before launch. Tell us what works and what does
         body: JSON.stringify({
           service_id: serviceId, template_id: templateId, user_id: publicKey,
           ...(privateKey ? { accessToken: privateKey } : {}),
-          template_params: { email: invite.to, subject, name, install_url: EARLY_ACCESS_INSTALL_URL, body_html: inviteEmailHtml(name, invite.to) },
+          template_params: { email: invite.to, subject, name, install_url: invite.downloadUrl, body_html: inviteEmailHtml(name, invite.to, invite.downloadUrl) },
         }),
         signal: AbortSignal.timeout(10_000),
       });
