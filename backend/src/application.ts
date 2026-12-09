@@ -70,8 +70,8 @@ export async function createApplication() {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean)
-    // The promo site posts its early-access form here; it is a static page with no user content.
-    .concat('https://physiquequest.vercel.app');
+    // The promo site posts its early-access form here, and the download site checks invite links; both are static pages.
+    .concat('https://physiquequest.vercel.app', 'https://physiquequest-download.vercel.app');
 
   // Expo Go loads the Next app from the development computer's private LAN IP.
   // Allow only that dev origin on port 3000; production remains explicit.

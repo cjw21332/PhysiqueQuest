@@ -10,7 +10,7 @@ const service = (invited: boolean, user: { createdAt?: Date } | null = null) => 
     find: vi.fn(() => ({ toArray: async () => [{ _id: 'x', email: 'ana@example.com', createdAt: requestedAt }] })),
     findOneAndUpdate: vi.fn().mockResolvedValue({ _id: 'x', email: 'ana@example.com', firstName: 'Ana' }),
   };
-  const users = { findOne: vi.fn().mockResolvedValue(user), find: vi.fn(() => ({ toArray: async () => user ? [{ email: 'ana@example.com', ...user }] : [] })) };
+  const users = { updateOne: vi.fn().mockResolvedValue({ modifiedCount: 1 }), findOne: vi.fn().mockResolvedValue(user), find: vi.fn(() => ({ toArray: async () => user ? [{ email: 'ana@example.com', ...user }] : [] })) };
   const email = { sendInvite: vi.fn().mockResolvedValue(true) };
   return { rows, users, email, svc: new EarlyAccessService({ db: { collection: (name: string) => name === 'users' ? users : rows } } as never, email as never) };
 };
@@ -44,8 +44,8 @@ describe('early access gate', () => {
     expect(await svc.setStatus('a'.repeat(24), 'invited')).toEqual({ saved: true, emailed: true });
     const sent = email.sendInvite.mock.calls[0][0] as { to: string; firstName: string; downloadUrl: string };
     expect(sent).toMatchObject({ to: 'ana@example.com', firstName: 'Ana' });
-    const token = new URL(sent.downloadUrl).searchParams.get('t')!;
-    expect(sent.downloadUrl).toMatch(/^https:\/\/physiquequest-api\.onrender\.com\/api\/early-access\/download\?t=[A-Za-z0-9_-]{43}$/);
+    const token = sent.downloadUrl.split('#t=')[1];
+    expect(sent.downloadUrl).toMatch(/^https:\/\/physiquequest-download\.vercel\.app\/#t=[A-Za-z0-9_-]{43}$/);
     const stored = rows.findOneAndUpdate.mock.calls[0][1].$set.downloadTokenHash as string;
     expect(stored).toHaveLength(64);
     expect(stored).not.toContain(token);
@@ -53,7 +53,7 @@ describe('early access gate', () => {
     email.sendInvite.mockResolvedValueOnce(false);
     expect(await svc.setStatus('a'.repeat(24), 'invited')).toEqual({ saved: true, emailed: false });
     email.sendInvite.mockClear();
-    expect(await svc.setStatus('a'.repeat(24), 'pending')).toEqual({ saved: true, emailed: false });
+    expect(await svc.setStatus('a'.repeat(24), 'pending')).toEqual({ saved: true, emailed: false, accountDeactivated: true });
     expect(email.sendInvite).not.toHaveBeenCalled();
   });
 
@@ -66,6 +66,14 @@ describe('early access gate', () => {
     expect(email.sendInvite).not.toHaveBeenCalled();
     expect(rows.deleteOne).toHaveBeenCalled();
     expect(await svc.removeExistingAccountRequests()).toBe(1);
+  });
+
+  it('revoke turns the account off and signs out; re-invite restores only that', async () => {
+    const { svc, users } = service(false);
+    await svc.setStatus('a'.repeat(24), 'pending');
+    expect(users.updateOne).toHaveBeenLastCalledWith({ email: 'ana@example.com', isActive: true, deletedAt: null }, { $set: expect.objectContaining({ isActive: false, deactivatedReason: 'early-access-revoked' }), $inc: { sessionVersion: 1 } });
+    await svc.setStatus('a'.repeat(24), 'invited');
+    expect(users.updateOne).toHaveBeenLastCalledWith({ email: 'ana@example.com', isActive: false, deactivatedReason: 'early-access-revoked', deletedAt: null }, { $set: expect.objectContaining({ isActive: true, deactivatedReason: null }) });
   });
 
   it('only a valid token of a still-invited person unlocks the download', async () => {

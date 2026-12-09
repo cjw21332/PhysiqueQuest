@@ -1,6 +1,6 @@
 import { AccountLifecycleFence } from '../privacy/account-lifecycle-fence.js';
 import { ConflictException, Injectable, Logger, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
-import { EarlyAccessService } from './early-access.service.js';
+import { EARLY_ACCESS_ENDED_MESSAGE, EARLY_ACCESS_REVOKED, EarlyAccessService } from './early-access.service.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import bcrypt from 'bcryptjs';
@@ -30,7 +30,7 @@ export class GoogleAuthService {
     return await this.users.findOne({ googleUid: identity.uid }) ?? await this.users.findOne({ email: identity.email });
   }
   private active(user: User) {
-    if (!user.isActive || user.deletedAt) throw new UnauthorizedException('Account is disabled.');
+    if (!user.isActive || user.deletedAt) throw new UnauthorizedException(user.deactivatedReason === EARLY_ACCESS_REVOKED ? EARLY_ACCESS_ENDED_MESSAGE : 'Account is disabled.');
   }
   private record(userId: Types.ObjectId, source: 'login' | 'register', generation?: number) {
     return new AccountLifecycleFence(this.users.db).withActiveWrite(String(userId), async session => this.signIns.create([{ userId, source, occurredAt: new Date() }], { session }), generation)

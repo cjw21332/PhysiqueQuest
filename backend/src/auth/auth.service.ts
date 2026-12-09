@@ -1,6 +1,6 @@
 import { AccountLifecycleFence } from '../privacy/account-lifecycle-fence.js';
 import { Injectable, Logger, UnauthorizedException, ConflictException, HttpException, HttpStatus, BadRequestException, Optional } from '@nestjs/common';
-import { EarlyAccessService } from './early-access.service.js';
+import { EARLY_ACCESS_ENDED_MESSAGE, EARLY_ACCESS_REVOKED, EarlyAccessService } from './early-access.service.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, type HydratedDocument } from 'mongoose';
 import { JwtService } from '@nestjs/jwt';
@@ -92,7 +92,7 @@ export class AuthService {
 
     // Check if user is active
     if (!user.isActive) {
-      throw new UnauthorizedException('Account is disabled');
+      throw new UnauthorizedException(user.deactivatedReason === EARLY_ACCESS_REVOKED ? EARLY_ACCESS_ENDED_MESSAGE : 'Account is disabled');
     }
 
     const generation = await new AccountLifecycleFence(this.userModel.db).generation(String(user._id));

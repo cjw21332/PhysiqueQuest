@@ -23,6 +23,10 @@ export class User {
   @Prop({ default: true })
   isActive: boolean;
 
+  /** Why isActive was turned off by the app (e.g. 'early-access-revoked'), so it can be undone precisely. */
+  @Prop({ type: String, default: null })
+  deactivatedReason: string | null;
+
   @Prop({ type: Date, default: null })
   deletedAt: Date | null;
 

@@ -27,11 +27,16 @@ export async function latestApkUrl() {
   } catch { /* fall back below */ }
   return process.env.APK_DOWNLOAD_URL?.trim() || APK_FALLBACK;
 }
-const apiPublicUrl = () => (process.env.API_PUBLIC_URL?.trim() || 'https://physiquequest-api.onrender.com').replace(/\/+$/, '');
+/** The invited testers' download site (separate Vercel project); the token rides in the #fragment so it never reaches server logs. */
+export const downloadSiteUrl = () => (process.env.DOWNLOAD_SITE_URL?.trim() || 'https://physiquequest-download.vercel.app').replace(/\/+$/, '');
 
+export const EARLY_ACCESS_REVOKED = 'early-access-revoked';
+export const EARLY_ACCESS_ENDED_MESSAGE = 'Your PhysiqueQuest early access has been paused, so this account is turned off for now. Contact the PhysiqueQuest team if you think this is a mistake.';
 export type EarlyAccessStatus = 'pending' | 'invited';
 const trim = ({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value;
 const NAME = /^[\p{L}\p{M}' .-]+$/u;
+
+export class DownloadTokenDto { @IsString() @MaxLength(64) token: string; }
 
 export class EarlyAccessSignupDto {
   @Transform(trim) @IsString() @Matches(NAME, { message: 'Enter your first name.' }) @MaxLength(60) firstName: string;
@@ -84,9 +89,16 @@ export class EarlyAccessService implements OnModuleInit {
 
   /** APK address for a valid personal link of a still-invited person, else null. */
   async downloadUrlFor(token: string) {
+    return (await this.downloadFor(token))?.url ?? null;
+  }
+
+  /** What the download site shows for a valid personal link of a still-invited person, else null. */
+  async downloadFor(token: string) {
     if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
-    const row = await this.rows.findOne({ downloadTokenHash: sha256(token), status: 'invited' }, { projection: { _id: 1 } });
-    return row ? latestApkUrl() : null;
+    const row = await this.rows.findOne({ downloadTokenHash: sha256(token), status: 'invited' }, { projection: { firstName: 1, email: 1 } });
+    if (!row) return null;
+    const url = await latestApkUrl();
+    return { firstName: row.firstName as string, email: row.email as string, url, version: /\/download\/v([\w.-]+)\//.exec(url)?.[1] ?? null };
   }
 
   async isInvited(email: string) {
@@ -118,9 +130,9 @@ export class EarlyAccessService implements OnModuleInit {
       this.rows.countDocuments({ status: 'invited' }),
       this.rows.countDocuments({}),
     ]);
-    const users = await this.db.collection('users').find({ email: { $in: items.map(item => item.email) } }, { projection: { email: 1 } }).toArray();
-    const registered = new Set(users.map(user => user.email));
-    return { items: items.map(item => ({ ...item, registered: registered.has(item.email) })), total, page, pageSize: 25, counts: { all, invited }, gateOn: earlyAccessGateOn() };
+    const users = await this.db.collection('users').find({ email: { $in: items.map(item => item.email) }, deletedAt: null }, { projection: { email: 1, isActive: 1 } }).toArray();
+    const accounts = new Map(users.map(user => [user.email, user.isActive !== false]));
+    return { items: items.map(({ downloadTokenHash: _hash, ...item }) => ({ ...item, registered: accounts.has(item.email), accountActive: accounts.get(item.email) ?? null })), total, page, pageSize: 25, counts: { all, invited }, gateOn: earlyAccessGateOn() };
   }
 
   async setStatus(id: string, status: EarlyAccessStatus) {
@@ -138,9 +150,16 @@ export class EarlyAccessService implements OnModuleInit {
     const token = status === 'invited' ? randomBytes(32).toString('base64url') : null;
     const row = await this.rows.findOneAndUpdate({ _id: new Types.ObjectId(id) }, { $set: { status, invitedAt: status === 'invited' ? new Date() : null, downloadTokenHash: token ? sha256(token) : null } }, { returnDocument: 'after' });
     if (!row) throw new NotFoundException('Sign-up not found');
-    if (status !== 'invited') return { saved: true, emailed: false };
+    const users = this.db.collection('users');
+    if (status !== 'invited') {
+      // Revoking also turns off an account they already made and signs them out everywhere (sessionVersion bump).
+      const off = await users.updateOne({ email: row.email, isActive: true, deletedAt: null }, { $set: { isActive: false, deactivatedReason: EARLY_ACCESS_REVOKED, updatedAt: new Date() }, $inc: { sessionVersion: 1 } });
+      return { saved: true, emailed: false, accountDeactivated: off.modifiedCount === 1 };
+    }
+    // Re-inviting restores only an account that Revoke turned off, never one disabled for another reason.
+    await users.updateOne({ email: row.email, isActive: false, deactivatedReason: EARLY_ACCESS_REVOKED, deletedAt: null }, { $set: { isActive: true, deactivatedReason: null, updatedAt: new Date() } });
     // Inviting (or inviting again) sends the email; its outcome is kept so the admin can resend.
-    const emailed = await this.email.sendInvite({ to: row.email, firstName: row.firstName, downloadUrl: `${apiPublicUrl()}/api/early-access/download?t=${token}` });
+    const emailed = await this.email.sendInvite({ to: row.email, firstName: row.firstName, downloadUrl: `${downloadSiteUrl()}/#t=${token}` });
     await this.rows.updateOne({ _id: row._id }, { $set: { inviteEmail: emailed ? 'sent' : 'failed', inviteEmailAt: new Date() } });
     return { saved: true, emailed };
   }
@@ -157,13 +176,21 @@ export class EarlyAccessController {
   @HttpCode(HttpStatus.OK)
   check(@Body() dto: ResendVerificationDto) { return this.earlyAccess.checkCanRegister(dto.email); }
 
-  /** Personal download link from the invite email: redirects to the APK, or explains why not. */
+  /** Used by the download site: the invite's APK link and greeting, or 404 when the link is not active. */
+  @Post('download')
+  @HttpCode(HttpStatus.OK)
+  async downloadDetails(@Body() dto: DownloadTokenDto, @Res({ passthrough: true }) res: Response) {
+    res.setHeader('Cache-Control', 'no-store');
+    const details = await this.earlyAccess.downloadFor(dto.token);
+    if (!details) throw new NotFoundException({ code: 'LINK_INACTIVE', message: 'This download link is not active.' });
+    return details;
+  }
+
+  /** Links from invite emails sent before the download site existed: hand the token to the site. */
   @Get('download')
-  async download(@Query('t') token = '', @Res() res: Response) {
-    const url = await this.earlyAccess.downloadUrlFor(token);
+  legacyDownload(@Query('t') token = '', @Res() res: Response) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Referrer-Policy', 'no-referrer');
-    if (url) return res.redirect(302, url);
-    res.status(404).type('html').send('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhysiqueQuest</title><body style="font-family:system-ui,sans-serif;background:#0b0f15;color:#f8fafc;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center"><div><h1 style="font-size:1.5rem">This download link isn\'t valid</h1><p style="color:#94a3b8;max-width:36ch">PhysiqueQuest is invite-only during early access. Use the newest link from your invite email, or sign up at <a style="color:#4ade80" href="https://physiquequest.vercel.app/#early-access">physiquequest.vercel.app</a>.</p></div></body>');
+    return res.redirect(302, /^[A-Za-z0-9_-]{43}$/.test(token) ? `${downloadSiteUrl()}/#t=${token}` : downloadSiteUrl());
   }
 }

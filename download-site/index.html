@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0f15">
+<title>Your PhysiqueQuest download</title>
+<link rel="icon" href="/physiquequest-icon.png">
+<link rel="preload" href="/fonts/BricolageGrotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="top">
+  <a class="brand" href="https://physiquequest.vercel.app"><img src="/physiquequest-icon.png" alt="" width="34" height="34"><span>PhysiqueQuest</span></a>
+  <span class="pill"><i></i>Early access</span>
+</header>
+
+<main>
+  <!-- Checking -->
+  <section class="card" id="loading" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <h1 class="title-sm">Checking your invite…</h1>
+    <p class="lede" id="slow" hidden>Waking up our server. The first check can take up to a minute.</p>
+  </section>
+
+  <!-- Ready -->
+  <section class="card" id="ready" hidden aria-labelledby="ready-title">
+    <span class="badge good" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+    <p class="eyebrow">Your invite is confirmed</p>
+    <h1 id="ready-title">You’re in, <span data-name></span>.</h1>
+    <p class="lede">Your PhysiqueQuest download is ready. Install it on your Android phone and start your first quest.</p>
+    <a class="cta" id="download" href="#" rel="noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+      <span><small id="meta">Android app</small>Download PhysiqueQuest</span>
+    </a>
+    <p class="notice" id="not-android" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+      You’re not on an Android phone. Open your invite email on your Android phone to install it there.
+    </p>
+    <ol class="steps" aria-label="How to install">
+      <li><div><b>Download</b><span>Tap the button above. The file is about 190 MB, so Wi-Fi helps.</span></div></li>
+      <li><div><b>Install</b><span>Open the file when it finishes. If Android asks, allow your browser to install apps, then tap <em>Install</em>.</span></div></li>
+      <li><div><b>Create your account</b><span>Open PhysiqueQuest and sign up with <strong data-email></strong>. Only this email can create an account.</span></div></li>
+    </ol>
+    <p class="fine">This link is just for you. Please don’t share it; it stops working if your early access changes.</p>
+  </section>
+
+  <!-- Not active -->
+  <section class="card" id="inactive" hidden aria-labelledby="inactive-title">
+    <span class="badge warn" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+    <p class="eyebrow">Download link</p>
+    <h1 id="inactive-title">This link isn’t active</h1>
+    <p class="lede">Downloads are only for invited testers, and only the link in your newest invite email works. Here’s what usually happened:</p>
+    <ul class="reasons">
+      <li><span class="ri"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span><div><b>You have a newer invite</b><span>Each new invite email replaces the link in the one before. Open the most recent one.</span></div></li>
+      <li><span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg></span><div><b>Your early access is paused</b><span>When it’s turned back on, a fresh invite email arrives with a new link.</span></div></li>
+      <li><span class="ri"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg></span><div><b>The link got cut short</b><span>Links that are copied or forwarded can break. Tap it straight from the invite email.</span></div></li>
+    </ul>
+    <div class="actions">
+      <a class="cta" href="https://physiquequest.vercel.app/#early-access">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+        <span><small>Not invited yet?</small>Request early access</span>
+      </a>
+      <a class="ghost" href="https://physiquequest.vercel.app">Visit PhysiqueQuest</a>
+    </div>
+  </section>
+
+  <!-- Could not check -->
+  <section class="card" id="failed" hidden aria-labelledby="failed-title">
+    <span class="badge warn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
+    <p class="eyebrow">Something went wrong</p>
+    <h1 id="failed-title" class="title-sm">We couldn’t check your invite</h1>
+    <p class="lede" id="failed-text">Check your connection and try again.</p>
+    <div class="actions"><button type="button" class="cta" id="retry"><span>Try again</span></button></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>© <span id="year"></span> PhysiqueQuest</span>
+  <a href="https://physiquequest.vercel.app/privacy">Privacy</a>
+  <a href="https://physiquequest.vercel.app/terms">Terms</a>
+</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>
