@@ -29,9 +29,9 @@ async function fixtures(page) {
     if (path.endsWith('/workouts')) json = [];
     if (path.endsWith('/settings')) json = { values: {} };
     if (path.endsWith('/activity/state')) json = { state: { level: 7, dayStreak: 12, earnedPoints: 1840, currentExp: 600, nextLevelExp: 1000 }, dailyMissions: [
-      { key: 'workout', title: 'Train today: log 1 working set', progress: 0, target: 1, complete: false },
-      { key: 'meals', title: 'Log 3 meals', progress: 2, target: 3, complete: false },
-      { key: 'water', title: 'Drink 8 glasses of water', progress: 5, target: 8, complete: false },
+      { key: 'workout', title: 'Log 1 Working Set', progress: 0, target: 1, complete: false },
+      { key: 'meals', title: 'Log 3 Meals', progress: 2, target: 3, complete: false },
+      { key: 'water', title: 'Drink 8 Glasses of Water', progress: 5, target: 8, complete: false },
     ] };
     if (path.endsWith('/nutrition')) json = { meals: [{ id: 'meal', date: '2026-10-19', calories: 1400, protein: 96, carbs: 180, fat: 42 }], water: [{ date: '2026-10-19', glasses: 5 }] };
     if (path.endsWith('/coach/plan')) json = { duration: '45 min', days: Array.from({ length: 7 }, (_, i) => ({ index: i, isWorkoutDay: true, title: 'Upper Body — Push', exercises: Array.from({ length: 6 }, () => ({ name: 'Exercise', tracking: 'AI tracked' })) })) };

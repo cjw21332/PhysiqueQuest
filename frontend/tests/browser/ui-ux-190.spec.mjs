@@ -11,7 +11,7 @@ async function mockApi(page, { leaderboard, coachPlan } = {}) {
     let json = {};
     if (path.endsWith('/auth/session/refresh')) json = { access_token: 'test', expires_in: 3600, user: { id: 'ux-user', name: 'Test', email: 'test@example.test', emailVerified: true } };
     else if (path.endsWith('/profile')) json = profile;
-    else if (path.endsWith('/activity/state')) json = { state: { timezone: 'UTC', questProgress: { workout: 0, meals: 0, water: 0 }, level: 3, currentExp: 30, nextLevelExp: 100, dayStreak: 0, earnedPoints: 0, activityDates: [], accountCreatedAt: '2026-01-01T00:00:00Z' }, dailyMissions: [mission('workout', 'Train today: log 1 working set', 1, 0, 100), mission('meals', 'Log 3 meals', 3, 0, 60), mission('water', 'Drink 8 glasses of water', 8, 8, 40)], weeklyChallenges: [], personalQuests: [], badges: [] };
+    else if (path.endsWith('/activity/state')) json = { state: { timezone: 'UTC', questProgress: { workout: 0, meals: 0, water: 0 }, level: 3, currentExp: 30, nextLevelExp: 100, dayStreak: 0, earnedPoints: 0, activityDates: [], accountCreatedAt: '2026-01-01T00:00:00Z' }, dailyMissions: [mission('workout', 'Log 1 Working Set', 1, 0, 100), mission('meals', 'Log 3 Meals', 3, 0, 60), mission('water', 'Drink 8 Glasses of Water', 8, 8, 40)], weeklyChallenges: [], personalQuests: [], badges: [] };
     else if (path.endsWith('/leaderboard')) json = leaderboard ?? { period: 'week', entries: [], self: null, context: null };
     else if (path.endsWith('/settings')) json = { showLeaderboard: true };
     else if (path.endsWith('/nutrition')) json = { meals: [], water: [] };
@@ -58,7 +58,7 @@ test('quests label points, jump to sections and open where a mission is done', a
   await expect(page.getByRole('navigation', { name: 'Jump to a section' }).getByRole('button')).toHaveText(['Today', 'Personal', 'Weekly', 'Badges']);
   await expect(page.getByText('+60 pts')).toBeVisible();
   await expect(page.getByRole('button', { name: /Drink 8 glasses/ })).toHaveCount(0); // finished missions stay plain rows
-  await page.getByRole('button', { name: /Log 3 meals.*Opens Scan/ }).click();
+  await page.getByRole('button', { name: /Log 3 Meals.*Opens Scan/ }).click();
   await expect(page).toHaveURL(/\/scan$/);
 });
 

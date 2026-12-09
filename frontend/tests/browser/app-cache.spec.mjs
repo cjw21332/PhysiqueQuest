@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const profile = { name: 'Toji Fushiguro', email: 'member@example.test', goal: 'Build muscle', duration: '45 min', equipment: ['Dumbbells'] };
 const nutrition = { meals: [], water: [] };
-const activity = { state: { level: 2, currentExp: 10, nextLevelExp: 100, dayStreak: 1, earnedPoints: 0 }, dailyMissions: [{ key: 'water', title: 'Drink 8 glasses of water', progress: 1, target: 8, points: 40, complete: false }], badges: [] };
+const activity = { state: { level: 2, currentExp: 10, nextLevelExp: 100, dayStreak: 1, earnedPoints: 0 }, dailyMissions: [{ key: 'water', title: 'Drink 8 Glasses of Water', progress: 1, target: 8, points: 40, complete: false }], badges: [] };
 const savedProgram = { id: 'prog-1', name: 'Garage strength', source: 'custom', days: [{ id: 'day-1', title: 'Push', weekday: 0, exercises: [{ exerciseId: 'row', name: 'Dumbbell row', targetMuscle: 'Back', equipment: 'Dumbbells', sets: 3, reps: '8-10', unit: 'kg', restSets: 90, restNext: 120 }] }] };
 const makePlan = title => ({ goal: 'Build muscle', duration: '45 min', weekLabel: 'Your weekly plan', libraryReady: true, sets: '3 × 10', days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((name, index) => ({ name, index, isWorkoutDay: true, title, equipmentLabel: 'Dumbbells', exercises: [{ exerciseId: 'row', name: 'Dumbbell row', tracking: 'Manual', prescription: '3 × 10' }] })) });
 
@@ -119,7 +119,7 @@ test('offline tabs open their own screens and personal exercises persist locally
   await expect(continueOffline).toBeVisible();
   await continueOffline.click();
   await page.evaluate(() => { window.offlineNavigationMarker = 'preserved'; });
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Me, account and settings' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Profile, account and settings' }).click();
   await expect(page).toHaveURL(/\/me$/);
   await expect(page.getByRole('heading', { name: 'Account & settings' })).toBeVisible();
   expect(await page.evaluate(() => window.offlineNavigationMarker)).toBe('preserved');
@@ -152,12 +152,12 @@ test('programs saved to the account open offline even when only Home was visited
   await expect(page.getByText('Could not load your programs')).toHaveCount(0);
   // Every other tab still opens from saved data.
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  for (const [tab, heading] of [['Scan food and nutrition', 'Nutrition'], ['Me, account and settings', 'Account & settings'], ['Home', 'Hi, Toji']]) {
+  for (const [tab, heading] of [['Scan food and nutrition', 'Nutrition'], ['Profile, account and settings', 'Account & settings'], ['Home', 'Hi, Toji']]) {
     await nav.getByRole('button', { name: tab, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
   }
   await nav.getByRole('button', { name: 'Quests', exact: true }).click();
-  await expect(page.getByText('Drink 8 glasses of water')).toBeVisible();
+  await expect(page.getByText('Drink 8 Glasses of Water')).toBeVisible();
 });
 
 test('a program saved offline shows in My programs and reaches the account after reconnecting', async ({ page }) => {
@@ -365,7 +365,7 @@ test('restores saved Home, Coach and Scan data while refreshing, then replaces i
   await expect(page.getByRole('heading', { name: 'Nutrition', exact: true })).toBeVisible();
   await page.goto('/quests');
   await expect(page.getByRole('heading', { name: 'Quests', exact: true })).toBeVisible();
-  await expect(page.getByText('Drink 8 glasses of water', { exact: true })).toBeVisible();
+  await expect(page.getByText('Drink 8 Glasses of Water', { exact: true })).toBeVisible();
   fixture.release();
 });
 
@@ -445,7 +445,7 @@ test('every main tab switches without reloading the document or flashing cached 
     window.tabLoadingObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
   });
   const tabs = ['Home', 'Coach', 'Scan', 'Quests', 'Me'];
-  const tabName = tab => ({ Scan: 'Scan food and nutrition', Me: 'Me, account and settings' }[tab] ?? tab);
+  const tabName = tab => ({ Scan: 'Scan food and nutrition', Me: 'Profile, account and settings' }[tab] ?? tab);
   for (const from of tabs) {
     await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: tabName(from), exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/${from.toLowerCase()}$`));

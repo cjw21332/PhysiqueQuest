@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Icon } from '../components/Icon';
 
 const screens = [
-  { key: 'home', label: 'Home', icon: 'home', title: 'Your day at a glance', body: 'Level, streak and points up top, today’s session one tap away, and the missions that earn you points.' },
+  { key: 'home', label: 'Home', icon: 'home', title: 'Your Day at a Glance', body: 'View your level, streak, and points, access today’s workout with a single tap, and complete daily missions to earn rewards.' },
   { key: 'coach', label: 'Coach', icon: 'coach', title: 'A coach that plans every set', body: 'Your week laid out by the AI coach, with sets, reps, suggested weights and rest for each exercise.' },
   { key: 'scan', label: 'Food', icon: 'meal', title: 'Food tracking that keeps up', body: 'Calories and macros for the day, and adding food is one tap: snap your plate, scan a label or search.' },
   { key: 'quests', label: 'Quests', icon: 'fire', title: 'Quests that build the habit', body: 'Daily missions, levels and a streak calendar that make showing up feel like progress.' },

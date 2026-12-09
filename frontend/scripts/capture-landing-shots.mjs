@@ -16,9 +16,9 @@ const plan = { duration: '45 min', sets: '3 × 10', weekLabel: 'This week', libr
 const activity = {
   state: { timezone: 'UTC', level: 7, dayStreak: 12, earnedPoints: 1840, currentExp: 640, nextLevelExp: 1000, activityDates: Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2026, 10, 26 + i)).toISOString().slice(0, 10)), accountCreatedAt: '2026-09-01' },
   dailyMissions: [
-    { key: 'workout', title: 'Train today: log 1 working set', progress: 1, target: 1, complete: true },
-    { key: 'meals', title: 'Log 3 meals', progress: 2, target: 3, complete: false },
-    { key: 'water', title: 'Drink 8 glasses of water', progress: 6, target: 8, complete: false },
+    { key: 'workout', title: 'Log 1 Working Set', progress: 1, target: 1, complete: true },
+    { key: 'meals', title: 'Log 3 Meals', progress: 2, target: 3, complete: false },
+    { key: 'water', title: 'Drink 8 Glasses of Water', progress: 6, target: 8, complete: false },
   ],
 };
 const leaderboard = {

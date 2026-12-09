@@ -9,7 +9,7 @@ import './site.css';
 // shortcut: bump these three on each APK release (the file is a GitHub Release asset, too big for git).
 const VERSION = '1.9.2';
 const SIZE = '189 MB';
-const SHA256 = 'e6532c2243317696c765c93228407574b35178b0f6a81a0b948e68b6e7d47ce6';
+const SHA256 = '77dd4377647b86c9854181f4a9f87c4b0d179536bce8cf4f9e33a51d477dda77';
 const APK_URL = `https://github.com/cjw21332/PhysiqueQuest/releases/download/v${VERSION}/PhysiqueQuest-v${VERSION}.apk`;
 // Policies live with the app itself.
 const APP_ORIGIN = 'https://physiquequest-web.onrender.com';
@@ -43,8 +43,8 @@ function HeroPhones() {
       <div className="pq-device pq-device-front">
         <Image src="/landing/home.webp" alt="PhysiqueQuest home screen with level, streak, today's session and daily missions" width={780} height={1688} priority />
       </div>
-      <div className="pq-float pq-float-a pq-glass" aria-hidden="true"><Icon name="fire" size={18} /><span><b>12-day</b> streak</span></div>
-      <div className="pq-float pq-float-b pq-glass" aria-hidden="true"><Icon name="trophy" size={18} /><span><b>#2</b> this week</span></div>
+      <div className="pq-float pq-float-a pq-glass" aria-hidden="true"><Icon name="fire" size={18} /><span><b>12-Day</b> Streak</span></div>
+      <div className="pq-float pq-float-b pq-glass" aria-hidden="true"><Icon name="trophy" size={18} /><span><b>#2</b> This Week</span></div>
     </div>
   );
 }
@@ -53,35 +53,35 @@ const Visual = ({ children }: { children: React.ReactNode }) => <div className="
 
 const features = [
   {
-    title: 'An AI coach that builds your plan',
-    description: 'Tell Phiq your goal, schedule and equipment. You get a weekly program that adapts, even catching you up after missed days.',
+    title: 'An AI Coach That Builds Your Plan',
+    description: 'Tell Phiq your fitness goals, schedule, and available equipment. Get a personalized weekly workout plan that adapts to your routine, even when you miss a session.',
     icon: 'coach', className: 'md:col-span-2',
-    header: <Visual><div className="pq-chat"><p className="me">I have dumbbells and 45 minutes, 4 days a week.</p><p className="ai">Done. Here&apos;s your upper/lower split. Day 1 starts with goblet squats, 4 × 10.</p></div></Visual>,
+    header: <Visual><div className="pq-chat"><p className="me">I have dumbbells and can train for 45 minutes, 4 days a week.</p><p className="ai">Got it! Here&apos;s your upper/lower body split. Day 1 starts with goblet squats: 4 sets of 10 reps.</p></div></Visual>,
   },
   {
-    title: 'Form guidance',
-    description: 'Step-by-step cues and camera rep counting so every rep counts.',
+    title: 'Form Guidance',
+    description: 'Improve your technique with step-by-step guidance and camera-based rep counting.',
     icon: 'camera', className: '',
-    header: <Visual><div className="pq-reps"><b>8</b><span>reps · good depth</span></div></Visual>,
+    header: <Visual><div className="pq-reps"><b>8</b><span>Reps · Good Depth</span></div></Visual>,
   },
   {
-    title: 'Snap your meals',
-    description: 'Scan a plate or log it by hand to keep calories and protein on track.',
+    title: 'Snap Your Meals',
+    description: 'Scan your meals or log them manually to stay on track with your calorie and protein goals.',
     icon: 'meal', className: '',
-    header: <Visual><div className="pq-macro-chips"><span>Chicken 92</span><span>Rice 85</span><span>Veg 61</span></div></Visual>,
+    header: <Visual><div className="pq-macro-chips"><span>Chicken 92</span><span>Rice 85</span><span>Vegetables 61</span></div></Visual>,
   },
   {
-    title: 'Quests, streaks and leaderboards',
-    description: 'Daily missions, badges and weekly rankings turn consistency into a game you want to win.',
+    title: 'Quests, Streaks, and Leaderboards',
+    description: 'Complete daily missions, earn badges, and climb the weekly rankings while building consistent fitness habits.',
     icon: 'trophy', className: 'md:col-span-2',
     header: <Visual><div className="pq-podium"><span style={{ height: '55%' }}>2</span><span style={{ height: '85%' }}>1</span><span style={{ height: '40%' }}>3</span></div></Visual>,
   },
 ];
 
 const steps = [
-  ['Download', `Tap the button on your Android phone. It's ${SIZE}, so Wi-Fi is best.`],
-  ['Allow & install', 'Open the file. If asked, allow “Install unknown apps”. If Play Protect asks, tap “Install anyway”.'],
-  ['Start your quest', 'Create your account, set your goal and get your first plan.'],
+  ['Download', `Tap the download button on your Android device. The file size is ${SIZE}, so a Wi-Fi connection is recommended.`],
+  ['Allow & Install', 'Open the downloaded APK file and follow the on-screen installation instructions. If prompted, review the required permissions and security notifications before proceeding.'],
+  ['Start Your Quest', 'Create your account, set your fitness goals, and get your first personalized workout plan.'],
 ];
 
 const faqs = [
@@ -116,14 +116,14 @@ export default function Home() {
           <Spotlight {...spot} />
           <div className="pq-hero-inner">
             <Reveal className="pq-hero-copy">
-              <span className="t-stagger-line t-stagger-line--1 pq-pill pq-glass">New in {VERSION}: catch-up plans for missed days</span>
+              <span className="t-stagger-line t-stagger-line--1 pq-pill pq-glass">New in v{VERSION}: Catch-up plans for missed workouts</span>
               <h1 className="t-stagger-line t-stagger-line--2">Your AI fitness coach, <em>in your pocket.</em></h1>
-              <p className="t-stagger-line t-stagger-line--3 pq-lede">PhysiqueQuest plans your workouts, teaches proper form, tracks your food and turns every session into progress you can see.</p>
+              <p className="t-stagger-line t-stagger-line--3 pq-lede">PhysiqueQuest personalizes your workouts, guides you toward proper form, tracks your nutrition, and helps you see your progress with every session.</p>
               <div className="t-stagger-line t-stagger-line--4 pq-cta-row"><DownloadButton /></div>
               <ul className="t-stagger-line t-stagger-line--5 pq-facts" aria-label="At a glance">
-                <li><b>Free</b><span>to download</span></li>
-                <li><b>5-in-1</b><span>tools in one app</span></li>
-                <li><b>Android</b><span>{SIZE} · v{VERSION}</span></li>
+                <li><b>FREE</b><span>to download</span></li>
+                <li><b>5-IN-1</b><span>fitness companion</span></li>
+                <li><b>ANDROID</b><span>{SIZE} · v{VERSION}</span></li>
               </ul>
             </Reveal>
             <HeroPhones />
@@ -131,14 +131,14 @@ export default function Home() {
         </section>
 
         <section className="pq-strip" aria-label="Highlights">
-          {[['coach', 'AI coach'], ['camera', 'Form tracking'], ['meal', 'Food scan'], ['trophy', 'Quests & ranks']].map(([i, t]) => <span key={t} className="pq-glass"><Icon name={i} size={18} />{t}</span>)}
+          {[['coach', 'AI Coach'], ['camera', 'Form Tracking'], ['meal', 'Food Scan'], ['trophy', 'Quests & Ranks']].map(([i, t]) => <span key={t} className="pq-glass"><Icon name={i} size={18} />{t}</span>)}
         </section>
 
         <section id="tour" className="pq-section">
           <Reveal className="pq-head">
             <p className="t-stagger-line t-stagger-line--1 pq-eyebrow">See it in action</p>
-            <h2 className="t-stagger-line t-stagger-line--2">One app. Every workout, meal and win.</h2>
-            <p className="t-stagger-line t-stagger-line--3 pq-sub">Real screens from the app. Tap a feature to see it.</p>
+            <h2 className="t-stagger-line t-stagger-line--2">One app. Every workout, meal, and win.</h2>
+            <p className="t-stagger-line t-stagger-line--3 pq-sub">Explore actual app screens. Tap any feature to learn more.</p>
           </Reveal>
           <Tour />
         </section>
@@ -165,7 +165,7 @@ export default function Home() {
             {steps.map(([t, b], i) => <li key={t} className="pq-glass"><span className="pq-num">{i + 1}</span><h3>{t}</h3><p>{b}</p></li>)}
           </ol>
           <details className="pq-check">
-            <summary>Verify your download (optional)</summary>
+            <summary>Verify Your Download (Optional)</summary>
             <p>SHA-256 of PhysiqueQuest-v{VERSION}.apk</p>
             <code>{SHA256}</code>
           </details>

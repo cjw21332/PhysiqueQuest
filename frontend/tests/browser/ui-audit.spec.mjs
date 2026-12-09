@@ -41,9 +41,9 @@ async function fixtures(page, signedIn = true) {
     else if (path.endsWith('/workouts/active')) json = null;
     else if (path.endsWith('/settings')) json = { values: { threshold: 30 } };
     else if (path.includes('/activity')) json = { state: { level: 7, dayStreak: 12, earnedPoints: 1840, currentExp: 600, nextLevelExp: 1000, activityDates: ['2026-10-17', '2026-10-18'] }, dailyMissions: [
-      { key: 'workout', title: 'Train today: log 1 working set', progress: 0, target: 1, complete: false },
-      { key: 'meals', title: 'Log 3 meals', progress: 2, target: 3, complete: false },
-      { key: 'water', title: 'Drink 8 glasses of water', progress: 5, target: 8, complete: false },
+      { key: 'workout', title: 'Log 1 Working Set', progress: 0, target: 1, complete: false },
+      { key: 'meals', title: 'Log 3 Meals', progress: 2, target: 3, complete: false },
+      { key: 'water', title: 'Drink 8 Glasses of Water', progress: 5, target: 8, complete: false },
     ], badges: [
       { id: 'streak-30', title: '30-day streak', icon: 'fire', earned: false, description: 'Record activity on 30 consecutive days.', progress: { current: 12, target: 30, unit: 'days' } },
       { id: 'first-pr', title: 'First PR', icon: 'trophy', earned: true, description: 'Record your first personal best.', progress: { current: 1, target: 1, unit: 'personal record' } },

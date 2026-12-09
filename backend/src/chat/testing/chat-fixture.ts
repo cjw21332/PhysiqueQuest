@@ -70,7 +70,7 @@ export function createChatFixture(provider: Pick<LocalChatProvider, 'generate'>,
   });
   const activity = { getForAssistant: async () => ({
     state: { timezone: 'UTC', level: scenario === 'empty' ? 1 : 7, currentExp: scenario === 'empty' ? 0 : 40, nextLevelExp: 100, dayStreak: scenario === 'empty' ? 0 : 3, earnedPoints: scenario === 'empty' ? 0 : 160, questProgress: { workout: 1, meals: 3, water: 6 } },
-    dailyMissions: [{ key: 'workout', title: 'Train today: log 1 working set', target: 1, progress: 1, points: 100, complete: true }, { key: 'meals', title: 'Log 3 meals', target: 3, progress: 3, points: 60, complete: true }, { key: 'water', title: 'Drink 8 glasses of water', target: 8, progress: 6, points: 40, complete: false }],
+    dailyMissions: [{ key: 'workout', title: 'Log 1 Working Set', target: 1, progress: 1, points: 100, complete: true }, { key: 'meals', title: 'Log 3 Meals', target: 3, progress: 3, points: 60, complete: true }, { key: 'water', title: 'Drink 8 Glasses of Water', target: 8, progress: 6, points: 40, complete: false }],
     badges: [{ id: 'hydrated', title: 'Hydrated', earned: true }, { id: 'streak-10', title: '10-day streak', earned: false }],
   }) };
   const context = new ChatContextService(...models.slice(0,7) as [never,never,never,never,never,never,never], activity as never, models[7] as never, models[8] as never);

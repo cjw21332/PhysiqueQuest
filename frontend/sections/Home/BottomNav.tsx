@@ -13,7 +13,7 @@ const tabs: { label: HomeTab; icon: string; path: string }[] = [
   { label: 'Quests', icon: 'trophy', path: '/quests' },
   { label: 'Me', icon: 'user', path: '/me' }
 ];
-const accessibleLabels: Record<HomeTab, string> = { Home: 'Home', Coach: 'Coach', Scan: 'Scan food and nutrition', Quests: 'Quests', Me: 'Me, account and settings' };
+const accessibleLabels: Record<HomeTab, string> = { Home: 'Home', Coach: 'Coach', Scan: 'Scan food and nutrition', Quests: 'Quests', Me: 'Profile, account and settings' };
 
 export default function BottomNav({ coachIcon = 'coach' }: { coachIcon?: string } = {}) {
   const pathname = usePathname();
@@ -39,7 +39,7 @@ export default function BottomNav({ coachIcon = 'coach' }: { coachIcon?: string 
           <span className="nav-icon" aria-hidden="true">
             <Icon name={tab.label === 'Coach' ? coachIcon : tab.icon} size={17}/>
           </span>
-          <small>{tab.label}</small>
+          <small>{tab.label === 'Me' ? 'Profile' : tab.label}</small>
         </button>
       ))}
     </nav>

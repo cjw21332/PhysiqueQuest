@@ -56,7 +56,7 @@
 /* Hero */
 .pq-hero { padding: clamp(40px, 7vw, 88px) clamp(16px, 4vw, 48px) 56px; }
 .pq-hero-inner { position: relative; z-index: 41; max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
-.pq-pill { display: inline-block; width: fit-content; font-size: .82rem; font-weight: 600; color: #86efac; padding: 7px 14px; border-radius: 999px; margin-bottom: 22px; }
+.pq-pill { display: inline-block; width: fit-content; font-size: .82rem; font-weight: 600; color: #86efac; padding: 7px 14px; border-radius: 999px; margin-bottom: 22px; text-wrap: balance; }
 .pq-hero h1 { font-size: clamp(2.5rem, 6.2vw, 4.4rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; margin: 0 0 20px; }
 .pq-hero h1 em { font-style: normal; background: linear-gradient(90deg, #4ade80, #2dd4bf); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .pq-lede { color: #b6c2d2; font-size: clamp(1.02rem, 1.6vw, 1.2rem); line-height: 1.6; max-width: 46ch; margin: 0 0 30px; }
@@ -64,7 +64,7 @@
 .pq-site .pq-cta { display: inline-flex; align-items: center; gap: 12px; background: linear-gradient(180deg, #34d36f, #1fb455); color: #04130a; font-weight: 800; font-size: 1.05rem; line-height: 1.15; padding: 12px 26px 12px 20px; border-radius: 16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 12px 40px -10px #22c55e99; transition: transform .15s ease, box-shadow .15s ease; }
 .pq-cta small { display: block; font-size: .72rem; font-weight: 600; opacity: .75; }
 .pq-site .pq-cta:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 18px 50px -10px #22c55ecc; }
-.pq-facts { list-style: none; padding: 0; margin: 30px 0 0; display: flex !important; flex-wrap: wrap; gap: 10px 28px; }
+.pq-facts { list-style: none; padding: 0; margin: 30px 0 0; display: flex !important; flex-wrap: wrap; gap: 10px clamp(14px, 4.5vw, 28px); }
 .pq-facts li { display: grid; }
 .pq-facts b { font-size: 1.25rem; letter-spacing: -.01em; }
 .pq-facts span { color: var(--muted); font-size: .85rem; }

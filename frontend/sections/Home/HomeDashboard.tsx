@@ -72,7 +72,7 @@ export default function HomeDashboard({ profile, onNotify }: {
     <header className="hm-topbar pq-tab-header">
       <div className="hm-topbar-copy pq-tab-copy">
         <small className="pq-tab-eyebrow" suppressHydrationWarning>{now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</small>
-        <h1 className="pq-tab-title">Hi, {profile.name.trim().split(' ')[0] || 'there'}</h1>
+        <h1 className="pq-tab-title">Hi, {profile.name.trim().split(' ')[0] || 'there'}!</h1>
       </div>
       <div className="hm-topbar-actions pq-tab-actions">
         <button type="button" className="hm-icon-btn" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onClick={onNotify}><Icon name="bell" size={20} />{unread > 0 && <span className="hm-badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}</button>
@@ -88,8 +88,8 @@ export default function HomeDashboard({ profile, onNotify }: {
         <div className="hm-bar hm-tone-violet"><span style={{ width: `${activityError ? 0 : levelPercent}%` }}/></div>
       </div>
       <div className="hm-player-stats">
-        <span className="hm-chip hm-tone-amber"><Icon name="fire" size={14}/><b>{activityValue(activity.dayStreak)}</b> day streak</span>
-        <span className="hm-chip hm-tone-green"><Icon name="star" size={14}/><b>{activityValue(activity.earnedPoints.toLocaleString())}</b> points</span>
+        <span className="hm-chip hm-tone-amber"><Icon name="fire" size={14}/><span><b>{activityValue(activity.dayStreak)}</b>-Day Streak</span></span>
+        <span className="hm-chip hm-tone-green"><Icon name="star" size={14}/><b>{activityValue(activity.earnedPoints.toLocaleString())}</b> Points</span>
       </div>
     </section>
 
@@ -102,20 +102,20 @@ export default function HomeDashboard({ profile, onNotify }: {
         ? <p className="hm-inline-error" role="alert">{planError} <button type="button" onClick={() => void refreshPlan()}>Try again</button></p>
         : <h2>{planLoading ? 'Preparing your plan…' : todayPlan?.isWorkoutDay ? todayPlan.title : todayPlan?.title || 'Your plan is ready'}</h2>}
       <ul className="hm-hero-meta">
-        <li><Icon name="dumbbell" size={14} />{planLoading ? 'Loading exercises' : planError || !todayPlan ? 'Plan unavailable' : `${todayPlan.exercises.length} exercises`}</li>
+        <li><Icon name="dumbbell" size={14} />{planLoading ? 'Loading Exercises' : planError || !todayPlan ? 'Plan Unavailable' : `${todayPlan.exercises.length} Exercises`}</li>
         <li><Icon name="target" size={14} />{profile.equipment?.[0] || 'Equipment not set'}</li>
-        {workoutDay && <li><Icon name="coach" size={14} />{todayPlan!.exercises.some(exercise => exercise.tracking === 'AI tracked') ? 'AI form tracking' : 'Exercise tracking'}</li>}
+        {workoutDay && <li><Icon name="coach" size={14} />{todayPlan!.exercises.some(exercise => exercise.tracking === 'AI tracked') ? 'AI Form Tracking' : 'Exercise Tracking'}</li>}
       </ul>
       <div className="hm-hero-actions">
-        <button type="button" className="hm-btn hm-btn-primary" onClick={() => navigate('/coach')}><Icon name="play" size={14} />{workoutDay ? 'Start workout' : 'View plan'}</button>
-        {workoutDay && <button type="button" className="hm-btn hm-btn-ghost" onClick={() => navigate('/coach')}>View full plan</button>}
+        <button type="button" className="hm-btn hm-btn-primary" onClick={() => navigate('/coach')}><Icon name="play" size={14} />{workoutDay ? 'Start Workout' : 'View Plan'}</button>
+        {workoutDay && <button type="button" className="hm-btn hm-btn-ghost" onClick={() => navigate('/coach')}>View Full Plan</button>}
       </div>
     </section>
 
     <section className="hm-block" aria-labelledby="hm-missions-title">
       <div className="hm-block-head">
-        <h2 id="hm-missions-title">Daily missions {(activityLoading || dailyMissions.length > 0) && <span className="hm-count">{activityLoading ? '…' : `${completed}/${required.length}`}</span>}</h2>
-        <button type="button" className="hm-link" onClick={() => navigate('/quests')}>View all <Icon name="chevron-right" size={14}/></button>
+        <h2 id="hm-missions-title">Daily Missions {(activityLoading || dailyMissions.length > 0) && <span className="hm-count">{activityLoading ? '…' : `${completed}/${required.length}`}</span>}</h2>
+        <button type="button" className="hm-link" onClick={() => navigate('/quests')}>View All <Icon name="chevron-right" size={14}/></button>
       </div>
       {activityError ? <p role="alert" className="hm-state">{activityError} <button type="button" onClick={() => void refreshActivity()}>Try again</button></p> : activityLoading ? <p role="status" className="hm-state">Loading your missions…</p> : dailyMissions.length ? <ul className="hm-missions">{dailyMissions.map(mission => <MissionRow key={mission.key} kind={mission.key} title={mission.title} current={mission.progress} total={mission.target} points={mission.points} complete={mission.complete} />)}</ul> : <p className="hm-state">No missions available right now.</p>}
     </section>
@@ -180,7 +180,7 @@ function MissionRow({ kind, title, current, total, points, complete }: { kind: s
       <Ring percent={percent} size={46} stroke={4} tone={tone}><Icon name={complete ? 'check' : icon} size={18}/></Ring>
     </span>
     <span className="hm-mission-copy"><b>{title}</b><small>{current} / {total}{points ? ` · +${points} pts` : ''}</small></span>
-    {complete && <span className="hm-pill hm-tone-green">Done</span>}
+    {complete && <span className="hm-pill hm-tone-green">Completed</span>}
   </li>;
 }
 

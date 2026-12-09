@@ -49,7 +49,7 @@ describe('private assistant quest computation', () => {
     (workouts as any).trainingToday = vi.fn().mockResolvedValue({ workingSets: 1, beatBest: false });
     workouts.creditHistory.mockResolvedValue([]); // the session is still open
     const training = await service.getForAssistant(OWNER);
-    expect(training.dailyMissions[0]).toMatchObject({ key: 'workout', title: 'Train today: log 1 working set', complete: true });
+    expect(training.dailyMissions[0]).toMatchObject({ key: 'workout', title: 'Log 1 Working Set', complete: true });
     expect(training.dailyMissions[3]).toMatchObject({ key: 'personal-record', bonus: true, points: 75, complete: false });
 
     const profiles = { findOne: () => ({ select: () => ({ lean: () => ({ exec: async () => ({ days: ['Monday', 'Wednesday', 'Friday'] }) }) }) }) };

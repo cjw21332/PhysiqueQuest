@@ -18,7 +18,7 @@ test('bottom navigation scales text, exposes current destination and supports to
   const nav=page.getByRole('navigation',{name:'Main navigation'});
   await expect(nav.getByRole('button',{name:'Coach',exact:true})).toHaveAttribute('aria-current','page');
   await expect(nav.getByRole('button',{name:'Scan food and nutrition'})).toBeVisible();
-  await expect(nav.getByRole('button',{name:'Me, account and settings'})).toBeVisible();
+  await expect(nav.getByRole('button',{name:'Profile, account and settings'})).toBeVisible();
   for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024]])for(const scale of [1,2]){
     await page.setViewportSize({width,height});
     await page.evaluate(scale=>{document.documentElement.style.fontSize=`${16*scale}px`;document.documentElement.dataset.largeText=String(scale>=1.5);},scale);
@@ -33,7 +33,7 @@ test('bottom navigation scales text, exposes current destination and supports to
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.screenshot({path:info.outputPath(`nav-${width}-${scale}.png`),animations:'disabled'});
   }
-  await nav.getByRole('button',{name:'Me, account and settings'}).tap();
+  await nav.getByRole('button',{name:'Profile, account and settings'}).tap();
   await expect(page).toHaveURL(/\/me$/);
-  await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Me, account and settings'})).toHaveAttribute('aria-current','page');
+  await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Profile, account and settings'})).toHaveAttribute('aria-current','page');
 });

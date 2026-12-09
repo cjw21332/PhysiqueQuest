@@ -19,9 +19,9 @@ import { User } from '../auth/schemas/user.schema.js';
 import { AccountLifecycleFence } from '../privacy/account-lifecycle-fence.js';
 
 const missionRules = [
-  { key: 'workout', title: 'Train today: log 1 working set', target: 1, points: 100 },
-  { key: 'meals', title: 'Log 3 meals', target: 3, points: 60 },
-  { key: 'water', title: 'Drink 8 glasses of water', target: 8, points: 40 },
+  { key: 'workout', title: 'Log 1 Working Set', target: 1, points: 100 },
+  { key: 'meals', title: 'Log 3 Meals', target: 3, points: 60 },
+  { key: 'water', title: 'Drink 8 Glasses of Water', target: 8, points: 40 },
   // A bonus: not needed for "all missions done", since nobody can set a best every day.
   { key: 'personal-record', title: 'Bonus: beat a previous best', target: 1, points: 75, bonus: true },
 ] as const;
