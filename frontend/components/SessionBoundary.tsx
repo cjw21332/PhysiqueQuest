@@ -11,7 +11,8 @@ import { DATA_CHANGE_EVENT, DATA_CHANGE_KEY, parseDataChange } from '../lib/data
 
 export default function SessionBoundary({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  if (pathname === '/admin' || pathname?.startsWith('/admin/')) return <>{children}</>;
+  // The public download page must not wait on the API or show session toasts.
+  if (pathname === '/download' || pathname === '/admin' || pathname?.startsWith('/admin/')) return <>{children}</>;
   return <AppSessionBoundary>{children}</AppSessionBoundary>;
 }
 
