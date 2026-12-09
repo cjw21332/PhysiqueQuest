@@ -11,11 +11,20 @@ export const metadata: Metadata = {
   icons: { icon: '/physiquequest-icon.png', apple: '/physiquequest-icon.png' },
   openGraph: {
     title: 'PhysiqueQuest: your AI fitness coach',
-    description: 'Plan, train, track and level up. Download for Android.',
-    images: ['/landing/home.webp'],
+    description: 'Plan workouts, learn proper form, track food and climb the leaderboard. Free on Android.',
+    url: '/',
+    siteName: 'PhysiqueQuest',
+    // Rendered by scripts/make-og.mjs; JPEG because chat apps skip WebP previews.
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'PhysiqueQuest: your AI fitness coach, in your pocket. Free on Android.', type: 'image/jpeg' }],
     type: 'website',
+    locale: 'en_US',
   },
-  twitter: { card: 'summary_large_image' },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'PhysiqueQuest: your AI fitness coach',
+    description: 'Plan workouts, learn proper form, track food and climb the leaderboard. Free on Android.',
+    images: ['/og.jpg'],
+  },
 };
 
 export const viewport: Viewport = { themeColor: '#0b0f15', colorScheme: 'dark', width: 'device-width', initialScale: 1 };
