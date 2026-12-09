@@ -12,8 +12,6 @@ const VERSION = '1.9.2';
 const SIZE = '189 MB';
 const SHA256 = '5c24a82706b5b5acd27261a66d926de678636e9436a301f9b168f25dc7f7c965';
 const APK_URL = `https://github.com/cjw21332/PhysiqueQuest/releases/download/v${VERSION}/PhysiqueQuest-v${VERSION}.apk`;
-// Policies live with the app itself.
-const APP_ORIGIN = 'https://physiquequest-web.onrender.com';
 
 const green = 'hsla(142, 70%, 60%, .10)';
 const spot = {
@@ -184,8 +182,8 @@ export default function Home() {
 
       <footer className="pq-footer">
         <span>© {new Date().getFullYear()} PhysiqueQuest. All rights reserved.</span>
-        <a href={`${APP_ORIGIN}/privacy`}>Privacy Policy</a>
-        <a href={`${APP_ORIGIN}/terms`}>Terms of Use</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
       </footer>
     </div>
   );
