@@ -9,7 +9,7 @@ import './site.css';
 // shortcut: bump these three on each APK release (the file is a GitHub Release asset, too big for git).
 const VERSION = '1.9.2';
 const SIZE = '189 MB';
-const SHA256 = '77dd4377647b86c9854181f4a9f87c4b0d179536bce8cf4f9e33a51d477dda77';
+const SHA256 = '5c24a82706b5b5acd27261a66d926de678636e9436a301f9b168f25dc7f7c965';
 const APK_URL = `https://github.com/cjw21332/PhysiqueQuest/releases/download/v${VERSION}/PhysiqueQuest-v${VERSION}.apk`;
 // Policies live with the app itself.
 const APP_ORIGIN = 'https://physiquequest-web.onrender.com';

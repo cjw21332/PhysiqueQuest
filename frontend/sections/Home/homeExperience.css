@@ -95,7 +95,7 @@
 .hm.hm.hm .hm-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--tone); transition: width .5s ease; }
 
 /* ── Dashboard ──────────────────────────────────────────────────── */
-.hm.hm.hm .hm-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.hm.hm.hm .hm-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 6px 0; }
 .hm.hm.hm .hm-topbar-copy { min-width: 0; }
 .hm.hm.hm .hm-topbar-copy small { display: block; color: var(--hm-muted); font-size: 13px; font-weight: 500; }
 .hm.hm.hm .hm-topbar-copy h1 { margin-top: 2px; color: var(--hm-ink); font-size: 28px; font-weight: 800; letter-spacing: -.8px; line-height: 1.15; }
