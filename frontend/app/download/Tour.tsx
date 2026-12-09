@@ -31,7 +31,8 @@ export default function Tour() {
         <div className="pq-device">
           {screens.map((s, i) => (
             <Image key={s.key} src={`/landing/${s.key}.png`} alt={i === active ? `PhysiqueQuest ${s.key} screen: ${s.title}` : ''} aria-hidden={i !== active}
-              width={780} height={1688} sizes="(max-width: 860px) 280px, 340px" className={i === active ? 'on' : ''} />
+              // Eager: stacked, hidden lazy images are never requested, so tab switches showed a blank phone (~20 KB each).
+              width={780} height={1688} sizes="(max-width: 860px) 280px, 340px" loading="eager" className={i === active ? 'on' : ''} />
           ))}
         </div>
       </div>
