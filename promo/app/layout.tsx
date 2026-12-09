@@ -8,8 +8,8 @@ const display = Bricolage_Grotesque({ subsets: ['latin'], display: 'swap', varia
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || 'https://physiquequest.vercel.app'),
-  title: 'PhysiqueQuest: your AI fitness coach | Download for Android',
-  description: 'An AI coach that plans your training, teaches form, tracks food and keeps you consistent. Download PhysiqueQuest for Android.',
+  title: 'PhysiqueQuest: your AI fitness coach | Early access',
+  description: 'An AI coach that plans your training, teaches form, tracks food and keeps you consistent. Sign up for PhysiqueQuest early access on Android.',
   icons: { icon: '/physiquequest-icon.png', apple: '/physiquequest-icon.png' },
   openGraph: {
     title: 'PhysiqueQuest: your AI fitness coach',

@@ -12,9 +12,11 @@ import { AdminAlertsController } from './admin-alerts.controller.js';
 import { AdminAlertsService } from './admin-alerts.service.js';
 import { ActivityModule } from '../activity/activity.module.js';
 import { CoachModule } from '../coach/coach.module.js';
+import { AuthModule } from '../auth/auth.module.js';
+import { AdminEarlyAccessController } from './admin-early-access.controller.js';
 @Module({
-  imports: [ActivityModule, CoachModule, MongooseModule.forFeature([{ name: User.name, schema: UserSchema }, { name: SignInEvent.name, schema: SignInEventSchema }, { name: WorkoutSession.name, schema: WorkoutSessionSchema }, { name: AlertEvent.name, schema: AlertEventSchema }])],
-  controllers: [AdminAnalyticsController, AdminAlertsController, AdminDashboardController],
+  imports: [ActivityModule, CoachModule, AuthModule, MongooseModule.forFeature([{ name: User.name, schema: UserSchema }, { name: SignInEvent.name, schema: SignInEventSchema }, { name: WorkoutSession.name, schema: WorkoutSessionSchema }, { name: AlertEvent.name, schema: AlertEventSchema }])],
+  controllers: [AdminAnalyticsController, AdminAlertsController, AdminDashboardController, AdminEarlyAccessController],
   providers: [AdminAnalyticsService, AdminAlertsService, RolesGuard],
 })
 export class AdminModule {}

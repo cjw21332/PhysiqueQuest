@@ -1,5 +1,6 @@
 import { AccountLifecycleFence } from '../privacy/account-lifecycle-fence.js';
-import { Injectable, Logger, UnauthorizedException, ConflictException, HttpException, HttpStatus, BadRequestException } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException, ConflictException, HttpException, HttpStatus, BadRequestException, Optional } from '@nestjs/common';
+import { EarlyAccessService } from './early-access.service.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, type HydratedDocument } from 'mongoose';
 import { JwtService } from '@nestjs/jwt';
@@ -21,6 +22,7 @@ export class AuthService {
     @InjectModel(SignInEvent.name) private signInEvents: Model<SignInEvent>,
     private jwtService: JwtService,
     @InjectModel(Profile.name) private profiles: Model<Profile>,
+    @Optional() private readonly earlyAccess?: EarlyAccessService,
   ) {}
 
   /**
@@ -45,6 +47,7 @@ export class AuthService {
     if (existingUser) {
       throw new ConflictException('Email already registered');
     }
+    await this.earlyAccess?.assertInvited(normalizedEmail);
 
     // Hash password
     const saltRounds = 10;
@@ -135,6 +138,10 @@ export class AuthService {
         ...emailStatus(user),
       },
     };
+  }
+
+  async emailRegistered(email: string) {
+    return Boolean(await this.userModel.exists({ email: email.trim().toLowerCase() }));
   }
 
   async userIdForEmail(email: string) {

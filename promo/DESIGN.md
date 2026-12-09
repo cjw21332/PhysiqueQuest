@@ -1,6 +1,6 @@
 ---
 name: PhysiqueQuest Promo Site
-description: Design system for the static download site at https://physiquequest.vercel.app (this folder).
+description: Design system for the static early-access site at https://physiquequest.vercel.app (this folder).
 colors:
   progress-green: "#22c55e"
   progress-hover: "#4ade80"
@@ -20,7 +20,7 @@ typography:
 
 # PhysiqueQuest Promo Site
 
-The promo site sells the Android app in one scroll: hero → app tour → features → install → FAQ → final call to action. It shares the app's palette (root [DESIGN.md](../DESIGN.md)) but is a marketing surface, so it has its own type, motion, and layout rules. The app's "no extra fonts" rule does not apply here, and nothing here applies to `frontend/` or `mobile/`.
+The promo site collects early-access sign-ups for the Android app in one scroll: hero → app tour → features → how early access works → FAQ → final call to action. It shares the app's palette (root [DESIGN.md](../DESIGN.md)) but is a marketing surface, so it has its own type, motion, and layout rules. The app's "no extra fonts" rule does not apply here, and nothing here applies to `frontend/` or `mobile/`.
 
 Source: `app/page.tsx` (content), `app/site.css` (all styling), `app/Nav.tsx`, `app/Tour.tsx`, `app/Reveal.tsx`. Tokens live in `app/globals.css`.
 
@@ -32,7 +32,7 @@ Source: `app/page.tsx` (content), `app/site.css` (all styling), `app/Nav.tsx`, `
 
 ## Colour
 
-- Progress Green is the only action colour (download buttons, active tour tab, step numbers, FAQ toggles).
+- Progress Green is the only action colour (early-access buttons, active tour tab, step numbers, FAQ toggles).
 - The hero accent words use a green → teal → green sheen that slowly loops. This is the only gradient text.
 - The orbs use green, teal and violet (`#a78bfa`, the app's violet accent) at low opacity. There is no off-palette purple.
 - Body copy is Steel (`#94a3b8`). Ledes use the lighter `#b6c2d2` so they read ahead of supporting text.
@@ -61,7 +61,7 @@ Source: `app/page.tsx` (content), `app/site.css` (all styling), `app/Nav.tsx`, `
 - Breakpoints:
   - 900px: hero, tour and steps stack.
   - 760px: nav links collapse into a menu button.
-  - 480px: the nav Download pill hides (the hero CTA sits right below it, and the menu carries a Download item), and the CTA goes full width.
+  - 480px: the nav Early access pill hides (the hero CTA sits right below it, and the menu carries a Get early access item), and the CTA goes full width.
 - Device frame: the screen image starts **34px** below the frame top (status-bar strip), so app content clears the rounded corners. Keep this in step with the app frame.
 
 ## Shape and depth
@@ -79,6 +79,13 @@ Source: `app/page.tsx` (content), `app/site.css` (all styling), `app/Nav.tsx`, `
 
 - **Brand link:** `href="/"`. On click it scrolls to the top and calls `history.replaceState` to strip any `#section` hash. The URL is always the bare origin; never link it to `#top`.
 - Section links (`#tour`, `#features`, `#install`, `#faq`) keep their hashes, so sections stay shareable.
+
+## Early access
+
+- Every CTA (hero, final, nav pill, menu item) opens one native `<dialog>` (`app/EarlyAccess.tsx`) via the `pq:early-access` window event; `/#early-access` opens it on load, for social links.
+- The form posts first name, last name and email to `POST {NEXT_PUBLIC_API_URL}/early-access` (default: the Render API). Opening the dialog pings `/health` to wake the free-tier API.
+- The dialog is fixed to the viewport centre (`inset: 0; margin: auto`, which the Tailwind reset would otherwise zero) and scrolls inside itself on short screens.
+- The APK link stays only as "Already invited?" under How early access works; uninvited people can install but cannot create an account (backend gate, `EARLY_ACCESS_GATE`).
 - The nav tightens and darkens after 12px of scroll.
 - The mobile menu is a disclosure button (`aria-expanded`, Escape closes) with an opaque panel.
 

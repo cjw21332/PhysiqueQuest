@@ -1,4 +1,4 @@
-// Renders the beta-launch promo posters (feed 4:5 and story 9:16) from the real app screens.
+// Renders the early-access promo posters (feed 4:5 and story 9:16) from the real app screens.
 // Usage: node scripts/make-poster.mjs  ->  ../artifacts/promo-poster/*.png (2x) + *.jpg
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
@@ -38,7 +38,7 @@ const phone = (src, cls) => `<div class="phone ${cls}"><div class="screen">
 const seal = `<div class="seal"><svg class="laurel" viewBox="0 0 300 300"><defs>
   <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset=".55" stop-color="#a7b4c4"/><stop offset="1" stop-color="#4ade80"/></linearGradient></defs>
   <g id="branch" fill="url(#lg)"></g><use href="#branch" transform="translate(300 0) scale(-1 1)"/></svg>
-  <div class="seal-text"><span class="s1">Now in</span><span class="s2">Open Beta</span><span class="s3"><i></i>Android · Free</span></div></div>`;
+  <div class="seal-text"><span class="s1">Join the</span><span class="s2">Early Access</span><span class="s3"><i></i>Limited spots</span></div></div>`;
 
 const macro = `<div class="card macro glass"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="trk"/><circle cx="60" cy="60" r="50" class="val" pathLength="100" stroke-dasharray="71.3 100"/></svg>
   <div><b>1,640</b><small>of 2,300 kcal</small></div></div>
@@ -91,7 +91,7 @@ h1 em { font-style: normal; background: linear-gradient(100deg, #86efac 0%, #22c
 .laurel { position: absolute; inset: 0; filter: drop-shadow(0 6px 18px rgb(0 0 0 / .6)); }
 .seal-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 6px; }
 .s1 { font-family: Brico; font-style: italic; font-size: 28px; font-weight: 600; color: #e2e8f0; }
-.s2 { font-family: Brico; font-size: 50px; font-weight: 800; letter-spacing: -.03em; line-height: .95; text-transform: uppercase; margin-top: 4px;
+.s2 { font-family: Brico; font-size: 42px; font-weight: 800; letter-spacing: -.03em; line-height: .98; text-transform: uppercase; margin-top: 4px;
   background: linear-gradient(180deg, #fff 30%, #cbd5e1); -webkit-background-clip: text; background-clip: text; color: transparent; width: 180px; }
 .s3 { margin-top: 12px; display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #86efac; }
 .s3 i { width: 7px; height: 7px; border-radius: 50%; background: var(--g2); }
@@ -207,15 +207,15 @@ const noise = `<svg class="noise" xmlns="http://www.w3.org/2000/svg" width="100%
 
 const page = (fmt, w, h) => `<!doctype html><html><head><meta charset="utf-8"><style>:root{--w:${w}px;--h:${h}px}${css}</style></head>
 <body class="${fmt}"><div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grid"></div><div class="floor"></div>${noise}</div>
-<div class="top"><div class="brand"><img src="${S.icon}">PhysiqueQuest</div><div class="pill"><span class="dot"></span>Beta v${VERSION}</div></div>
+<div class="top"><div class="brand"><img src="${S.icon}">PhysiqueQuest</div><div class="pill"><span class="dot"></span>Pre-launch</div></div>
 ${seal}
-<div class="head"><p class="eyebrow">Early access is open</p>
+<div class="head"><p class="eyebrow">Invite-only · Android</p>
 <h1>Your AI fitness coach, <em>in your pocket.</em></h1>
 ${fmt === 'story' ? '<p class="lede">Plans that adapt, form you can trust, meals logged in a snap, and quests that keep you coming back.</p>' : ''}</div>
 <div class="stage">${phone(S.scan, 'p-l side')}${phone(S.board, 'p-r side')}${phone(S.home, 'p-main')}</div>
 ${macro}${streak}${rank}${form}${xp}
-<div class="cta"><div class="cta-copy"><b>Be one of the first.</b><small>Free on Android · physiquequest.vercel.app</small></div><div class="btn">Join the beta ${ic('arrow')}</div></div>
-<div class="foot"><span>Real app screens · demo account</span><span>v${VERSION} · Beta</span></div>
+<div class="cta"><div class="cta-copy"><b>Be one of the first.</b><small>Free on Android · physiquequest.vercel.app</small></div><div class="btn">Get early access ${ic('arrow')}</div></div>
+<div class="foot"><span>Real app screens · demo account</span><span>v${VERSION} · Early access</span></div>
 <script>${laurelJs}</script></body></html>`;
 
 const outDir = new URL('../../artifacts/promo-poster/', import.meta.url);

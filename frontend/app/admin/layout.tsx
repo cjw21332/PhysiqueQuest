@@ -10,7 +10,7 @@ import { Icon, errorText } from './ui';
 import './admin.css';
 
 const nav: { group: string; links: [string, string, string][] }[] = [
-  { group: 'Monitor', links: [['Overview', '/admin', 'overview'], ['Users', '/admin/users', 'users']] },
+  { group: 'Monitor', links: [['Overview', '/admin', 'overview'], ['Users', '/admin/users', 'users'], ['Early access', '/admin/early-access', 'shield']] },
   { group: 'Feedback', links: [['App feedback', '/admin/feedback', 'inbox'], ['Exercise feedback', '/admin/exercises', 'dumbbell']] },
   { group: 'Insights', links: [['Food analytics', '/admin/food', 'food'], ['PoseTracker accuracy', '/admin/pose-tracker', 'target']] },
   { group: 'Manage', links: [['Exercise references', '/admin/pose-tracker/references', 'sliders'], ['Audit & system', '/admin/audit', 'shield']] },

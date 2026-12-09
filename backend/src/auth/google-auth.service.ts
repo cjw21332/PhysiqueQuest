@@ -1,5 +1,6 @@
 import { AccountLifecycleFence } from '../privacy/account-lifecycle-fence.js';
-import { ConflictException, Injectable, Logger, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
+import { EarlyAccessService } from './early-access.service.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import bcrypt from 'bcryptjs';
@@ -21,6 +22,7 @@ export class GoogleAuthService {
     private readonly identities: GoogleIdentityService,
     private readonly verification: EmailVerificationService,
     @InjectModel(Profile.name) private readonly profiles: Model<Profile>,
+    @Optional() private readonly earlyAccess?: EarlyAccessService,
   ) {}
 
   private async find(identity: GoogleIdentity) {
@@ -43,6 +45,7 @@ export class GoogleAuthService {
       if (!profile) return { email: identity.email, name: identity.name, registered: true, needsProfile: true };
       throw new ConflictException({ code: 'GOOGLE_LOGIN_REQUIRED', message: 'This email already has an account. Go to Log in and choose Log in with Google.' });
     }
+    if (!existing && intent === 'register') await this.earlyAccess?.assertInvited(identity.email);
     if (!existing && intent === 'login') throw new NotFoundException({ code: 'GOOGLE_REGISTRATION_REQUIRED', message: 'This Google account is not registered. Go to Register and choose Register with Google.' });
     return { email: identity.email, name: identity.name, registered: Boolean(existing) };
   }
@@ -71,6 +74,7 @@ export class GoogleAuthService {
     const identity = await this.identities.verify(dto.idToken);
     await this.users.init();
     if (await this.find(identity)) throw new ConflictException({ code: 'GOOGLE_LOGIN_REQUIRED', message: 'This email already has an account. Go to Log in and choose Log in with Google.' });
+    await this.earlyAccess?.assertInvited(identity.email);
     await this.verification.consumeRegistration(identity.email, dto.requestId, dto.code);
     const passwordHash = await bcrypt.hash(dto.password, 10);
     try {

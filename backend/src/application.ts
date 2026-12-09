@@ -69,7 +69,9 @@ export async function createApplication() {
   const configuredOrigins = (configService.get<string>('CORS_ALLOWED_ORIGINS') || configService.get<string>('FRONTEND_URL') || 'http://localhost:3000')
     .split(',')
     .map((origin) => origin.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    // The promo site posts its early-access form here; it is a static page with no user content.
+    .concat('https://physiquequest.vercel.app');
 
   // Expo Go loads the Next app from the development computer's private LAN IP.
   // Allow only that dev origin on port 3000; production remains explicit.

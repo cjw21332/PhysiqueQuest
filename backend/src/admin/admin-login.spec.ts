@@ -17,7 +17,7 @@ describe('admin username sign-in', () => {
     process.env.ADMIN_LOGIN_EMAIL = 'owner@example.test'; process.env.NODE_ENV = 'production';
     const auth = {login:vi.fn().mockResolvedValue({user:{id:'123'}}),validateUser:vi.fn().mockResolvedValue({_id:'123',role:'admin',emailVerified:true}),userIdForEmail:vi.fn().mockResolvedValue('123')};
     const sessions = {issue:vi.fn().mockResolvedValue({refresh_token:'token',access_token:'access',user:{id:'123'}})};
-    const controller = new AuthController(auth as never, {} as never, sessions as never, verification as never, {} as never);
+    const controller = new AuthController(auth as never, {} as never, sessions as never, verification as never, {} as never, {} as never);
     const result = await controller.sessionAdminLogin({username:'admin',password:'temporary'}, request as never, response as never);
     expect(auth.login).toHaveBeenCalledWith({email:'owner@example.test',password:'temporary'}, 5);
     // The password alone only emails a code; the session comes from the verify step.
@@ -32,7 +32,7 @@ describe('admin username sign-in', () => {
     process.env.ADMIN_LOGIN_EMAIL = 'owner@example.test'; process.env.NODE_ENV = 'production';
     const sessions = {issue:vi.fn()};
     const v = {...verification, consumeRegistration:vi.fn().mockRejectedValue(new Error('invalid')), recordAdminLoginFailure:vi.fn()};
-    const controller = new AuthController({} as never, {} as never, sessions as never, v as never, {} as never);
+    const controller = new AuthController({} as never, {} as never, sessions as never, v as never, {} as never, {} as never);
     await expect(controller.sessionAdminLoginVerify({requestId:'r'.repeat(64),code:'000000'}, request as never, response as never)).rejects.toThrow('incorrect or has expired');
     expect(v.recordAdminLoginFailure).toHaveBeenCalledOnce(); expect(sessions.issue).not.toHaveBeenCalled();
   });
@@ -40,7 +40,7 @@ describe('admin username sign-in', () => {
     process.env.ADMIN_LOGIN_EMAIL = 'member@example.test'; process.env.NODE_ENV = 'production';
     const auth = {login:vi.fn().mockResolvedValue({user:{id:'123'}}),validateUser:vi.fn().mockResolvedValue({role:'user'})};
     const sessions = {issue:vi.fn()};
-    const controller = new AuthController(auth as never, {} as never, sessions as never, verification as never, {} as never);
+    const controller = new AuthController(auth as never, {} as never, sessions as never, verification as never, {} as never, {} as never);
     await expect(controller.sessionAdminLogin({username:'admin',password:'temporary'}, request as never, response as never)).rejects.toThrow();
     expect(sessions.issue).not.toHaveBeenCalled();
   });
@@ -48,7 +48,7 @@ describe('admin username sign-in', () => {
     process.env.ADMIN_LOGIN_EMAIL = 'owner@example.test'; process.env.NODE_ENV = 'production';
     const auth = {login:vi.fn().mockResolvedValue({user:{id:'123'}}),validateUser:vi.fn().mockResolvedValue({role:'admin',emailVerified:false})};
     const sessions = {issue:vi.fn()};
-    const controller = new AuthController(auth as never, {} as never, sessions as never, verification as never, {} as never);
+    const controller = new AuthController(auth as never, {} as never, sessions as never, verification as never, {} as never, {} as never);
     await expect(controller.sessionAdminLogin({username:'admin',password:'temporary'}, request as never, response as never)).rejects.toThrow();
     expect(sessions.issue).not.toHaveBeenCalled();
   });

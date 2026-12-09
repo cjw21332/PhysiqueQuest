@@ -138,6 +138,7 @@
 .adm-count { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--raise); color: var(--sub); font-size: 12px; font-weight: 600; }
 .adm-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .adm-stats-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.adm-stats-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .adm-stat { --tone: var(--ink); position: relative; display: grid; gap: 4px; padding: 18px 18px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .adm-stat::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 2px; background: var(--tone); opacity: .7; }
 .adm-stat-label { font-size: 12px; font-weight: 600; color: var(--sub); }

@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { EarlyAccessButton } from './EarlyAccess';
 
-const links = [['#tour', 'App tour'], ['#features', 'Features'], ['#install', 'Install'], ['#faq', 'FAQ']] as const;
+const links = [['#tour', 'App tour'], ['#features', 'Features'], ['#install', 'How it works'], ['#faq', 'FAQ']] as const;
 
 /** Floating glass nav. The brand scrolls to the top and strips any #hash, so the URL stays the bare origin. */
-export default function Nav({ apkUrl }: { apkUrl: string }) {
+export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -40,9 +41,9 @@ export default function Nav({ apkUrl }: { apkUrl: string }) {
         </a>
         <div className="pq-nav-links" id="pq-menu">
           {links.map(([href, label]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}
-          <a className="pq-menu-dl" href={apkUrl} download>Download for Android</a>
+          <EarlyAccessButton kind="menu" label="Get early access" onClick={() => setOpen(false)} />
         </div>
-        <a className="pq-nav-cta" href={apkUrl} download>Download</a>
+        <EarlyAccessButton kind="nav" label="Early access" />
         <button type="button" className="pq-menu-btn" aria-expanded={open} aria-controls="pq-menu" aria-label={open ? 'Close menu' : 'Open menu'}
           onClick={() => setOpen(o => !o)}>
           <i /><i />

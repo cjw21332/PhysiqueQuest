@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon';
 import Reveal from './Reveal';
 import Tour from './Tour';
 import Nav from './Nav';
+import { EarlyAccessButton, EarlyAccessDialog } from './EarlyAccess';
 import './site.css';
 
 // shortcut: bump these three on each APK release (the file is a GitHub Release asset, too big for git).
@@ -23,14 +24,6 @@ const spot = {
 // Bento cards restyled as glass; the Aceternity source stays untouched.
 const card = 'pq-rise pq-card pq-glass rounded-3xl p-5 border-transparent bg-transparent dark:border-transparent dark:bg-transparent [&_.font-bold]:text-[var(--ink)] [&_.font-bold]:text-lg [&_.font-bold]:font-[inherit] [&_.text-xs]:font-[inherit] [&_.text-xs]:text-[var(--muted)] [&_.text-xs]:text-[0.95rem] [&_.text-xs]:leading-relaxed';
 
-function DownloadButton({ label = 'Download for Android' }: { label?: string }) {
-  return (
-    <a className="pq-cta" href={APK_URL} download>
-      <Icon name="smartphone" size={22} />
-      <span><small>Free APK · v{VERSION}</small>{label}</span>
-    </a>
-  );
-}
 
 /** Real app screens (captured with demo data by frontend/scripts/capture-landing-shots.mjs). */
 function HeroPhones() {
@@ -78,13 +71,14 @@ const features = [
 ];
 
 const steps = [
-  ['Download', `Tap the download button on your Android device. The file size is ${SIZE}, so a Wi-Fi connection is recommended.`],
-  ['Allow & Install', 'Open the downloaded APK file and follow the on-screen installation instructions. If prompted, review the required permissions and security notifications before proceeding.'],
-  ['Start Your Quest', 'Create your account, set your fitness goals, and get your first personalized workout plan.'],
+  ['Sign Up', 'Tap Get early access and leave your first name, last name, and email. It takes ten seconds.'],
+  ['Get Your Invite', 'We invite testers in small waves and reach out by email when your spot opens. Only invited emails can create an account before launch.'],
+  ['Install & Start', `Download the app below on your Android device (${SIZE}, Wi-Fi recommended), then create your account with your invited email.`],
 ];
 
 const faqs = [
-  ['Is PhysiqueQuest free?', 'Yes! PhysiqueQuest is free to download and use.'],
+  ['Is PhysiqueQuest free?', 'Yes! PhysiqueQuest is free to use, including during early access.'],
+  ['How does early access work?', 'Sign up with your name and email. We pick testers in small waves and contact you when your spot opens. Anyone can install the app, but only invited emails can create an account until launch.'],
   ['Why isn’t PhysiqueQuest available on Google Play?', 'PhysiqueQuest is currently distributed directly through our website. As a result, Android may require additional installation permissions. The APK is digitally signed by our development team.'],
   ['Is PhysiqueQuest available on iOS?', 'Not yet. PhysiqueQuest is currently available exclusively on Android.'],
   ['How do I update PhysiqueQuest?', 'Download the latest version from this website and install it over your existing version. Your account and fitness progress will be retained.'],
@@ -95,22 +89,23 @@ export default function Home() {
     <div className="pq-site">
       <div className="pq-orbs" aria-hidden="true"><i /><i /><i /></div>
       <div className="pq-progress" aria-hidden="true" />
-      <Nav apkUrl={APK_URL} />
+      <Nav />
+      <EarlyAccessDialog />
 
       <main>
         <section className="pq-hero relative overflow-hidden">
           <Spotlight {...spot} />
           <div className="pq-hero-inner">
             <Reveal className="pq-hero-copy">
-              <span className="t-stagger-line t-stagger-line--1 pq-pill pq-glass"><i className="pq-dot" aria-hidden="true" />New in v{VERSION}: Catch-up plans for missed workouts</span>
+              <span className="t-stagger-line t-stagger-line--1 pq-pill pq-glass"><i className="pq-dot" aria-hidden="true" />Early access is open · Limited spots</span>
               <h1 className="t-stagger-line t-stagger-line--2">Your AI fitness coach, <em>in your pocket.</em></h1>
               <p className="t-stagger-line t-stagger-line--3 pq-lede">PhysiqueQuest personalizes your workouts, guides you toward proper form, tracks your nutrition, and helps you see your progress with every session.</p>
-              <div className="t-stagger-line t-stagger-line--4"><div className="pq-cta-row"><DownloadButton /></div></div>
+              <div className="t-stagger-line t-stagger-line--4"><div className="pq-cta-row"><EarlyAccessButton /></div></div>
               <div className="t-stagger-line t-stagger-line--5">
               <ul className="pq-facts" aria-label="At a glance">
-                <li><b>Free</b><span>to download</span></li>
+                <li><b>Free</b><span>to use</span></li>
                 <li><b>5-in-1</b><span>fitness companion</span></li>
-                <li><b>Android</b><span>{SIZE} · v{VERSION}</span></li>
+                <li><b>Invite-only</b><span>early access</span></li>
               </ul>
               </div>
             </Reveal>
@@ -149,13 +144,14 @@ export default function Home() {
         <section id="install" className="pq-section">
           <Reveal className="pq-head">
             <p className="t-stagger-line t-stagger-line--1 pq-eyebrow">Three quick steps</p>
-            <h2 className="t-stagger-line t-stagger-line--2">How to install</h2>
+            <h2 className="t-stagger-line t-stagger-line--2">How early access works</h2>
           </Reveal>
           <Reveal>
           <ol className="pq-steps">
             {steps.map(([t, b], i) => <li key={t} className="pq-rise pq-glass"><span className="pq-num">{i + 1}</span><h3>{t}</h3><p>{b}</p></li>)}
           </ol>
           </Reveal>
+          <p className="pq-invited">Already invited? <a href={APK_URL} download><Icon name="smartphone" size={16} />Download v{VERSION} for Android</a></p>
           <details className="pq-check">
             <summary>Verify Your Download (Optional)</summary>
             <p>SHA-256 of PhysiqueQuest-v{VERSION}.apk</p>
@@ -174,9 +170,9 @@ export default function Home() {
         </section>
 
         <Reveal className="pq-final pq-glass">
-          <h2 className="t-stagger-line t-stagger-line--1">Your next personal record starts today.</h2>
-          <p className="t-stagger-line t-stagger-line--2">Download PhysiqueQuest and get your first personalized workout plan.</p>
-          <div className="t-stagger-line t-stagger-line--3"><DownloadButton /></div>
+          <h2 className="t-stagger-line t-stagger-line--1">Your next personal record starts here.</h2>
+          <p className="t-stagger-line t-stagger-line--2">Join early access and help shape PhysiqueQuest before launch.</p>
+          <div className="t-stagger-line t-stagger-line--3"><EarlyAccessButton /></div>
         </Reveal>
       </main>
 

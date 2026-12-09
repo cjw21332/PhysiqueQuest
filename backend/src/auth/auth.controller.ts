@@ -14,6 +14,7 @@ import { EmailVerificationService } from './email-verification.service.js';
 import { ConfirmVerificationDto, ResendVerificationDto } from './dto/email-verification.dto.js';
 import { GoogleAuthService } from './google-auth.service.js';
 import { GoogleCheckDto, GoogleLoginDto, GoogleRegisterDto } from './dto/google-auth.dto.js';
+import { EarlyAccessService } from './early-access.service.js';
 import { validateProfileMeasurements } from '../profile/profile.service.js';
 
 export function localAdminLoginAllowed(origin: string | undefined, peer: string | undefined, environment: string | undefined) {
@@ -31,6 +32,7 @@ export class AuthController {
     private readonly sessions: SessionService,
     private readonly verification: EmailVerificationService,
     private readonly googleAuth: GoogleAuthService,
+    private readonly earlyAccess: EarlyAccessService,
   ) {}
 
   @Post('session/login')
@@ -267,7 +269,11 @@ export class AuthController {
   requestVerification(@Body() dto: ResendVerificationDto) { return this.verification.request(dto.email); }
 
   @Post('registration-code/request')
-  requestRegistrationCode(@Body() dto: ResendVerificationDto) { return this.verification.requestRegistration(dto.email); }
+  async requestRegistrationCode(@Body() dto: ResendVerificationDto) {
+    // Existing accounts never reach registration, so only new emails are checked against the invite list.
+    if (!(await this.authService.emailRegistered(dto.email))) await this.earlyAccess.assertInvited(dto.email);
+    return this.verification.requestRegistration(dto.email);
+  }
 
   @Post('verification-code/request')
   @UseGuards(JwtAuthGuard)

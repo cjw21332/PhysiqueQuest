@@ -20,6 +20,7 @@ import { AuthThrottleGuard } from './auth-throttle.guard.js';
 import { EmailVerificationService } from './email-verification.service.js';
 import { GoogleIdentityService } from './google-identity.service.js';
 import { GoogleAuthService } from './google-auth.service.js';
+import { EarlyAccessController, EarlyAccessService } from './early-access.service.js';
 import { Profile, ProfileSchema } from '../profile/schemas/profile.schema.js';
 
 @Module({
@@ -38,8 +39,8 @@ import { Profile, ProfileSchema } from '../profile/schemas/profile.schema.js';
       inject: [ConfigService],
     }),
   ],
-  controllers: [AuthController],
-  providers: [GoogleIdentityService, GoogleAuthService, AuthService, JwtStrategy, PasswordRecoveryService, EmailDeliveryProvider, EmailVerificationService, SessionService, { provide: APP_GUARD, useClass: AuthThrottleGuard }],
-  exports: [AuthService, PasswordRecoveryService],
+  controllers: [AuthController, EarlyAccessController],
+  providers: [EarlyAccessService, GoogleIdentityService, GoogleAuthService, AuthService, JwtStrategy, PasswordRecoveryService, EmailDeliveryProvider, EmailVerificationService, SessionService, { provide: APP_GUARD, useClass: AuthThrottleGuard }],
+  exports: [AuthService, PasswordRecoveryService, EarlyAccessService],
 })
 export class AuthModule {}
