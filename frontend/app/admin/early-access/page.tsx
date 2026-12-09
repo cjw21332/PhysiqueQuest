@@ -27,7 +27,7 @@ export default function EarlyAccess() {
       }
       reload();
     }
-    catch (e) { setActionError(errorText(e, 'Could not update this sign-up.')); }
+    catch (e) { setActionError(errorText(e, 'Could not update this sign-up.')); reload(); }
     finally { setBusy(''); }
   }
 

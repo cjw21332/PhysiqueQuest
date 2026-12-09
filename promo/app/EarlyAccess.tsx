@@ -57,7 +57,7 @@ export function EarlyAccessDialog() {
       });
       if (!res.ok) {
         const text = res.status === 429 ? 'Too many tries. Please wait a minute and try again.'
-          : res.status === 400 ? messageOf(await res.json().catch(() => null)) || 'Check your details and try again.'
+          : res.status === 400 || res.status === 409 ? messageOf(await res.json().catch(() => null)) || 'Check your details and try again.'
           : 'Something went wrong on our end. Please try again in a moment.';
         throw new Error(text);
       }

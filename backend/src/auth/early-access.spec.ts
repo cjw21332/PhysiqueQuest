@@ -1,12 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ForbiddenException } from '@nestjs/common';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { EarlyAccessService } from './early-access.service.js';
 
-const service = (invited: boolean) => {
-  const rows = { findOne: vi.fn().mockResolvedValue(invited ? { _id: 1 } : null), updateOne: vi.fn().mockResolvedValue({}),
-    findOneAndUpdate: vi.fn().mockResolvedValue({ _id: 'x', email: 'ana@example.com', firstName: 'Ana' }) };
+const requestedAt = new Date('2026-12-10T00:00:00Z');
+const service = (invited: boolean, user: { createdAt?: Date } | null = null) => {
+  const rows = {
+    findOne: vi.fn(async (q: { status?: string; _id?: unknown }) => q.status ? (invited ? { _id: 1 } : null) : { _id: 'x', email: 'ana@example.com', createdAt: requestedAt }),
+    updateOne: vi.fn().mockResolvedValue({}), deleteOne: vi.fn().mockResolvedValue({}), deleteMany: vi.fn().mockResolvedValue({ deletedCount: 1 }),
+    find: vi.fn(() => ({ toArray: async () => [{ _id: 'x', email: 'ana@example.com', createdAt: requestedAt }] })),
+    findOneAndUpdate: vi.fn().mockResolvedValue({ _id: 'x', email: 'ana@example.com', firstName: 'Ana' }),
+  };
+  const users = { findOne: vi.fn().mockResolvedValue(user), find: vi.fn(() => ({ toArray: async () => user ? [{ email: 'ana@example.com', ...user }] : [] })) };
   const email = { sendInvite: vi.fn().mockResolvedValue(true) };
-  return { rows, email, svc: new EarlyAccessService({ db: { collection: () => rows } } as never, email as never) };
+  return { rows, users, email, svc: new EarlyAccessService({ db: { collection: (name: string) => name === 'users' ? users : rows } } as never, email as never) };
 };
 
 describe('early access gate', () => {
@@ -43,5 +49,22 @@ describe('early access gate', () => {
     email.sendInvite.mockClear();
     expect(await svc.setStatus('a'.repeat(24), 'pending')).toEqual({ saved: true, emailed: false });
     expect(email.sendInvite).not.toHaveBeenCalled();
+  });
+
+  it('refuses requests and invites from people who already had an account, and cleans them up', async () => {
+    const before = { createdAt: new Date('2026-11-01T00:00:00Z') };
+    const { svc, rows, email } = service(false, before);
+    await expect(svc.signup({ firstName: 'Ana', lastName: 'Cruz', email: 'ana@example.com' })).rejects.toBeInstanceOf(ConflictException);
+    expect(rows.updateOne).not.toHaveBeenCalled();
+    await expect(svc.setStatus('a'.repeat(24), 'invited')).rejects.toBeInstanceOf(ConflictException);
+    expect(email.sendInvite).not.toHaveBeenCalled();
+    expect(rows.deleteOne).toHaveBeenCalled();
+    expect(await svc.removeExistingAccountRequests()).toBe(1);
+  });
+
+  it('keeps invited people who created their account after requesting', async () => {
+    const { svc, rows } = service(false, { createdAt: new Date('2026-12-11T00:00:00Z') });
+    expect(await svc.removeExistingAccountRequests()).toBe(0);
+    expect(rows.deleteMany).not.toHaveBeenCalled();
   });
 });

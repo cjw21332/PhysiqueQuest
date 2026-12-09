@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, ForbiddenException, HttpCode, HttpStatus, Injectable, NotFoundException, OnModuleInit, Post } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Logger, HttpCode, HttpStatus, Injectable, NotFoundException, OnModuleInit, Post } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { IsEmail, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import { Transform } from 'class-transformer';
@@ -7,6 +7,7 @@ import { ResendVerificationDto } from './dto/email-verification.dto.js';
 import { EmailDeliveryProvider } from '../providers/email-delivery.provider.js';
 
 export const EARLY_ACCESS_MESSAGE = 'PhysiqueQuest is invite-only during early access. Sign up for early access at physiquequest.vercel.app and we will let you know when your spot is ready.';
+export const ACCOUNT_EXISTS_MESSAGE = 'This email already has a PhysiqueQuest account, so it does not need early access. Open the app and log in.';
 export type EarlyAccessStatus = 'pending' | 'invited';
 const trim = ({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value;
 const NAME = /^[\p{L}\p{M}' .-]+$/u;
@@ -27,12 +28,33 @@ export class EarlyAccessService implements OnModuleInit {
   constructor(@InjectConnection() private readonly connection: Connection, private readonly email: EmailDeliveryProvider) {}
   private get db() { if (!this.connection.db) throw new Error('Database unavailable'); return this.connection.db; }
   private get rows() { return this.db.collection('early_access'); }
-  async onModuleInit() { await this.rows.createIndex({ email: 1 }, { unique: true }); }
+  private readonly logger = new Logger(EarlyAccessService.name);
+  async onModuleInit() {
+    await this.rows.createIndex({ email: 1 }, { unique: true });
+    const removed = await this.removeExistingAccountRequests();
+    if (removed) this.logger.log(`Removed ${removed} early-access request(s) from people who already had an account`);
+  }
 
-  /** Same answer whether or not the email is already listed, so the form reveals nothing. */
+  /** Users with an account made before (or without) their request never needed early access. */
+  private async preexistingAccount(email: string, requestedAt?: Date) {
+    const user = await this.db.collection('users').findOne({ email: email.trim().toLowerCase() }, { projection: { createdAt: 1 } });
+    return Boolean(user && (!requestedAt || !user.createdAt || user.createdAt <= requestedAt));
+  }
+
+  /** Drops requests from accounts that already existed, so admins never see or invite them. */
+  async removeExistingAccountRequests() {
+    const rows = await this.rows.find({}, { projection: { email: 1, createdAt: 1 } }).toArray();
+    const users = new Map((await this.db.collection('users').find({ email: { $in: rows.map(row => row.email) } }, { projection: { email: 1, createdAt: 1 } }).toArray()).map(user => [user.email, user.createdAt as Date | undefined]));
+    const stale = rows.filter(row => users.has(row.email) && (!users.get(row.email) || users.get(row.email)! <= row.createdAt)).map(row => row._id);
+    if (!stale.length) return 0;
+    return (await this.rows.deleteMany({ _id: { $in: stale } })).deletedCount;
+  }
+
+  /** New emails get the same answer whether or not they are already listed; existing accounts are told to log in. */
   async signup(dto: EarlyAccessSignupDto) {
     if (dto.website) return { received: true };
     const email = dto.email.toLowerCase();
+    if (await this.preexistingAccount(email)) throw new ConflictException({ code: 'ACCOUNT_EXISTS', message: ACCOUNT_EXISTS_MESSAGE });
     await this.rows.updateOne({ email },
       { $setOnInsert: { firstName: dto.firstName, lastName: dto.lastName, email, status: 'pending', createdAt: new Date(), invitedAt: null } },
       { upsert: true }).catch((error: { code?: number }) => { if (error.code !== 11000) throw error; });
@@ -76,6 +98,14 @@ export class EarlyAccessService implements OnModuleInit {
   async setStatus(id: string, status: EarlyAccessStatus) {
     if (!Types.ObjectId.isValid(id) || id.length !== 24) throw new BadRequestException('Invalid sign-up ID');
     if (status !== 'pending' && status !== 'invited') throw new BadRequestException('Status must be pending or invited');
+    if (status === 'invited') {
+      const current = await this.rows.findOne({ _id: new Types.ObjectId(id) }, { projection: { email: 1, createdAt: 1 } });
+      if (!current) throw new NotFoundException('Sign-up not found');
+      if (await this.preexistingAccount(current.email, current.createdAt)) {
+        await this.rows.deleteOne({ _id: current._id });
+        throw new ConflictException({ code: 'ACCOUNT_EXISTS', message: 'This person already has an account, so no invite is needed. Their request was removed.' });
+      }
+    }
     const row = await this.rows.findOneAndUpdate({ _id: new Types.ObjectId(id) }, { $set: { status, invitedAt: status === 'invited' ? new Date() : null } }, { returnDocument: 'after' });
     if (!row) throw new NotFoundException('Sign-up not found');
     if (status !== 'invited') return { saved: true, emailed: false };
