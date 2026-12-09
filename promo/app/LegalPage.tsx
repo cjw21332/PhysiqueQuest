@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { PolicyDocument, type PolicyKind } from '../components/PolicyDocuments';
+import { Icon } from '../components/Icon';
 import './site.css';
 
 /** Policy pages: the same documents the app shows, in the promo site's frame. */
@@ -21,8 +22,11 @@ export default function LegalPage({ kinds }: { kinds: PolicyKind[] }) {
         </nav>
       </header>
       <main className="pq-legal">
+        <a className="pq-legal-back" href="/">
+          <span className="pq-legal-back-icon"><Icon name="arrow-left" size={18} /></span>
+          Return to homepage
+        </a>
         {kinds.map(k => <div key={k} id={k} className="pq-legal-doc pq-glass"><PolicyDocument kind={k} /></div>)}
-        <a className="pq-legal-back" href="/">← Back to PhysiqueQuest</a>
       </main>
       <footer className="pq-footer">
         <span>© {new Date().getFullYear()} PhysiqueQuest. All rights reserved.</span>
