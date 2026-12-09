@@ -4,11 +4,11 @@ Attach: `physiquequest-beta-feed.jpg` (4:5). Topic tag: Fitness.
 The link uses `?ref=threads` so Threads fetches the new early-access link preview instead of a cached one.
 If Threads also shows the link-preview card, remove it with its × so only the poster shows (or keep it; it also says early access).
 
-## Main post (497 characters)
+## Main post (488 characters)
 
 Your gym buddy guesses your reps. Ours actually counts them. 💪
 
-PhysiqueQuest early access is open. We're letting a small group of testers in before launch.
+PhysiqueQuest early access is open. A small group of testers gets in before launch.
 
 🤖 AI coach that builds your weekly plan
 📸 Snap your meal, get the macros
