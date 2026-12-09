@@ -12,20 +12,20 @@ export const metadata: Metadata = {
   description: 'An AI coach that plans your training, teaches form, tracks food and keeps you consistent. Sign up for PhysiqueQuest early access on Android.',
   icons: { icon: '/physiquequest-icon.png', apple: '/physiquequest-icon.png' },
   openGraph: {
-    title: 'PhysiqueQuest: your AI fitness coach',
-    description: 'Plan workouts, learn proper form, track food and climb the leaderboard. Free on Android.',
+    title: 'PhysiqueQuest early access: your AI fitness coach',
+    description: 'Early access is open: request an invite. Plan workouts, learn proper form, track food and climb the leaderboard on Android.',
     url: '/',
     siteName: 'PhysiqueQuest',
     // Rendered by scripts/make-og.mjs; JPEG because chat apps skip WebP previews.
-    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'PhysiqueQuest: your AI fitness coach, in your pocket. Free on Android.', type: 'image/jpeg' }],
+    images: [{ url: '/og-early-access.jpg', width: 1200, height: 630, alt: 'PhysiqueQuest early access: your AI fitness coach, in your pocket. Invite-only.', type: 'image/jpeg' }],
     type: 'website',
     locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PhysiqueQuest: your AI fitness coach',
-    description: 'Plan workouts, learn proper form, track food and climb the leaderboard. Free on Android.',
-    images: ['/og.jpg'],
+    title: 'PhysiqueQuest early access: your AI fitness coach',
+    description: 'Early access is open: request an invite. Plan workouts, learn proper form, track food and climb the leaderboard on Android.',
+    images: ['/og-early-access.jpg'],
   },
 };
 
