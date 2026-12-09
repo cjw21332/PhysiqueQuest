@@ -125,7 +125,7 @@ PhysiqueQuest should feel modern, aesthetic, appealing, and easy to use, access,
 
 This is a documentation companion for both `frontend/` and `mobile/`, extracted on October 20, 2026. The detailed governing guide remains [.agents/rules/DESIGN.md](.agents/rules/DESIGN.md), together with [GENERAL.md](.agents/rules/GENERAL.md) and [PROCEDURES.md](.agents/rules/PROCEDURES.md). Preserve its approved screen-specific exceptions. This file does not replace or rewrite that guide. The palette snapshot above comes from `frontend/app/theme.css`; update documentation alongside future intentional token changes.
 
-The current interface runs in Next.js and an Expo WebView. [PRODUCT.md](PRODUCT.md) records the intended native Android/iOS direction; these extracted web dimensions are not a completed native component specification. No metaphor or new visual identity is introduced. The v1.6.3 state-by-state audit (online and offline) is in [docs/ui-ux-audit-v1.6.3.md](docs/ui-ux-audit-v1.6.3.md).
+The current interface runs in Next.js and an Expo WebView. [PRODUCT.md](PRODUCT.md) records the intended native Android/iOS direction; these extracted web dimensions are not a completed native component specification. No metaphor or new visual identity is introduced. The v1.6.3 state-by-state audit (online and offline) is in [docs/ui-ux-audit-v1.6.3.md](docs/ui-ux-audit-v1.6.3.md). The promotional download site (`promo/`) has its own type and motion rules in [promo/DESIGN.md](promo/DESIGN.md).
 
 **Key Characteristics:**
 

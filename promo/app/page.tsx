@@ -4,6 +4,7 @@ import { BentoGrid, BentoGridItem } from '../components/ui/bento-grid';
 import { Icon } from '../components/Icon';
 import Reveal from './Reveal';
 import Tour from './Tour';
+import Nav from './Nav';
 import './site.css';
 
 // shortcut: bump these three on each APK release (the file is a GitHub Release asset, too big for git).
@@ -22,7 +23,7 @@ const spot = {
 };
 
 // Bento cards restyled as glass; the Aceternity source stays untouched.
-const card = 'pq-glass rounded-3xl p-5 border-transparent bg-transparent dark:border-transparent dark:bg-transparent [&_.font-bold]:text-[var(--ink)] [&_.font-bold]:text-lg [&_.font-bold]:font-[inherit] [&_.text-xs]:font-[inherit] [&_.text-xs]:text-[var(--muted)] [&_.text-xs]:text-[0.95rem] [&_.text-xs]:leading-relaxed';
+const card = 'pq-rise pq-card pq-glass rounded-3xl p-5 border-transparent bg-transparent dark:border-transparent dark:bg-transparent [&_.font-bold]:text-[var(--ink)] [&_.font-bold]:text-lg [&_.font-bold]:font-[inherit] [&_.text-xs]:font-[inherit] [&_.text-xs]:text-[var(--muted)] [&_.text-xs]:text-[0.95rem] [&_.text-xs]:leading-relaxed';
 
 function DownloadButton({ label = 'Download for Android' }: { label?: string }) {
   return (
@@ -95,36 +96,25 @@ export default function Home() {
   return (
     <div className="pq-site">
       <div className="pq-orbs" aria-hidden="true"><i /><i /><i /></div>
-      <header className="pq-nav-wrap">
-        <nav className="pq-nav pq-glass" aria-label="Main">
-          <a href="#top" className="pq-brand">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/physiquequest-icon.png" alt="" width={30} height={30} />PhysiqueQuest
-          </a>
-          <div className="pq-nav-links">
-            <a href="#tour">App tour</a>
-            <a href="#features">Features</a>
-            <a href="#install">Install</a>
-            <a href="#faq">FAQ</a>
-          </div>
-          <a className="pq-nav-cta" href={APK_URL} download>Download</a>
-        </nav>
-      </header>
+      <div className="pq-progress" aria-hidden="true" />
+      <Nav apkUrl={APK_URL} />
 
-      <main id="top">
+      <main>
         <section className="pq-hero relative overflow-hidden">
           <Spotlight {...spot} />
           <div className="pq-hero-inner">
             <Reveal className="pq-hero-copy">
-              <span className="t-stagger-line t-stagger-line--1 pq-pill pq-glass">New in v{VERSION}: Catch-up plans for missed workouts</span>
+              <span className="t-stagger-line t-stagger-line--1 pq-pill pq-glass"><i className="pq-dot" aria-hidden="true" />New in v{VERSION}: Catch-up plans for missed workouts</span>
               <h1 className="t-stagger-line t-stagger-line--2">Your AI fitness coach, <em>in your pocket.</em></h1>
               <p className="t-stagger-line t-stagger-line--3 pq-lede">PhysiqueQuest personalizes your workouts, guides you toward proper form, tracks your nutrition, and helps you see your progress with every session.</p>
-              <div className="t-stagger-line t-stagger-line--4 pq-cta-row"><DownloadButton /></div>
-              <ul className="t-stagger-line t-stagger-line--5 pq-facts" aria-label="At a glance">
-                <li><b>FREE</b><span>to download</span></li>
-                <li><b>5-IN-1</b><span>fitness companion</span></li>
-                <li><b>ANDROID</b><span>{SIZE} · v{VERSION}</span></li>
+              <div className="t-stagger-line t-stagger-line--4"><div className="pq-cta-row"><DownloadButton /></div></div>
+              <div className="t-stagger-line t-stagger-line--5">
+              <ul className="pq-facts" aria-label="At a glance">
+                <li><b>Free</b><span>to download</span></li>
+                <li><b>5-in-1</b><span>fitness companion</span></li>
+                <li><b>Android</b><span>{SIZE} · v{VERSION}</span></li>
               </ul>
+              </div>
             </Reveal>
             <HeroPhones />
           </div>
@@ -148,12 +138,14 @@ export default function Home() {
             <p className="t-stagger-line t-stagger-line--1 pq-eyebrow">Everything in one app</p>
             <h2 className="t-stagger-line t-stagger-line--2">Train smarter. Eat better. Stay consistent.</h2>
           </Reveal>
-          <BentoGrid className="md:auto-rows-[20rem]">
+          <Reveal>
+          <BentoGrid className="max-w-none md:auto-rows-[minmax(19rem,auto)]">
             {features.map(f => (
               <BentoGridItem key={f.title} title={f.title} description={f.description} header={f.header}
                 icon={<span className="pq-icon"><Icon name={f.icon} size={20} /></span>} className={`${card} ${f.className}`} />
             ))}
           </BentoGrid>
+          </Reveal>
         </section>
 
         <section id="install" className="pq-section">
@@ -161,9 +153,11 @@ export default function Home() {
             <p className="t-stagger-line t-stagger-line--1 pq-eyebrow">Three quick steps</p>
             <h2 className="t-stagger-line t-stagger-line--2">How to install</h2>
           </Reveal>
+          <Reveal>
           <ol className="pq-steps">
-            {steps.map(([t, b], i) => <li key={t} className="pq-glass"><span className="pq-num">{i + 1}</span><h3>{t}</h3><p>{b}</p></li>)}
+            {steps.map(([t, b], i) => <li key={t} className="pq-rise pq-glass"><span className="pq-num">{i + 1}</span><h3>{t}</h3><p>{b}</p></li>)}
           </ol>
+          </Reveal>
           <details className="pq-check">
             <summary>Verify Your Download (Optional)</summary>
             <p>SHA-256 of PhysiqueQuest-v{VERSION}.apk</p>
@@ -172,17 +166,20 @@ export default function Home() {
         </section>
 
         <section id="faq" className="pq-section pq-faq">
-          <h2>Frequently Asked Questions</h2>
-          <div className="pq-glass pq-faq-list">
+          <Reveal className="pq-head">
+            <p className="t-stagger-line t-stagger-line--1 pq-eyebrow">Good to know</p>
+            <h2 className="t-stagger-line t-stagger-line--2">Frequently asked questions</h2>
+          </Reveal>
+          <Reveal className="pq-glass pq-faq-list pq-rise-self">
             {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-          </div>
+          </Reveal>
         </section>
 
-        <section className="pq-final pq-glass">
-          <h2>Your next personal record starts today.</h2>
-          <p>Download PhysiqueQuest and get your first personalized workout plan.</p>
-          <DownloadButton />
-        </section>
+        <Reveal className="pq-final pq-glass">
+          <h2 className="t-stagger-line t-stagger-line--1">Your next personal record starts today.</h2>
+          <p className="t-stagger-line t-stagger-line--2">Download PhysiqueQuest and get your first personalized workout plan.</p>
+          <div className="t-stagger-line t-stagger-line--3"><DownloadButton /></div>
+        </Reveal>
       </main>
 
       <footer className="pq-footer">

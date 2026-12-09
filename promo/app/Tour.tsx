@@ -26,7 +26,7 @@ export default function Tour() {
           </button>
         ))}
       </div>
-      <p className="pq-tour-caption" aria-live="polite"><b>{screens[active].title}</b>{screens[active].body}</p>
+      <p className="pq-tour-caption" aria-live="polite"><span key={active}><b>{screens[active].title}</b>{screens[active].body}</span></p>
       <div className="pq-tour-stage" id="tour-panel" role="tabpanel" aria-labelledby={`tour-tab-${screens[active].key}`}>
         <div className="pq-device">
           {screens.map((s, i) => (
