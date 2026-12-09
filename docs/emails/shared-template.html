@@ -1,0 +1,10 @@
+<!--
+  The live EmailJS "PhysiqueQuest feedback" template (template_pq_feedback) is shared by feedback alerts
+  AND early-access invites, because the EmailJS free plan allows only two templates (the other is the OTP one).
+  Settings: To Email = {{email}}   Subject = {{subject}}   From Name = PhysiqueQuest
+  Content (Code Editor) is just the line below. Triple braces insert the backend's ready-made HTML unescaped;
+  the backend escapes all user text (feedbackEmailHtml / inviteEmailHtml in backend/src/providers/email-delivery.provider.ts).
+  feedback-template.html and invite-template.html show what those bodies look like.
+  With a paid plan: give invites their own template and set INVITE_TEMPLATE_ID on Render.
+-->
+{{{body_html}}}

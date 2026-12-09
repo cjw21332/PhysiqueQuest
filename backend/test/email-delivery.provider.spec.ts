@@ -156,6 +156,15 @@ describe('EmailDeliveryProvider feedback alerts', () => {
     expect(body).toMatchObject({ service_id: 'service-id', template_id: 'feedback-template', template_params: { email: 'waletcharlesjames3@gmail.com', category: 'bug', message: 'Scan <button> froze', from_user: 'Sam <sam@example.test>', device: 'android v1.6.3' } });
     expect(body.template_params.rating).toBe('★★★★☆ (4/5)');
   });
+  it('sends a ready-made, escaped body_html for the shared template', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(null, { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    await createProvider({ ...emailJsSettings, FEEDBACK_TEMPLATE_ID: 'feedback-template' }).sendFeedback(feedback);
+    const html = JSON.parse(String(fetch.mock.calls[0][1]?.body)).template_params.body_html as string;
+    expect(html).toContain('Scan &lt;button&gt; froze');
+    expect(html).not.toContain('<button>');
+    expect(html).toContain('Sam &lt;sam@example.test&gt;');
+  });
   it('honours FEEDBACK_NOTIFY_EMAIL and never reuses the verification-code template', async () => {
     const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(null, { status: 200 }));
     vi.stubGlobal('fetch', fetch);
@@ -169,6 +178,26 @@ describe('EmailDeliveryProvider feedback alerts', () => {
     expect(await createProvider({ ...emailJsSettings, FEEDBACK_TEMPLATE_ID: 'feedback-template' }).sendFeedback(feedback)).toBe(false);
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
     expect(await createProvider({ ...emailJsSettings, FEEDBACK_TEMPLATE_ID: 'feedback-template' }).sendFeedback(feedback)).toBe(false);
+  });
+});
+
+describe('EmailDeliveryProvider early-access invites', () => {
+  it('falls back to the shared feedback template and sends the invite body', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(null, { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    expect(await createProvider({ ...emailJsSettings, FEEDBACK_TEMPLATE_ID: 'feedback-template' }).sendInvite({ to: 'ana@example.test', firstName: 'Ana <b>' })).toBe(true);
+    const body = JSON.parse(String(fetch.mock.calls[0][1]?.body));
+    expect(body).toMatchObject({ template_id: 'feedback-template', template_params: { email: 'ana@example.test', subject: 'Ana <b>, your PhysiqueQuest early access is ready' } });
+    expect(body.template_params.body_html).toContain('You&rsquo;re in, Ana &lt;b&gt;.');
+    expect(body.template_params.body_html).toContain('https://physiquequest.vercel.app/#install');
+  });
+  it('prefers INVITE_TEMPLATE_ID and skips when no template is set', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(null, { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    expect(await createProvider(emailJsSettings).sendInvite({ to: 'a@example.test', firstName: 'A' })).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+    await createProvider({ ...emailJsSettings, FEEDBACK_TEMPLATE_ID: 'f', INVITE_TEMPLATE_ID: 'i' }).sendInvite({ to: 'a@example.test', firstName: 'A' });
+    expect(JSON.parse(String(fetch.mock.calls[0][1]?.body)).template_id).toBe('i');
   });
 });
 
