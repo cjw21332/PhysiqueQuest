@@ -144,3 +144,8 @@ export function sessionMinutes(rows: { sets: number; restSets: number; restNext:
   const seconds = rows.reduce((sum, row, index) => sum + row.sets * 40 + Math.max(0, row.sets - 1) * row.restSets + (index < rows.length - 1 ? row.restNext : 0), 0);
   return Math.max(5, Math.round(seconds / 300) * 5);
 }
+
+/** The account's minimum rest (profile.restSeconds): between sets at least that, before the next exercise one minute more. 0 keeps the planned rest. */
+export function restWithPreference(restSets: number, restNext: number, preferred = 0) {
+  return preferred > 0 ? { restSets: Math.max(restSets, preferred), restNext: Math.max(restNext, preferred + 60) } : { restSets, restNext };
+}

@@ -125,7 +125,7 @@ const SETS_BY_GOAL: Record<string, string> = {
   'General fitness': '3 × 12',
 };
 
-const EXERCISES_BY_DURATION: Record<string, number> = { '20 min': 3, '30 min': 4, '45 min': 6, '60 min': 8 };
+export const EXERCISES_BY_DURATION: Record<string, number> = { '20 min': 3, '30 min': 4, '45 min': 6, '60 min': 8, '60+ min': 10 };
 
 const EXCLUSIONS: Record<string, string[]> = {
   'Knee injury': ['squat', 'lunge', 'leg press', 'jump'],

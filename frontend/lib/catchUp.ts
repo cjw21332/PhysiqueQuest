@@ -1,23 +1,28 @@
-// Catch-up for missed training days this week: today's session absorbs the missed days' muscle groups with compound lifts,
-// within today's time and set budget. The saved program is never changed, so later days run as planned.
+// Catch-up for missed training days this week: today's session absorbs the missed days' muscle groups, scaled to how many days
+// were missed, without cutting rest or overloading the week. The saved program is never changed, so later days run as planned.
 // Kept import-free: unit tests load this file directly.
-type PlanExercise = { exerciseId: string; name: string; group: string; targetMuscle: string; prescription?: string };
+type PlanExercise = { exerciseId: string; name: string; group: string; targetMuscle: string; prescription?: string; restBetweenSets?: number; restAfterExercise?: number };
 type PlanDay<E extends PlanExercise> = { index: number; title: string; isWorkoutDay: boolean; exercises: E[] };
 type WorkoutLike = { status: string; startedAt: string; exerciseIds: string[] };
 
 export type CatchUp<E extends PlanExercise> = { missed: { index: number; title: string }[]; exercises: (E & { catchUpFrom?: string })[]; totalSets: number; title: string };
 
-// Mirrors EXERCISES_BY_DURATION in backend/src/coach/coach-planner.ts.
-const EXERCISES_PER_DURATION: Record<string, number> = { '20 min': 3, '30 min': 4, '45 min': 6, '60 min': 8 };
-const GROUP_ORDER = ['Legs', 'Back', 'Chest', 'Shoulders', 'Arms', 'Core'];
+const MAJOR = ['Legs', 'Back', 'Chest'];
+const MINOR = ['Shoulders', 'Triceps', 'Biceps', 'Arms', 'Core'];
+/** Working sets one session can hold before fatigue costs more than it builds (warm-up sets are extra and not counted). */
+export const SESSION_SET_CAP = 24;
+/** Catch-up sessions stack several muscle groups, so rest never drops below 2 min between sets and 3 min before the next exercise. */
+export const CATCH_UP_REST = { sets: 120, next: 180 };
 
-export function muscleGroup(exercise: PlanExercise): string {
+export function muscleGroup(exercise: Pick<PlanExercise, 'name' | 'group' | 'targetMuscle'>): string {
   const test = (text: string) =>
     /chest|pector/.test(text) ? 'Chest'
     : /delt|shoulder/.test(text) ? 'Shoulders'
     : /\blats?\b|back|trap|rhomboid|spine/.test(text) ? 'Back'
     : /quad|hamstring|glute|calf|calves|leg|adductor|abductor/.test(text) ? 'Legs'
-    : /bicep|tricep|forearm|\barms?\b/.test(text) ? 'Arms'
+    : /tricep/.test(text) ? 'Triceps'
+    : /bicep|brachialis/.test(text) ? 'Biceps'
+    : /forearm|\barms?\b/.test(text) ? 'Arms'
     : /\babs\b|core|waist|oblique|abdominal/.test(text) ? 'Core' : '';
   return test(`${exercise.group} ${exercise.targetMuscle}`.toLowerCase()) || test(exercise.name.toLowerCase()) || 'General';
 }
@@ -32,8 +37,9 @@ export function isCompound(name: string) {
 const setsOf = (exercise: PlanExercise) => Number(exercise.prescription?.match(/^(\d+)\s*[×x]/i)?.[1]) || 3;
 const withSets = <E extends PlanExercise>(exercise: E, sets: number): E => ({ ...exercise, prescription: exercise.prescription && /^\d+\s*[×x]/i.test(exercise.prescription) ? exercise.prescription.replace(/^\d+/, String(sets)) : `${sets} × 8-12` });
 const localDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const rank = (group: string) => { const index = [...MAJOR, ...MINOR].indexOf(group); return index < 0 ? 99 : index; };
 
-export function catchUpSession<E extends PlanExercise>(days: PlanDay<E>[], workouts: WorkoutLike[], duration: string, now = new Date()): CatchUp<E> | null {
+export function catchUpSession<E extends PlanExercise>(days: PlanDay<E>[], workouts: WorkoutLike[], _duration?: string, now = new Date()): CatchUp<E> | null {
   const todayIndex = (now.getDay() + 6) % 7;
   const today = days[todayIndex];
   if (!today?.isWorkoutDay || !today.exercises.length || todayIndex === 0) return null;
@@ -50,48 +56,60 @@ export function catchUpSession<E extends PlanExercise>(days: PlanDay<E>[], worko
     if (index !== workout.day) return other(index);
     return workout.ids.some(id => planIds[index].has(id)) || !days.some(day => other(day.index));
   };
-  const isDone = (index: number) => done.some(workout => covers(workout, index));
-  const missed = days.filter(day => day.index < todayIndex && day.isWorkoutDay && day.exercises.length && !isDone(day.index));
+  const missed = days.filter(day => day.index < todayIndex && day.isWorkoutDay && day.exercises.length && !done.some(workout => covers(workout, day.index)));
   if (!missed.length) return null;
 
-  const budget = EXERCISES_PER_DURATION[duration] ?? 6;
-  const setCap = Math.max(today.exercises.reduce((sum, exercise) => sum + setsOf(exercise), 0), 6);
-  const todayGroups = new Set(today.exercises.map(muscleGroup));
-  const groupOf = new Map(days.flatMap(day => day.exercises.map(exercise => [exercise.exerciseId, muscleGroup(exercise)] as const)));
-  // How often each group is trained this week without the catch-up: completed sessions plus today and the days still ahead.
-  const weeklyHits = new Map<string, number>();
-  const hit = (groups: Iterable<string>) => { for (const group of new Set(groups)) weeklyHits.set(group, (weeklyHits.get(group) ?? 0) + 1); };
-  for (const workout of done) hit(workout.ids.map(id => groupOf.get(id) ?? 'General'));
-  for (const day of days.filter(day => day.index >= todayIndex && day.isWorkoutDay)) hit(day.exercises.map(muscleGroup));
-  const tomorrowGroups = new Set((days[todayIndex + 1]?.isWorkoutDay ? days[todayIndex + 1].exercises : []).map(muscleGroup));
+  const groupsOf = (day?: PlanDay<E>) => new Set(day?.isWorkoutDay ? day.exercises.map(muscleGroup) : []);
+  const todayGroups = groupsOf(today);
+  const tomorrowGroups = groupsOf(days[todayIndex + 1]);
+  const laterGroups = new Set(days.filter(day => day.index > todayIndex).flatMap(day => [...groupsOf(day)]));
+  const missedGroups = new Set(missed.flatMap(day => [...groupsOf(day)]).filter(group => group !== 'General' && !todayGroups.has(group)));
+  const heavy = missed.length >= 3;
 
-  // One compound per missed group that today does not already train, preferring lifts not in today's plan.
-  const missedPicks: { exercise: E; group: string; from: string }[] = [];
-  for (const day of missed) {
-    for (const exercise of day.exercises.filter(item => isCompound(item.name)).sort((a, b) => Number(planIds[todayIndex].has(a.exerciseId)) - Number(planIds[todayIndex].has(b.exerciseId)))) {
-      const group = muscleGroup(exercise);
-      if (group === 'General' || todayGroups.has(group) || missedPicks.some(pick => pick.group === group || pick.exercise.exerciseId === exercise.exerciseId)) continue;
-      missedPicks.push({ exercise, group, from: day.title });
+  // How many lifts each group gets. 1 missed day: one compound per big group, small groups only if not trained again this week.
+  // 2+ missed days (the standard): at least 2 lifts for chest, back and legs, 1 for shoulders, triceps and biceps.
+  const quota = (group: string) => {
+    if (todayGroups.has(group)) return MAJOR.includes(group) ? 2 : 1;
+    if (MAJOR.includes(group)) return missed.length >= 2 ? 2 : 1;
+    return missed.length === 1 && laterGroups.has(group) ? 0 : 1;
+  };
+  // Candidate lifts per group, nearest source first (today, then the missed days, then the rest of the week), compounds before isolation.
+  const sources = [today, ...missed, ...days.filter(day => day !== today && !missed.includes(day))];
+  const candidates = (group: string) => {
+    const from = todayGroups.has(group) ? undefined : missed.find(day => groupsOf(day).has(group))?.title;
+    return sources.flatMap(day => day.exercises.filter(exercise => muscleGroup(exercise) === group).map(exercise => ({ exercise, from })))
+      .sort((a, b) => Number(!isCompound(a.exercise.name)) - Number(!isCompound(b.exercise.name)));
+  };
+
+  type Pick = { exercise: E; group: string; from?: string; sets: number; first: boolean };
+  const picks: Pick[] = [];
+  const groups = [...new Set([...todayGroups, ...missedGroups])].filter(group => group !== 'General').sort((a, b) => Number(!todayGroups.has(a)) - Number(!todayGroups.has(b)) || rank(a) - rank(b));
+  for (const group of groups) {
+    const want = todayGroups.has(group) ? Math.max(quota(group), today.exercises.filter(exercise => muscleGroup(exercise) === group && isCompound(exercise.name)).length) : quota(group);
+    let taken = 0;
+    for (const candidate of candidates(group)) {
+      if (taken >= want) break;
+      if (picks.some(pick => pick.exercise.exerciseId === candidate.exercise.exerciseId)) continue;
+      // Today's own lifts keep 3 sets; caught-up lifts drop to 2 after 3+ missed days or when the group is trained again tomorrow.
+      const sets = todayGroups.has(group) ? 3 : heavy || tomorrowGroups.has(group) ? 2 : 3;
+      picks.push({ exercise: candidate.exercise, group, from: candidate.from, sets, first: taken === 0 });
+      taken++;
     }
   }
-  missedPicks.sort((a, b) => Number((weeklyHits.get(a.group) ?? 0) >= 2) - Number((weeklyHits.get(b.group) ?? 0) >= 2) || GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
-  const todayCompounds = today.exercises.filter(exercise => isCompound(exercise.name));
-  const todayLifts = todayCompounds.length ? todayCompounds : today.exercises.slice(0, 1);
-  const keptMissed = missedPicks.slice(0, Math.max(0, budget - 1));
-  const keptToday = todayLifts.slice(0, Math.max(1, budget - keptMissed.length));
 
-  const plan = [
-    ...keptToday.map(exercise => ({ exercise, sets: 3, from: undefined as string | undefined })),
-    ...keptMissed.map(pick => ({ exercise: pick.exercise, sets: tomorrowGroups.has(pick.group) ? 2 : 3, from: pick.from })),
-  ];
-  // Fatigue: never more working sets than today's normal session; trim catch-up lifts first, never below 2 sets.
-  for (let index = plan.length - 1; plan.reduce((sum, row) => sum + row.sets, 0) > setCap && index >= 0; index--) if (plan[index].sets > 2) plan[index].sets = 2;
-  const exercises = plan.map(row => ({ ...withSets(row.exercise, row.sets), ...(row.from ? { catchUpFrom: row.from } : {}) }));
-  const covered = missed.filter(day => keptMissed.some(pick => pick.from === day.title));
-  return {
-    missed: missed.map(day => ({ index: day.index, title: day.title })),
-    exercises,
-    totalSets: plan.reduce((sum, row) => sum + row.sets, 0),
-    title: [today.title, ...covered.map(day => day.title)].join(' + '),
-  };
+  // Fatigue: keep working sets at or under the session cap, never below 2 sets per lift or the first lift of a missed group.
+  const total = () => picks.reduce((sum, pick) => sum + pick.sets, 0);
+  for (let index = picks.length - 1; total() > SESSION_SET_CAP && index >= 0; index--) if (picks[index].from && picks[index].sets > 2) picks[index].sets = 2;
+  for (let index = picks.length - 1; total() > SESSION_SET_CAP && index >= 0; index--) if (picks[index].sets > 2) picks[index].sets = 2;
+  const droppable = (pick: Pick) => pick.from !== undefined && laterGroups.has(pick.group) && (!pick.first || MINOR.includes(pick.group));
+  for (let index = picks.length - 1; total() > SESSION_SET_CAP && index >= 0; index--) if (droppable(picks[index])) picks.splice(index, 1);
+
+  const exercises = picks.map(pick => ({
+    ...withSets(pick.exercise, pick.sets),
+    restBetweenSets: Math.max(pick.exercise.restBetweenSets ?? 0, CATCH_UP_REST.sets),
+    restAfterExercise: Math.max(pick.exercise.restAfterExercise ?? 0, CATCH_UP_REST.next),
+    ...(pick.from ? { catchUpFrom: pick.from } : {}),
+  }));
+  const covered = missed.filter(day => picks.some(pick => pick.from === day.title));
+  return { missed: missed.map(day => ({ index: day.index, title: day.title })), exercises, totalSets: total(), title: [today.title, ...covered.map(day => day.title)].join(' + ') };
 }

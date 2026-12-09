@@ -32,6 +32,10 @@ test('training preference explains equipment, duration, days and previews splits
   await expect(page.getByText('About 8 exercises per workout.')).toBeVisible();
   await page.getByRole('button', { name: '20 min', exact: true }).click();
   await expect(page.getByText('About 3 exercises per workout.')).toBeVisible();
+  await page.getByRole('button', { name: '60+ min', exact: true }).click();
+  await expect(page.getByText('About 10 exercises per workout.')).toBeVisible();
+  await page.getByRole('group', { name: 'Rest between sets' }).getByRole('button', { name: '2 min', exact: true }).click();
+  await expect(page.getByText('At least 2 min between sets and 3 min before the next exercise.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Monday', exact: true })).toHaveText('Mo');
   await expect(page.getByRole('group', { name: 'Training split' }).getByText(/Mon .+ · Wed .+ · Fri /).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -88,7 +92,7 @@ test('missed training days fold into today as a compound catch-up without changi
   const card = page.getByRole('region', { name: 'Catch up on Push and Pull' });
   await expect(card).toBeVisible();
   await card.getByText(/lifts · .* sets/).click();
-  await expect(card.getByRole('listitem')).toHaveText([/Barbell Back Squat.*3 × 5.*Today/, /Barbell Row.*From Pull/, /Barbell Bench Press.*From Push/]);  // The regular Legs session is still there, unchanged.
+  await expect(card.getByRole('listitem')).toHaveText([/Barbell Back Squat.*3 × 5.*Today/, /Leg Extension.*Today/, /Barbell Row.*From Pull/, /Barbell Bench Press.*2 ×.*From Push/, /Cable Fly.*From Push/, /Barbell Curl.*From Pull/]);  // The regular Legs session is still there, unchanged.
   await expect(page.getByRole('heading', { name: 'Legs', level: 3 })).toBeVisible();
   await card.getByRole('button', { name: 'Start catch-up session' }).click();
   await expect(page.getByRole('dialog', { name: 'Choose how to train' })).toBeVisible();

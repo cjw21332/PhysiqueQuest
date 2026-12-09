@@ -9,7 +9,7 @@ import { useBackendConnection } from '../../hooks/useBackendConnection';
 import type { Profile } from '../Home/types';
 import { useCoachPlan } from '../../hooks/useCoachPlan';
 import type { CoachExercise } from '../../lib/api';
-import { formatLoad, formatRest, suggestFor } from '../../lib/programSuggest';
+import { formatLoad, formatRest, restWithPreference, suggestFor } from '../../lib/programSuggest';
 import ProgramDayEditor from './ProgramDayEditor';
 import { useTrainingContext } from '../../hooks/useTrainingContext';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
@@ -40,7 +40,8 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
     const [, sets, reps] = exercise.prescription?.match(/^(\d+)\s*[×x]\s*(\d+(?:-\d+)?(?:\s*s\b)?)/i) ?? [];
     const hint = suggestFor(exercise, ctx, {}, { sets: sets ? Number(sets) : undefined, reps });
     const prescription = hasLoad(exercise.prescription) || hint.weight === undefined ? exercise.prescription : `${exercise.prescription || plan.sets} @ ${hint.weight} ${hint.unit}`;
-    return { exercise, hint, session: { ...exercise, prescription, restBetweenSets: exercise.restBetweenSets ?? hint.restSets, restAfterExercise: exercise.restAfterExercise ?? hint.restNext } as CoachExercise };
+    const rest = restWithPreference(exercise.restBetweenSets ?? hint.restSets, exercise.restAfterExercise ?? hint.restNext, profile.restSeconds);
+    return { exercise, hint, rest, session: { ...exercise, prescription, restBetweenSets: rest.restSets, restAfterExercise: rest.restNext } as CoachExercise };
   };
   const rows = (currentDay?.exercises ?? []).map(toRow);
   // Missed training days this week fold into today's session; the saved program is untouched.
@@ -64,7 +65,7 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
         {catchUp && <section className="cq-catchup" aria-labelledby="cq-catchup-title">
           <div className="cq-catchup-head">
             <span className="cq-catchup-icon" aria-hidden="true"><Icon name="trend" size={18}/></span>
-            <div><h3 id="cq-catchup-title">Catch up on {missedNames}</h3><p>You missed {missedNames} this week. Today can cover {catchUp.missed.length > 1 ? 'them' : 'it'} with compound lifts at 2–3 sets each, so every muscle group still gets its work in. Your program and the rest of the week stay the same.</p></div>
+            <div><h3 id="cq-catchup-title">Catch up on {missedNames}</h3><p>You missed {missedNames} this week. Today can cover {catchUp.missed.length > 1 ? 'them' : 'it'}: compound lifts first, at least 2 sets each, with 2–3 min rest so fatigue stays in check. Your program and the rest of the week stay the same.</p></div>
           </div>
           <details className="cq-catchup-list">
             <summary>{catchUp.exercises.length} lifts · {catchUp.totalSets} sets</summary>
@@ -92,14 +93,14 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
               <span>Show weights in</span>
               {(['logged', 'kg', 'lbs'] as const).map(option => <button type="button" key={option} aria-pressed={weights === option} className={weights === option ? 'active' : ''} onClick={() => chooseWeights(option)}>{option === 'logged' ? 'As logged' : option}</button>)}
             </div>}
-            <ol className="cq-exercises cq-compact">{rows.map(({ exercise, hint }, index) => <li key={exercise.exerciseId ?? `${exercise.name}-${index}`} className="cq-exercise exercise-item">
+            <ol className="cq-exercises cq-compact">{rows.map(({ exercise, hint, rest }, index) => <li key={exercise.exerciseId ?? `${exercise.name}-${index}`} className="cq-exercise exercise-item">
               <span className="cq-ex-num" aria-hidden="true">{index + 1}</span>
               <div className="cq-ex-body">
                 <strong>{titleCase(exercise.name)}</strong>
                 {(exercise.targetMuscle || exercise.equipment) && <span className="cq-ex-tags">{[exercise.targetMuscle, exercise.equipment && equipmentLabel(exercise.equipment)].filter(Boolean).map(tag => <i key={tag}>{titleCase(tag)}</i>)}</span>}
                 <small>{convertWeightsInText(exercise.prescription || plan.sets, weights)}{!hasLoad(exercise.prescription) && hint.weight !== undefined && <> · <span className="cq-suggested">{convertWeightsInText(formatLoad(hint), weights)}</span></>}</small>
                 <small className="cq-ex-rest"><Icon name="clock" size={12}/>{(() => {
-                  const between = exercise.restBetweenSets ?? hint.restSets, after = exercise.restAfterExercise ?? hint.restNext;
+                  const between = rest.restSets, after = rest.restNext;
                   return `Rest ${formatRest(between)} between sets${after !== between ? ` · ${formatRest(after)} before next exercise` : ''}`;
                 })()}</small>
                 {exercise.feedbackTip && <small className="cq-ex-feedback" role="note"><Icon name="coach-wand" size={12}/>{convertWeightsInText(exercise.feedbackTip, weights)}</small>}

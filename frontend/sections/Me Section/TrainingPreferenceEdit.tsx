@@ -6,7 +6,7 @@ import { Icon } from '../Home/icons';
 import { formatTrainingDays, normalizeTrainingDays, TRAINING_DAYS } from '../../lib/trainingDays';
 import { splitFits } from '../../lib/trainingSplits';
 import SplitPicker from '../Auth/SplitPicker';
-import { DurationPicker, EquipmentPicker, dayChipLabel } from '../Auth/SetupPickers';
+import { DurationPicker, EquipmentPicker, RestPicker, dayChipLabel } from '../Auth/SetupPickers';
 
 type Props = {
   profile: Profile;
@@ -21,6 +21,7 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
     days: normalizeTrainingDays(profile.days || []),
     duration: profile.duration || '',
     split: profile.split || '',
+    restSeconds: profile.restSeconds ?? 0,
   });
   const [saving, setSaving] = useState(false);
   const [validationError, setValidationError] = useState('');
@@ -28,7 +29,8 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
   const isDirty = JSON.stringify(data.equipment) !== JSON.stringify(profile.equipment || []) ||
     JSON.stringify(data.days) !== JSON.stringify(normalizeTrainingDays(profile.days || [])) ||
     data.duration !== (profile.duration || '') ||
-    data.split !== (profile.split || '');
+    data.split !== (profile.split || '') ||
+    data.restSeconds !== (profile.restSeconds ?? 0);
 
   const setDuration = (value: string) => setData(curr => ({ ...curr, duration: value }));
 
@@ -49,8 +51,9 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
     setSaving(true);
     try {
       // Send split only when it changed, so other edits still save on a server that predates splits.
-      const { split, ...rest } = data;
-      if (await onSave({ ...rest, days: normalizeTrainingDays(data.days), ...(split !== (profile.split || '') && { split }) })) onBack();
+      // Same for rest: only sent when changed.
+      const { split, restSeconds, ...rest } = data;
+      if (await onSave({ ...rest, days: normalizeTrainingDays(data.days), ...(split !== (profile.split || '') && { split }), ...(restSeconds !== (profile.restSeconds ?? 0) && { restSeconds }) })) onBack();
     } finally {
       setSaving(false);
     }
@@ -85,6 +88,8 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
       <SplitPicker dayCount={data.days.length} days={data.days} value={data.split} onChange={split => setData(curr => ({ ...curr, split }))} />
 
       <DurationPicker value={data.duration} onChange={setDuration} />
+
+      <RestPicker value={data.restSeconds} onChange={restSeconds => setData(curr => ({ ...curr, restSeconds }))} />
 
       <div className="placement-card">
         <span className="phone-icon"><Icon name="phone-device" size={18} /></span>

@@ -87,6 +87,9 @@ export class Profile {
   @Prop()
   split?: string;
 
+  @Prop()
+  restSeconds?: number;
+
   // Health & Safety (Step 4)
   @Prop({ type: [String], default: [] })
   conditions: string[];

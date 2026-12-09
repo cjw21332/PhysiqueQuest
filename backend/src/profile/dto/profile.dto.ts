@@ -165,6 +165,8 @@ export class UpdateProfileDto {
   @IsOptional() @IsArray() @ArrayMaxSize(7) @IsString({ each: true }) days?: string[];
   @IsOptional() @IsString() @MaxLength(30) duration?: string;
   @IsOptional() @IsIn([...TRAINING_SPLIT_IDS, '']) split?: string;
+  /** Minimum rest between sets in seconds; 0 means the goal-based default. The next exercise gets one minute more. */
+  @IsOptional() @IsIn([0, 90, 120, 180]) restSeconds?: number;
   @IsOptional() @IsArray() @ArrayMaxSize(30) @IsString({ each: true }) conditions?: string[];
   @IsOptional() @IsString() @MaxLength(500) healthNotes?: string;
   @IsOptional() @IsString() @MinLength(1) @MaxLength(100) contactName?: string;

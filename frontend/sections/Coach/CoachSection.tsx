@@ -11,6 +11,7 @@ import ExerciseLibrary from './ExerciseLibrary';
 import CameraCheck from './CameraCheck';
 import RoutineSession, { readWorkoutDraft } from './RoutineSession';
 import { DEFAULT_REST_SECONDS, routineSnapshot } from './workoutRoutine';
+import { restWithPreference } from '../../lib/programSuggest';
 import WorkoutReport from './WorkoutReport';
 import BottomNav from '../Home/BottomNav';
 import { useRouter } from 'next/navigation';
@@ -91,6 +92,8 @@ export default function CoachSection({ profile }: { profile: Profile }) {
     starting.current = true; setStartingSession(true); setActionError('');
     try {
       if (!selected.length) throw new Error('Select a program with available exercises first.');
+      // The account's minimum rest (Me › Training preference) applies to every session, whichever screen started it.
+      if (profile.restSeconds) selected = selected.map(row => { const rest = restWithPreference(row.restBetweenSets ?? DEFAULT_REST_SECONDS, row.restAfterExercise ?? DEFAULT_REST_SECONDS, profile.restSeconds); return { ...row, restBetweenSets: rest.restSets, restAfterExercise: rest.restNext }; });
       startAttempt.current ??= { requestKey: createRequestKey(), startedAt: new Date().toISOString() };
       let created = await api.startManualWorkout({kind:'create',data:{...startAttempt.current, exerciseIds:selected.map(row => row.exerciseId), exercises:routineSnapshot(selected),routineName:title,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone}});
       // Program rest timers go through the routine update the session already uses; defaults apply if it fails.

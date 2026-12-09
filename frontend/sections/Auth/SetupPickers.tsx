@@ -42,7 +42,7 @@ export function EquipmentPicker({ value, onChange }: { value: string[]; onChange
 }
 
 // Mirrors EXERCISES_BY_DURATION in backend/src/coach/coach-planner.ts.
-export const EXERCISES_PER_DURATION: Record<string, number> = { '20 min': 3, '30 min': 4, '45 min': 6, '60 min': 8 };
+export const EXERCISES_PER_DURATION: Record<string, number> = { '20 min': 3, '30 min': 4, '45 min': 6, '60 min': 8, '60+ min': 10 };
 
 export function DurationPicker({ value, onChange }: { value: string; onChange: (duration: string) => void }) {
   const selected = /^\d+$/.test(value) ? `${value} min` : value;
@@ -52,6 +52,19 @@ export function DurationPicker({ value, onChange }: { value: string; onChange: (
       {Object.keys(EXERCISES_PER_DURATION).map(option => <button type="button" key={option} className={`chip ${selected === option ? 'active' : ''}`} aria-pressed={selected === option} onClick={() => onChange(option)}>{option}</button>)}
     </div>
     <p className="microcopy" role="status">{EXERCISES_PER_DURATION[selected] ? `About ${EXERCISES_PER_DURATION[selected]} exercises per workout.` : 'Choose how long a typical session can be.'}</p>
+  </div>;
+}
+
+// Minimum rest between sets, saved on the profile (restSeconds). The next exercise always gets one minute more.
+export const REST_OPTIONS = [{ value: 0, label: 'Auto' }, { value: 90, label: '90 s' }, { value: 120, label: '2 min' }, { value: 180, label: '3 min' }];
+
+export function RestPicker({ value, onChange }: { value: number; onChange: (seconds: number) => void }) {
+  return <div className="choice-group duration-picker">
+    <b id="rest-picker-label">Rest between sets</b>
+    <div className="chips duration-chips" role="group" aria-labelledby="rest-picker-label">
+      {REST_OPTIONS.map(option => <button type="button" key={option.value} className={`chip ${value === option.value ? 'active' : ''}`} aria-pressed={value === option.value} onClick={() => onChange(option.value)}>{option.label}</button>)}
+    </div>
+    <p className="microcopy" role="status">{value ? `At least ${value < 120 ? `${value} s` : `${value / 60} min`} between sets and ${(value + 60) / 60} min before the next exercise.` : 'Rest follows your goal and each exercise.'}</p>
   </div>;
 }
 

@@ -4,9 +4,11 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import './whatsNew.css';
 
-export const WHATS_NEW_VERSION = '1.9.1';
+export const WHATS_NEW_VERSION = '1.9.2';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'trend', title: 'Catch up on missed days', text: 'Missed a workout earlier this week? Coach Today offers a catch-up session: today\'s main lifts plus one compound lift for each muscle group you missed, at 2–3 sets each and within your usual time. Your program and the rest of the week stay the same.' },
+  { icon: 'trend', title: 'Catch up on missed days', text: 'Missed workouts earlier this week? Coach Today builds a catch-up session that scales with how much you missed: at least 2 lifts each for chest, back and legs and 1 each for shoulders, triceps and biceps, compound lifts first with warm-up sets, at least 2 sets each and 2–3 min rest. Your program and the rest of the week stay the same.' },
+  { icon: 'clock', title: 'Your rest, your way', text: 'Choose a minimum rest between sets in Me › Training preference. 2 min means at least 2 min between sets and 3 min before the next exercise, in every session.' },
+  { icon: 'dumbbell', title: '60+ min sessions', text: 'A new session length for longer workouts, with about 10 exercises.' },
   { icon: 'trophy', title: 'Every place is distinct', text: 'Leaderboard places no longer tie at 1 or 2. On equal points, whoever got there first ranks higher.' },
   { icon: 'edit', title: 'Easier renaming', text: 'Renaming an exercise or your workout during a session now opens a clear sheet with Cancel and Save.' },
 ];

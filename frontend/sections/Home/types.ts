@@ -4,6 +4,8 @@ export type Profile = {
   email: string;
   goal: string;
   duration: string;
+  /** Minimum rest between sets in seconds; 0 or missing means the goal-based default. */
+  restSeconds?: number;
   targetWeight: string;
   weightUnit: string;
   weight: string;
