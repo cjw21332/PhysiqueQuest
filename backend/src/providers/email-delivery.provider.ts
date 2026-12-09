@@ -15,6 +15,9 @@ export type EmailDeliveryFailureCode =
 
 /** One in-app feedback entry, emailed to the team as soon as it is saved. */
 export type FeedbackEmail = { rating: number; category: string; message: string; platform?: string; appVersion?: string; userName?: string; userEmail?: string; sentAt: Date };
+/** Early-access invite: tells an invited tester their spot is ready. */
+export type InviteEmail = { to: string; firstName: string };
+export const EARLY_ACCESS_INSTALL_URL = 'https://physiquequest.vercel.app/#install';
 export const DEFAULT_FEEDBACK_NOTIFY_EMAIL = 'waletcharlesjames3@gmail.com';
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]!));
 
@@ -129,6 +132,53 @@ ${feedback.message}`;
       return true;
     } catch {
       this.logger.error('Feedback email request failed (EMAIL_PROVIDER_UNREACHABLE)');
+      return false;
+    }
+  }
+
+  /**
+   * Emails an early-access invite. Uses the configured mail provider when set,
+   * otherwise EmailJS with INVITE_TEMPLATE_ID (see docs/emails/invite-template.html). Never throws.
+   */
+  async sendInvite(invite: InviteEmail): Promise<boolean> {
+    const name = invite.firstName.trim() || 'there';
+    // No apostrophes or slashes: EmailJS HTML-escapes them in {{subject}}.
+    const subject = `${name}, your PhysiqueQuest early access is ready`;
+    const provider = configuredMailProvider();
+    if (provider) {
+      const text = `Hi ${name},
+
+Your PhysiqueQuest early access spot is ready.
+
+1. Download the Android app: ${EARLY_ACCESS_INSTALL_URL}
+2. Create your account with this email address: ${invite.to}
+
+Thanks for testing PhysiqueQuest before launch. Tell us what works and what doesn't in Me > Send feedback.`;
+      const html = `<h2 style="margin:0 0 12px">You're in, ${escapeHtml(name)}.</h2><p>Your PhysiqueQuest early access spot is ready.</p><ol><li><a href="${EARLY_ACCESS_INSTALL_URL}">Download the Android app</a></li><li>Create your account with this email address: <b>${escapeHtml(invite.to)}</b></li></ol><p>Thanks for testing PhysiqueQuest before launch. Tell us what works and what doesn't in Me &rsaquo; Send feedback.</p>`;
+      return provider.send({ template: 'invite', to: invite.to, subject, text, html }).catch(() => false);
+    }
+    const serviceId = this.serviceId(), publicKey = this.publicKey();
+    const templateId = this.config.get<string>('INVITE_TEMPLATE_ID');
+    if (!serviceId || !publicKey || !templateId) {
+      this.logger.warn('Invite email skipped: set INVITE_TEMPLATE_ID (EmailJS) or MAIL_PROVIDER.');
+      return false;
+    }
+    const privateKey = this.config.get<string>('EMAILJS_PRIVATE_KEY');
+    try {
+      const response = await outboundFetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: serviceId, template_id: templateId, user_id: publicKey,
+          ...(privateKey ? { accessToken: privateKey } : {}),
+          template_params: { email: invite.to, subject, name, install_url: EARLY_ACCESS_INSTALL_URL },
+        }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) { this.failure(response.status, await response.text().catch(() => '')); return false; }
+      return true;
+    } catch {
+      this.logger.error('Invite email request failed (EMAIL_PROVIDER_UNREACHABLE)');
       return false;
     }
   }

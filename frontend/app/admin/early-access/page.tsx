@@ -12,13 +12,21 @@ export default function EarlyAccess() {
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState('');
   const [actionError, setActionError] = useState('');
+  const [notice, setNotice] = useState('');
   useEffect(() => { const timer = window.setTimeout(() => setQuery(search.trim()), 300); return () => window.clearTimeout(timer); }, [search]);
   useEffect(() => setPage(1), [status, query]);
   const { data, error, loading, reload } = useAdminData(() => api.getAdminEarlyAccess(page, { status, search: query }), [page, status, query]);
 
   async function toggle(id: string, next: 'pending' | 'invited') {
-    setBusy(id); setActionError('');
-    try { await api.updateAdminEarlyAccess(id, next); reload(); }
+    setBusy(id); setActionError(''); setNotice('');
+    try {
+      const result = await api.updateAdminEarlyAccess(id, next);
+      if (next === 'invited') {
+        if (result.emailed) setNotice('Invite saved and emailed.');
+        else setActionError('Invite saved, but the email could not be sent. Use Resend email to try again.');
+      }
+      reload();
+    }
     catch (e) { setActionError(errorText(e, 'Could not update this sign-up.')); }
     finally { setBusy(''); }
   }
@@ -37,18 +45,19 @@ export default function EarlyAccess() {
     <Card title="Sign-ups" action={<SearchBox value={search} onChange={setSearch} label="Search sign-ups" placeholder="Search name or email" />}>
       <div className="adm-toolbar"><Segmented label="Status" value={status} onChange={setStatus} options={[['', 'All'], ['pending', 'Waiting'], ['invited', 'Invited']]} /></div>
       {actionError && <p role="alert" className="adm-form-error"><Icon name="alert" size={16} />{actionError}</p>}
+      {notice && <p role="status" className="adm-dim">{notice}</p>}
       <State loading={loading && !data} error={error} onRetry={reload} empty={data && !data.items.length ? (query || status ? 'No sign-ups match these filters.' : 'No sign-ups yet.') : false}>
         {data && <>
           <div className="adm-table-wrap"><table className="adm-table">
             <thead><tr><th scope="col">Person</th><th scope="col">Status</th><th scope="col">Signed up</th><th scope="col">Account</th><th scope="col"><span className="adm-sr">Action</span></th></tr></thead>
             <tbody>{data.items.map(row => <tr key={row._id}>
               <td className="adm-cell-main"><span className="adm-person"><span><strong>{row.firstName} {row.lastName}</strong><small>{row.email}</small></span></span></td>
-              <td data-label="Status"><span className={`adm-pill ${row.status === 'invited' ? 'is-good' : 'st-new'}`}>{row.status === 'invited' ? 'Invited' : 'Waiting'}</span>{row.invitedAt && <small className="adm-dim">{formatDate(row.invitedAt)}</small>}</td>
+              <td data-label="Status"><span className={`adm-pill ${row.status === 'invited' ? 'is-good' : 'st-new'}`}>{row.status === 'invited' ? 'Invited' : 'Waiting'}</span>{row.invitedAt && <small className="adm-dim">{formatDate(row.invitedAt)}{row.inviteEmail === 'sent' ? ' · emailed' : row.inviteEmail === 'failed' ? ' · email failed' : ''}</small>}</td>
               <td data-label="Signed up">{formatDate(row.createdAt)}</td>
               <td data-label="Account">{row.registered ? <span className="adm-pill is-info">Created</span> : <span className="adm-dim">Not yet</span>}</td>
               <td className="adm-cell-end adm-cell-action">{row.status === 'invited'
-                ? <button type="button" className="adm-btn adm-btn-ghost" disabled={busy === row._id} onClick={() => toggle(row._id, 'pending')}>{busy === row._id ? 'Saving…' : 'Revoke invite'}</button>
-                : <button type="button" className="adm-btn adm-btn-primary" disabled={busy === row._id} onClick={() => toggle(row._id, 'invited')}>{busy === row._id ? 'Saving…' : 'Invite'}</button>}</td>
+                ? <span className="adm-row-actions">{row.inviteEmail !== 'sent' && !row.registered && <button type="button" className="adm-btn adm-btn-primary" disabled={busy === row._id} onClick={() => toggle(row._id, 'invited')}>{busy === row._id ? 'Sending…' : 'Resend email'}</button>}<button type="button" className="adm-btn adm-btn-ghost" disabled={busy === row._id} onClick={() => toggle(row._id, 'pending')}>{busy === row._id ? 'Saving…' : 'Revoke invite'}</button></span>
+                : <button type="button" className="adm-btn adm-btn-primary" disabled={busy === row._id} onClick={() => toggle(row._id, 'invited')}>{busy === row._id ? 'Sending…' : 'Invite'}</button>}</td>
             </tr>)}</tbody>
           </table></div>
           <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} />

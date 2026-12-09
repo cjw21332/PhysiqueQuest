@@ -4,6 +4,7 @@ import { IsEmail, IsOptional, IsString, Matches, MaxLength } from 'class-validat
 import { Transform } from 'class-transformer';
 import { Types, type Connection } from 'mongoose';
 import { ResendVerificationDto } from './dto/email-verification.dto.js';
+import { EmailDeliveryProvider } from '../providers/email-delivery.provider.js';
 
 export const EARLY_ACCESS_MESSAGE = 'PhysiqueQuest is invite-only during early access. Sign up for early access at physiquequest.vercel.app and we will let you know when your spot is ready.';
 export type EarlyAccessStatus = 'pending' | 'invited';
@@ -23,7 +24,7 @@ export const earlyAccessGateOn = () => process.env.EARLY_ACCESS_GATE?.trim().toL
 
 @Injectable()
 export class EarlyAccessService implements OnModuleInit {
-  constructor(@InjectConnection() private readonly connection: Connection) {}
+  constructor(@InjectConnection() private readonly connection: Connection, private readonly email: EmailDeliveryProvider) {}
   private get db() { if (!this.connection.db) throw new Error('Database unavailable'); return this.connection.db; }
   private get rows() { return this.db.collection('early_access'); }
   async onModuleInit() { await this.rows.createIndex({ email: 1 }, { unique: true }); }
@@ -75,9 +76,13 @@ export class EarlyAccessService implements OnModuleInit {
   async setStatus(id: string, status: EarlyAccessStatus) {
     if (!Types.ObjectId.isValid(id) || id.length !== 24) throw new BadRequestException('Invalid sign-up ID');
     if (status !== 'pending' && status !== 'invited') throw new BadRequestException('Status must be pending or invited');
-    const result = await this.rows.updateOne({ _id: new Types.ObjectId(id) }, { $set: { status, invitedAt: status === 'invited' ? new Date() : null } });
-    if (!result.matchedCount) throw new NotFoundException('Sign-up not found');
-    return { saved: true };
+    const row = await this.rows.findOneAndUpdate({ _id: new Types.ObjectId(id) }, { $set: { status, invitedAt: status === 'invited' ? new Date() : null } }, { returnDocument: 'after' });
+    if (!row) throw new NotFoundException('Sign-up not found');
+    if (status !== 'invited') return { saved: true, emailed: false };
+    // Inviting (or inviting again) sends the email; its outcome is kept so the admin can resend.
+    const emailed = await this.email.sendInvite({ to: row.email, firstName: row.firstName });
+    await this.rows.updateOne({ _id: row._id }, { $set: { inviteEmail: emailed ? 'sent' : 'failed', inviteEmailAt: new Date() } });
+    return { saved: true, emailed };
   }
 }
 
