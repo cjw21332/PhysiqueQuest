@@ -69,6 +69,9 @@ export default function RegisterPage() {
       return;
     }
     setError('');
+    // Early access: say so now, before the person fills in the whole profile.
+    try { await api.checkEarlyAccess(normalizedEmail); }
+    catch (err) { setError(err instanceof Error && err.message ? err.message : 'We couldn’t check your early access. Please try again.'); return; }
     setPendingEmail({ email: normalizedEmail, name: name.trim(), password: pass });
     setCalibrating(true);
   };

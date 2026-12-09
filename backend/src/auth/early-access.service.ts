@@ -3,6 +3,7 @@ import { InjectConnection } from '@nestjs/mongoose';
 import { IsEmail, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { Types, type Connection } from 'mongoose';
+import { ResendVerificationDto } from './dto/email-verification.dto.js';
 
 export const EARLY_ACCESS_MESSAGE = 'PhysiqueQuest is invite-only during early access. Sign up for early access at physiquequest.vercel.app and we will let you know when your spot is ready.';
 export type EarlyAccessStatus = 'pending' | 'invited';
@@ -47,6 +48,13 @@ export class EarlyAccessService implements OnModuleInit {
     throw new ForbiddenException({ code: 'EARLY_ACCESS_REQUIRED', message: EARLY_ACCESS_MESSAGE });
   }
 
+  /** Register screen's first step: existing accounts pass (sign-in rules apply later), new emails need an invite. */
+  async checkCanRegister(email: string) {
+    if (await this.db.collection('users').findOne({ email: email.trim().toLowerCase() }, { projection: { _id: 1 } })) return { allowed: true };
+    await this.assertInvited(email);
+    return { allowed: true };
+  }
+
   async list(page: number, search: string, status: string) {
     const term = search.trim().slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const filter = {
@@ -79,4 +87,8 @@ export class EarlyAccessController {
   @Post()
   @HttpCode(HttpStatus.OK)
   signup(@Body() dto: EarlyAccessSignupDto) { return this.earlyAccess.signup(dto); }
+
+  @Post('check')
+  @HttpCode(HttpStatus.OK)
+  check(@Body() dto: ResendVerificationDto) { return this.earlyAccess.checkCanRegister(dto.email); }
 }

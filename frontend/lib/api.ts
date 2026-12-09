@@ -514,6 +514,9 @@ class ApiClient {
     });
   }
 
+  async checkEarlyAccess(email: string) {
+    return this.request<{ allowed: boolean }>('/early-access/check', { method: 'POST', body: JSON.stringify({ email }) });
+  }
   async requestRegistrationCode(email: string) {
     return this.request<{ requestId: string }>('/auth/registration-code/request', { method: 'POST', body: JSON.stringify({ email }) });
   }
