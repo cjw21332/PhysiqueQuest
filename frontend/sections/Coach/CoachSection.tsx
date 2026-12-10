@@ -118,14 +118,14 @@ export default function CoachSection({ profile }: { profile: Profile }) {
         {hub && <TabHeader className="cq-hub-header coach-plan-header" eyebrow="Your training" title="AI Coach"/>}
         {hub && <nav className="cq-tabs" aria-label="Coach sections">{TABS.map(tab => <button type="button" key={tab.view} aria-label={tab.name} aria-current={view === tab.view ? 'page' : undefined} onClick={() => setView(tab.view)}><Icon name={tab.icon} size={16}/>{tab.label}</button>)}</nav>}
         {view === 'plan' && <>
-          {recoverable && !checking && <section className="routine-recovery"><h2>Workout in progress</h2><p>Resume your saved sets. Resume paused; unsaved inputs are restored only on this device. Without a device checkpoint, elapsed time includes the gap while the app was closed.</p><button type="button" disabled={starting.current} onClick={async()=>{
+          {recoverable && !checking && <section className="routine-recovery"><span className="routine-recovery-icon" aria-hidden="true"><Icon name="play" size={16}/></span><div><h2>Workout in progress</h2><p>Pick up where you left off. Your saved sets are kept and the workout reopens paused.</p><small>Unsaved inputs come back only on this device. Without a device checkpoint, the timer includes the time the app was closed.</small></div><button type="button" disabled={starting.current} onClick={async()=>{
             if(starting.current)return;starting.current=true;setActionError('');
             try { let saved=await api.getWorkout(recoverable._id);if(saved.status!=='active'){setRecoverable(null);return;}
               if(!saved.pausedAt){const checkpoint=readWorkoutDraft(saved._id).checkpoint;const pauseTime=Math.min(Date.now(),Math.max(Date.parse(saved.startedAt),checkpoint?Date.parse(checkpoint):Date.now()));saved=await api.pauseWorkout(saved._id,{paused:true,occurredAt:new Date(pauseTime).toISOString(),expectedRevision:saved.revision??0});}
               setSessionMode('manual');
               setWorkout(saved);setView('session');setSessionTitle(saved.routineName || 'Workout session');
             }catch(err){setActionError(err instanceof Error?err.message:'Could not restore workout. Try again.');}finally{starting.current=false;}
-          }}>Resume saved workout</button></section>}
+          }} className="routine-recovery-resume">Resume saved workout</button></section>}
           {checkFailed && <p role="alert">Could not check for an existing workout. <button type="button" onClick={()=>void refreshRecovery()}>Retry workout recovery</button></p>}
           <CoachPlan profile={profile} onStart={openChoice}/>
         </>}

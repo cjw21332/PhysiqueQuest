@@ -266,9 +266,11 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
           <div className="ml-segments" aria-hidden="true">{exercises.map((row, index) => { const status = exerciseProgress(row, sets); const doneSets = sets.filter(set => set.exerciseId === row.exerciseId && set.status === 'completed').length; return <span key={row.exerciseId} className={`ml-seg is-${status.replace(' ', '-')}${index === selected ? ' is-current' : ''}`}><i style={{ width: `${row.sets ? doneSets / row.sets * 100 : 0}%` }}/></span>; })}</div>
         </section>
         <h2 className="ml-section-title">Exercises <span>{exercises.length}</span></h2>
-        <nav aria-label="Workout routine" className="ml-list">{exercises.map((row, index) => {
+        <nav aria-label="Workout routine" className="ml-list">{(() => { const nextIndex = exercises.findIndex(item => ['in progress', 'upcoming'].includes(exerciseProgress(item, sets))); return exercises.map((row, index) => {
           const status = exerciseProgress(row, sets);
-          const meta = STATUS_META[status];
+          // Only the next exercise says "Up next"; the rest of the queue reads "Later".
+          const later = status === 'upcoming' && index !== nextIndex;
+          const meta = later ? { label: 'Later', icon: 'clock' } : STATUS_META[status];
           const work = prescribedWork(row.prescription);
           const doneSets = sets.filter(set => set.exerciseId === row.exerciseId && set.status === 'completed').length;
           const open = index === selected && expanded;
@@ -277,7 +279,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
             <button type="button" className="ml-ex-toggle" aria-current={index === selected ? 'step' : undefined} aria-expanded={open} disabled={saving} onClick={()=>{ if (index === selected) setExpanded(value => !value); else { changeDraft({ ...draftRef.current, selected: index }); setExpanded(true); } }} aria-label={`${status === 'completed' || status === 'skipped' ? 'Revisit' : 'View'} ${titleCase(row.name)}`}>
               <span className="ml-ex-num">{status === 'completed' ? <Icon name="check" size={16}/> : index + 1}</span>
               <span className="ml-ex-label"><strong>{titleCase(row.name)}</strong><small>{row.sets} sets · {work.durationSeconds ? `${work.durationSeconds} sec` : `${work.reps || '—'} reps`}</small>
-                <span className="ml-ex-status"><span className={`ml-badge is-${status.replace(' ', '-')}`}><Icon name={meta.icon} size={12}/>{meta.label}</span><span className="ml-dots">{Array.from({ length: row.sets }, (_, i) => <i key={i} className={i < doneSets ? 'on' : ''}/>)}</span></span>
+                <span className="ml-ex-status"><span className={`ml-badge is-${later ? 'later' : status.replace(' ', '-')}`}><Icon name={meta.icon} size={12}/>{meta.label}</span><span className="ml-dots">{Array.from({ length: row.sets }, (_, i) => <i key={i} className={i < doneSets ? 'on' : ''}/>)}</span></span>
               </span>
               <span className="ml-ex-chevron" aria-hidden="true"><Icon name="chevron-down" size={18}/></span>
             </button>
@@ -337,7 +339,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
             <button type="button" className="ml-add-set" disabled={paused || saving || exercise.sets >= 10} onClick={() => void changeRoutine(exercises.map(item => item.exerciseId === exercise.exerciseId ? { ...item, sets: item.sets + 1 } : item))}>{exercise.sets >= 10 ? '10-set limit reached' : <><Icon name="plus" size={16}/> Add set</>}</button>
             {exercises.length > 1 && <div className="ml-pager"><button type="button" disabled={saving || selected === 0} onClick={() => changeDraft({ ...draftRef.current, selected: selected - 1 })}><Icon name="chevron-left" size={16}/> Previous</button><button type="button" className="is-next" disabled={saving || selected >= exercises.length - 1} onClick={() => changeDraft({ ...draftRef.current, selected: selected + 1 })}>Next exercise <Icon name="chevron-right" size={16}/></button></div>}
           </section>}</div>;
-        })}</nav>
+        }); })()}</nav>
         {storageError && <p className="ml-alert is-warn" role="alert"><Icon name="warning" size={16}/>Device draft storage is unavailable. Unsaved inputs will be lost if you close the app.</p>}
         {notice && <p className="ml-alert is-ok" role="status"><Icon name="check-circle" size={16}/>{notice}</p>}
         {error && <p className="ml-alert is-error" role="alert"><Icon name="warning" size={16}/>{error}</p>}

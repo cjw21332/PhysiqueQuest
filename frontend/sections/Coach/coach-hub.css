@@ -380,3 +380,11 @@
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-ex-body { grid-template-columns: minmax(0, 1fr); }
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub details.cq-ex-feedback { min-width: 0; max-width: 100%; }
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub details.cq-ex-feedback summary span { flex: 1; min-width: 0; }
+
+/* Workout-in-progress card: matches the Coach cards instead of a flat block. */
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .routine-recovery { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; margin: 0 0 16px; padding: 16px; border: 1px solid #22c55e59; border-radius: 18px; background: var(--green-light); }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .routine-recovery-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--green); color: var(--surface); }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .routine-recovery h2 { margin: 0; color: var(--ink); font-size: 16px; font-weight: 700; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .routine-recovery p { margin: 4px 0 0; color: var(--ink); font-size: 13px; line-height: 1.5; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .routine-recovery small { display: block; margin-top: 6px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .routine-recovery-resume { grid-column: 1 / -1; width: 100%; min-height: 48px; border: 0; border-radius: 14px; background: var(--green); color: var(--surface); font-size: 15px; font-weight: 650; }

@@ -310,3 +310,13 @@ body:has(.manual-session) .coach-chat-launcher { display: none; }
 .workout-editor .workout-editor-save:disabled { background: var(--soft); color: var(--muted); }
 .workout-editor :is(button, input):focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .routine-session .manual-title-edit button { display: inline-flex; flex: none; align-items: center; gap: 6px; width: auto; min-width: max-content; padding: 4px 14px; border: 1px solid var(--line); border-radius: 999px; }
+
+/* Active workout polish: one strong action (logging), a readable header and roomier exercise names. */
+.coach-section .routine-session .manual-session .session-controls .end-button { background: transparent; color: var(--green); border: 1px solid var(--green); }
+.routine-session .manual-title-edit h1 { font-weight: 700; letter-spacing: -.02em; }
+.routine-session .ml .ml-ex-toggle { gap: 10px; padding-right: 2px; }
+.routine-session .ml-ex-num { width: 32px; height: 32px; font-size: 14px; }
+.routine-session .ml-ex-label strong { font-size: 15px; }
+.routine-session .ml-ex-actions { gap: 0; }
+.routine-session .ml .ml-ex-actions button { width: 38px; }
+.routine-session .ml-badge.is-later { --c: var(--muted); }
