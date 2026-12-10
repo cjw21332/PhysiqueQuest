@@ -1,6 +1,7 @@
 'use client';
 import { titleCase } from '../../lib/titleCase';
 import { equipmentLabel } from '../../lib/equipment';
+import { formatLocalDate } from '../../lib/localDate.mjs';
 
 import { useEffect, useState } from 'react';
 import { convertWeightsInText, readWeightDisplay, saveWeightDisplay, type WeightDisplay } from '../../lib/weightDisplay';
@@ -48,31 +49,24 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
   const catchUp = selectedDay === todayIndex && plan.libraryReady ? catchUpSession(plan.days, workouts, plan.duration) : null;
   const missedNames = catchUp ? catchUp.missed.map(day => titleCase(day.title)).join(', ').replace(/, ([^,]*)$/, ' and $1') : '';
   const totalSets = rows.reduce((sum, row) => sum + row.hint.sets, 0);
+  const doneDates = new Set(workouts.filter(workout => workout.status === 'completed').map(workout => formatLocalDate(new Date(workout.startedAt))));
+  const focus = [...new Set(rows.map(row => row.exercise.targetMuscle).filter(Boolean) as string[])].slice(0, 3);
 
   return <div className="cq-today">
     <section className="cq-week" aria-label="This week">
       <div className="cq-week-head">{plan.weekLabel}</div>
       <div className="cq-week-grid">{plan.days.map((day, index) => {
         const date = new Date(monday); date.setDate(monday.getDate() + index);
-        return <button type="button" key={day.index} disabled={editing} aria-pressed={selectedDay === index} className={`cq-day day-button ${selectedDay === index ? 'selected' : ''} ${day.isWorkoutDay ? 'has-session' : ''} ${index === todayIndex ? 'is-today' : ''}`} aria-label={`${day.name}, ${day.isWorkoutDay ? 'workout day' : 'recovery day'}`} onClick={() => setSelectedDay(index)}>
-          <span className="day-label">{day.name.slice(0, 2)}</span><b>{date.getDate()}</b><span className="day-dot" aria-hidden="true" />
+        const done = doneDates.has(formatLocalDate(date));
+        const missed = !done && day.isWorkoutDay && index < todayIndex;
+        return <button type="button" key={day.index} disabled={editing} aria-pressed={selectedDay === index} className={`cq-day day-button ${selectedDay === index ? 'selected' : ''} ${day.isWorkoutDay ? 'has-session' : ''} ${index === todayIndex ? 'is-today' : ''} ${done ? 'is-done' : missed ? 'is-missed' : ''}`} aria-label={`${day.name}, ${done ? 'workout done' : missed ? 'workout missed' : day.isWorkoutDay ? 'workout day' : 'recovery day'}`} onClick={() => setSelectedDay(index)}>
+          <span className="day-label">{day.name.slice(0, 2)}</span><b>{date.getDate()}</b>{done ? <span className="day-check" aria-hidden="true"><Icon name="check" size={11}/></span> : <span className="day-dot" aria-hidden="true" />}
         </button>;
       })}</div>
     </section>
 
     {editing && currentDay && plan.programVersion ? <ProgramDayEditor key={currentDay.index} day={currentDay} version={plan.programVersion} onCancel={() => setEditing(false)} onSaved={async () => { await refresh(); setEditing(false); }}/> : <>
       {isWorkoutDay ? <>
-        {catchUp && <section className="cq-catchup" aria-labelledby="cq-catchup-title">
-          <div className="cq-catchup-head">
-            <span className="cq-catchup-icon" aria-hidden="true"><Icon name="trend" size={18}/></span>
-            <div><h3 id="cq-catchup-title">Catch up on {missedNames}</h3><p>You missed {missedNames} this week. Today can cover {catchUp.missed.length > 1 ? 'them' : 'it'}: compound lifts first, at least 2 sets each, with 2–3 min rest so fatigue stays in check. Your program and the rest of the week stay the same.</p></div>
-          </div>
-          <details className="cq-catchup-list">
-            <summary>{catchUp.exercises.length} lifts · {catchUp.totalSets} sets</summary>
-            <ol>{catchUp.exercises.map(exercise => <li key={exercise.exerciseId}><b>{titleCase(exercise.name)}</b><span>{convertWeightsInText(exercise.prescription ?? '', weights)}</span><small>{exercise.catchUpFrom ? `From ${titleCase(exercise.catchUpFrom)}` : 'Today'}</small></li>)}</ol>
-          </details>
-          <button type="button" className="cq-catchup-start primary" onClick={() => onStart(catchUp.exercises.map(exercise => toRow(exercise).session), catchUp.title)}><Icon name="play" size={16}/>Start catch-up session</button>
-        </section>}
         <section className="cq-hero">
           <div className="cq-hero-top">
             <span className="cq-hero-label">{selectedDay === todayIndex ? 'Today' : currentDay?.name ?? 'Selected day'}</span>
@@ -84,9 +78,22 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
             <span><Icon name="dumbbell" size={14}/>{rows.length} exercises</span>
             {totalSets > 0 && <span><Icon name="sets" size={14}/>{totalSets} sets</span>}
           </div>
+          {focus.length > 0 && <div className="cq-hero-focus" aria-label="Muscle focus">{focus.map(muscle => <span key={muscle}>{titleCase(muscle)}</span>)}</div>}
           {currentDay.equipmentLabel && <p className="cq-hero-equipment">{currentDay.equipmentLabel}</p>}
           <button type="button" className="cq-start primary" disabled={!rows.length || !plan.libraryReady} onClick={() => onStart(rows.map(row => row.session), currentDay.title)}><Icon name="play" size={18} />Start session</button>
         </section>
+        {catchUp && <section className="cq-catchup" aria-labelledby="cq-catchup-title">
+          <div className="cq-catchup-head">
+            <span className="cq-catchup-icon" aria-hidden="true"><Icon name="catch-up" size={18}/></span>
+            <div><h3 id="cq-catchup-title">Catch up on {missedNames}</h3><p>Missed this week. Today can cover {catchUp.missed.length > 1 ? 'them' : 'it'} without changing your program.</p></div>
+          </div>
+          <details className="cq-catchup-list">
+            <summary>{catchUp.exercises.length} lifts · {catchUp.totalSets} sets<Icon name="chevron-down" size={16}/></summary>
+            <p className="cq-catchup-why">Compound lifts first, at least 2 sets each, with 2–3 min rest so fatigue stays in check. The rest of the week stays the same.</p>
+            <ol>{catchUp.exercises.map(exercise => <li key={exercise.exerciseId}><b>{titleCase(exercise.name)}</b><span>{convertWeightsInText(exercise.prescription ?? '', weights)}</span><small>{exercise.catchUpFrom ? `From ${titleCase(exercise.catchUpFrom)}` : 'Today'}</small></li>)}</ol>
+          </details>
+          <button type="button" className="cq-catchup-start primary" onClick={() => onStart(catchUp.exercises.map(exercise => toRow(exercise).session), catchUp.title)}><Icon name="play" size={16}/>Start catch-up session</button>
+        </section>}
         {!plan.libraryReady ? <div><h3>Exercises coming soon</h3><p>Your coach needs published exercises in the library before it can fill this session.</p></div> : <>
           <section aria-label="Suggested exercises">
             {rows.some(row => /\d\s*(kg|lbs?)\b/i.test(`${row.exercise.prescription} ${row.hint.weight !== undefined ? formatLoad(row.hint) : ''}`)) && <div className="cq-weight-units" role="group" aria-label="Show weights in">
@@ -97,13 +104,9 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
               <span className="cq-ex-num" aria-hidden="true">{index + 1}</span>
               <div className="cq-ex-body">
                 <strong>{titleCase(exercise.name)}</strong>
-                {(exercise.targetMuscle || exercise.equipment) && <span className="cq-ex-tags">{[exercise.targetMuscle, exercise.equipment && equipmentLabel(exercise.equipment)].filter(Boolean).map(tag => <i key={tag}>{titleCase(tag)}</i>)}</span>}
-                <small>{convertWeightsInText(exercise.prescription || plan.sets, weights)}{!hasLoad(exercise.prescription) && hint.weight !== undefined && <> · <span className="cq-suggested">{convertWeightsInText(formatLoad(hint), weights)}</span></>}</small>
-                <small className="cq-ex-rest"><Icon name="clock" size={12}/>{(() => {
-                  const between = rest.restSets, after = rest.restNext;
-                  return `Rest ${formatRest(between)} between sets${after !== between ? ` · ${formatRest(after)} before next exercise` : ''}`;
-                })()}</small>
-                {exercise.feedbackTip && <small className="cq-ex-feedback" role="note"><Icon name="coach-wand" size={12}/>{convertWeightsInText(exercise.feedbackTip, weights)}</small>}
+                <span className="cq-ex-dose">{convertWeightsInText(exercise.prescription || plan.sets, weights)}{!hasLoad(exercise.prescription) && hint.weight !== undefined && <> · <span className="cq-suggested">{convertWeightsInText(formatLoad(hint), weights)}</span></>}</span>
+                <span className="cq-ex-tags">{[exercise.targetMuscle, exercise.equipment && equipmentLabel(exercise.equipment)].filter(Boolean).map(tag => <i key={tag}>{titleCase(tag as string)}</i>)}<i className="cq-ex-rest" aria-label={`Rest ${formatRest(rest.restSets)} between sets${rest.restNext !== rest.restSets ? `, ${formatRest(rest.restNext)} before next exercise` : ''}`}><Icon name="clock" size={11}/>{formatRest(rest.restSets)}{rest.restNext !== rest.restSets ? ` · ${formatRest(rest.restNext)} next` : ''}</i></span>
+                {exercise.feedbackTip && <details className="cq-ex-feedback"><summary><Icon name="coach-wand" size={13}/><span>{convertWeightsInText(exercise.feedbackTip, weights)}</span></summary><p>{convertWeightsInText(exercise.feedbackTip, weights)}</p></details>}
               </div>
               {/* Manual is the default, so only camera-tracked exercises get a badge. */}
               {exercise.tracking === 'AI tracked' && <span className="cq-badge">AI tracked</span>}

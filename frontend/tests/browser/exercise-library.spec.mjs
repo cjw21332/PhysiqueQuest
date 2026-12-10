@@ -80,7 +80,7 @@ test('library highlights available camera options and keeps filters usable on mo
   const items = page.locator('.library-item');
   await expect(items).toHaveCount(2);
   await expect(items.first()).toContainText('Camera Example');
-  await expect(items.first()).toContainText('Camera tracking · needs review');
+  await expect(items.first()).toContainText('Camera tracking · beta');
   await expect(items.last()).toContainText('Manual tracking');
   const toggle = page.getByRole('button', { name: 'Filters & sorting' });
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');

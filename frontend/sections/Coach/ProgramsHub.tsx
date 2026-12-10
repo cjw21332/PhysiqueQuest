@@ -100,6 +100,7 @@ export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile:
         <span className="cq-plan-badge"><Icon name="coach-wand" size={18}/></span>
         <span><strong>Your weekly plan</strong><small>{plan.goal || profile.goal || 'General fitness'} · {plan.sessionCount} sessions a week · {plan.duration}</small><small className="cq-plan-drives">Drives your Today tab</small></span>
         <WeekDots days={plan.days.filter(day => day.isWorkoutDay).map(day => day.index)} label={`${plan.sessionCount} training days`}/>
+        <Icon name="chevron-right" size={18}/>
       </button>
     </section>}
 

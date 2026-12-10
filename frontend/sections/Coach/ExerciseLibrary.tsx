@@ -208,7 +208,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
   };
 
   const reset = () => { setSearchTerm(''); setEquipment('Any equipment'); setBodyPart(''); setTarget(''); setSecondary(''); setSort(undefined); setPage(1); };
-  const trackingLabel = (item: ExerciseRecord) => { const config = trackingConfigs[item._id] ?? resolveTrackingConfig(item); return canTrack(config) ? (config.validationStatus === 'verified' || config.nativeSupport === 'FULLY_SUPPORTED' ? 'Camera tracking' : 'Camera tracking · needs review') : 'Manual tracking'; };
+  const trackingLabel = (item: ExerciseRecord) => { const config = trackingConfigs[item._id] ?? resolveTrackingConfig(item); return canTrack(config) ? (config.validationStatus === 'verified' || config.nativeSupport === 'FULLY_SUPPORTED' ? 'Camera tracking' : 'Camera tracking · beta') : 'Manual tracking'; };
   const personalMatches = personal.filter(item => item.name.toLowerCase().includes(searchTerm.trim().toLowerCase()) && (equipment === 'Any equipment' || item.equipment.toLowerCase() === equipment.toLowerCase()) && (!target || item.targetMuscle.toLowerCase() === target.toLowerCase()) && (!bodyPart || item.targetMuscle.toLowerCase() === bodyPart.toLowerCase()) && !secondary).sort((a, b) => sort === 'name-desc' ? b.name.localeCompare(a.name) : sort === 'equipment' ? a.equipment.localeCompare(b.equipment) || a.name.localeCompare(b.name) : sort === 'body-part' ? a.targetMuscle.localeCompare(b.targetMuscle) || a.name.localeCompare(b.name) : a.name.localeCompare(b.name));
 
   if (preview) return <PoseTrackerSession key={preview._id} exercise={preview} onExit={() => setPreview(null)}/>;
@@ -258,8 +258,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
           const hasDemo = !!item.gifUrl || !!videoFallbackById[item._id] || !!gifFallbackById[item._id];
           const variations = exerciseVariations(item.name);
           return <button type="button" className="library-item" key={item._id} aria-haspopup="dialog" onClick={event => { openerRef.current = event.currentTarget; setMediaError(false); setFallbackError(false); setGifFallbackError(false); setSelected(item); }}>
-          <span className="exercise-thumb"><Icon name="library-dumbbells" size={24}/>{hasDemo && <i><Icon name="play" size={8}/></i>}</span>
-          <span className="library-copy"><b>{titleCase(item.name)}</b><small>{metadata(item)}</small>{variations.length > 0 && <span className="library-variation-tag">Variation · {variations.join(' · ')}</span>}<span className="library-item-meta"><span className={`tracking-tag ${trackingLabel(item) === 'Manual tracking' ? 'manual' : ''}`}>{trackingLabel(item)}</span>{hasDemo && <span className="library-demo-label">Demo</span>}</span></span>
+          <span className="library-copy"><b>{titleCase(item.name)}</b><small>{metadata(item)}</small>{variations.length > 0 && <span className="library-variation-tag">Variation · {variations.join(' · ')}</span>}<span className="library-item-meta"><span className={`tracking-tag ${trackingLabel(item) !== 'Camera tracking' ? 'manual' : ''}`}>{trackingLabel(item)}</span>{hasDemo && <span className="library-demo-label"><Icon name="play" size={10}/> Demo video</span>}</span></span>
           <Icon name="arrow" size={16}/>
         </button>})}
         {!catalog.items.length && <div className="empty-library" role="status"><p>{searchTerm.trim() ? `No exercises match “${searchTerm.trim()}”. Check the spelling or clear the search and filters.` : 'No exercises match those filters.'}</p><button type="button" className="secondary" onClick={reset}>{searchTerm.trim() ? 'Clear search and filters' : 'Reset filters'}</button></div>}

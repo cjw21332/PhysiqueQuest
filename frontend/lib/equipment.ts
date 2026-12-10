@@ -26,6 +26,11 @@ export function equipmentLabel(value: string) {
 }
 
 /** True when the owned list covers an exercise's equipment. Bodyweight always fits; Full gym (or nothing chosen) fits everything. */
+/** The equipment's own icon, so rows and chips show the gear they use. */
+export function equipmentIcon(value?: string) {
+  return EQUIPMENT_CHOICES.find(choice => value && (key(choice.value) === key(value) || key(choice.label) === key(value)))?.icon ?? 'dumbbell';
+}
+
 export function ownsEquipment(owned: string[], exerciseEquipment: string) {
   if (!owned.length || owned.includes(FULL_GYM) || key(exerciseEquipment) === 'bodyweight') return true;
   return owned.some(value => key(value) === key(exerciseEquipment));

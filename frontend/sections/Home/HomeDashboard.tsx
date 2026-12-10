@@ -17,7 +17,7 @@ import { nutritionTargets } from '../Scan/types';
 import { planTargets } from '../Scan/DietaryPlan';
 import { useWorkoutSummary } from '../../hooks/useWorkoutSummary';
 import { WATER_GOAL_GLASSES, weeklyInsight } from './weeklyInsight';
-import { EQUIPMENT_CHOICES } from '../../lib/equipment';
+import { equipmentIcon } from '../../lib/equipment';
 
 export default function HomeDashboard({ profile, onNotify }: {
   profile: Profile;
@@ -103,7 +103,7 @@ export default function HomeDashboard({ profile, onNotify }: {
         : <h2>{planLoading ? 'Preparing your plan…' : todayPlan?.isWorkoutDay ? todayPlan.title : todayPlan?.title || 'Your plan is ready'}</h2>}
       <ul className="hm-hero-meta">
         <li><Icon name="dumbbell" size={14} />{planLoading ? 'Loading Exercises' : planError || !todayPlan ? 'Plan Unavailable' : `${todayPlan.exercises.length} Exercises`}</li>
-        <li><Icon name={EQUIPMENT_CHOICES.find(choice => choice.value === profile.equipment?.[0])?.icon ?? 'dumbbell'} size={14} />{profile.equipment?.[0] || 'Equipment not set'}</li>
+        <li><Icon name={equipmentIcon(profile.equipment?.[0])} size={14} />{profile.equipment?.[0] || 'Equipment not set'}</li>
         {workoutDay && <li><Icon name={todayPlan!.exercises.some(exercise => exercise.tracking === 'AI tracked') ? 'form-tracking' : 'tracking'} size={14} />{todayPlan!.exercises.some(exercise => exercise.tracking === 'AI tracked') ? 'AI Form Tracking' : 'Exercise Tracking'}</li>}
       </ul>
       <div className="hm-hero-actions">
