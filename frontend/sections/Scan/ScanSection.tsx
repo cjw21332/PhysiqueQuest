@@ -225,7 +225,7 @@ export default function ScanSection({ profile }: { profile: Profile }) {
           <Icon name="arrow" size={17}/>
         </button>
         {!preview&&<button type="button" className="scan-source-option" onClick={()=>{scanMode.current='label';setPhotoSourceOpen(false);setCameraOpen(true);}} data-source="label">
-          <span className="scan-source-icon"><Icon name="chart-bars" size={21}/></span>
+          <span className="scan-source-icon"><Icon name="nutrition-label" size={21}/></span>
           <span><strong>Scan a nutrition label</strong><small>Read one serving from a packaged food&apos;s Nutrition Facts</small></span>
           <Icon name="arrow" size={17}/>
         </button>}

@@ -396,3 +396,7 @@
 .scan-section.scan-section.scan-reference .carbon-card .carbon-note { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
 @media (max-width: 360px) { .scan-section.scan-section.scan-reference .carbon-card .carbon-periods button { font-size: 11.5px; } .scan-section.scan-section.scan-reference .carbon-card .carbon-total strong { font-size: 30px; } }
 .scan-section.scan-section.scan-reference .carbon-card .carbon-chart.is-dense .carbon-col small { overflow: visible; margin-inline: -8px; }
+
+/* Quieter secondary adds so "Add food" stays the one primary action on Scan. */
+.scan-section.scan-section.scan-reference .meal-diary-add { border-color: var(--line); background: transparent; }
+.scan-section.scan-section.scan-reference .water-tracker-actions button:last-child { border: 1px solid color-mix(in srgb, var(--sky) 45%, transparent); background: color-mix(in srgb, var(--sky) 16%, transparent); color: var(--sky); }

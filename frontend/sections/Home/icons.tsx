@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Activity, History, Award, CalendarCheck, ChartPie, ChevronsUp, Flag, Hourglass, Layers, ListTodo, Milestone, Pill, ArrowDown, ArrowLeft, ArrowUp, BicepsFlexed, BookOpen, Calendar, Camera, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleMinus, ClipboardList, Clock, Crown, Delete, Download, Dumbbell, Ellipsis, Flame, Funnel, GlassWater, GripVertical, HeartPulse, House, Image, KeyRound, Lightbulb, ListChecks, Lock, LogOut, Mail, Medal, Minus, Pencil, Phone, Plus, RotateCcw, ScanEye, ScanLine, Search, Share2, ShieldCheck, Smartphone, Star, Sun, Sunrise, Trash2, TrendingDown, TrendingUp, TriangleAlert, Trophy, Upload, User, Utensils, Whistle, X, type LucideIcon } from 'lucide-react';
+import { Activity, History, ScanText, Award, CalendarCheck, ChartPie, ChevronsUp, Flag, Hourglass, Layers, ListTodo, Milestone, Pill, ArrowDown, ArrowLeft, ArrowUp, BicepsFlexed, BookOpen, Calendar, Camera, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleMinus, ClipboardList, Clock, Crown, Delete, Download, Dumbbell, Ellipsis, Flame, Funnel, GlassWater, GripVertical, HeartPulse, House, Image, KeyRound, Lightbulb, ListChecks, Lock, LogOut, Mail, Medal, Minus, Pencil, Phone, Plus, RotateCcw, ScanEye, ScanLine, Search, Share2, ShieldCheck, Smartphone, Star, Sun, Sunrise, Trash2, TrendingDown, TrendingUp, TriangleAlert, Trophy, Upload, User, Utensils, Whistle, X, type LucideIcon } from 'lucide-react';
 
 import { IconApple, IconBarbell, IconBowlSpoon, IconEgg, IconGlassFull, IconSalad, IconScaleOutline, IconStretching, type Icon as TablerIcon } from '@tabler/icons-react';
 
@@ -16,7 +16,7 @@ const lucide: Record<string, LucideIcon> = {
   dumbbell: Dumbbell, close: X, 'check-circle': CircleCheck, warning: TriangleAlert, 'chart-bars': ChartColumn, retake: RotateCcw, meal: Utensils, water: GlassWater,
   // No bullseye: older data that still says 'target' (badges) gets a neutral award.
   target: Award, 'goal-milestones': Milestone, flag: Flag, sets: Layers, overtake: ChevronsUp, mission: ListTodo, 'in-progress': Hourglass,
-  'calendar-check': CalendarCheck, macros: ChartPie, dose: Pill, 'catch-up': History, trend: TrendingUp, check: Check, arrow: ChevronRight, 'chevron-left': ChevronLeft, 'chevron-right': ChevronRight,
+  'calendar-check': CalendarCheck, macros: ChartPie, dose: Pill, 'catch-up': History, 'nutrition-label': ScanText, trend: TrendingUp, check: Check, arrow: ChevronRight, 'chevron-left': ChevronLeft, 'chevron-right': ChevronRight,
   'chevron-down': ChevronDown, 'arrow-up': ArrowUp, 'arrow-down': ArrowDown, 'arrow-left': ArrowLeft, plus: Plus, minus: Minus, 'minus-circle': CircleMinus,
   reorder: GripVertical, more: Ellipsis, backspace: Delete, search: Search, filter: Funnel, medal: Medal, 'book-open': BookOpen, lightbulb: Lightbulb,
   shield: ShieldCheck, clipboard: ClipboardList, health: HeartPulse, crown: Crown, sun: Sun, sunrise: Sunrise, lock: Lock, logout: LogOut, mail: Mail, key: KeyRound,

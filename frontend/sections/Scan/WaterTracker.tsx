@@ -12,9 +12,9 @@ export default function WaterTracker({ water, onWater, readOnly = false }: { rea
     catch (err) { setError(err instanceof Error ? err.message : 'Could not update water. Try again.'); }
     finally { setBusy(false); }
   };
-  return <section className="water-tracker" aria-labelledby="water-tracker-title"><div className="water-tracker-head"><span className="water-tracker-icon"><Icon name="water" size={20}/></span><div><h3 id="water-tracker-title">Water intake</h3><p>Today · {water >= 8 ? 'Daily goal reached' : `${8 - water} more to reach 8`}</p></div><strong aria-live="polite">{water}<small> / 8 glasses</small></strong></div>
+  return <section className="water-tracker" aria-labelledby="water-tracker-title"><div className="water-tracker-head"><span className="water-tracker-icon"><Icon name="water" size={20}/></span><div><h3 id="water-tracker-title">Water intake</h3><p>Today · {water >= 8 ? 'Daily goal reached' : water === 0 ? 'Goal: 8 glasses' : `${8 - water} to go`}</p></div><strong aria-live="polite">{water}<small> / 8 glasses</small></strong></div>
     <div className="water-tracker-progress" role="progressbar" aria-label="Water intake toward eight glasses" aria-valuemin={0} aria-valuemax={8} aria-valuenow={Math.min(8, water)} aria-valuetext={`${water} of 8 glasses`}><span style={{ width: `${Math.min(100, water / 8 * 100)}%` }}/></div>
-    {!readOnly && <div className="water-tracker-actions"><button type="button" disabled={busy || water <= 0} aria-label="Remove one glass of water" onClick={() => void change(water - 1)}><Icon name="minus" size={18}/></button><span>{busy ? 'Saving…' : 'Track by the glass'}</span><button type="button" disabled={busy || water >= 30} aria-label="Add one glass of water" onClick={() => void change(water + 1)}><Icon name="plus" size={18}/> Add glass</button></div>}
+    {!readOnly && <div className="water-tracker-actions"><button type="button" disabled={busy || water <= 0} aria-label="Remove one glass of water" onClick={() => void change(water - 1)}><Icon name="minus" size={18}/></button><span>{busy ? 'Saving…' : ''}</span><button type="button" disabled={busy || water >= 30} aria-label="Add one glass of water" onClick={() => void change(water + 1)}><Icon name="plus" size={18}/> Add glass</button></div>}
     {error && <p role="alert" className="water-tracker-error">{error}</p>}
   </section>;
 }
