@@ -50,7 +50,7 @@ test('logged bests, strength goals, older lifters and pound users adjust the pla
 
 test('every split and athlete program resolves to real exercises, adapted to home equipment', async () => {
   const { SPLITS, ATHLETES, EXERCISES, templateDays, adaptToEquipment } = await load('programCatalog.ts');
-  assert.equal(SPLITS.length, 11);
+  assert.equal(SPLITS.length, 16);
   for (const program of [...SPLITS, ...ATHLETES]) for (const day of templateDays(program)) for (const key of day.items) assert.ok(EXERCISES[key], `${program.id}: ${key}`);
   assert.equal(adaptToEquipment('bench', ['Dumbbells']).equipment, 'Dumbbells');
   assert.equal(adaptToEquipment('leg_curl', ['Bodyweight only']).equipment, 'Bodyweight');

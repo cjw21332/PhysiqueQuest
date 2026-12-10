@@ -32,7 +32,7 @@ describe('optional training split', () => {
   it('knows every program the app offers, so any listed split shapes the plan', async () => {
     const { TRAINING_SPLITS } = await import('./coach-planner.js');
     // Mirrors SPLITS, ATHLETES and HEALTH_PROGRAMS in frontend/lib/programCatalog.ts.
-    const catalog = ['ppl-6', 'arnold-6', 'bro-5', 'ppl-ul-5', 'ul-4', 'ant-post-4', 'fbeod', 'fb-u-l-3', 'u-l-fb-3', 'fb-ab-2', 'ul-2',
+    const catalog = ['fb-1', 'ppl-3', 'fb-4', 'fb-hf', 'ul-6', 'ppl-6', 'arnold-6', 'bro-5', 'ppl-ul-5', 'ul-4', 'ant-post-4', 'fbeod', 'fb-u-l-3', 'u-l-fb-3', 'fb-ab-2', 'ul-2',
       'arnold-golden-era', 'ronnie-heavy-mass', 'dorian-hit', 'mentzer-heavy-duty', 'reeves-classic', 'zane-symmetry', 'cbum-classic', 'sulek-volume',
       'knee-friendly-3', 'back-care-3', 'shoulder-safe-3', 'heart-healthy-3', 'asthma-friendly-3'];
     expect(Object.keys(TRAINING_SPLITS).sort()).toEqual([...catalog].sort());

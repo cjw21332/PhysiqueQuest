@@ -55,6 +55,7 @@ test('the plan renders its loading, error and rest-day states (Programs and Libr
       if (name.endsWith('/ExerciseInsights')) return { default: ({ children }) => children };
       if (name.endsWith('/useWorkoutHistory')) return { useWorkoutHistory: () => ({ workouts: [], workoutLoading: false, workoutError: '' }) };
       if (name.endsWith('/catchUp')) return { catchUpSession: () => null };
+      if (name.endsWith('/localDate.mjs')) return require('../lib/localDate.mjs');
       if (name.endsWith('/equipment')) return { equipmentLabel: value => value, ownsEquipment: () => true, toggleEquipmentChoice: value => value, EQUIPMENT_CHOICES: [], FULL_GYM: 'Full gym' };
     if (name.endsWith('/weightDisplay')) return { convertWeightsInText: text => text, readWeightDisplay: () => 'logged', saveWeightDisplay: () => {} };
       if (name.endsWith('/useTrainingContext')) return { useTrainingContext: () => ({ bodyKg: 75, heightCm: 175, age: 30, female: false, goal: 'General fitness', activity: '', unit: 'kg', records: [] }) };

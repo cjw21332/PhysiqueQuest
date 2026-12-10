@@ -5,8 +5,16 @@ export { PULL_UP_BAR_MOVES };
 
 export const SOURCE = 'ExerciseDB V1';
 const PARTS: Record<string, string[]> = { Chest: ['chest'], Back: ['back'], Legs: ['upper legs', 'lower legs'], Core: ['waist'], Shoulders: ['shoulders'], Arms: ['upper arms', 'lower arms'], Cardio: ['cardio'] };
-// App equipment (Bitalyze's ten, minus Pull-up bar, which ExerciseDB files under bodyweight) to ExerciseDB's raw names.
-export const EQUIPMENT: Record<string, string[]> = { Barbell: ['barbell', 'olympic barbell', 'trap bar'], Dumbbells: ['dumbbell'], Bodyweight: ['bodyweight'], Kettlebell: ['kettlebell'], Cable: ['cable'], Machine: ['leverage machine', 'sled machine', 'elliptical machine', 'stepmill machine', 'stationary bike'], 'Smith machine': ['smith machine'], 'EZ bar': ['EZ bar'], 'Resistance bands': ['resistance band'] };
+// App equipment to ExerciseDB's raw names. Each raw name belongs to exactly one option, so labels stay unambiguous.
+// Pull-up bar is not listed: ExerciseDB files hanging moves under bodyweight (see PULL_UP_BAR_MOVES).
+export const EQUIPMENT: Record<string, string[]> = {
+  Barbell: ['barbell', 'olympic barbell'], 'EZ bar': ['EZ bar'], 'Trap bar': ['trap bar'],
+  Dumbbells: ['dumbbell'], Kettlebell: ['kettlebell'], 'Weight plate': ['weighted'], 'Medicine ball': ['medicine ball'],
+  Cable: ['cable'], 'Smith machine': ['smith machine'], Machine: ['leverage machine'], Sled: ['sled machine'], 'Assisted machine': ['assisted'], 'Suspension trainer': ['suspension trainer'],
+  'Stationary bike': ['stationary bike'], Elliptical: ['elliptical machine'], 'Stair climber': ['stepmill machine'], SkiErg: ['ski ergometer'], 'Arm bike': ['upper body ergometer'],
+  Bodyweight: ['bodyweight'], 'Resistance bands': ['resistance band'], 'Stability ball': ['stability ball'], 'BOSU ball': ['bosu ball'], 'Foam roller': ['roller'], 'Ab wheel': ['ab wheel'],
+  'Battle rope': ['rope'], Towel: ['towel'], 'Massage ball': ['tennis ball'], Tire: ['tire'], Sledgehammer: ['hammer'],
+};
 export type RawExercise = { exerciseId: string; name: string; gifUrl: string; bodyParts: string[]; equipments: string[]; targetMuscles: string[]; secondaryMuscles: string[]; instructions: string[] };
 type Envelope = { success: boolean; data: RawExercise[] | RawExercise; meta?: { total?: number; hasNextPage?: boolean; nextCursor?: string } };
 export type CatalogQuery = { search?: string; muscle?: string; equipment?: string; bodyPart?: string; target?: string; secondary?: string; sort?: 'name-asc' | 'name-desc' | 'body-part' | 'equipment' | 'recent'; page?: number; limit?: number };

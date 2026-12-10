@@ -272,3 +272,7 @@ For files under tasks/cc/text/language_detector/custom_ops/utils/utf/
  * REPRESENTATION OR WARRANTY OF ANY KIND CONCERNING THE MERCHANTABILITY
  * OF THIS SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE.
  */
+
+# App icons
+
+lucide-react (ISC) and @tabler/icons-react (MIT) are installed packages; their licenses ship in node_modules.

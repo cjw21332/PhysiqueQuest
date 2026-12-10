@@ -1,6 +1,6 @@
 'use client';
 import { Icon } from '../Home/icons';
-import { EQUIPMENT_CHOICES, FULL_GYM, toggleEquipmentChoice } from '../../lib/equipment';
+import { EQUIPMENT_CATEGORIES, EQUIPMENT_CHOICES, FULL_GYM, toggleEquipmentChoice, type EquipmentChoice } from '../../lib/equipment';
 
 /** Shared by onboarding (CalibrationFlow) and Me › Goals / Training preference so both always offer the same choices. */
 
@@ -26,18 +26,26 @@ export function GoalPicker({ value, onChange }: { value: string; onChange: (goal
 
 export function EquipmentPicker({ value, onChange }: { value: string[]; onChange: (equipment: string[]) => void }) {
   const fullGym = value.includes(FULL_GYM);
+  const option = (choice: EquipmentChoice) => {
+    const selected = value.includes(choice.value);
+    const included = fullGym && !selected;
+    return <button type="button" key={choice.value} className={`equipment equipment-detailed ${choice.value === FULL_GYM ? 'equipment-preset' : ''} ${selected ? 'on' : ''} ${included ? 'included' : ''}`} aria-pressed={selected} onClick={() => onChange(toggleEquipmentChoice(value, choice.value))}>
+      <span className="checkbox">{(selected || included) && <Icon name="check" size={13}/>}</span>
+      <span className="equipment-icon" aria-hidden="true"><Icon name={choice.icon} size={26}/></span>
+      <span className="equipment-copy"><b>{choice.label}</b><small>{included ? 'Included in Full Gym' : choice.detail}</small></span>
+    </button>;
+  };
   return <>
     <p className="microcopy equipment-hint">Pick everything you have. Bodyweight exercises are always included.</p>
-    <div className="equipment-grid equipment-grid-detailed">
-      {EQUIPMENT_CHOICES.map(option => {
-        const selected = value.includes(option.value);
-        const included = fullGym && !selected;
-        return <button type="button" key={option.value} className={`equipment equipment-detailed ${option.value === FULL_GYM ? 'equipment-preset' : ''} ${selected ? 'on' : ''} ${included ? 'included' : ''}`} aria-pressed={selected} onClick={() => onChange(toggleEquipmentChoice(value, option.value))}>
-          <span className="checkbox">{(selected || included) && <Icon name="check" size={13}/>}</span>
-          <span className="equipment-copy"><b><Icon name={option.icon} size={15}/> {option.label}</b><small>{included ? 'Included in Full Gym' : option.detail}</small></span>
-        </button>;
-      })}
-    </div>
+    <div className="equipment-grid equipment-grid-detailed">{EQUIPMENT_CHOICES.filter(choice => !choice.category).map(option)}</div>
+    {EQUIPMENT_CATEGORIES.map(category => {
+      const choices = EQUIPMENT_CHOICES.filter(choice => choice.category === category);
+      const picked = choices.filter(choice => fullGym || value.includes(choice.value)).length;
+      return <section className="equipment-category" key={category} aria-label={category}>
+        <h3 className="equipment-category-title">{category}<span>{picked}/{choices.length}</span></h3>
+        <div className="equipment-grid equipment-grid-detailed">{choices.map(option)}</div>
+      </section>;
+    })}
   </>;
 }
 

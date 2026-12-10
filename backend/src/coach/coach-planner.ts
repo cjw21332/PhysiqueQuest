@@ -84,7 +84,12 @@ const FULL: Focus = ['Full Body', ['*']];
 /** Optional split chosen at sign-up (ids match the frontend program catalog). Used only when the
  * number of training days is one the split is designed for; otherwise the goal rotation applies. */
 export const TRAINING_SPLITS: Record<string, { days: number[]; rotation: Focus[] }> = {
+  'fb-1': { days: [1], rotation: [FULL] },
   'fb-ab-2': { days: [2], rotation: [FULL_A, FULL_B] },
+  'ppl-3': { days: [3], rotation: [PUSH, PULL, LEGS] },
+  'fb-4': { days: [4], rotation: [FULL_A, FULL_B] },
+  'fb-hf': { days: [5, 6], rotation: [FULL_A, FULL_B] },
+  'ul-6': { days: [6], rotation: [UPPER, LOWER] },
   'ul-2': { days: [2], rotation: [UPPER, LOWER] },
   fbeod: { days: [3, 4], rotation: [FULL_A, FULL_B] },
   'fb-u-l-3': { days: [3], rotation: [FULL, UPPER, LOWER] },

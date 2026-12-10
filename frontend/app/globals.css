@@ -10825,3 +10825,48 @@ dialog[open]::backdrop { animation: pq-fade-in .22s ease-out; }
 :root[data-theme="dark"] .registration-screen .consent { padding: 0; border: 0; background: transparent; }
 :root[data-theme="dark"] .auth-screen .policy-consent-copy .policy-inline-link { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0; text-align: left; }
 :root[data-theme="dark"] .auth-screen .password-requirements { margin: 8px 0 4px; padding: 0; border: 0; background: transparent; }
+
+/* Equipment picker: category headings with a picked count. */
+.equipment-category { margin-top: 16px; }
+.equipment-category-title { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 8px; color: var(--ink); font-size: 13px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+.equipment-category-title span { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+/* Equipment picker tiles (Register + Profile > Training preference): roomy two-column cards,
+   a large icon on top, name and a two-line description below, a corner tick, and a clear selected state. */
+.equipment-category .equipment-grid.equipment-grid-detailed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.equipment-category .equipment.equipment-detailed.equipment-detailed.equipment-detailed {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px;
+  min-height: 132px; height: auto; padding: 18px 12px 14px; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--soft); color: var(--ink); text-align: center; opacity: 1; transition: border-color .15s ease, background .15s ease, transform .12s ease;
+}
+.equipment-category .equipment.equipment-detailed.equipment-detailed.equipment-detailed:active { transform: scale(.98); }
+.equipment-category .equipment.equipment-detailed.equipment-detailed.equipment-detailed.on { border-color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--soft)); }
+.equipment-category .equipment.equipment-detailed.equipment-detailed.equipment-detailed.included { border-color: color-mix(in srgb, var(--green) 35%, var(--line)); }
+.equipment-category .equipment-detailed.equipment-detailed .equipment-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--surface); color: var(--ink); }
+.equipment-category .equipment-detailed.equipment-detailed.on .equipment-icon { background: var(--green-light); color: var(--green); }
+.equipment-category .equipment-detailed.equipment-detailed.included .equipment-icon { color: var(--green); }
+.equipment-category .equipment-detailed.equipment-detailed .checkbox { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 20px; height: 20px; margin: 0; border: 1.5px solid var(--line); border-radius: 50%; background: transparent; }
+.equipment-category .equipment-detailed.equipment-detailed.on .checkbox { border-color: var(--green); background: var(--green); color: var(--surface); }
+.equipment-category .equipment-detailed.equipment-detailed.included .checkbox { border-color: color-mix(in srgb, var(--green) 55%, transparent); color: var(--green); }
+.equipment-category .equipment-detailed.equipment-detailed .equipment-copy { display: grid; justify-items: center; gap: 4px; min-width: 0; width: 100%; }
+.equipment-category .equipment-detailed.equipment-detailed .equipment-copy b { display: block; color: var(--ink); font-size: 14px; font-weight: 650; line-height: 1.25; }
+.equipment-category .equipment-detailed.equipment-detailed .equipment-copy small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 11.5px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+/* Full Gym preset: one wide row above the categories. */
+.equipment-grid > .equipment.equipment-detailed.equipment-preset.equipment-preset { position: relative; display: flex; flex-direction: row; align-items: center; gap: 14px; min-height: 78px; padding: 14px 44px 14px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); text-align: left; opacity: 1; }
+.equipment-grid > .equipment.equipment-detailed.equipment-preset.equipment-preset.on { border-color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--soft)); }
+.equipment-grid > .equipment-preset.equipment-preset .equipment-icon { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--surface); color: var(--ink); }
+.equipment-grid > .equipment-preset.equipment-preset.on .equipment-icon { background: var(--green-light); color: var(--green); }
+.equipment-grid > .equipment-preset.equipment-preset .checkbox { position: absolute; top: 50%; right: 14px; display: grid; place-items: center; width: 22px; height: 22px; margin: -11px 0 0; border: 1.5px solid var(--line); border-radius: 50%; background: transparent; }
+.equipment-grid > .equipment-preset.equipment-preset.on .checkbox { border-color: var(--green); background: var(--green); color: var(--surface); }
+.equipment-grid > .equipment-preset.equipment-preset .equipment-copy b { font-size: 15px; font-weight: 700; }
+
+/* Training split badges: the split code over one dot per weekly session. */
+.split-picker .goal-card .goal-icon.split-mark.split-mark { --mark: var(--green); display: grid; flex: none; align-content: center; justify-items: center; gap: 4px; width: 52px; height: 52px; padding: 0; border-radius: 14px; background: color-mix(in srgb, var(--mark) 16%, transparent); color: var(--mark); }
+.split-picker .goal-card .split-mark b { font-size: 12.5px; font-weight: 800; letter-spacing: .02em; line-height: 1; white-space: nowrap; }
+.split-picker .goal-card .split-mark i { display: flex; gap: 2.5px; font-style: normal; }
+.split-picker .goal-card .split-mark i span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.split-picker .goal-card .goal-icon.split-mark.split-mark-athlete { --mark: var(--amber); }
+.split-picker .goal-card .goal-icon.split-mark.split-mark-care { --mark: var(--sky); }
+.split-picker .goal-card .goal-icon.split-mark.split-mark-auto { --mark: var(--violet); }
+.split-picker .goal-card.chosen .goal-icon.split-mark { background: var(--mark); color: var(--surface); }

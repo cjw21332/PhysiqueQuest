@@ -2,7 +2,7 @@ import { BadRequestException, Body, Controller, Get, Header, Module, Param, Post
 import { z } from 'zod';
 import { ConfigModule } from '@nestjs/config';
 import { ExerciseDbModule } from '../exercises/exercisedb.module.js';
-import { ExerciseDbService, SOURCE } from '../exercises/exercisedb.service.js';
+import { EQUIPMENT, ExerciseDbService, SOURCE } from '../exercises/exercisedb.service.js';
 import { CoachPlanner } from './coach-planner.js';
 import { parseCatalogQuery } from '../exercises/catalog-query.js';
 import { CoachRateLimitGuard } from './coach-rate-limit.guard.js';
@@ -32,7 +32,7 @@ const profileSchema = z.object({
   goal: z.enum(['Build muscle', 'Strength', 'Weight loss', 'Endurance', 'General fitness']),
   days: z.preprocess(normalizeSavedDays, z.array(z.enum(weekdays)).min(1).max(7).refine(days => new Set(days).size === days.length, 'Days must be distinct')),
   duration: z.enum(['20 min', '30 min', '45 min', '60 min', '60+ min']),
-  equipment: z.array(z.enum(['Full gym', 'Dumbbells', 'Dumbbell', 'Barbell', 'Bodyweight', 'Bodyweight only', 'Resistance bands', 'Cable', 'Machine', 'Kettlebell', 'Smith machine', 'EZ bar', 'Pull-up bar'])).max(11),
+  equipment: z.array(z.enum(['Full gym', 'Dumbbell', 'Bodyweight only', 'Pull-up bar', ...Object.keys(EQUIPMENT)] as [string, ...string[]])).max(40),
   conditions: z.array(z.string().trim().min(1).max(80)).max(10),
   age: z.string().trim().regex(/^\d{1,3}$/).optional(),
   injuries: z.array(z.string().trim().min(1).max(80)).max(10).optional(),

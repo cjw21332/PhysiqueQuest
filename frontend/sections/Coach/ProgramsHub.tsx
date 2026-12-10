@@ -77,7 +77,7 @@ export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile:
     }
   }
 
-  const filters = ['All', '6', '5', '4', '3', '2'];
+  const filters = ['All', '6', '5', '4', '3', '2', '1'];
   const splits = SPLITS.filter(item => filter === 'All' || item.daysPerWeek.split('-').includes(filter));
   const healthLabels = new Set([...(profile.conditions ?? []), ...(profile.injuries ?? []), ...(profile.healthRisks ?? [])]);
   const matchesHealth = (item: ProgramTemplate) => item.forConditions?.some(label => healthLabels.has(label)) ?? false;

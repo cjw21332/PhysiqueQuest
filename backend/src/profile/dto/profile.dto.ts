@@ -90,7 +90,7 @@ export class CreateProfileDto {
 
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(20)
+  @ArrayMaxSize(40)
   @IsString({ each: true })
   equipment: string[];
 
@@ -161,7 +161,7 @@ export class UpdateProfileDto {
   @IsOptional() @Transform(({ value }) => value === '' ? undefined : value) @IsNumberString() targetWeight?: string;
   @IsOptional() @Transform(({ value }) => value === '' ? undefined : value) @IsDateString() targetDate?: string;
   @IsOptional() @IsString() @MaxLength(40) seriousness?: string;
-  @IsOptional() @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) equipment?: string[];
+  @IsOptional() @IsArray() @ArrayMaxSize(40) @IsString({ each: true }) equipment?: string[];
   @IsOptional() @IsArray() @ArrayMaxSize(7) @IsString({ each: true }) days?: string[];
   @IsOptional() @IsString() @MaxLength(30) duration?: string;
   @IsOptional() @IsIn([...TRAINING_SPLIT_IDS, '']) split?: string;

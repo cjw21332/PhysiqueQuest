@@ -30,3 +30,17 @@ export function splitWeekPreview(template: ProgramTemplate, weekdays: readonly s
 export function splitSequence(template: ProgramTemplate) {
   return [...new Set(template.days.map(day => day.title ?? SESSIONS[day.session]?.title ?? day.session))].join(' · ');
 }
+
+const MARKS: Record<string, string> = {
+  'fb-1': '1×', 'fb-ab-2': 'A/B', 'ul-2': 'U/L', fbeod: 'FB', 'fb-u-l-3': 'FUL', 'u-l-fb-3': 'ULF', 'ppl-3': 'PPL', 'ul-4': 'U/L', 'ant-post-4': 'A/P',
+  'fb-4': 'FB', 'ppl-ul-5': 'PPL+', 'bro-5': 'BRO', 'fb-hf': 'FB', 'ul-6': 'U/L', 'ppl-6': 'PPL', 'arnold-6': 'ARN',
+};
+const CONDITION_MARKS: Record<string, string> = { 'Knee injury': 'KNEE', 'Lower back pain': 'BACK', 'Shoulder impingement': 'SHLD', Hypertension: 'HRT', 'Heart condition': 'HRT', Asthma: 'AIR' };
+
+/** Short badge text for a split: its structure (PPL, U/L, A/P), an athlete's initials, or the condition it protects. */
+export function splitMark(template: ProgramTemplate) {
+  if (template.athlete) return template.athlete.split(/\s+/).map(word => word[0]).join('').slice(0, 2).toUpperCase();
+  const condition = template.forConditions?.[0];
+  if (condition) return CONDITION_MARKS[condition] ?? condition.slice(0, 4).toUpperCase();
+  return MARKS[template.id] ?? template.name.split(/[\s/]+/).filter(Boolean).map(word => word[0]).join('').slice(0, 3).toUpperCase();
+}
