@@ -72,9 +72,9 @@ export function buildBadgeCollection({ activity, saved, ranking, workouts, summa
   const pr = previous('personal-record') ?? previous('first-pr');
   result.push(pr ? { ...pr, id: 'personal-record', title: 'New Personal Record' } : { id: 'personal-record', title: 'New Personal Record', icon: 'trophy', earned: false, available: false, description: 'Personal record progress is unavailable.' });
   for (const n of [50, 100, 150]) result.push(milestone(`lift-${n}`, `${n}kg Dominator`, 'dumbbell', maxLift, n, 'kg', `Complete a logged set with at least ${n} kg. Loads are self-reported.`));
-  for (const n of [1, 3, 7, 14, 30]) result.push(milestone(`goal-${n}`, `${n}-day mission streak`, 'target', goalStreak, n, 'consecutive days', `Complete all daily missions on ${n} consecutive ${n === 1 ? 'day' : 'days'}.`));
+  for (const n of [1, 3, 7, 14, 30]) result.push(milestone(`goal-${n}`, `${n}-day mission streak`, 'calendar-check', goalStreak, n, 'consecutive days', `Complete all daily missions on ${n} consecutive ${n === 1 ? 'day' : 'days'}.`));
   for (const n of [1, 3, 7, 20, 50, 100]) result.push(milestone(`hydration-${n}`, n === 1 ? 'First hydration goal' : `${n} hydration goals`, 'water', days, n, 'days', `Reach 8 glasses of water on ${n} separate ${n === 1 ? 'day' : 'days'}.`));
-  result.push(previous('macro-master') ?? { id: 'macro-master', title: 'Macro master', icon: 'target', earned: false, available: false, description: 'Nutrition progress is temporarily unavailable.' });
+  result.push(previous('macro-master') ?? { id: 'macro-master', title: 'Macro master', icon: 'macros', earned: false, available: false, description: 'Nutrition progress is temporarily unavailable.' });
   for (const n of [100, 1000, 10000, 100000]) result.push(milestone(`calories-${n}`, `${n.toLocaleString('en-US')} estimated calories`, 'fire', calories, n, 'estimated kcal', `Estimated using completed workout duration and your current saved weight (3.5 MET). Add your weight to see progress.`));
   for (const [id, title, target] of [['level-beginner', 'Beginner', 1], ['level-amateur', 'Amateur', 5], ['level-pro', 'Pro', 15], ['level-veteran', 'Veteran', 30]] as const) result.push(milestone(id, title, 'medal', activity.level, target, 'levels', `Reach level ${target}.`));
   for (const n of [100, 50, 10, 1]) {

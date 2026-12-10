@@ -27,7 +27,7 @@
 .settings.settings.settings :global(.me-list .me-row:active:not(:disabled)) { background: var(--bg-tertiary); }
 .settings.settings.settings :global(.me-row .me-row-icon) { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-tint); color: var(--accent); }
 .settings.settings.settings :global(.me-row > svg) { color: var(--accent); }
-.settings.settings.settings :global(.me-row[data-icon="target"]), .settings.settings.settings :global(.me-row[data-icon="star"]) { --accent: var(--amber); --accent-tint: var(--amber-tint); }
+.settings.settings.settings :global(.me-row[data-icon="flag"]), .settings.settings.settings :global(.me-row[data-icon="star"]) { --accent: var(--amber); --accent-tint: var(--amber-tint); }
 .settings.settings.settings :global(.me-row[data-icon="library-dumbbells"]) { --accent: var(--teal); --accent-tint: var(--teal-tint); }
 .settings.settings.settings :global(.me-row[data-icon="health"]) { --accent: var(--green); --accent-tint: var(--green-light); }
 .settings.settings.settings :global(.me-row[data-icon="exercise-books"]), .settings.settings.settings :global(.me-row[data-icon="key"]) { --accent: var(--violet); --accent-tint: var(--violet-tint); }

@@ -79,7 +79,7 @@ function SupplementDetail({ item, minor, fits }: { item: Supplement; minor: bool
       <p className="supp-detail-summary">{item.summary}</p>
       {minor && item.adultsOnly && <p className="supp-notice warn" role="note"><Icon name="warning" size={18}/><span>Not suggested for anyone under 18 without a doctor.</span></p>}
       <dl className="supp-dose">
-        <div><dt><Icon name="target" size={14}/>How much</dt><dd>{item.dose}</dd></div>
+        <div><dt><Icon name="dose" size={14}/>How much</dt><dd>{item.dose}</dd></div>
         <div><dt><Icon name="clock" size={14}/>When</dt><dd>{item.timing}</dd></div>
       </dl>
     </section>

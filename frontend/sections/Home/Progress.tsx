@@ -68,10 +68,13 @@ export default function Progress() {
   const chest = useProgress('chest');
   const waist = useProgress('waist');
   const arms = useProgress('arms');
-  const selected = choices.find(choice => choice.metric === metric)!;
+  const weightUnit: ProgressRecord['unit'] = profile?.weightUnit === 'lb' || profile?.weightUnit === 'lbs' ? 'lb' : 'kg';
+  const base = choices.find(choice => choice.metric === metric)!;
+  // Weight follows the profile's unit so a lb user is not shown converted kg.
+  const selected = metric === 'weight' ? { ...base, unit: weightUnit } : base;
   const selectedProgress = metric === 'weight' ? weight : metric === 'chest' ? chest : metric === 'waist' ? waist : arms;
   const { entries, loading, error, refresh, addMeasurement, deleteMeasurement } = selectedProgress;
-  const sortedEntries = entries.map(entry => ({ ...entry, value: selected.unit === 'kg' && entry.unit === 'lb' ? entry.value * 0.45359237 : selected.unit === 'cm' && entry.unit === 'in' ? entry.value * 2.54 : entry.value, unit: selected.unit })).sort((a, b) =>
+  const sortedEntries = entries.map(entry => ({ ...entry, value: selected.unit === 'kg' && entry.unit === 'lb' ? entry.value * 0.45359237 : selected.unit === 'lb' && entry.unit === 'kg' ? entry.value / 0.45359237 : selected.unit === 'cm' && entry.unit === 'in' ? entry.value * 2.54 : entry.value, unit: selected.unit })).sort((a, b) =>
     new Date(a.measuredAt ?? a.date ?? 0).getTime() - new Date(b.measuredAt ?? b.date ?? 0).getTime(),
   );
   const todayKey = localDateString(now);

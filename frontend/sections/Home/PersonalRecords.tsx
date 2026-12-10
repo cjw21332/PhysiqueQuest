@@ -5,10 +5,11 @@ import { api, type ExerciseRecord, type WorkoutSummary } from '../../lib/api';
 import { useCoachPlan } from '../../hooks/useCoachPlan';
 import { resolveProgressMuscles, muscleNames } from '../../lib/progressMuscles';
 import { titleCase } from '../../lib/titleCase';
+import { Icon } from './icons';
 
 type RecordItem = WorkoutSummary['personalRecords'][number];
 type Sort = 'weight' | 'volume' | 'az' | 'za';
-const number = (value: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 }).format(value);
+const number = (value: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value);
 const volumeNumber = (value: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(value);
 const date = (value: string) => { const parsed = new Date(value.includes('T') ? value : value + 'T12:00:00'); return Number.isNaN(parsed.getTime()) ? 'Date unavailable' : parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
 
@@ -53,11 +54,11 @@ export default function PersonalRecords({ records, loading, error, retry }: { re
     return { groups, available, count: visible.length };
   }, [plan, records, muscle, sort, catalog]);
   return <section className="records-page" aria-label="Personal records">
-    <header className="records-intro"><div><p className="records-kicker">Your strongest lifts</p><h2>Personal records</h2><p>Your best weight for each exercise, updated as you train.</p></div><span aria-hidden="true">↗</span></header>
+    <header className="records-intro"><div><p className="records-kicker">Your strongest lifts</p><h2>Personal records</h2><p>Your best weight for each exercise, updated as you train.</p></div><span aria-hidden="true"><Icon name="trophy" size={22}/></span></header>
     {error ? <div role="alert" className="records-message">{error} <button type="button" onClick={retry}>Try again</button></div> : loading ? <p role="status" className="records-message">Loading your records…</p> : <>
       <div className="records-controls">
         <label>Muscle group<select value={muscle} onChange={event => setMuscle(event.target.value)}><option>All muscles</option>{grouped.available.map(name => <option key={name}>{name}</option>)}</select></label>
-        <label>Sort by<select value={sort} onChange={event => setSort(event.target.value as Sort)}><option value="weight">Highest weight</option><option value="volume">Highest volume</option><option value="az">Name A to Z</option><option value="za">Name Z to A</option></select></label>
+        <label>Sort by<select value={sort} onChange={event => setSort(event.target.value as Sort)}><option value="weight">Heaviest</option><option value="volume">Most volume</option><option value="az">Name A to Z</option><option value="za">Name Z to A</option></select></label>
       </div>
       <div className="records-caption"><span>{grouped.count} {grouped.count === 1 ? 'exercise' : 'exercises'}</span><span>Grouped by muscle</span></div>
       {grouped.groups.length ? grouped.groups.map(group => <section className="records-group" key={group.name} aria-label={group.name}>

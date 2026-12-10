@@ -17,11 +17,11 @@ import { nutritionTargets } from '../Scan/types';
 import { planTargets } from '../Scan/DietaryPlan';
 import { useWorkoutSummary } from '../../hooks/useWorkoutSummary';
 import { WATER_GOAL_GLASSES, weeklyInsight } from './weeklyInsight';
+import { EQUIPMENT_CHOICES } from '../../lib/equipment';
 
 export default function HomeDashboard({ profile, onNotify }: {
   profile: Profile;
   onNotify: () => void;
-  onAction?: (message: string) => void;
 }) {
   const { push: navigate } = useRouter();
   const { activity, dailyMissions, loading: activityLoading, error: activityError, refresh: refreshActivity } = useActivity();
@@ -76,7 +76,7 @@ export default function HomeDashboard({ profile, onNotify }: {
       </div>
       <div className="hm-topbar-actions pq-tab-actions">
         <button type="button" className="hm-icon-btn" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onClick={onNotify}><Icon name="bell" size={20} />{unread > 0 && <span className="hm-badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}</button>
-        <span className="hm-avatar" aria-hidden="true"><img className={profile.photo ? 'user-photo' : undefined} src={profile.photo || '/logo.jpg'} alt="" /></span>
+        <button type="button" className="hm-avatar" aria-label="Open profile" onClick={() => navigate('/me')}><img className={profile.photo ? 'user-photo' : undefined} src={profile.photo || '/logo.jpg'} alt="" /></button>
       </div>
     </header>
 
@@ -103,12 +103,11 @@ export default function HomeDashboard({ profile, onNotify }: {
         : <h2>{planLoading ? 'Preparing your plan…' : todayPlan?.isWorkoutDay ? todayPlan.title : todayPlan?.title || 'Your plan is ready'}</h2>}
       <ul className="hm-hero-meta">
         <li><Icon name="dumbbell" size={14} />{planLoading ? 'Loading Exercises' : planError || !todayPlan ? 'Plan Unavailable' : `${todayPlan.exercises.length} Exercises`}</li>
-        <li><Icon name="target" size={14} />{profile.equipment?.[0] || 'Equipment not set'}</li>
-        {workoutDay && <li><Icon name="coach" size={14} />{todayPlan!.exercises.some(exercise => exercise.tracking === 'AI tracked') ? 'AI Form Tracking' : 'Exercise Tracking'}</li>}
+        <li><Icon name={EQUIPMENT_CHOICES.find(choice => choice.value === profile.equipment?.[0])?.icon ?? 'dumbbell'} size={14} />{profile.equipment?.[0] || 'Equipment not set'}</li>
+        {workoutDay && <li><Icon name={todayPlan!.exercises.some(exercise => exercise.tracking === 'AI tracked') ? 'form-tracking' : 'tracking'} size={14} />{todayPlan!.exercises.some(exercise => exercise.tracking === 'AI tracked') ? 'AI Form Tracking' : 'Exercise Tracking'}</li>}
       </ul>
       <div className="hm-hero-actions">
         <button type="button" className="hm-btn hm-btn-primary" onClick={() => navigate('/coach')}><Icon name="play" size={14} />{workoutDay ? 'Start Workout' : 'View Plan'}</button>
-        {workoutDay && <button type="button" className="hm-btn hm-btn-ghost" onClick={() => navigate('/coach')}>View Full Plan</button>}
       </div>
     </section>
 
@@ -152,10 +151,10 @@ export default function HomeDashboard({ profile, onNotify }: {
             <div><dt>Avg calories</dt><dd>{week.avgCalories === null ? '—' : week.avgCalories.toLocaleString()}<small> / {week.calorieTarget.toLocaleString()}</small></dd></div>
             <div><dt>Avg protein</dt><dd>{week.avgProtein === null ? '—' : `${week.avgProtein} g`}<small> / {week.proteinTarget} g</small></dd></div>
             <div><dt>Training days</dt><dd>{week.trainingDays}<small> / 7</small></dd></div>
-            <div><dt>Water goal hit</dt><dd>{week.waterGoalDays}<small> {week.waterGoalDays === 1 ? 'day' : 'days'} ({WATER_GOAL_GLASSES}+ glasses)</small></dd></div>
+            <div><dt>Water goal hit</dt><dd>{week.waterGoalDays}<small> / 7</small></dd></div>
           </dl>
           <p className="hm-weekly-highlight"><Icon name="trend" size={16}/> {week.highlight}</p>
-          <p className="hm-note">Last 7 days, including today. Averages count only days with logged food.</p>
+          <p className="hm-note">Last 7 days, including today. Averages count only days with logged food. Water goal is {WATER_GOAL_GLASSES}+ glasses.</p>
         </div>
       </section>;
     })()}

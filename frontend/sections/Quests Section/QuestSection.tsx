@@ -206,7 +206,7 @@ export default function QuestSection({ profile, onLogoutRequest: _onLogoutReques
           </div>
           {self?.movement !== undefined && <MovementChip movement={self.movement}/>}
           {behind && questSelf && behind.pointsBehind > 0 && <div className="lb-you-next">
-            <div className="lb-you-next-copy"><Icon name="target" size={14}/><span><b>{formatPoints(behind.pointsBehind)} pts</b> to pass {behind.previousName}</span></div>
+            <div className="lb-you-next-copy"><Icon name="overtake" size={14}/><span><b>{formatPoints(behind.pointsBehind)} pts</b> to pass {behind.previousName}</span></div>
             <div className="lb-you-track" aria-hidden="true"><i style={{ width: `${Math.max(6, Math.min(100, selfPoints / Math.max(1, selfPoints + behind.pointsBehind) * 100))}%` }}/></div>
           </div>}
         </section>
@@ -386,7 +386,7 @@ function BadgeVault({ badges, onBack }: { badges: ActivityBadge[]; onBack: () =>
 // Each personal quest slot keeps its label for good: a finished quest is replaced in the same slot, so Quest 2 stays Quest 2.
 const QUEST_NUMBER: Record<string, number> = { record: 1, routine: 2, volume: 3 };
 const questLabel = (slot: string | undefined, index = 0) => `Quest ${slot && QUEST_NUMBER[slot] ? QUEST_NUMBER[slot] : index + 1}`;
-const personalIcon = (key: string) => ({ record: 'trophy', routine: 'dumbbell', volume: 'chart-bars' } as Record<string, string>)[key] ?? 'target';
+const personalIcon = (key: string) => ({ record: 'trophy', routine: 'dumbbell', volume: 'chart-bars' } as Record<string, string>)[key] ?? 'mission';
 
 function PersonalQuestCard({ quest, index }: { quest: DailyMission; index: number }) {
   const share = Math.min(1, quest.progress / Math.max(1, quest.target));
@@ -407,7 +407,7 @@ function PersonalQuestsPage({ quests, log, completed, onBack }: { quests: DailyM
       <section className="pq-all-summary" aria-label="Personal quest summary">
         <div><strong>{completed}</strong><small>Finished</small></div><div><strong>{list.length}</strong><small>In progress</small></div><div><strong>+{earned.toLocaleString('en-US')}</strong><small>XP earned</small></div>
       </section>
-      <section className="pq-journal" aria-labelledby="pq-all-current"><header><span className="pq-journal-sigil" aria-hidden="true"><Icon name="target" size={20}/></span><div><h3 id="pq-all-current">In progress</h3><p>Finish one and the next, a little harder, takes its place</p></div></header>
+      <section className="pq-journal" aria-labelledby="pq-all-current"><header><span className="pq-journal-sigil" aria-hidden="true"><Icon name="in-progress" size={20}/></span><div><h3 id="pq-all-current">In progress</h3><p>Finish one and the next, a little harder, takes its place</p></div></header>
         {list.length ? <ul>{list.map((quest, index) => <PersonalQuestCard key={quest.key} quest={quest} index={index}/>)}</ul> : <p className="pq-journal-empty">{quests ? 'Complete your profile to unlock personal quests.' : 'Personal quests appear after your account syncs. Connect to the internet and sign in.'}</p>}
       </section>
       <section className="pq-journal" aria-labelledby="pq-all-finished"><header><span className="pq-journal-sigil" aria-hidden="true"><Icon name="check" size={20}/></span><div><h3 id="pq-all-finished">Finished</h3><p>{log.length ? `Newest first${completed > log.length ? ` · latest ${log.length} of ${completed}` : ''}` : 'Your finished quests will be listed here'}</p></div></header>

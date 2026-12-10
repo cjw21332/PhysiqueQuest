@@ -56,7 +56,7 @@ export default function Overview() {
             <ul className="adm-actions">
               <ActionItem href="/admin/feedback" icon="inbox" label="Open feedback reports" value={feedback?.pending ?? '—'} />
               <ActionItem href="/admin/audit" icon="alert" label="Safety alerts failed or pending" value={alerts ? alerts.failed + alerts.pending : '—'} />
-              <ActionItem href="/admin/pose-tracker/references" icon="target" label="Review exercise references" value="Open" />
+              <ActionItem href="/admin/pose-tracker/references" icon="eye" label="Review exercise references" value="Open" />
             </ul>
             {alerts && <p className="adm-footnote">{alerts.total} safety alerts in the period · {alerts.delivered} delivered.</p>}
           </Card>

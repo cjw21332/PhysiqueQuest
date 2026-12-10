@@ -12,7 +12,7 @@ import './admin.css';
 const nav: { group: string; links: [string, string, string][] }[] = [
   { group: 'Monitor', links: [['Overview', '/admin', 'overview'], ['Users', '/admin/users', 'users'], ['Early access', '/admin/early-access', 'shield']] },
   { group: 'Feedback', links: [['App feedback', '/admin/feedback', 'inbox'], ['Exercise feedback', '/admin/exercises', 'dumbbell']] },
-  { group: 'Insights', links: [['Food analytics', '/admin/food', 'food'], ['PoseTracker accuracy', '/admin/pose-tracker', 'target']] },
+  { group: 'Insights', links: [['Food analytics', '/admin/food', 'food'], ['PoseTracker accuracy', '/admin/pose-tracker', 'accuracy']] },
   { group: 'Manage', links: [['Exercise references', '/admin/pose-tracker/references', 'sliders'], ['Audit & system', '/admin/audit', 'shield']] },
 ];
 
@@ -105,7 +105,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <ul>
           <li><Icon name="users" /> User analytics and profiles</li>
           <li><Icon name="inbox" /> App and exercise feedback</li>
-          <li><Icon name="target" /> PoseTracker accuracy per exercise</li>
+          <li><Icon name="accuracy" /> PoseTracker accuracy per exercise</li>
         </ul>
       </div>
       <p className="adm-login-foot">Restricted to the PhysiqueQuest administrator</p>

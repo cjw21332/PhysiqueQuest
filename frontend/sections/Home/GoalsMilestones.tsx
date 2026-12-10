@@ -10,6 +10,7 @@ import { useWorkoutSummary } from '../../hooks/useWorkoutSummary';
 import { normalizeTrainingDays, TRAINING_DAYS } from '../../lib/trainingDays';
 import { formatLocalDate } from '../../lib/localDate.mjs';
 import WeightModal from '../../components/WeightModal';
+import { GOAL_OPTIONS } from '../Auth/SetupPickers';
 
 function shortDate(value?: string) {
   if (!value) return 'Date unavailable';
@@ -49,7 +50,7 @@ export default function GoalsMilestones({ profile, refreshProfile }: { profile: 
     </header>
 
     <section className="hm-hero hm-goal-hero" aria-labelledby="goal-primary">
-      <div className="hm-hero-top"><span className="hm-eyebrow"><Icon name="target" size={14}/> Primary goal</span><span className="hm-pill">Your focus</span></div>
+      <div className="hm-hero-top"><span className="hm-eyebrow"><Icon name={GOAL_OPTIONS.find(option => option.title === profile.goal)?.icon ?? 'flag'} size={14}/> Primary goal</span><span className="hm-pill">Your focus</span></div>
       <h2 id="goal-primary">{profile.goal || 'Choose your goal'}</h2>
       <p className="hm-hero-sub">{profile.goal ? 'A little progress adds up. Keep showing up for yourself.' : 'Set a goal to give your training a direction.'}</p>
       <div className="hm-goal-path">
@@ -57,7 +58,7 @@ export default function GoalsMilestones({ profile, refreshProfile }: { profile: 
         <span className="hm-goal-arrow" aria-hidden="true"><Icon name="arrow" size={18}/></span>
         <div><small>Target</small><strong>{hasTarget ? <>{target.toLocaleString()}<span> {unit}</span></> : 'Not set'}</strong><em>Your goal</em></div>
       </div>
-      <p className="hm-goal-gap"><Icon name={reached ? 'check-circle' : 'target'} size={16}/><span>{difference === null ? 'Add a current and target weight to compare.' : reached ? 'You’re at your target weight.' : `${Number(difference.toFixed(1))} ${unit} ${current < target ? 'below' : 'above'} your target`}</span></p>
+      <p className="hm-goal-gap"><Icon name={reached ? 'check-circle' : 'flag'} size={16}/><span>{difference === null ? 'Add a current and target weight to compare.' : reached ? 'You’re at your target weight.' : `${Number(difference.toFixed(1))} ${unit} ${current < target ? 'below' : 'above'} your target`}</span></p>
       <div className="hm-hero-actions"><button type="button" className="hm-btn hm-btn-primary" onClick={() => setWeightOpen(true)}><Icon name="scale" size={17}/> Update weight</button><button type="button" className="hm-btn hm-btn-ghost" onClick={() => push('/me/goals?from=goals')}>{profile.goal ? 'Edit goal' : 'Set a goal'}</button></div>
       {weightNotice && <p className="hm-feedback" role="status">{weightNotice}</p>}
     </section>
@@ -74,7 +75,7 @@ export default function GoalsMilestones({ profile, refreshProfile }: { profile: 
           <div><b>{days.length ? `${days.length} ${days.length === 1 ? 'day' : 'days'} planned` : 'Set your training days'}</b><p>{days.length ? days.map(day => day.slice(0, 3)).join(' · ') : 'Choose a weekly schedule that works for you.'}</p></div>
         </div>
         {!workoutLoading && !workoutError && days.length > 0 && <>
-          <div className="hm-week" aria-label="This week’s planned and completed training days">{TRAINING_DAYS.map((day, index) => { const date = new Date(weekStart); date.setDate(date.getDate() + index); const completed = !!summary?.trainingDates.includes(formatLocalDate(date)); const planned = days.includes(day.value); return <div key={day.value} className={`hm-week-day${completed ? ' is-complete' : planned ? ' is-planned' : ''}`} aria-label={`${day.value}: ${completed ? 'workout completed' : planned ? 'planned' : 'not planned'}`}><i>{completed ? <Icon name="check" size={14}/> : planned ? <span/> : null}</i><span>{day.label.slice(0, 1)}</span></div>; })}</div>
+          <div className="hm-week" aria-label="This week’s planned and completed training days">{TRAINING_DAYS.map((day, index) => { const date = new Date(weekStart); date.setDate(date.getDate() + index); const completed = !!summary?.trainingDates.includes(formatLocalDate(date)); const planned = days.includes(day.value); const today = formatLocalDate(date) === formatLocalDate(); return <div key={day.value} className={`hm-week-day${completed ? ' is-complete' : planned ? ' is-planned' : ''}${today ? ' is-today' : ''}`} aria-label={`${day.value}${today ? ' (today)' : ''}: ${completed ? 'workout completed' : planned ? 'planned' : 'not planned'}`}><i>{completed ? <Icon name="check" size={14}/> : planned ? <span/> : null}</i><span>{day.label.slice(0, 1)}</span></div>; })}</div>
           <p className="hm-meta">{workouts} {workouts === 1 ? 'day' : 'days'} with a completed workout this week</p>
           <p className="hm-legend-row"><span><i className="is-complete"/> Completed</span><span><i className="is-planned"/> Planned</span></p>
         </>}

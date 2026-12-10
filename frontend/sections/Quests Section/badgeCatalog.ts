@@ -11,7 +11,7 @@ export const BADGE_CATEGORIES: { id: BadgeCategory; name: string; tagline: strin
   { id: 'forge', name: 'The Forge', tagline: 'Workouts, timing, variety and effort.', hue: '#22c55e', glyph: 'dumbbell' },
   { id: 'iron', name: 'Iron', tagline: 'Records, heavy lifts and total volume moved.', hue: '#7aa2ff', glyph: 'strength' },
   { id: 'fuel', name: 'Fuel', tagline: 'Hydration and nutrition that power training.', hue: '#2fd3c4', glyph: 'water' },
-  { id: 'questline', name: 'Questline', tagline: 'Daily missions and weekly challenges conquered.', hue: '#f5b83d', glyph: 'goal-milestones' },
+  { id: 'questline', name: 'Questline', tagline: 'Daily missions and weekly challenges conquered.', hue: '#f5b83d', glyph: 'mission' },
   { id: 'ascension', name: 'Ascension', tagline: 'Levels and leaderboard standing.', hue: '#f2c14e', glyph: 'crown' },
 ];
 
@@ -30,7 +30,7 @@ const FIXED: Record<string, Meta> = {
   'night-owl': { category: 'forge', tier: 'rare', glyph: 'star' },
   'phoenix': { category: 'forge', tier: 'epic', glyph: 'trend' },
   'personal-record': { category: 'iron', tier: 'common', glyph: 'trophy', label: 'PR' },
-  'macro-master': { category: 'fuel', tier: 'epic', glyph: 'meal' },
+  'macro-master': { category: 'fuel', tier: 'epic', glyph: 'macros' },
   'summit': { category: 'personal', tier: 'legendary', glyph: 'scale' },
   'level-beginner': { category: 'ascension', tier: 'common', glyph: 'medal', label: 'Lv 1' },
   'level-amateur': { category: 'ascension', tier: 'rare', glyph: 'medal', label: 'Lv 5' },
@@ -50,7 +50,7 @@ export function badgeMeta(id: string): Meta {
     case 'lift': return { category: 'iron', tier: tierBy(n, [[100, 'epic'], [150, 'legendary']], 'rare'), glyph: 'strength', label: `${n}kg` };
     case 'volume': return { category: 'iron', tier: tierBy(n, [[50000, 'rare'], [250000, 'epic']]), glyph: 'chart-bars', label: short(n) };
     case 'hydration': return { category: 'fuel', tier: tierBy(n, [[7, 'rare'], [50, 'epic'], [100, 'legendary']]), glyph: 'water', label: String(n) };
-    case 'goal': return { category: 'questline', tier: tierBy(n, [[7, 'rare'], [14, 'epic'], [30, 'legendary']]), glyph: 'goal-milestones', label: String(n) };
+    case 'goal': return { category: 'questline', tier: tierBy(n, [[7, 'rare'], [14, 'epic'], [30, 'legendary']]), glyph: 'calendar-check', label: String(n) };
     case 'gauntlet': return { category: 'questline', tier: tierBy(n, [[4, 'epic'], [12, 'legendary']], 'rare'), glyph: 'shield', label: `${n}w` };
     case 'oath': return { category: 'personal', tier: tierBy(n, [[4, 'epic'], [12, 'legendary']], 'rare'), glyph: 'calendar', label: `${n}w` };
     case 'self-made': return { category: 'personal', tier: tierBy(n, [[10, 'epic'], [25, 'legendary']], 'rare'), glyph: 'user', label: `${n}` };

@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import BottomNav from './BottomNav';
 import HomeDashboard from './HomeDashboard';
 import Notifications from './Notifications';
@@ -12,19 +11,16 @@ type View = 'dashboard' | 'notifications';
 
 export default function HomeSection({ profile }: { profile: Profile }) {
   const [view, setView] = useScreenRoute<View>('/home', { dashboard: '', notifications: '/notifications' }, 'dashboard');
-  const [message, setMessage] = useState('');
-  const open = (next: View) => { setView(next); setMessage(''); };
+  const open = (next: View) => setView(next);
   const goHome = () => open('dashboard');
-  const feedback = (value: string) => { setMessage(value); window.setTimeout(() => setMessage(''), 2600); };
 
   return (
     <section className="home-section hm screen-enter">
       <div className="home-content">
-        {view === 'dashboard' && <HomeDashboard profile={profile} onNotify={() => open('notifications')} onAction={feedback}/>}
+        {view === 'dashboard' && <HomeDashboard profile={profile} onNotify={() => open('notifications')}/>}
         {view === 'notifications' && <div className="hm-subview"><Notifications onBack={goHome}/></div>}
       </div>
       <BottomNav />
-      {message && <div className="hm-toast" role="status">{message}</div>}
     </section>
   );
 }

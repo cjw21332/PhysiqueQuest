@@ -282,7 +282,7 @@ function ProgramDayView({ program, base, template, owned, planVersion, day, ctx,
       <div className="cq-day-meta">
         <span><Icon name="dumbbell" size={14}/>{day.exercises.length} exercises</span>
         <span><Icon name="clock" size={14}/>≈ {sessionMinutes(day.exercises)} min</span>
-        <span><Icon name="target" size={14}/>{setCount(day)} sets</span>
+        <span><Icon name="sets" size={14}/>{setCount(day)} sets</span>
       </div>
     </section>
     <ol className="cq-exercises">{rows.map(({ row, hint }, index) => {

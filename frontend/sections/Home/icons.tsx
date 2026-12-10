@@ -1,6 +1,33 @@
 import type { ReactNode } from 'react';
+import { Activity, Award, CalendarCheck, ChartPie, ChevronsUp, Flag, Hourglass, Layers, ListTodo, Milestone, Pill, ArrowDown, ArrowLeft, ArrowUp, BicepsFlexed, BookOpen, Calendar, Camera, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleMinus, ClipboardList, Clock, Crown, Delete, Download, Dumbbell, Ellipsis, Flame, Funnel, GlassWater, GripVertical, HeartPulse, House, Image, KeyRound, Lightbulb, ListChecks, Lock, LogOut, Mail, Medal, Minus, Pencil, Phone, Plus, RotateCcw, ScanEye, ScanLine, Search, Share2, ShieldCheck, Smartphone, Star, Sun, Sunrise, Trash2, TrendingDown, TrendingUp, TriangleAlert, Trophy, Upload, User, Utensils, Whistle, X, type LucideIcon } from 'lucide-react';
+
+import { IconApple, IconBarbell, IconBowlSpoon, IconEgg, IconGlassFull, IconSalad, IconScaleOutline, IconStretching, type Icon as TablerIcon } from '@tabler/icons-react';
+
+// Tabler fills gaps Lucide lacks (bathroom scale, barbell, meal times, bands).
+const tabler: Record<string, TablerIcon> = {
+  scale: IconScaleOutline, barbell: IconBarbell, band: IconStretching, glass: IconGlassFull,
+  'meal-breakfast': IconEgg, 'meal-lunch': IconSalad, 'meal-dinner': IconBowlSpoon, 'meal-snack': IconApple,
+};
+
+// Context-matched Lucide icons; names missing here and in Tabler (gym machines, bell, filled play/pause) keep the hand-drawn paths below.
+const lucide: Record<string, LucideIcon> = {
+  home: House, coach: Whistle, 'coach-wand': Whistle, scan: ScanLine, camera: Camera, smartphone: Smartphone, 'phone-device': Smartphone, phone: Phone,
+  upload: Upload, download: Download, share: Share2, image: Image, trash: Trash2, trophy: Trophy, user: User, fire: Flame, clock: Clock, calendar: Calendar,
+  dumbbell: Dumbbell, close: X, 'check-circle': CircleCheck, warning: TriangleAlert, 'chart-bars': ChartColumn, retake: RotateCcw, meal: Utensils, water: GlassWater,
+  // No bullseye: older data that still says 'target' (badges) gets a neutral award.
+  target: Award, 'goal-milestones': Milestone, flag: Flag, sets: Layers, overtake: ChevronsUp, mission: ListTodo, 'in-progress': Hourglass,
+  'calendar-check': CalendarCheck, macros: ChartPie, dose: Pill, trend: TrendingUp, check: Check, arrow: ChevronRight, 'chevron-left': ChevronLeft, 'chevron-right': ChevronRight,
+  'chevron-down': ChevronDown, 'arrow-up': ArrowUp, 'arrow-down': ArrowDown, 'arrow-left': ArrowLeft, plus: Plus, minus: Minus, 'minus-circle': CircleMinus,
+  reorder: GripVertical, more: Ellipsis, backspace: Delete, search: Search, filter: Funnel, medal: Medal, 'book-open': BookOpen, lightbulb: Lightbulb,
+  shield: ShieldCheck, clipboard: ClipboardList, health: HeartPulse, crown: Crown, sun: Sun, sunrise: Sunrise, lock: Lock, logout: LogOut, mail: Mail, key: KeyRound,
+  pulse: Activity, 'weight-loss': TrendingDown, strength: BicepsFlexed, edit: Pencil, star: Star, alert: CircleAlert, 'form-tracking': ScanEye, tracking: ListChecks,
+};
 
 export function Icon({ name, size = 18 }: { name: string; size?: number }) {
+  const Lucide = lucide[name];
+  if (Lucide) return <Lucide size={size} strokeWidth={1.8} aria-hidden="true" focusable="false"/>;
+  const Tabler = tabler[name];
+  if (Tabler) return <Tabler size={size} stroke={1.8} aria-hidden="true" focusable="false"/>;
   const paths: Record<string, ReactNode> = {
     bell: <><path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/><circle cx="19" cy="5" r="3" className="icon-alert-dot"/></>,
     home: <><path d="m3 10 9-7 9 7v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></>,
@@ -85,5 +112,5 @@ export function Icon({ name, size = 18 }: { name: string; size?: number }) {
     edit: <><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></>,
     star: <><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8z"/></>,
   };
-  return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name] ?? paths.target}</svg>;
+  return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name] ?? paths.star}</svg>;
 }

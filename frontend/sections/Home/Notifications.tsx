@@ -80,7 +80,7 @@ export default function Notifications({ onBack }: { onBack: () => void }) {
     <header className="hm-pagehead pq-page-heading">
       <button type="button" className="coach-back" onClick={onBack} aria-label="Back to Home"><Icon name="arrow" size={20}/></button>
       <h2>Notifications</h2>
-      <span className={`hm-pill${unread ? ' hm-tone-green' : ''}`}>{unread ? `${unread} unread` : 'All caught up'}</span>
+      {items.length > 0 && <span className={`hm-pill${unread ? ' hm-tone-green' : ''}`}>{unread ? `${unread} unread` : 'All caught up'}</span>}
     </header>
     <p className="hm-lede">Your activity updates and safety notices, in one place.</p>
     {(unread > 0 || remaining.length > 0) && <div className="hm-toolbar" aria-label="Notification actions">

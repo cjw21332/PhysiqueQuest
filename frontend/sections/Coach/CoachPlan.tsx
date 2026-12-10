@@ -82,7 +82,7 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
           <div className="cq-hero-meta">
             <span><Icon name="clock" size={14}/>{plan.duration}</span>
             <span><Icon name="dumbbell" size={14}/>{rows.length} exercises</span>
-            {totalSets > 0 && <span><Icon name="target" size={14}/>{totalSets} sets</span>}
+            {totalSets > 0 && <span><Icon name="sets" size={14}/>{totalSets} sets</span>}
           </div>
           {currentDay.equipmentLabel && <p className="cq-hero-equipment">{currentDay.equipmentLabel}</p>}
           <button type="button" className="cq-start primary" disabled={!rows.length || !plan.libraryReady} onClick={() => onStart(rows.map(row => row.session), currentDay.title)}><Icon name="play" size={18} />Start session</button>
