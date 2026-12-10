@@ -89,7 +89,7 @@ export default function HomeDashboard({ profile, onNotify }: {
       </div>
       <div className="hm-player-stats">
         <span className="hm-chip hm-tone-amber"><Icon name="fire" size={14}/><span><b>{activityValue(activity.dayStreak)}</b>-Day Streak</span></span>
-        <span className="hm-chip hm-tone-green"><Icon name="star" size={14}/><b>{activityValue(activity.earnedPoints.toLocaleString())}</b> Points</span>
+        <span className="hm-chip hm-tone-green"><Icon name="star" size={14}/><b>{activityValue(activity.earnedPoints.toLocaleString())}</b> pts today</span>
       </div>
     </section>
 

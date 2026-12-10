@@ -107,3 +107,7 @@
 .badge-collection-progress { height: 5px; margin: 8px 0 5px; border-radius: 99px; background: var(--line); overflow: hidden; }
 .badge-collection-progress span { display: block; height: 100%; border-radius: inherit; background: var(--green); }
 @media (max-width: 350px) { .account-dark-theme .quests-reference .quest-v2-scroll { padding-inline: 14px; } }
+
+/* Missions and weekly challenges: breathing room and a divider between rows. */
+.quests-reference .quest-v2-missions .quest-v2-mission { padding-block: 10px; }
+.quests-reference .quest-v2-missions .quest-v2-mission + .quest-v2-mission { border-top: 1px solid var(--line); }

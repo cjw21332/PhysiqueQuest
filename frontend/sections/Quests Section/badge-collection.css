@@ -175,3 +175,14 @@
 .pq-all-summary strong { color: var(--ink); font-size: 20px; font-variant-numeric: tabular-nums; }
 .pq-all-summary small { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .pq-all-history .pq-ring { color: var(--violet); }
+
+/* Personal quest cards: compact XP chip at the top so the title gets the width. */
+.pq-journal li { align-items: flex-start; }
+.pq-journal li .pq-ring { align-self: center; }
+.pq-journal li .pq-xp { display: inline-flex; align-items: baseline; gap: 3px; min-width: 0; padding: 4px 9px; border-radius: 999px; font-size: 14px; }
+.pq-journal li .pq-xp small { font-size: 10px; }
+/* XP chip sits in the corner beside the short "Quest N" label, so the text column spans the card. */
+.pq-journal li { position: relative; }
+.pq-journal li .pq-xp { position: absolute; top: 12px; right: 12px; }
+.pq-journal li .pq-xp { top: 10px; padding: 2px 8px; font-size: 12.5px; line-height: 1.5; }
+.pq-journal li .pq-level { margin-bottom: 6px; }

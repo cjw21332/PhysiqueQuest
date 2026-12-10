@@ -156,11 +156,12 @@ export default function QuestSection({ profile, onLogoutRequest: _onLogoutReques
   const expProgress = nextLevelExp ? Math.min(currentExp / nextLevelExp * 100, 100) : 0;
   const todayDate = new Date(`${today}T12:00:00`);
   const weekStart = new Date(todayDate);
-  weekStart.setDate(weekStart.getDate() - weekStart.getDay() - weekOffset * 7);
+  // Weeks start on Monday, matching Coach and Scan.
+  weekStart.setDate(weekStart.getDate() - (weekStart.getDay() + 6) % 7 - weekOffset * 7);
   const createdDate = activity.accountCreatedAt ? new Date(activity.accountCreatedAt) : null;
   const accountDay = createdDate && Number.isFinite(createdDate.getTime()) ? formatLocalDate(createdDate) : null;
   const firstSunday = accountDay ? new Date(`${accountDay}T12:00:00`) : null;
-  if (firstSunday) firstSunday.setDate(firstSunday.getDate() - firstSunday.getDay());
+  if (firstSunday) firstSunday.setDate(firstSunday.getDate() - (firstSunday.getDay() + 6) % 7);
   const canPrevious = firstSunday !== null && formatLocalDate(weekStart) > formatLocalDate(firstSunday);
   const activeDates = new Set(activity.activityDates ?? []);
   const weekDates = Array.from({ length: 7 }, (_, index) => { const date = new Date(weekStart); date.setDate(date.getDate() + index); return date; });
@@ -256,7 +257,7 @@ export default function QuestSection({ profile, onLogoutRequest: _onLogoutReques
         {weekOffset === 0 && <div className="streak-week-current">This week</div>}
         <div className="streak-week-heading"><button type="button" aria-label="Previous week" disabled={!canPrevious} onClick={() => setWeekOffset(value => value + 1)}><Icon name="chevron-left" size={20}/></button><strong aria-live="polite">{weekLabel}</strong><button type="button" aria-label="Next week" disabled={weekOffset === 0} onClick={() => setWeekOffset(value => Math.max(0, value - 1))}><Icon name="chevron-right" size={20}/></button></div>
         {accountDay && activity.activityDates ? <div className="quest-v2-streak-days" aria-label="Weekly activity">
-          {weekDates.map((date, index) => { const day = formatLocalDate(date); const available = day >= accountDay && day <= today; const active = available && activeDates.has(day); return <div className="streak-week-day" key={day} aria-label={`${date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}: ${!available ? day > today ? 'future' : 'before account creation' : active ? 'activity recorded' : 'no activity'}`}><small>{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][index]}</small><span className={`${active ? 'active' : ''} ${!available ? 'unavailable' : ''}`}>{active && <Icon name="fire" size={14}/>}</span><small>{date.getDate()}</small></div>; })}
+          {weekDates.map((date, index) => { const day = formatLocalDate(date); const available = day >= accountDay && day <= today; const active = available && activeDates.has(day); return <div className="streak-week-day" key={day} aria-label={`${date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}: ${!available ? day > today ? 'future' : 'before account creation' : active ? 'activity recorded' : 'no activity'}`}><small>{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][index]}</small><span className={`${active ? 'active' : ''} ${!available ? 'unavailable' : ''}`}>{active && <Icon name="fire" size={14}/>}</span><small>{date.getDate()}</small></div>; })}
         </div> : <p role="status">Streak history is unavailable. Refresh to try again.</p>}
         <p className="streak-legend" aria-hidden="true"><span><i className="active"><Icon name="fire" size={10}/></i>Activity saved</span><span><i/>No activity</span><span><i className="unavailable"/>Not yet</span></p>
         <p>Your streak tracks consecutive days with saved activity. <b>Points</b> from missions rank you on the leaderboard; <b>XP</b> raises your level.</p>
