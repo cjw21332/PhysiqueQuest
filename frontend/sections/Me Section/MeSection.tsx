@@ -109,13 +109,13 @@ export default function MeSection({ profile, onLogoutRequest }: { profile: Profi
     <div className="me-scroll">
       <div className="me-profile-summary">
         <span className="me-avatar me-reference-avatar" aria-hidden="true">{currentProfile.photo ? <img src={currentProfile.photo} alt=""/> : <Icon name="user" size={28}/>}</span>
-        <div className="me-profile-name"><b>{currentProfile.name || '—'}</b><small>{level !== null ? `Level ${level} · ` : ''}member since {memberSince}</small><button type="button" className="me-photo-link" disabled={!connected} onClick={() => setPhotoOpen(true)}>Change photo</button></div>
+        <div className="me-profile-name"><b>{currentProfile.name || '—'}</b><small>{level !== null && <span className="me-level">Level {level}</span>}<span>Member since {memberSince}</span></small><button type="button" className="me-photo-link" disabled={!connected} onClick={() => setPhotoOpen(true)}>Change photo</button></div>
         <button type="button" className="me-edit" onClick={() => setView('edit-personal')}>Edit</button>
       </div>
 
       <h3 className="me-group-title">Profile</h3>
       <div className="me-list">
-        <SettingRow icon="exercise-books" title="My exercises" detail="Works offline · syncs to your account" onClick={() => setView('personal-exercises')}/>
+        <SettingRow icon="clipboard" title="My exercises" detail="Works offline · syncs to your account" onClick={() => setView('personal-exercises')}/>
         <SettingRow icon="user" title="Personal data" detail="Age, height, weight, measurements" onClick={() => setView('edit-personal')}/>
         <SettingRow icon="flag" title="Goals" detail={goalDetail} onClick={() => setView('edit-goals')}/>
         <SettingRow icon="library-dumbbells" title="Training preference" detail={`${equipment} · ${daysPerWeek} day${daysPerWeek === 1 ? '' : 's'} · ${currentProfile.duration || '—'}`} onClick={() => { setSaveError(''); setView('edit-training'); }}/>

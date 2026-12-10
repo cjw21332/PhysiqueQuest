@@ -30,7 +30,7 @@
 .settings.settings.settings :global(.me-row[data-icon="flag"]), .settings.settings.settings :global(.me-row[data-icon="star"]) { --accent: var(--amber); --accent-tint: var(--amber-tint); }
 .settings.settings.settings :global(.me-row[data-icon="library-dumbbells"]) { --accent: var(--teal); --accent-tint: var(--teal-tint); }
 .settings.settings.settings :global(.me-row[data-icon="health"]) { --accent: var(--green); --accent-tint: var(--green-light); }
-.settings.settings.settings :global(.me-row[data-icon="exercise-books"]), .settings.settings.settings :global(.me-row[data-icon="key"]) { --accent: var(--violet); --accent-tint: var(--violet-tint); }
+.settings.settings.settings :global(.me-row[data-icon="clipboard"]), .settings.settings.settings :global(.me-row[data-icon="key"]) { --accent: var(--violet); --accent-tint: var(--violet-tint); }
 .settings.settings.settings :global(.me-row.danger) { --accent: var(--red-dark); --accent-tint: var(--red-light); }
 .settings.settings.settings :global(.me-row-copy b) { color: var(--ink); font-size: 15px; font-weight: 600; }
 .settings.settings.settings :global(.me-setting-row) { padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -39,3 +39,11 @@
 .settings.settings.settings :global(.me-threshold button.selected) { border-color: var(--green); background: var(--green); color: var(--surface); }
 .settings.settings.settings :global(.me-logout) { border: 1px solid color-mix(in srgb, var(--red-dark) 45%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--red-light) 45%, transparent); color: var(--red-dark); font-weight: 650; }
 .settings.settings.settings :global(.me-logout:active) { background: var(--red-light); }
+
+/* Toggle rows and the threshold block become cards so every setting matches the linked rows. */
+.settings.settings.settings :global(.me-setting-row) { margin: 10px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); }
+.settings.settings.settings :global(.me-setting-block) { margin: 10px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); }
+.settings.settings.settings :global(.me-divider) { display: none; }
+.settings.settings.settings :global(.me-profile-name small) { display: grid; gap: 2px; }
+.settings.settings.settings :global(.me-profile-name small .me-level) { color: var(--green); font-weight: 700; }
+.settings.settings.settings :global(.me-profile-name small span:not(.me-level)) { color: var(--muted); font-weight: 500; }
