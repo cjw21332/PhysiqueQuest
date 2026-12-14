@@ -130,7 +130,7 @@ export default function Progress() {
       </section>
 
       <section className="hm-card hm-measure" aria-labelledby="hm-measure-title">
-        <div className="hm-card-head"><div><span className="hm-eyebrow">Body &amp; measurements</span><h2 id="hm-measure-title">Track your trend</h2></div><button type="button" className="hm-btn hm-btn-primary hm-btn-sm" onClick={() => { if (metric === 'weight' && profile) setWeightOpen(true); else setShowEntryForm(open => !open); setActionError(''); }}><Icon name="plus" size={16}/> Add</button></div>
+        <div className="hm-card-head"><div><h2 id="hm-measure-title">Body measurements</h2></div><button type="button" className="hm-btn hm-btn-primary hm-btn-sm" onClick={() => { if (metric === 'weight' && profile) setWeightOpen(true); else setShowEntryForm(open => !open); setActionError(''); }}><Icon name="plus" size={16}/> Add</button></div>
         <div className="hm-segmented" role="group" aria-label="Choose a measurement">{choices.map(choice => <button type="button" key={choice.metric} aria-pressed={metric === choice.metric} onClick={() => { setMetric(choice.metric); setActionError(''); setShowEntryForm(false); }}>{choice.label}</button>)}</div>
         {error && <div role="alert" className="hm-state hm-state-error">{error} <button type="button" onClick={() => void refresh()}>Retry</button></div>}
         <div className="hm-measure-value">

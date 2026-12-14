@@ -33,7 +33,7 @@ export default function EarlyAccess() {
   }
 
   return <main className="adm-page">
-    <PageHeader eyebrow="Monitor" title="Early access" subtitle="People who signed up on the promo site. Only invited emails can create an account while early access is on.">
+    <PageHeader title="Early access" subtitle="People who signed up on the promo site. Only invited emails can create an account while early access is on.">
       <button type="button" className="adm-btn adm-btn-ghost" onClick={reload} disabled={loading}><Icon name="refresh" size={16} />Refresh</button>
     </PageHeader>
 

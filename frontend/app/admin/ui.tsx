@@ -47,9 +47,9 @@ export function useAdminData<T>(load: () => Promise<T>, deps: unknown[]) {
   return { data, error, loading, reload: () => setTick(value => value + 1) };
 }
 
-export function PageHeader({ eyebrow, title, subtitle, children }: { eyebrow: string; title: string; subtitle: string; children?: ReactNode }) {
+export function PageHeader({ title, subtitle, children }: { title: string; subtitle: string; children?: ReactNode }) {
   return <header className="adm-page-head">
-    <div><p className="adm-eyebrow">{eyebrow}</p><h1>{title}</h1><p className="adm-sub">{subtitle}</p></div>
+    <div><h1>{title}</h1><p className="adm-sub">{subtitle}</p></div>
     {children && <div className="adm-page-actions">{children}</div>}
   </header>;
 }
@@ -62,9 +62,9 @@ export function Stat({ label, value, note, tone }: { label: string; value: React
   </div>;
 }
 
-export function Card({ title, eyebrow, action, children, className = '' }: { title?: string; eyebrow?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Card({ title, action, children, className = '' }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return <section className={`adm-card ${className}`}>
-    {(title || action) && <div className="adm-card-head"><div>{eyebrow && <p className="adm-eyebrow">{eyebrow}</p>}{title && <h2>{title}</h2>}</div>{action}</div>}
+    {(title || action) && <div className="adm-card-head"><div>{title && <h2>{title}</h2>}</div>{action}</div>}
     {children}
   </section>;
 }

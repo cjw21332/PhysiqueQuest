@@ -47,7 +47,7 @@ Source: `app/page.tsx` (content), `app/site.css` (all styling), `app/Nav.tsx`, `
 | FAQ question, tour title | Display | 1.12rem | 650 |
 | Lede | Inter | `clamp(1.08rem, 1rem + .45vw, 1.3rem)` | 400 |
 | Body | Inter | 17px (16px ≤480px) | 400, line-height 1.6 |
-| Eyebrow | Inter | .78rem uppercase | 700, +0.16em, flanked by short rules |
+| Eyebrow (early-access dialog only) | Inter | .78rem uppercase | 700, +0.16em, flanked by short rules |
 
 - Headings use `text-wrap: balance`; paragraphs use `text-wrap: pretty`.
 - Numbers in facts and macro chips use tabular figures.

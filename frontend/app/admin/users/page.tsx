@@ -23,7 +23,7 @@ export default function Users() {
   }, [data]);
 
   return <main className="adm-page">
-    <PageHeader eyebrow="Monitor" title="Users" subtitle="Every PhysiqueQuest member. Open a row for their profile, split and badges." />
+    <PageHeader title="Users" subtitle="Every PhysiqueQuest member. Open a row for their profile, split and badges." />
     <Card title="User directory" action={<SearchBox value={search} onChange={setSearch} label="Search users" placeholder="Search name or email" />}>
       <State loading={loading && !data} error={error} onRetry={reload} empty={data && !data.items.length ? (query ? 'No users match this search.' : 'No users yet.') : false}>
         {data && <>

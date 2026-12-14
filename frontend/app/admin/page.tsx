@@ -18,7 +18,7 @@ export default function Overview() {
   const alerts = data?.emergencyEvents;
 
   return <main className="adm-page">
-    <PageHeader eyebrow="Monitor" title="Overview" subtitle="Community size, activity and what needs your attention.">
+    <PageHeader title="Overview" subtitle="Community size, activity and what needs your attention.">
       <Segmented label="Period" value={days} onChange={setDays} options={[['7', '7 days'], ['30', '30 days'], ['90', '90 days']]} />
       <button type="button" className="adm-btn adm-btn-ghost" onClick={reload} disabled={loading}><Icon name="refresh" size={16} />Refresh</button>
     </PageHeader>
@@ -33,17 +33,17 @@ export default function Overview() {
         </div>
 
         <div className="adm-grid adm-grid-main">
-          <Card eyebrow="Activity" title="Daily trend" className="adm-span-2" action={<ul className="adm-legend">{series.map(([key, label, tone]) => <li key={key}><i className={`tone-${tone}`} />{label}</li>)}</ul>}>
+          <Card title="Daily trend" className="adm-span-2" action={<ul className="adm-legend">{series.map(([key, label, tone]) => <li key={key}><i className={`tone-${tone}`} />{label}</li>)}</ul>}>
             {data.trend?.length ? <TrendChart trend={data.trend} /> : <div className="adm-state">Daily trend becomes available after the latest API update is deployed.</div>}
           </Card>
-          <Card eyebrow="Retention" title="Week-over-week return">
+          <Card title="Week-over-week return">
             <Retention values={data.weeklyRetention} />
             <p className="adm-footnote">Share of users active in one week who signed in again the next week.</p>
           </Card>
         </div>
 
         <div className="adm-grid adm-grid-main">
-          <Card eyebrow="Community" title="Latest feedback" className="adm-span-2" action={<Link className="adm-link" href="/admin/feedback">Open inbox <Icon name="arrow" size={14} /></Link>}>
+          <Card title="Latest feedback" className="adm-span-2" action={<Link className="adm-link" href="/admin/feedback">Open inbox <Icon name="arrow" size={14} /></Link>}>
             {feedback?.recent.length ? <ul className="adm-feed">
               {feedback.recent.slice(0, 5).map((row, index) => <li key={index}>
                 <span className={`adm-chip cat-${row.category}`}>{row.category}</span>
@@ -52,7 +52,7 @@ export default function Overview() {
               </li>)}
             </ul> : <div className="adm-state">No feedback in this period.</div>}
           </Card>
-          <Card eyebrow="Needs attention" title="Action items">
+          <Card title="Action items">
             <ul className="adm-actions">
               <ActionItem href="/admin/feedback" icon="inbox" label="Open feedback reports" value={feedback?.pending ?? '—'} />
               <ActionItem href="/admin/audit" icon="alert" label="Safety alerts failed or pending" value={alerts ? alerts.failed + alerts.pending : '—'} />

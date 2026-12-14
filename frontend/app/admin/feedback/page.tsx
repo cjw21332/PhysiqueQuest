@@ -27,7 +27,7 @@ export default function Feedback() {
   const clear = () => { setStatus(''); setCategory(''); setPlatform(''); setRating(''); setVersion(''); setFrom(''); setTo(''); setSearch(''); };
 
   return <main className="adm-page">
-    <PageHeader eyebrow="Feedback" title="App feedback" subtitle="Reports sent from Me › Send feedback in the mobile app. Triage, note and resolve them here.">
+    <PageHeader title="App feedback" subtitle="Reports sent from Me › Send feedback in the mobile app. Triage, note and resolve them here.">
       <button type="button" className="adm-btn adm-btn-ghost" onClick={reload} disabled={loading}><Icon name="refresh" size={16} />Refresh</button>
     </PageHeader>
 

@@ -21,7 +21,7 @@ export default function PoseTracker() {
   const overall = reviewedReps ? rows.reduce((sum, row) => sum + (row.agreement ?? 0) * row.verified, 0) / reviewedReps : null;
 
   return <main className="adm-page">
-    <PageHeader eyebrow="Insights" title="PoseTracker accuracy" subtitle="Rep-count agreement per exercise, from sets you reviewed by hand, plus tracking coverage across the catalogue.">
+    <PageHeader title="PoseTracker accuracy" subtitle="Rep-count agreement per exercise, from sets you reviewed by hand, plus tracking coverage across the catalogue.">
       <Link className="adm-btn adm-btn-primary" href="/admin/pose-tracker/references"><Icon name="sliders" size={16} />Manage references</Link>
     </PageHeader>
 
@@ -33,7 +33,7 @@ export default function PoseTracker() {
     </div>
 
     <div className="adm-grid adm-grid-main">
-      <Card eyebrow="Validation" title="Rep-count agreement by exercise" className="adm-span-2">
+      <Card title="Rep-count agreement by exercise" className="adm-span-2">
         <State loading={evidence.loading && !evidence.data} error={evidence.error} onRetry={evidence.reload} empty={evidence.data && !rows.length ? 'No reviewed sets yet. Log one to start measuring agreement.' : false}>
           <div className="adm-table-wrap"><table className="adm-table">
             <thead><tr><th scope="col">Exercise</th><th scope="col" className="adm-num">Sets</th><th scope="col" className="adm-num">Verified reps</th><th scope="col">Agreement</th><th scope="col" className="adm-num">Zero-rep false counts</th><th scope="col">Last reviewed</th></tr></thead>
@@ -52,7 +52,7 @@ export default function PoseTracker() {
       <EvidenceForm names={records.map(row => row.name)} onSaved={evidence.reload} />
     </div>
 
-    <Card eyebrow="Coverage" title="Tracking configurations" action={<SearchBox value={search} onChange={setSearch} label="Search configurations" placeholder="Search exercise" />}>
+    <Card title="Tracking configurations" action={<SearchBox value={search} onChange={setSearch} label="Search configurations" placeholder="Search exercise" />}>
       <div className="adm-toolbar adm-toolbar-flush">
         <Segmented label="Configuration status" value={status} onChange={setStatus} options={[['', `All ${records.length}`], ['verified', `Verified ${counts.verified ?? 0}`], ['pending', `Pending ${counts.pending ?? 0}`], ['documentation-mapped', `Mapped ${counts['documentation-mapped'] ?? 0}`], ['disabled', `Disabled ${counts.disabled ?? 0}`]]} />
       </div>
@@ -89,7 +89,7 @@ function EvidenceForm({ names, onSaved }: { names: string[]; onSaved: () => void
     } catch (e) { setError(errorText(e, 'Could not save the reviewed set.')); }
     finally { setBusy(false); }
   }
-  return <Card eyebrow="Add evidence" title="Log a reviewed set">
+  return <Card title="Log a reviewed set">
     <form className="adm-form" onSubmit={submit}>
       <p className="adm-sub">Count the full reps in a recording yourself, then enter what PoseTracker counted.</p>
       <label className="adm-field">Exercise<input required maxLength={100} list="adm-exercise-names" value={exercise} onChange={e => setExercise(e.target.value)} placeholder="e.g. Push-up" /></label>

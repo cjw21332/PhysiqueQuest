@@ -43,7 +43,7 @@
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-day.selected .day-dot { background: var(--surface); }
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-day:disabled { opacity: .55; }
 
-.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-hero { margin: 0 0 18px; padding: 18px 18px 16px; border: 1px solid #22c55e33; border-radius: 22px; background: radial-gradient(120% 140% at 100% 0%, #1f5a37 0%, var(--green-light) 48%, #0f2a1c 100%); overflow: hidden; }
+.coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-hero { margin: 0 0 18px; padding: 18px 18px 16px; border: 1px solid #22c55e33; border-radius: 22px; background: var(--green-light); overflow: hidden; }
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-hero-label { color: var(--green); font-size: 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
 .coach-dark-theme.coach-dark-theme .coach-section.cq-hub .cq-hero-edit { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 12px; border: 1px solid #f8fafc26; border-radius: 999px; background: #0b0f1559; color: var(--ink); font-size: 12px; }

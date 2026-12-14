@@ -75,8 +75,7 @@
 /* ---------- Login ---------- */
 .adm-login { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(420px, .9fr); }
 .adm-login-brand { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 48px 56px; border-right: 1px solid var(--line);
-  background: radial-gradient(60% 50% at 20% 30%, rgba(196, 242, 106, .14), transparent 70%), radial-gradient(50% 40% at 85% 85%, rgba(111, 214, 230, .1), transparent 70%), var(--panel); }
-.adm-login-brand::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(70% 60% at 30% 40%, #000 20%, transparent 80%); opacity: .55; }
+  background: var(--panel); }
 .adm-login-brand > * { position: relative; }
 .adm-logo { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
 .adm-logo img { border-radius: 10px; background: #fff; object-fit: contain; }
@@ -85,7 +84,7 @@
 .adm-login-pitch h1 em { font-style: normal; color: var(--accent); }
 .adm-login-pitch ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .adm-login-pitch li { display: flex; align-items: center; gap: 12px; color: var(--sub); }
-.adm-login-pitch li .adm-icon { color: var(--accent); padding: 7px; width: 34px; height: 34px; background: rgba(196, 242, 106, .08); border: 1px solid rgba(196, 242, 106, .18); border-radius: 10px; }
+.adm-login-pitch li .adm-icon { color: var(--accent); width: 20px; height: 20px; }
 .adm-login-foot { font-size: 12px; color: var(--faint); letter-spacing: .04em; }
 .adm-login-panel { display: grid; place-items: center; padding: 48px; }
 .adm-login-form { width: min(100%, 380px); display: grid; gap: 18px; }

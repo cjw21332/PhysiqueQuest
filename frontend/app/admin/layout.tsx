@@ -98,10 +98,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (state !== 'ready') return <main className="adm-root adm-login">
     <section className="adm-login-brand" aria-hidden="true">
-      <div className="adm-logo"><img src="/physiquequest-icon.png" alt="" width={40} height={40} /><span>PhysiqueQuest<small>Admin console</small></span></div>
+      <div className="adm-logo"><img src="/physiquequest-icon.png" alt="" width={40} height={40} /><span>PhysiqueQuest</span></div>
       <div className="adm-login-pitch">
-        <p className="adm-eyebrow">Command centre</p>
-        <h1>Every rep, meal and message.<br /><em>One screen.</em></h1>
+        <h1>Admin console</h1>
         <ul>
           <li><Icon name="users" /> User analytics and profiles</li>
           <li><Icon name="inbox" /> App and exercise feedback</li>
@@ -161,7 +160,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <button type="button" className="adm-scrim" aria-label="Close menu" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)} />
     <aside className="adm-sidebar" id="adm-sidebar">
       <button type="button" className="adm-btn adm-btn-ghost adm-btn-icon adm-sidebar-close" onClick={() => setMenuOpen(false)} aria-label="Close menu"><Icon name="close" /></button>
-      <Link href="/admin" className="adm-logo"><img src="/physiquequest-icon.png" alt="" width={34} height={34} /><span>PhysiqueQuest<small>Admin console</small></span></Link>
+      <Link href="/admin" className="adm-logo"><img src="/physiquequest-icon.png" alt="" width={34} height={34} /><span>PhysiqueQuest</span></Link>
       <nav aria-label="Admin sections">
         {nav.map(section => <div key={section.group} className="adm-nav-group">
           <p>{section.group}</p>

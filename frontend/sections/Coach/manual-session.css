@@ -129,7 +129,7 @@ body:has(.manual-session) .coach-chat-launcher { display: none; }
 .routine-session .ml :is(button, input, select):focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 
 /* Progress hero */
-.routine-session .ml-hero { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 14px 16px; padding: 16px; border: 1px solid color-mix(in srgb, var(--green) 28%, var(--line)); border-radius: 20px; background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--green) 16%, transparent), transparent 60%), var(--soft); }
+.routine-session .ml-hero { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 14px 16px; padding: 16px; border: 1px solid color-mix(in srgb, var(--green) 28%, var(--line)); border-radius: 20px; background: var(--soft); }
 .routine-session .ml-ring-wrap { position: relative; width: 76px; height: 76px; }
 .routine-session .ml-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
 .routine-session .ml-ring circle { fill: none; stroke-width: 7; }

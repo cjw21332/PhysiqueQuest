@@ -54,7 +54,7 @@ export default function PersonalRecords({ records, loading, error, retry }: { re
     return { groups, available, count: visible.length };
   }, [plan, records, muscle, sort, catalog]);
   return <section className="records-page" aria-label="Personal records">
-    <header className="records-intro"><div><p className="records-kicker">Your strongest lifts</p><h2>Personal records</h2><p>Your best weight for each exercise, updated as you train.</p></div><span aria-hidden="true"><Icon name="trophy" size={22}/></span></header>
+    <header className="records-intro"><div><h2>Personal records</h2><p>Your best weight for each exercise, updated as you train.</p></div><span aria-hidden="true"><Icon name="trophy" size={22}/></span></header>
     {error ? <div role="alert" className="records-message">{error} <button type="button" onClick={retry}>Try again</button></div> : loading ? <p role="status" className="records-message">Loading your records…</p> : <>
       <div className="records-controls">
         <label>Muscle group<select value={muscle} onChange={event => setMuscle(event.target.value)}><option>All muscles</option>{grouped.available.map(name => <option key={name}>{name}</option>)}</select></label>

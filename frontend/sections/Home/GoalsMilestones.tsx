@@ -50,7 +50,7 @@ export default function GoalsMilestones({ profile, refreshProfile }: { profile: 
     </header>
 
     <section className="hm-hero hm-goal-hero" aria-labelledby="goal-primary">
-      <div className="hm-hero-top"><span className="hm-eyebrow"><Icon name={GOAL_OPTIONS.find(option => option.title === profile.goal)?.icon ?? 'flag'} size={14}/> Primary goal</span><span className="hm-pill">Your focus</span></div>
+      <div className="hm-hero-top"><span className="hm-eyebrow"><Icon name={GOAL_OPTIONS.find(option => option.title === profile.goal)?.icon ?? 'flag'} size={14}/> Primary goal</span></div>
       <h2 id="goal-primary">{profile.goal || 'Choose your goal'}</h2>
       <p className="hm-hero-sub">{profile.goal ? 'A little progress adds up. Keep showing up for yourself.' : 'Set a goal to give your training a direction.'}</p>
       <div className="hm-goal-path">

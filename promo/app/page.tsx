@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import { Spotlight } from '../components/ui/spotlight-new';
 import { BentoGrid, BentoGridItem } from '../components/ui/bento-grid';
 import { Icon } from '../components/Icon';
 import Reveal from './Reveal';
@@ -8,13 +7,6 @@ import Nav from './Nav';
 import { EarlyAccessButton, EarlyAccessDialog } from './EarlyAccess';
 import './site.css';
 
-
-const green = 'hsla(142, 70%, 60%, .10)';
-const spot = {
-  gradientFirst: `radial-gradient(68.54% 68.72% at 55.02% 31.46%, ${green} 0, hsla(142, 70%, 45%, .03) 50%, transparent 80%)`,
-  gradientSecond: 'radial-gradient(50% 50% at 50% 50%, hsla(142, 70%, 60%, .07) 0, hsla(142, 70%, 45%, .02) 80%, transparent 100%)',
-  gradientThird: 'radial-gradient(50% 50% at 50% 50%, hsla(142, 70%, 60%, .05) 0, hsla(142, 70%, 45%, .02) 80%, transparent 100%)',
-};
 
 // Bento cards restyled as glass; the Aceternity source stays untouched.
 const card = 'pq-rise pq-card pq-glass rounded-3xl p-5 border-transparent bg-transparent dark:border-transparent dark:bg-transparent [&_.font-bold]:text-[var(--ink)] [&_.font-bold]:text-lg [&_.font-bold]:font-[inherit] [&_.text-xs]:font-[inherit] [&_.text-xs]:text-[var(--muted)] [&_.text-xs]:text-[0.95rem] [&_.text-xs]:leading-relaxed';
@@ -49,7 +41,7 @@ const features = [
     title: 'Form Guidance',
     description: 'Improve your technique with step-by-step guidance and camera-based rep counting.',
     icon: 'camera', className: '',
-    header: <Visual><div className="pq-reps"><b>8</b><span>Reps · Good Depth</span></div></Visual>,
+    header: <Visual><div className="pq-reps"><b>8</b><span>Reps counted</span></div></Visual>,
   },
   {
     title: 'Snap Your Meals',
@@ -88,17 +80,15 @@ export default function Home() {
 
       <main>
         <section className="pq-hero relative overflow-hidden">
-          <Spotlight {...spot} />
           <div className="pq-hero-inner">
             <Reveal className="pq-hero-copy">
-              <span className="t-stagger-line t-stagger-line--1 pq-pill pq-glass"><i className="pq-dot" aria-hidden="true" />Early access is open · Limited spots</span>
+              <span className="t-stagger-line t-stagger-line--1 pq-pill pq-glass">Early access is open</span>
               <h1 className="t-stagger-line t-stagger-line--2">Your AI fitness coach, <em>in your pocket.</em></h1>
               <p className="t-stagger-line t-stagger-line--3 pq-lede">PhysiqueQuest personalizes your workouts, guides you toward proper form, tracks your nutrition, and helps you see your progress with every session.</p>
               <div className="t-stagger-line t-stagger-line--4"><div className="pq-cta-row"><EarlyAccessButton /></div></div>
               <div className="t-stagger-line t-stagger-line--5">
               <ul className="pq-facts" aria-label="At a glance">
                 <li><b>Free</b><span>to use</span></li>
-                <li><b>5-in-1</b><span>fitness companion</span></li>
                 <li><b>Invite-only</b><span>early access</span></li>
               </ul>
               </div>
@@ -108,22 +98,20 @@ export default function Home() {
         </section>
 
         <section className="pq-strip" aria-label="Highlights">
-          {[['coach', 'AI Coach'], ['camera', 'Form Tracking'], ['meal', 'Food Scan'], ['trophy', 'Quests & Ranks']].map(([i, t]) => <span key={t} className="pq-glass"><Icon name={i} size={18} />{t}</span>)}
+          {[['coach', 'AI Coach'], ['camera', 'Form Guidance'], ['meal', 'Food Scan'], ['trophy', 'Quests & Ranks']].map(([i, t]) => <span key={t} className="pq-glass"><Icon name={i} size={18} />{t}</span>)}
         </section>
 
         <section id="tour" className="pq-section">
           <Reveal className="pq-head">
-            <p className="t-stagger-line t-stagger-line--1 pq-eyebrow">See it in action</p>
-            <h2 className="t-stagger-line t-stagger-line--2">One app. Every workout, meal, and win.</h2>
-            <p className="t-stagger-line t-stagger-line--3 pq-sub">Explore actual app screens. Tap any feature to learn more.</p>
+            <h2 className="t-stagger-line t-stagger-line--1">One app. Every workout, meal, and win.</h2>
+            <p className="t-stagger-line t-stagger-line--2 pq-sub">Explore actual app screens. Tap any feature to learn more.</p>
           </Reveal>
           <Tour />
         </section>
 
         <section id="features" className="pq-section">
           <Reveal className="pq-head">
-            <p className="t-stagger-line t-stagger-line--1 pq-eyebrow">Everything in one app</p>
-            <h2 className="t-stagger-line t-stagger-line--2">Train smarter. Eat better. Stay consistent.</h2>
+            <h2 className="t-stagger-line t-stagger-line--1">Train smarter. Eat better. Stay consistent.</h2>
           </Reveal>
           <Reveal>
           <BentoGrid className="max-w-none md:auto-rows-[minmax(19rem,auto)]">
@@ -137,8 +125,7 @@ export default function Home() {
 
         <section id="install" className="pq-section">
           <Reveal className="pq-head">
-            <p className="t-stagger-line t-stagger-line--1 pq-eyebrow">Three quick steps</p>
-            <h2 className="t-stagger-line t-stagger-line--2">How early access works</h2>
+            <h2 className="t-stagger-line t-stagger-line--1">How early access works</h2>
           </Reveal>
           <Reveal>
           <ol className="pq-steps">
@@ -149,8 +136,7 @@ export default function Home() {
 
         <section id="faq" className="pq-section pq-faq">
           <Reveal className="pq-head">
-            <p className="t-stagger-line t-stagger-line--1 pq-eyebrow">Good to know</p>
-            <h2 className="t-stagger-line t-stagger-line--2">Frequently asked questions</h2>
+            <h2 className="t-stagger-line t-stagger-line--1">Frequently asked questions</h2>
           </Reveal>
           <Reveal className="pq-glass pq-faq-list pq-rise-self">
             {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
