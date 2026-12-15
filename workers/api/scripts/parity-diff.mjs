@@ -9,7 +9,12 @@ const routes = process.argv.slice(2);
 
 // request_id is per request; sync's at/watermark/nextCursor are stamped with the time of each call.
 const IGNORED = new Set(['request_id', 'at', 'watermark', 'nextCursor']);
+// $group output order is not guaranteed by MongoDB (Render's own answers vary), so compare these lists by key.
+const UNORDERED = { personalRecords: 'exerciseId' };
+const byKey = (list, key) => [...list].sort((x, y) => String(x?.[key]).localeCompare(String(y?.[key])));
 function diff(a, b, path = '$', out = []) {
+  const field = path.split('.').at(-1);
+  if (UNORDERED[field] && Array.isArray(a) && Array.isArray(b)) { a = byKey(a, UNORDERED[field]); b = byKey(b, UNORDERED[field]); }
   if (Array.isArray(a) && Array.isArray(b)) {
     if (a.length !== b.length) out.push(`${path} (length ${a.length} vs ${b.length})`);
     for (let i = 0; i < Math.min(a.length, b.length); i++) diff(a[i], b[i], `${path}[${i}]`, out);

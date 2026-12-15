@@ -6,7 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 ORIGIN_URL = "https://physiquequest-api.onrender.com"
-MOVED_ROUTES = "auth-session,profile,settings,progress"
+MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync"
 NODE_ENV = "production"
 CORS_ALLOWED_ORIGINS = "https://appassets.androidplatform.net,https://physiquequest-web.onrender.com"
 # Render sends SameSite=None (read from its Set-Cookie): the app page and the API are different sites.
