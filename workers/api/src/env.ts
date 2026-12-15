@@ -20,6 +20,9 @@ export type Env = {
   MONGO_POOL_SIZE?: string;
   MONGO_SHARDS?: string;
   MIN_APP_VERSION?: string;
+  /** AiRateLimitGuard limits (backend defaults 30 / 500); keep equal to the Render dashboard values. */
+  AI_RATE_LIMIT_PER_USER_HOUR?: string;
+  AI_RATE_LIMIT_GLOBAL_DAY?: string;
   REQUIRE_APP_VERSION?: string;
   AUDIT_LOG_HOT_DAYS?: string;
   AUDIT_LOG_RETENTION_MONTHS?: string;

@@ -8,7 +8,7 @@ import { writeAudit } from '../audit';
 import { HttpError, errorEnvelope, httpError } from '../auth/http';
 import { guardUser, verifyAccess, type AccessUser } from '../auth/jwt';
 
-export type DataEnv = { Bindings: Env; Variables: { user: AccessUser; requestId: string; actor?: string; body?: unknown } };
+export type DataEnv = { Bindings: Env; Variables: { user: AccessUser; requestId: string; actor?: string; body?: unknown; passthrough?: true } };
 type C = Context<DataEnv>;
 
 /** backend common/query-validation.middleware.ts: GET may carry only these keys (single string values); other methods none. */
@@ -40,6 +40,17 @@ export async function fencedWrite(c: C, db: Db, op: FencedOp, missing?: () => Er
 export const ok = (c: C, body: unknown) => c.json(body as object, c.req.method === 'POST' ? 201 : 200);
 
 /** The parsed JSON body (express.json: JSON objects/arrays only; a non-JSON request has an empty body). */
+/**
+ * Hand an owned request to Render after all (e.g. a coach plan the edge has no saved copy of): the original method,
+ * headers and body, and none of the edge's headers or audit row, since Render adds its own.
+ */
+export async function passThrough(c: C): Promise<Response> {
+  c.set('passthrough', true);
+  const raw = c.req.raw;
+  // The body may already have been read by the JSON layer; Hono keeps a copy.
+  return proxyToOrigin(raw.method === 'GET' || raw.method === 'HEAD' ? raw : new Request(raw, { body: await c.req.arrayBuffer() }), c.env);
+}
+
 export const readBody = async (c: C): Promise<Record<string, unknown>> => (c.get('body') ?? {}) as Record<string, unknown>;
 
 /**
@@ -68,6 +79,7 @@ export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps:
     const requestId = incoming && /^[\w-]{1,64}$/.test(incoming) ? incoming : crypto.randomUUID();
     c.set('requestId', requestId);
     await next();
+    if (c.get('passthrough')) return;
     c.res = new Response(c.res.body, c.res);
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) c.res.headers.set(name, value);
     if (c.env.NODE_ENV === 'production') c.res.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

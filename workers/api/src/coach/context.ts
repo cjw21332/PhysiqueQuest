@@ -10,7 +10,7 @@ import { ageBand, CoachPlanner, type CoachFeedback, type PlanProfile } from './c
 /** The decrypted lean profile (Render's ProfileSchema post('findOne') hook decrypts health fields). */
 export type Profile = PlanProfile & { healthConsentAt?: Date | string };
 
-const sha256Hex = async (text: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
+export const sha256Hex = async (text: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
 
 export async function coachProgramContext(profile: Profile, values: Record<string, unknown>) {
   const equipment = profile.equipment ?? (Array.isArray(values.equipment) ? values.equipment as string[] : []);

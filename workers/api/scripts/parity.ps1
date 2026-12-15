@@ -7,7 +7,7 @@ $routes = @('/api/profile', '/api/settings', '/api/progress?metric=weight&limit=
   '/api/progress?metric=waist&limit=365&skip=0', '/api/progress?metric=arms&limit=365&skip=0', '/api/progress?metric=benchPress&limit=365&skip=0', '/api/progress',
   '/api/nutrition', '/api/nutrition/water', '/api/workouts?limit=100', '/api/workouts/summary?timezone=Asia/Manila', '/api/workouts/active',
   "/api/workouts?date=$((Get-Date).ToString('yyyy-MM-dd'))&timezone=Asia/Manila", '/api/sync/snapshots', '/api/sync/dashboard', '/api/sync?resource=workouts', '/api/sync?resource=progress',
-  '/api/coach/status', '/api/coach/programs', '/api/coach/personal-exercises')
+  '/api/coach/status', '/api/coach/programs', '/api/coach/personal-exercises', '/api/coach/plan')
 $email = Read-Host 'PhysiqueQuest email'
 $secure = Read-Host 'Password' -AsSecureString
 $password = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
