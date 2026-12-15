@@ -9,6 +9,7 @@ export interface Collection {
   updateOne(filter: Doc, update: Doc, options?: Doc): Promise<UpdateResult>;
   findOneAndUpdate(filter: Doc, update: Doc | Doc[], options?: { upsert?: boolean; returnDocument?: 'before' | 'after' }): Promise<Doc | null>;
   find(filter: Doc, options?: FindOptions): Promise<Doc[]>;
+  aggregate(pipeline: Doc[]): Promise<Doc[]>;
 }
 export type FindOptions = { sort?: Record<string, 1 | -1>; skip?: number; limit?: number; projection?: Doc };
 
@@ -37,7 +38,7 @@ export interface HolderRpc {
   op(collection: string, method: Method, args: string): Promise<string>;
   fenced(userId: string, generation: number | null, ops: string): Promise<string>;
 }
-export const METHODS = ['findOne', 'insertOne', 'updateOne', 'findOneAndUpdate', 'find'] as const;
+export const METHODS = ['findOne', 'insertOne', 'updateOne', 'findOneAndUpdate', 'find', 'aggregate'] as const;
 export type Method = (typeof METHODS)[number];
 
 // relaxed parse: ObjectId and Date are revived, numbers come back as plain JS numbers (not Int32 wrappers).
@@ -55,6 +56,7 @@ export function remoteDb(holder: HolderRpc): Db {
       updateOne: (filter, update, options) => call(name, 'updateOne', trim([filter, update, options])) as Promise<UpdateResult>,
       findOneAndUpdate: (filter, update, options) => call(name, 'findOneAndUpdate', trim([filter, update, options])) as Promise<Doc | null>,
       find: (filter, options) => call(name, 'find', trim([filter, options])) as Promise<Doc[]>,
+      aggregate: pipeline => call(name, 'aggregate', [pipeline]) as Promise<Doc[]>,
     }),
     fenced: async (userId, generation, ops) => decode(await holder.fenced(userId, generation ?? null, encode(ops))) as FencedResult,
   };

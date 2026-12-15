@@ -1,0 +1,113 @@
+// Port of backend workouts/workouts.controller.ts + workouts.service.ts (port map §2.6), collection `workout_sessions`.
+// Left on Render: POST /workouts/:id/ai-summary (AI).
+import { ObjectId } from 'bson';
+import { dataRoutes, ok } from '../http/edge';
+import { parseIntPipe } from '../http/validate';
+import { defineModel } from '../model';
+import { httpError } from '../auth/http';
+import { getDb, type Db, type Doc } from '../db';
+import type { Env } from '../env';
+import { calendarWeekday, shiftCalendarDate, validCalendarDate, workoutCalendarDate, workoutCreditFilter } from '../workouts/contract';
+
+const COLL = 'workout_sessions';
+export const Workout = defineModel({
+  defaults: { pausedSeconds: () => 0, status: () => 'active', exerciseResults: () => [], exercises: () => [], sets: () => [], appliedRecordingIds: () => [], revision: () => 0 },
+  mixed: ['exercises', 'sets'],
+});
+const notFound = () => httpError(404, 'Workout not found');
+
+function validTime(value: string, name: string) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime()) || date.getTime() > Date.now() + 60_000) throw httpError(400, `${name} is invalid or in the future`);
+  return date;
+}
+const validZone = (timezone: string) => { try { new Intl.DateTimeFormat('en', { timeZone: timezone }); return true; } catch { return false; } };
+
+/** WorkoutsService.summary's aggregation, verbatim: it runs on Atlas exactly as Render runs it. */
+function summaryPipeline(userId: ObjectId, timezone: string): Doc[] {
+  return [
+    { $match: { userId, status: 'completed', endedAt: { $type: 'date' } } },
+    { $set: { day: { $ifNull: ['$activityDate', { $dateToString: { date: '$endedAt', format: '%Y-%m-%d', timezone: { $ifNull: ['$timezone', timezone] } } }] } } },
+    { $facet: {
+      dates: [{ $match: workoutCreditFilter }, { $group: { _id: '$day' } }, { $sort: { _id: 1 } }],
+      personalRecords: [
+        { $unwind: '$sets' },
+        { $match: { 'sets.status': 'completed', 'sets.reps': { $gt: 0 }, 'sets.loadKg': { $gt: 0 } } },
+        { $sort: { 'sets.loadKg': -1, 'sets.reps': -1, 'sets.durationSeconds': -1, endedAt: -1 } },
+        { $group: { _id: '$sets.exerciseId', best: { $first: '$sets' }, exercises: { $first: '$exercises' }, date: { $first: '$day' } } },
+        { $project: {
+          _id: 0, exerciseId: '$_id',
+          name: { $let: { vars: { exercise: { $arrayElemAt: [{ $filter: { input: '$exercises', as: 'exercise', cond: { $eq: ['$$exercise.exerciseId', '$_id'] } } }, 0] } }, in: { $ifNull: ['$$exercise.name', '$_id'] } } },
+          reps: '$best.reps', durationSeconds: '$best.durationSeconds', loadKg: '$best.loadKg', loadValue: '$best.loadValue', loadUnit: '$best.loadUnit', date: 1,
+        } },
+      ],
+      volumes: [
+        { $unwind: '$sets' },
+        { $match: { 'sets.status': 'completed', 'sets.reps': { $gt: 0 }, 'sets.loadKg': { $gt: 0 }, 'sets.setType': { $nin: ['warmup'] } } },
+        { $group: { _id: { session: '$_id', exercise: '$sets.exerciseId' }, volumeKg: { $sum: { $multiply: ['$sets.loadKg', '$sets.reps'] } }, day: { $first: '$day' } } },
+        { $sort: { volumeKg: -1, day: -1 } },
+        { $group: { _id: '$_id.exercise', volumeKg: { $first: '$volumeKg' }, date: { $first: '$day' } } },
+      ],
+    } },
+  ];
+}
+
+export function workoutRoutes(deps: { db?: (env: Env) => Db } = {}) {
+  const dbOf = (env: Env) => (deps.db ?? getDb)(env);
+  return dataRoutes('workouts', r => {
+    r.get('/workouts', async c => {
+      const limit = parseIntPipe(c.req.query('limit'), 20);
+      const date = c.req.query('date');
+      const userId = new ObjectId(c.var.user.userId);
+      if (date !== undefined) {
+        const timezone = c.req.query('timezone') ?? 'UTC';
+        if (!validCalendarDate(date)) throw httpError(400, 'Choose a valid workout date.');
+        if (!validZone(timezone)) throw httpError(400, 'Choose a valid timezone.');
+        const monday = shiftCalendarDate(date, -calendarWeekday(date));
+        const start = new Date(Date.parse(`${monday}T00:00:00Z`) - 36 * 60 * 60 * 1000);
+        const end = new Date(Date.parse(`${shiftCalendarDate(monday, 7)}T00:00:00Z`) + 36 * 60 * 60 * 1000);
+        const rows = await dbOf(c.env).collection(COLL).find({
+          userId, $or: [{ scheduledDate: date }, { scheduledDate: { $exists: false }, startedAt: { $gte: start, $lt: end } }, { activityDate: date }],
+        }, { sort: { startedAt: -1, _id: -1 } });
+        const day = rows.filter(w => workoutCalendarDate({ ...w, startedAt: (w.startedAt as Date).toISOString() } as never, timezone) === date);
+        return ok(c, day.map(w => Workout.toJSON(w, { hydrated: false })));
+      }
+      const [time, cursorId] = c.req.query('before')?.split('|') ?? [];
+      const boundary = time ? validTime(time, 'History boundary') : undefined;
+      if (cursorId && !ObjectId.isValid(cursorId)) throw httpError(400, 'History cursor is invalid');
+      const page = boundary
+        ? cursorId ? { $or: [{ startedAt: { $lt: boundary } }, { startedAt: boundary, _id: { $lt: new ObjectId(cursorId) } }] } : { startedAt: { $lt: boundary } }
+        : {};
+      const rows = await dbOf(c.env).collection(COLL).find({ userId, ...page }, { sort: { startedAt: -1, _id: -1 }, limit: Math.min(Math.max(limit, 1), 100) });
+      return ok(c, rows.map(w => Workout.toJSON(w, { hydrated: true })));
+    });
+
+    r.get('/workouts/active', async c => {
+      // Recovery follows the latest full session; recorded sets are not sessions. No session → the literal null.
+      const [latest] = await dbOf(c.env).collection(COLL).find({ userId: new ObjectId(c.var.user.userId), origin: { $ne: 'recorded-set' } }, { sort: { startedAt: -1, _id: -1 }, limit: 1 });
+      return c.json(latest?.status === 'active' ? Workout.toJSON(latest, { hydrated: true }) : null);
+    });
+
+    r.get('/workouts/summary', async c => {
+      const timezone = c.req.query('timezone') ?? 'UTC';
+      if (!validZone(timezone)) throw httpError(400, 'Timezone is invalid');
+      const [result] = await dbOf(c.env).collection(COLL).aggregate(summaryPipeline(new ObjectId(c.var.user.userId), timezone));
+      const dates = (result?.dates ?? []) as Array<{ _id: string }>;
+      const records = (result?.personalRecords ?? []) as Array<Doc & { exerciseId: string }>;
+      const volumes = (result?.volumes ?? []) as Array<{ _id: string; volumeKg: number; date: string }>;
+      return ok(c, {
+        trainingDates: dates.map(row => row._id),
+        personalRecords: records.map(record => { const volume = volumes.find(row => row._id === record.exerciseId); return { ...record, volumeKg: volume?.volumeKg, volumeDate: volume?.date }; }),
+        policyVersion: 2,
+      });
+    });
+
+    r.get('/workouts/:id', async c => {
+      const id = c.req.param('id');
+      if (!ObjectId.isValid(id)) throw notFound();
+      const workout = await dbOf(c.env).collection(COLL).findOne({ _id: new ObjectId(id), userId: new ObjectId(c.var.user.userId) });
+      if (!workout) throw notFound();
+      return ok(c, Workout.toJSON(workout, { hydrated: true }));
+    });
+  }, deps);
+}

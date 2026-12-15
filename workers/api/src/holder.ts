@@ -38,6 +38,7 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
   private async runOp(collection: string, method: Method, args: string): Promise<string> {
     const coll = (await this.mongo()).db().collection(collection) as unknown as Record<Method, (...a: unknown[]) => Promise<unknown>>;
     const a = decode(args) as unknown[];
+    if (method === 'aggregate') return encode(await (coll as unknown as { aggregate(p: unknown): { toArray(): Promise<unknown[]> } }).aggregate(a[0]).toArray());
     if (method === 'find') {
       // find returns a cursor: apply sort/skip/limit/projection, then read it fully.
       type Cursor = { sort(s: unknown): Cursor; skip(n: number): Cursor; limit(n: number): Cursor; toArray(): Promise<unknown[]> };

@@ -11,6 +11,10 @@ function matchValue(actual: unknown, expected: unknown): boolean {
   if (isOps(expected)) {
     return Object.entries(expected).every(([op, v]) => {
       if (op === '$gt') return actual != null && (comparable(actual) as number) > (comparable(v) as number);
+      if (op === '$gte') return actual != null && (comparable(actual) as number) >= (comparable(v) as number);
+      if (op === '$lt') return actual != null && (comparable(actual) as number) < (comparable(v) as number);
+      if (op === '$lte') return actual != null && (comparable(actual) as number) <= (comparable(v) as number);
+      if (op === '$ne') return !matchValue(actual, v);
       if (op === '$exists') return (actual !== undefined) === v;
       if (op === '$in') return (v as unknown[]).some(x => matchValue(actual, x));
       throw new Error(`memoryDb: unsupported operator ${op}`);
@@ -105,7 +109,7 @@ function apply(row: Doc, update: Doc | Doc[], inserting: boolean, filter: Doc = 
 }
 
 /** In-memory stand-in for the Durable Object database, for tests only. Supports the filters and updates the Worker uses. */
-export function memoryDb(seed: Record<string, Doc[]> = {}): Db & { data: Record<string, Doc[]> } {
+export function memoryDb(seed: Record<string, Doc[]> = {}, aggregates: Record<string, (pipeline: Doc[]) => Doc[]> = {}): Db & { data: Record<string, Doc[]> } {
   let data: Record<string, Doc[]> = clone(seed);
   const coll = (name: string): Collection => {
     const rows = () => (data[name] ??= []);
@@ -121,6 +125,8 @@ export function memoryDb(seed: Record<string, Doc[]> = {}): Db & { data: Record<
         return clone(sorted.slice(from, options.limit ? from + options.limit : undefined));
       },
       async insertOne(doc) { rows().push(clone(doc)); return { insertedId: doc._id }; },
+      // Aggregations run on Atlas; tests stub the result per collection via aggregates[name].
+      async aggregate(pipeline) { const stub = aggregates[name]; if (!stub) throw new Error('memoryDb: no aggregate stub for ' + name); return clone(stub(pipeline)); },
       async updateOne(filter, update) {
         const row = rows().find(r => matches(r, filter));
         if (!row) return { matchedCount: 0, modifiedCount: 0 };
