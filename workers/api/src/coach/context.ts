@@ -31,9 +31,9 @@ export async function coachProgramContext(profile: Profile, values: Record<strin
   return { context, contextHash, equipment, schedule };
 }
 
-/** FeedbackService.list(userId, 20) as CoachService.getPlan maps it: newest 20, health fields decrypted. */
+/** FeedbackService.list(userId, 20) (collection workout_feedback) as CoachService.getPlan maps it: newest 20, health fields decrypted. */
 export async function recentFeedback(db: Db, env: Env, userId: string): Promise<CoachFeedback[]> {
-  const rows = await db.collection('feedback').find({ userId: new ObjectId(userId) }, { sort: { createdAt: -1 }, limit: 20 });
+  const rows = await db.collection('workout_feedback').find({ userId: new ObjectId(userId) }, { sort: { createdAt: -1 }, limit: 20 });
   const plain = await Promise.all(rows.map(row => transformFeedbackHealth(row as Doc, false, env)));
   return plain.map(({ exercise, rpe, difficulty, enjoyment, painLocations }) => ({
     exercise, rpe, difficulty, enjoyment, pain: Boolean((painLocations as string[] | undefined)?.some(location => location.trim())),

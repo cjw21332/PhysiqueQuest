@@ -27,7 +27,7 @@ async function seed(opts: { saved?: boolean; profile?: boolean; feedback?: Recor
     users: [{ _id: userId, email: 'a@b.co', isActive: true, sessionVersion: 0, emailVerified: true, authPolicyVersion: 2 }],
     account_lifecycle: [{ _id: userId, status: 'active', generation: 3, writeVersion: 0 }],
     auth_sessions: [{ _id: sid, userId, sessionVersion: 0, revokedAt: null, expiresAt: new Date(Date.now() + 86_400_000) }],
-    audit_logs: [], settings: [], feedback: opts.feedback ?? [], auth_rate_limits: opts.rateLimits ?? [],
+    audit_logs: [], settings: [], workout_feedback: opts.feedback ?? [], auth_rate_limits: opts.rateLimits ?? [],
     profiles: opts.profile === false ? [] : [profile],
     coach_programs: opts.saved === false ? [] : [{ _id: new ObjectId(), userId, contextHash, plan, createdAt: new Date(), updatedAt: new Date(), __v: 0 }],
   }) };

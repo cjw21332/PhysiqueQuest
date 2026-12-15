@@ -33,13 +33,15 @@ async function get(base, route) {
   const res = await fetch(base + route, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(120_000) });
   const text = await res.text();
   let body; try { body = JSON.parse(text); } catch { body = text; }
-  return { status: res.status, body };
+  // Render's platform stamps x-render-* headers; a Worker answer has none. A matching body from a pass-through proves nothing.
+  return { status: res.status, body, render: [...res.headers.keys()].some(k => k.startsWith('x-render')) };
 }
 
 let failed = 0;
 for (const route of routes) {
   const [render, worker] = await Promise.all([get(RENDER, route), get(WORKER, route)]);
-  const paths = render.status === worker.status ? diff(render.body, worker.body) : [`status ${render.status} vs ${worker.status}`];
+  const paths = worker.render ? ['answered by Render (passed through), not the Worker']
+    : render.status === worker.status ? diff(render.body, worker.body) : [`status ${render.status} vs ${worker.status}`];
   if (paths.length) { failed++; console.log(`DIFF  ${route}`); for (const p of paths.slice(0, 15)) console.log(`        ${p}`); if (paths.length > 15) console.log(`        … ${paths.length - 15} more`); }
   else console.log(`PASS  ${route}  (${render.status})`);
 }

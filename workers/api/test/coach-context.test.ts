@@ -44,7 +44,7 @@ describe('coach planner copy', () => {
   it('recentFeedback decrypts Render-encrypted painLocations, newest 20, blank pain is no pain', async () => {
     const userId = new ObjectId(crypto.owner);
     const rows = Array.from({ length: 22 }, (_, i) => ({ _id: new ObjectId(), userId, exercise: `E${i}`, rpe: 7, difficulty: 'right', createdAt: new Date(2026, 0, i + 1), painLocations: i === 21 ? crypto.feedback.painLocations : i === 20 ? ['  '] : [] }));
-    const db = memoryDb({ feedback: [...rows, { _id: new ObjectId(), userId: new ObjectId(), exercise: 'other', createdAt: new Date(2027, 0, 1) }] });
+    const db = memoryDb({ workout_feedback: [...rows, { _id: new ObjectId(), userId: new ObjectId(), exercise: 'other', createdAt: new Date(2027, 0, 1) }] });
     const out = await recentFeedback(db, { HEALTH_DATA_ENCRYPTION_KEY: crypto.key } as Env, crypto.owner);
     expect(out).toHaveLength(20);
     expect(out[0]).toEqual({ exercise: 'E21', rpe: 7, difficulty: 'right', enjoyment: undefined, pain: true });
