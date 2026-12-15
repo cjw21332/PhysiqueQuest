@@ -43,7 +43,17 @@ export const ok = (c: C, body: unknown) => c.json(body as object, c.req.method =
  * Hand an owned request to Render after all (e.g. a coach plan the edge has no saved copy of): the original method,
  * headers and body, and none of the edge's headers or audit row, since Render adds its own.
  */
-export async function passThrough(c: C): Promise<Response> {
+/**
+ * The holder could not answer (e.g. Cloudflare's Durable Objects free-tier allowance ran out): hand the request to Render.
+ * Any GET/HEAD may go; a write only on the limit error, which is raised before the holder runs anything. Any other write
+ * failure stays a 500, because a fenced write may already have committed and Render would apply it a second time.
+ */
+export function holderUnavailable(error: unknown, method: string): boolean {
+  if (error instanceof HttpError) return false;
+  return method === 'GET' || method === 'HEAD' || String((error as Error)?.message ?? error).includes('Exceeded allowed duration');
+}
+
+export async function passThrough(c: Context<any>): Promise<Response> { // eslint-disable-line @typescript-eslint/no-explicit-any
   c.set('passthrough', true);
   const raw = c.req.raw;
   // The body may already have been read by the JSON layer; Hono keeps a copy.
@@ -137,8 +147,9 @@ export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps:
     await next();
   });
 
-  r.onError((error, c) => {
+  r.onError(async (error, c) => {
     if (error instanceof HttpError) return fail(c, error.status, error.body);
+    if (holderUnavailable(error, c.req.method)) { console.warn('holder unavailable, passing to Render', error instanceof Error ? error.message.slice(0, 80) : ''); return passThrough(c); }
     // Only our own fixed messages are logged; driver/other errors log their name alone (they can quote stored values).
     const known = error instanceof Error && error.message === 'Health data encryption unavailable';
     console.error('data route failed', error instanceof Error ? error.name : 'unknown', known ? error.message : '');

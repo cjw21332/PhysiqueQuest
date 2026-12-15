@@ -25,12 +25,14 @@ describe('GET /ready', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: 'ready', lifecycleRejections: 1 });
   });
-  it('database unreachable → 503 in the API envelope (5xx masked)', async () => {
+  it("database unreachable → Render's /ready answers instead (the holder may be over its free-tier allowance)", async () => {
     const db = seed();
     db.collection = () => ({ find: async () => { throw new Error('down'); } }) as never;
+    const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"status":"ready","lifecycleRejections":0}'));
     const res = await readyRoute({ db: () => db }).request('/ready', {}, env);
-    expect(res.status).toBe(503);
-    expect(await res.json()).toMatchObject({ statusCode: 503, code: 'INTERNAL', message: 'Internal server error' });
+    expect(spy).toHaveBeenCalledOnce();
+    expect(await res.json()).toEqual({ status: 'ready', lifecycleRejections: 0 });
+    spy.mockRestore();
   });
   it('passes through to Render when "ready" is not moved', async () => {
     const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"status":"ready","lifecycleRejections":0}'));

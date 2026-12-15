@@ -14,7 +14,7 @@ import { coachDataRoutes } from './routes/coach-data';
 import { coachPlanRoutes } from './routes/coach-plan';
 import { leaderboardRoutes } from './routes/leaderboard';
 import { activityRoutes } from './routes/activity';
-import { corsAllowed, errorEnvelope } from './auth/http';
+import { corsAllowed } from './auth/http';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -51,8 +51,9 @@ export function readyRoute(deps: { db?: (env: Env) => Db } = {}) {
       const lifecycleRejections = (await (deps.db ?? getDb)(c.env).collection('account_lifecycle').find({ status: 'deleting', generation: { $gt: 0 } }, { projection: { _id: 1 } })).length;
       return c.json({ status: 'ready', lifecycleRejections });
     } catch (error) {
+      // The holder can't answer (e.g. the Durable Objects free-tier allowance ran out): Render's own /ready answers instead.
       console.error('ready failed', error instanceof Error ? `${error.name}: ${error.message}` : 'unknown');
-      return c.json(errorEnvelope(503, {}), 503);
+      return proxyToOrigin(c.req.raw, c.env);
     }
   });
 }

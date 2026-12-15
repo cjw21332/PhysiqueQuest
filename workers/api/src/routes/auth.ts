@@ -4,6 +4,7 @@ import { ObjectId } from 'bson';
 import { isMoved, type Env } from '../env';
 import { getDb, type Db, type Doc } from '../db';
 import { writeAudit } from '../audit';
+import { holderUnavailable, passThrough } from '../http/edge';
 import { proxyToOrigin } from '../proxy';
 import { guardUser, verifyAccess } from '../auth/jwt';
 import { verifyPassword } from '../auth/password';
@@ -156,8 +157,9 @@ export function authRoutes(deps: AuthDeps = {}) {
       .catch(() => console.warn('audit_persistence_failed', requestId));
     try { c.executionCtx.waitUntil(audit); } catch { await audit; } // no execution context in tests
   });
-  routes.onError((error, c) => {
+  routes.onError(async (error, c) => {
     if (error instanceof HttpError) return c.json(errorEnvelope(error.status, error.body, c.get('requestId')), error.status as 400);
+    if (holderUnavailable(error, c.req.method)) return passThrough(c);
     console.error('auth route failed', error instanceof Error ? error.name : 'unknown');
     return c.json(errorEnvelope(500, {}, c.get('requestId')), 500);
   });
