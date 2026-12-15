@@ -1,0 +1,1008 @@
+[
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": true,
+  "value": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress",
+    "value must not be greater than 1000",
+    "value must not be less than 0.1",
+    "value must be a number conforming to the specified constraints",
+    "unit must be one of the following values: kg, lb, cm, in",
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z",
+   "unknownField": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property unknownField should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z",
+   "nested": {
+    "a": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property nested should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": null,
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": 123,
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": [
+    1
+   ],
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": [
+    "ok"
+   ],
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": true,
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "  padded  ",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "not-a-date",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "2026-02-30",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": 45,
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "metric must be one of the following values: weight, chest, waist, arms, benchPress"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be greater than 1000",
+    "value must not be less than 0.1",
+    "value must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": null,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be greater than 1000",
+    "value must not be less than 0.1",
+    "value must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 123,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": true,
+  "value": {
+   "metric": "weight",
+   "value": 123,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": "",
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be greater than 1000",
+    "value must not be less than 0.1",
+    "value must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be greater than 1000",
+    "value must not be less than 0.1",
+    "value must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": [
+    1
+   ],
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be greater than 1000",
+    "value must not be less than 0.1",
+    "value must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": [
+    "ok"
+   ],
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be greater than 1000",
+    "value must not be less than 0.1",
+    "value must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": true,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be greater than 1000",
+    "value must not be less than 0.1",
+    "value must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": "  padded  ",
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be greater than 1000",
+    "value must not be less than 0.1",
+    "value must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": "not-a-date",
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be greater than 1000",
+    "value must not be less than 0.1",
+    "value must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": "2026-02-30",
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be greater than 1000",
+    "value must not be less than 0.1",
+    "value must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 45,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": true,
+  "value": {
+   "metric": "weight",
+   "value": 45,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "unit must be one of the following values: kg, lb, cm, in"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": null,
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "unit must be one of the following values: kg, lb, cm, in"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": 123,
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "unit must be one of the following values: kg, lb, cm, in"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "unit must be one of the following values: kg, lb, cm, in"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "unit must be one of the following values: kg, lb, cm, in"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": [
+    1
+   ],
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "unit must be one of the following values: kg, lb, cm, in"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": [
+    "ok"
+   ],
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "unit must be one of the following values: kg, lb, cm, in"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": true,
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "unit must be one of the following values: kg, lb, cm, in"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "  padded  ",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "unit must be one of the following values: kg, lb, cm, in"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "not-a-date",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "unit must be one of the following values: kg, lb, cm, in"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "2026-02-30",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "unit must be one of the following values: kg, lb, cm, in"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": 45,
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "unit must be one of the following values: kg, lb, cm, in"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": null
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": 123
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": ""
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": [
+    1
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": [
+    "ok"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": true
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "  padded  "
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "not-a-date"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": "2026-02-30"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80.5,
+   "unit": "kg",
+   "measuredAt": 45
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80,
+   "unit": "kg",
+   "measuredAt": "2026-12-01"
+  },
+  "ok": true,
+  "value": {
+   "metric": "weight",
+   "value": 80,
+   "unit": "kg",
+   "measuredAt": "2026-12-01"
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80,
+   "unit": "kg",
+   "measuredAt": "2026-12-01 08:00:00Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "measuredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00Z"
+  },
+  "ok": true,
+  "value": {
+   "metric": "weight",
+   "value": 80,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00Z"
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00Z"
+  },
+  "ok": true,
+  "value": {
+   "metric": "weight",
+   "value": 80,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00Z"
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80,
+   "unit": "kg",
+   "measuredAt": "20261201T080000Z"
+  },
+  "ok": true,
+  "value": {
+   "metric": "weight",
+   "value": 80,
+   "unit": "kg",
+   "measuredAt": "20261201T080000Z"
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 80,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00+08:00"
+  },
+  "ok": true,
+  "value": {
+   "metric": "weight",
+   "value": 80,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00+08:00"
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 0.05,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be less than 0.1"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": 1000.5,
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be greater than 1000"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "metric": "weight",
+   "value": "80",
+   "unit": "kg",
+   "measuredAt": "2026-12-01T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "value must not be greater than 1000",
+    "value must not be less than 0.1",
+    "value must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ }
+]

@@ -1,0 +1,73 @@
+/**
+ * Writes validation fixtures for the Cloudflare Worker port (workers/api/test/fixtures/validation/*.json):
+ * the real Nest ValidationPipe run over crafted bodies, so the Worker's messages match word for word.
+ * Runs only on demand:  DUMP_FIXTURES=1 npx vitest run scripts/validation-fixtures.spec.ts
+ */
+import { describe, it } from 'vitest';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
+import { CreateProfileDto, UpdateProfileDto } from '../src/profile/dto/profile.dto.js';
+import { ProfilePhotoDto } from '../src/profile/profile.controller.js';
+import { UpdateSettingsDto } from '../src/settings/dto/settings.dto.js';
+import { CreateProgressDto } from '../src/progress/dto/progress.dto.js';
+
+const OUT = new URL('../../workers/api/test/fixtures/validation/', import.meta.url);
+type Body = Record<string, unknown>;
+
+/** Every field: missing, null, wrong types, empty, too long, plus unknown keys top-level. */
+function mutations(base: Body): Body[] {
+  const out: Body[] = [base, {}, { ...base, unknownField: 1 }, { ...base, nested: { a: 1 } }];
+  for (const key of Object.keys(base)) {
+    const without = { ...base }; delete without[key];
+    out.push(without);
+    for (const value of [null, 123, '', 'x'.repeat(600), [1], ['ok'], true, '  padded  ', 'not-a-date', '2026-02-30', 45]) out.push({ ...base, [key]: value });
+  }
+  return out;
+}
+
+const profile: Body = {
+  name: 'Lifter', age: '30', height: '175', heightUnit: 'cm', weight: '80', weightUnit: 'kg', gender: 'Male',
+  activity: 'Moderate', goal: 'Build muscle', equipment: ['Barbell'], days: ['Mon', 'Wed'], duration: '45 min',
+  conditions: [], contactName: 'Pat', contactPhone: '0917', split: 'ppl-3', heightInches: '', chest: '100', chestUnit: 'cm',
+  targetDate: '2027-01-01', healthNotes: 'none', contactRelationship: 'Friend', injuries: ['knee'], healthConsentAt: '2026-12-01T00:00:00.000Z',
+};
+const update: Body = { ...profile, restSeconds: 90, split: '' };
+
+const cases: Array<[string, new () => object, Body[]]> = [
+  ['CreateProfileDto', CreateProfileDto, mutations(profile)],
+  ['UpdateProfileDto', UpdateProfileDto, mutations(update)],
+  ['ProfilePhotoDto', ProfilePhotoDto, [...mutations({ photo: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==' }), { photo: 'data:image/png;base64,AAAA' }, { photo: 'data:image/jpeg;base64,***' }]],
+  ['UpdateSettingsDto', UpdateSettingsDto, [
+    {}, { values: {} }, { values: null }, { values: 'x' }, { values: [] }, { values: { foo: 1 } }, { values: { threshold: 45 } }, { values: { threshold: 31 } },
+    { values: { threshold: '45' } }, { values: { inactivity: true, alarmVolume: false, showLeaderboard: true, notifications: false } }, { values: { inactivity: 'yes' } },
+    { values: { nutritionTargets: { calories: 2000, protein: 150, carbs: 200, fats: 70 } } }, { values: { nutritionTargets: { calories: 2000 } } },
+    { values: { nutritionTargets: { calories: 0, protein: -1, carbs: 2001, fats: 1.5 } } }, { values: { nutritionTargets: 'x' } }, { values: { nutritionTargets: null } },
+    { values: { nutritionTargets: { calories: 2000, protein: 150, carbs: 200, fats: 70, extra: 1 } } }, { values: { threshold: 30 }, other: 1 }, { values: { threshold: null } },
+  ]],
+  ['CreateProgressDto', CreateProgressDto, [
+    ...mutations({ metric: 'weight', value: 80.5, unit: 'kg', measuredAt: '2026-12-01T08:00:00.000Z' }),
+    ...['2026-12-01', '2026-12-01 08:00:00Z', '2026-12-01T08:00:00Z', '2026-12-01T08:00Z', '20261201T080000Z', '2026-12-01T08:00:00+08:00'].map(measuredAt => ({ metric: 'weight', value: 80, unit: 'kg', measuredAt })),
+    { metric: 'weight', value: 0.05, unit: 'kg', measuredAt: '2026-12-01T08:00:00.000Z' }, { metric: 'weight', value: 1000.5, unit: 'kg', measuredAt: '2026-12-01T08:00:00.000Z' },
+    { metric: 'weight', value: '80', unit: 'kg', measuredAt: '2026-12-01T08:00:00.000Z' },
+  ]],
+];
+
+describe.skipIf(!process.env.DUMP_FIXTURES)('validation fixtures for the Worker', () => {
+  it('writes one file per DTO', async () => {
+    mkdirSync(OUT, { recursive: true });
+    const pipe = new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true });
+    for (const [name, metatype, bodies] of cases) {
+      const results = [];
+      for (const body of bodies) {
+        try {
+          const value = await pipe.transform(structuredClone(body), { type: 'body', metatype });
+          results.push({ body, ok: true, value: JSON.parse(JSON.stringify(value)) });
+        } catch (error) {
+          if (!(error instanceof BadRequestException)) throw error;
+          results.push({ body, ok: false, response: error.getResponse() });
+        }
+      }
+      writeFileSync(new URL(`${name}.json`, OUT), JSON.stringify(results, null, 1));
+    }
+  });
+});

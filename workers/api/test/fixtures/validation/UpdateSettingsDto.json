@@ -1,0 +1,292 @@
+[
+ {
+  "body": {},
+  "ok": true,
+  "value": {}
+ },
+ {
+  "body": {
+   "values": {}
+  },
+  "ok": true,
+  "value": {
+   "values": {}
+  }
+ },
+ {
+  "body": {
+   "values": null
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property values must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "values": "x"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property values must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "values": []
+  },
+  "ok": true,
+  "value": {
+   "values": []
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "foo": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "values.property foo should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "threshold": 45
+   }
+  },
+  "ok": true,
+  "value": {
+   "values": {
+    "threshold": 45
+   }
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "threshold": 31
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "values.threshold must be one of the following values: 30, 45, 60"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "threshold": "45"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "values.threshold must be one of the following values: 30, 45, 60"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "inactivity": true,
+    "alarmVolume": false,
+    "showLeaderboard": true,
+    "notifications": false
+   }
+  },
+  "ok": true,
+  "value": {
+   "values": {
+    "inactivity": true,
+    "alarmVolume": false,
+    "showLeaderboard": true,
+    "notifications": false
+   }
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "inactivity": "yes"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "values.inactivity must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "nutritionTargets": {
+     "calories": 2000,
+     "protein": 150,
+     "carbs": 200,
+     "fats": 70
+    }
+   }
+  },
+  "ok": true,
+  "value": {
+   "values": {
+    "nutritionTargets": {
+     "calories": 2000,
+     "protein": 150,
+     "carbs": 200,
+     "fats": 70
+    }
+   }
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "nutritionTargets": {
+     "calories": 2000
+    }
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "values.nutritionTargets.protein must not be greater than 1000",
+    "values.nutritionTargets.protein must not be less than 0",
+    "values.nutritionTargets.protein must be an integer number",
+    "values.nutritionTargets.carbs must not be greater than 2000",
+    "values.nutritionTargets.carbs must not be less than 0",
+    "values.nutritionTargets.carbs must be an integer number",
+    "values.nutritionTargets.fats must not be greater than 1000",
+    "values.nutritionTargets.fats must not be less than 0",
+    "values.nutritionTargets.fats must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "nutritionTargets": {
+     "calories": 0,
+     "protein": -1,
+     "carbs": 2001,
+     "fats": 1.5
+    }
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "values.nutritionTargets.calories must not be less than 1",
+    "values.nutritionTargets.protein must not be less than 0",
+    "values.nutritionTargets.carbs must not be greater than 2000",
+    "values.nutritionTargets.fats must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "nutritionTargets": "x"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "values.nested property nutritionTargets must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "nutritionTargets": null
+   }
+  },
+  "ok": true,
+  "value": {
+   "values": {
+    "nutritionTargets": null
+   }
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "nutritionTargets": {
+     "calories": 2000,
+     "protein": 150,
+     "carbs": 200,
+     "fats": 70,
+     "extra": 1
+    }
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "values.nutritionTargets.property extra should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "threshold": 30
+   },
+   "other": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property other should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "values": {
+    "threshold": null
+   }
+  },
+  "ok": true,
+  "value": {
+   "values": {
+    "threshold": null
+   }
+  }
+ }
+]

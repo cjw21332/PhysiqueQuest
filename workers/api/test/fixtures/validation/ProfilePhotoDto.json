@@ -1,0 +1,252 @@
+[
+ {
+  "body": {
+   "photo": "data:image/jpeg;base64,/9j/4AAQSkZJRg=="
+  },
+  "ok": true,
+  "value": {
+   "photo": "data:image/jpeg;base64,/9j/4AAQSkZJRg=="
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression",
+    "photo must be shorter than or equal to 700000 characters",
+    "photo must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": "data:image/jpeg;base64,/9j/4AAQSkZJRg==",
+   "unknownField": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property unknownField should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": "data:image/jpeg;base64,/9j/4AAQSkZJRg==",
+   "nested": {
+    "a": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property nested should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression",
+    "photo must be shorter than or equal to 700000 characters",
+    "photo must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": null
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression",
+    "photo must be shorter than or equal to 700000 characters",
+    "photo must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": 123
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression",
+    "photo must be shorter than or equal to 700000 characters",
+    "photo must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": ""
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": [
+    1
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression",
+    "photo must be shorter than or equal to 700000 characters",
+    "photo must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": [
+    "ok"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression",
+    "photo must be shorter than or equal to 700000 characters",
+    "photo must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": true
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression",
+    "photo must be shorter than or equal to 700000 characters",
+    "photo must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": "  padded  "
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": "not-a-date"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": "2026-02-30"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": 45
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression",
+    "photo must be shorter than or equal to 700000 characters",
+    "photo must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": "data:image/png;base64,AAAA"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "photo": "data:image/jpeg;base64,***"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "photo must match /^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ }
+]
