@@ -7,7 +7,7 @@ import { HttpError, errorEnvelope, httpError, httpErrorBody } from './http';
 import { emailStatus } from './session';
 
 export type AccessUser = {
-  userId: string; tokenVersion: 1 | 2; sid?: string; sessionVersion: number;
+  userId: string; tokenVersion: 1 | 2; generation: number; sid?: string; sessionVersion: number;
   emailVerified: boolean; legacyEmailAccess: boolean; role: string; mustChangePassword: boolean;
 };
 const SESSION_EXPIRED = { statusCode: 401, message: 'Session expired. Sign in again.', error: 'Unauthorized' };
@@ -38,7 +38,7 @@ export async function verifyAccess(token: string, env: Env, db: Db = getDb(env))
   if (v2 && (!session || String(session.userId) !== sub || session.sessionVersion !== sessionVersion || session.revokedAt || !(new Date(session.expiresAt as Date) > new Date()))) return null;
   if (!v2 && env.LEGACY_AUTH_ENABLED === 'false') throw httpErrorBody(426, { code: 'APP_UPDATE_REQUIRED', message: 'Update the app and sign in again.' });
   return {
-    userId: sub, tokenVersion: v2 ? 2 : 1, ...(v2 ? { sid: sid as string } : {}), sessionVersion: (sessionVersion as number) ?? 0,
+    userId: sub, tokenVersion: v2 ? 2 : 1, generation: (lifecycle.generation as number | undefined) ?? 0, ...(v2 ? { sid: sid as string } : {}), sessionVersion: (sessionVersion as number) ?? 0,
     ...emailStatus(user), role: (user.role as string) ?? 'user', mustChangePassword: Boolean(user.mustChangePassword),
   };
 }

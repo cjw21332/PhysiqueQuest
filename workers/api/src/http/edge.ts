@@ -1,0 +1,114 @@
+import { Hono, type Context } from 'hono';
+import { routePath } from 'hono/route';
+import type { Env } from '../env';
+import { isMoved } from '../env';
+import { getDb, type Db } from '../db';
+import { proxyToOrigin } from '../proxy';
+import { writeAudit } from '../audit';
+import { HttpError, errorEnvelope } from '../auth/http';
+import { guardUser, verifyAccess, type AccessUser } from '../auth/jwt';
+
+export type DataEnv = { Bindings: Env; Variables: { user: AccessUser; requestId: string; actor?: string; body?: unknown } };
+type C = Context<DataEnv>;
+
+/** backend common/query-validation.middleware.ts: GET may carry only these keys (single string values); other methods none. */
+const ALLOWED_QUERIES: Record<string, string[]> = {
+  '/api/sync': ['resource', 'since', 'cursor', 'limit'],
+  '/api/workouts': ['limit', 'before', 'date', 'timezone'], '/api/workouts/summary': ['timezone'],
+  '/api/activity/state': ['timezone'], '/api/progress': ['metric', 'limit', 'skip'], '/api/leaderboard': ['period'],
+  '/api/leaderboard/strength': ['exerciseId', 'metric'], '/api/leaderboard/photos': ['ids'], '/api/nutrition/foods/search': ['q'],
+};
+const BODY_LIMIT = 128 * 1024; // useBodyParser('json', { limit: '128kb' })
+const SECURITY_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+  'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cache-Control': 'no-store',
+};
+
+const fail = (c: C, status: number, body: Record<string, unknown>) => c.json(errorEnvelope(status, body, c.get('requestId')), status as 400);
+
+/** Nest answers 201 to every POST in these controllers (no @HttpCode), 200 otherwise. */
+export const ok = (c: C, body: unknown) => c.json(body as object, c.req.method === 'POST' ? 201 : 200);
+
+/** The parsed JSON body (express.json: JSON objects/arrays only; a non-JSON request has an empty body). */
+export const readBody = async (c: C): Promise<Record<string, unknown>> => (c.get('body') ?? {}) as Record<string, unknown>;
+
+/**
+ * A group of moved data routes, mounted at /api and /api/v1, with Nest's global behaviour in Express order:
+ * request id → security headers → app-version gate → query allowlist → JSON body (413/400) → JwtAuthGuard → handler → audit.
+ * Anything the group doesn't match (case variants, unported routes) falls through to Render.
+ */
+export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps: { db?: (env: Env) => Db } = {}) {
+  const dbFor = deps.db ?? getDb;
+  const r = new Hono<DataEnv>();
+
+  r.use('*', async (c, next) => {
+    if (!isMoved(c.env, key)) return proxyToOrigin(c.req.raw, c.env);
+    const incoming = c.req.header('x-request-id');
+    const requestId = incoming && /^[\w-]{1,64}$/.test(incoming) ? incoming : crypto.randomUUID();
+    c.set('requestId', requestId);
+    await next();
+    c.res = new Response(c.res.body, c.res);
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) c.res.headers.set(name, value);
+    if (c.env.NODE_ENV === 'production') c.res.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    c.res.headers.set('X-Request-ID', requestId);
+    if (c.req.method === 'GET' || c.req.method === 'OPTIONS') return;
+    const audit = writeAudit(dbFor(c.env), c.env, { actorUserId: c.get('actor'), action: `${c.req.method} ${routePath(c, -1)}`, requestId, status: c.res.status, ip: c.req.header('cf-connecting-ip') })
+      .catch(() => console.warn('audit_persistence_failed', requestId));
+    try { c.executionCtx.waitUntil(audit); } catch { await audit; } // no execution context in tests
+  });
+
+  r.use('*', async (c, next) => {
+    const env = c.env;
+    // securityMiddleware app-version gate
+    const version = c.req.header('x-app-version');
+    if (env.MIN_APP_VERSION && (version !== undefined || env.REQUIRE_APP_VERSION === 'true')) {
+      const valid = typeof version === 'string' && /^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(version);
+      const minimum = env.MIN_APP_VERSION.split('.').map(Number);
+      const comparison = valid ? version.split('.').map(Number).reduce((result, part, i) => result || Math.sign(part - minimum[i]), 0) : -1;
+      if (comparison < 0) return c.json({ statusCode: 426, code: 'APP_UPDATE_REQUIRED', message: 'Update the app to continue.', minimumVersion: env.MIN_APP_VERSION, request_id: c.get('requestId') }, 426);
+    }
+    // queryValidationMiddleware
+    const url = new URL(c.req.url);
+    const path = url.pathname.replace(/^\/api\/v1(?=\/|$)/i, '/api').replace(/\/+$/, '').toLowerCase();
+    const allowed = c.req.method === 'GET' ? ALLOWED_QUERIES[path] ?? [] : [];
+    const keys = [...url.searchParams.keys()];
+    if (keys.some(k => !allowed.includes(k) || url.searchParams.getAll(k).length !== 1)) {
+      return c.json({ statusCode: 400, code: 'INVALID_REQUEST', message: 'Unknown or invalid query parameter', request_id: c.get('requestId') }, 400);
+    }
+    // express.json({ limit: '128kb' })
+    if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
+      const type = (c.req.header('content-type') ?? '').split(';')[0].trim().toLowerCase();
+      if (Number(c.req.header('content-length') ?? 0) > BODY_LIMIT) return fail(c, 413, { message: 'Request body is too large' });
+      if (type === 'application/json') {
+        const bytes = await c.req.arrayBuffer();
+        if (bytes.byteLength > BODY_LIMIT) return fail(c, 413, { message: 'Request body is too large' });
+        const text = new TextDecoder().decode(bytes);
+        if (text.trim() !== '') {
+          let parsed: unknown;
+          try { parsed = JSON.parse(text); } catch { return fail(c, 400, { message: 'Request body is not valid JSON' }); }
+          if (parsed === null || typeof parsed !== 'object') return fail(c, 400, { message: 'Request body is not valid JSON' }); // strict mode
+          c.set('body', parsed);
+        }
+      }
+    }
+    // JwtAuthGuard
+    const header = c.req.header('authorization') ?? '';
+    const user = header.startsWith('Bearer ') ? await verifyAccess(header.slice(7), env, dbFor(env)) : null;
+    if (!user) return fail(c, 401, { statusCode: 401, message: 'Session expired. Sign in again.', error: 'Unauthorized' });
+    guardUser(user, c.req.method, url.pathname, env);
+    c.set('user', user);
+    c.set('actor', user.userId);
+    await next();
+  });
+
+  r.onError((error, c) => {
+    if (error instanceof HttpError) return fail(c, error.status, error.body);
+    console.error('data route failed', error instanceof Error ? error.name : 'unknown');
+    return fail(c, 500, {});
+  });
+
+  build(r);
+  return new Hono<{ Bindings: Env }>().route('/api', r).route('/api/v1', r);
+}
+

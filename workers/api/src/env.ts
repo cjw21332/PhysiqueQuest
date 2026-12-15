@@ -19,6 +19,8 @@ export type Env = {
   EDGE_PROXY_SECRET?: string;
   MONGO_POOL_SIZE?: string;
   MONGO_SHARDS?: string;
+  MIN_APP_VERSION?: string;
+  REQUIRE_APP_VERSION?: string;
   AUDIT_LOG_HOT_DAYS?: string;
   AUDIT_LOG_RETENTION_MONTHS?: string;
   EMAIL_VERIFICATION_ENFORCED?: string;
