@@ -8,13 +8,16 @@ export interface Collection {
   insertOne(doc: Doc): Promise<{ insertedId: unknown }>;
   updateOne(filter: Doc, update: Doc, options?: Doc): Promise<UpdateResult>;
   findOneAndUpdate(filter: Doc, update: Doc, options?: { upsert?: boolean; returnDocument?: 'before' | 'after' }): Promise<Doc | null>;
+  find(filter: Doc, options?: FindOptions): Promise<Doc[]>;
 }
+export type FindOptions = { sort?: Record<string, 1 | -1>; skip?: number; limit?: number; projection?: Doc };
 
 /** One step of a fenced transaction. `require: true` aborts the whole transaction when the step matches nothing. */
 export type FencedOp =
   | { op: 'findOne'; coll: string; filter: Doc; require?: true }
   | { op: 'insertOne'; coll: string; doc: Doc }
   | { op: 'deleteOne'; coll: string; filter: Doc }
+  | { op: 'findOneAndDelete'; coll: string; filter: Doc }
   | { op: 'updateOne'; coll: string; filter: Doc; update: Doc; require?: true }
   | { op: 'findOneAndUpdate'; coll: string; filter: Doc; update: Doc; returnDocument?: 'before' | 'after'; upsert?: true; require?: true };
 export type FencedResult = { ok: true; results: unknown[] } | { ok: false; reason: 'fence' | 'required'; index?: number };
@@ -34,7 +37,7 @@ export interface HolderRpc {
   op(collection: string, method: Method, args: string): Promise<string>;
   fenced(userId: string, generation: number | null, ops: string): Promise<string>;
 }
-export const METHODS = ['findOne', 'insertOne', 'updateOne', 'findOneAndUpdate'] as const;
+export const METHODS = ['findOne', 'insertOne', 'updateOne', 'findOneAndUpdate', 'find'] as const;
 export type Method = (typeof METHODS)[number];
 
 // relaxed parse: ObjectId and Date are revived, numbers come back as plain JS numbers (not Int32 wrappers).
@@ -51,6 +54,7 @@ export function remoteDb(holder: HolderRpc): Db {
       insertOne: doc => call(name, 'insertOne', [doc]) as Promise<{ insertedId: unknown }>,
       updateOne: (filter, update, options) => call(name, 'updateOne', trim([filter, update, options])) as Promise<UpdateResult>,
       findOneAndUpdate: (filter, update, options) => call(name, 'findOneAndUpdate', trim([filter, update, options])) as Promise<Doc | null>,
+      find: (filter, options) => call(name, 'find', trim([filter, options])) as Promise<Doc[]>,
     }),
     fenced: async (userId, generation, ops) => decode(await holder.fenced(userId, generation ?? null, encode(ops))) as FencedResult,
   };

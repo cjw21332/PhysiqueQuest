@@ -47,6 +47,15 @@ export function memoryDb(seed: Record<string, Doc[]> = {}): Db & { data: Record<
     const rows = () => (data[name] ??= []);
     return {
       async findOne(filter) { const r = rows().find(x => matches(x, filter)); return r ? clone(r) : null; },
+      async find(filter, options = {}) {
+        const cmp = (a: unknown, b: unknown) => { const x = comparable(a) as number, y = comparable(b) as number; return x < y ? -1 : x > y ? 1 : 0; };
+        const sorted = rows().filter(x => matches(x, filter)).sort((a, b) => {
+          for (const [k, dir] of Object.entries(options.sort ?? {})) { const c = cmp(getPath(a, k), getPath(b, k)) * dir; if (c) return c; }
+          return 0;
+        });
+        const from = options.skip ?? 0;
+        return clone(sorted.slice(from, options.limit ? from + options.limit : undefined));
+      },
       async insertOne(doc) { rows().push(clone(doc)); return { insertedId: doc._id }; },
       async updateOne(filter, update) {
         const row = rows().find(r => matches(r, filter));
@@ -90,6 +99,7 @@ export function memoryDb(seed: Record<string, Doc[]> = {}): Db & { data: Record<
           : o.op === 'insertOne' ? await c.insertOne(o.doc)
           : o.op === 'updateOne' ? await c.updateOne(o.filter, o.update)
           : o.op === 'deleteOne' ? deleteOne(o.coll, o.filter)
+          : o.op === 'findOneAndDelete' ? await (async () => { const found = await c.findOne(o.filter); if (found) deleteOne(o.coll, o.filter); return found; })()
           : await c.findOneAndUpdate(o.filter, o.update, { returnDocument: o.returnDocument ?? 'after', upsert: o.upsert === true });
         const missed = r === null || (typeof r === 'object' && r !== null && 'matchedCount' in r && (r as { matchedCount: number }).matchedCount === 0);
         if ('require' in o && o.require && missed) { data = snapshot; return { ok: false, reason: 'required', index }; }
