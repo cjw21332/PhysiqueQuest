@@ -30,3 +30,25 @@ describe('remoteDb (Worker side of the Durable Object connection holder)', () =>
     expect(doc?.score).toBe(1.5);
   });
 });
+
+describe('poolSize', () => {
+  it('defaults to 5 and accepts MONGO_POOL_SIZE 1–20 only', async () => {
+    const { poolSize } = await import('../src/db');
+    expect(poolSize({} as never)).toBe(5);
+    expect(poolSize({ MONGO_POOL_SIZE: '12' } as never)).toBe(12);
+    expect(poolSize({ MONGO_POOL_SIZE: '0' } as never)).toBe(5);
+    expect(poolSize({ MONGO_POOL_SIZE: '50' } as never)).toBe(5);
+    expect(poolSize({ MONGO_POOL_SIZE: 'x' } as never)).toBe(5);
+  });
+});
+
+describe('holderName', () => {
+  it('spreads requests over MONGO_SHARDS holders (default 4, 1–16); one shard keeps the original name', async () => {
+    const { holderName } = await import('../src/db');
+    expect(holderName({} as never, () => 0)).toBe('main');
+    expect(holderName({} as never, () => 0.99)).toBe('main-3');
+    expect(holderName({ MONGO_SHARDS: '8' } as never, () => 0.99)).toBe('main-7');
+    expect(holderName({ MONGO_SHARDS: '1' } as never, () => 0.99)).toBe('main');
+    expect(holderName({ MONGO_SHARDS: '99' } as never, () => 0.99)).toBe('main-3');
+  });
+});

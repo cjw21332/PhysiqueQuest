@@ -17,6 +17,8 @@ export type Env = {
   REFRESH_TOKEN_RECORD_BUFFER_DAYS?: string;
   LEGACY_AUTH_ENABLED?: string;
   EDGE_PROXY_SECRET?: string;
+  MONGO_POOL_SIZE?: string;
+  MONGO_SHARDS?: string;
   AUDIT_LOG_HOT_DAYS?: string;
   AUDIT_LOG_RETENTION_MONTHS?: string;
   EMAIL_VERIFICATION_ENFORCED?: string;

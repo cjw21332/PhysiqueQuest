@@ -55,4 +55,21 @@ export function remoteDb(holder: HolderRpc): Db {
   };
 }
 
-export const getDb = (env: Env): Db => remoteDb(env.MONGO_HOLDER.get(env.MONGO_HOLDER.idFromName('main')) as unknown as HolderRpc);
+/**
+ * Which holder serves this request. One Durable Object tops out near 48 requests/s (load test 2026-12-15),
+ * so requests are spread over MONGO_SHARDS holders (1–16, default 4). Shard 0 keeps the original name 'main'.
+ */
+export function holderName(env: Env, random: () => number = Math.random): string {
+  const n = Number(env.MONGO_SHARDS);
+  const shards = Number.isInteger(n) && n >= 1 && n <= 16 ? n : 4;
+  const i = Math.floor(random() * shards);
+  return i === 0 ? 'main' : `main-${i}`;
+}
+
+export const getDb = (env: Env): Db => remoteDb(env.MONGO_HOLDER.get(env.MONGO_HOLDER.idFromName(holderName(env))) as unknown as HolderRpc);
+
+/** Connections the holder keeps open (MONGO_POOL_SIZE, 1–20, default 5): one per in-flight query. */
+export function poolSize(env: Env): number {
+  const n = Number(env.MONGO_POOL_SIZE);
+  return Number.isInteger(n) && n >= 1 && n <= 20 ? n : 5;
+}

@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { EJSON, ObjectId } from 'bson';
 import { MongoClient, type ClientSession } from 'mongodb';
 import type { Env } from './env';
-import { METHODS, type FencedOp, type FencedResult, type HolderRpc, type Method } from './db';
+import { METHODS, poolSize, type FencedOp, type FencedResult, type HolderRpc, type Method } from './db';
 
 const encode = (value: unknown) => EJSON.stringify(value ?? null, { relaxed: false });
 const decode = (text: string) => EJSON.parse(text, { relaxed: true });
@@ -18,7 +18,7 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
   private client: Promise<MongoClient> | null = null;
 
   private mongo() {
-    this.client ??= new MongoClient(this.env.MONGODB_URI!, { maxPoolSize: 1, serverSelectionTimeoutMS: 5000 } as ConstructorParameters<typeof MongoClient>[1])
+    this.client ??= new MongoClient(this.env.MONGODB_URI!, { maxPoolSize: poolSize(this.env), serverSelectionTimeoutMS: 5000 } as ConstructorParameters<typeof MongoClient>[1])
       .connect().catch(error => { this.client = null; throw error; });
     return this.client;
   }
