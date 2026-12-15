@@ -8,6 +8,7 @@ describe('remoteDb (Worker side of the Durable Object connection holder)', () =>
     const id = new ObjectId();
     const when = new Date('2026-12-15T00:00:00Z');
     const holder: HolderRpc = {
+      async fenced() { throw new Error('unused'); },
       async op(...args) {
         calls.push(args);
         return JSON.stringify({ _id: { $oid: id.toHexString() }, at: { $date: when.toISOString() } });
@@ -23,7 +24,7 @@ describe('remoteDb (Worker side of the Durable Object connection holder)', () =>
   });
 
   it('returns numbers as plain JS numbers, so sessionVersion === 3 comparisons hold', async () => {
-    const holder: HolderRpc = { async op() { return JSON.stringify({ sessionVersion: { $numberInt: '3' }, score: { $numberDouble: '1.5' } }); } };
+    const holder: HolderRpc = { async fenced() { throw new Error('unused'); }, async op() { return JSON.stringify({ sessionVersion: { $numberInt: '3' }, score: { $numberDouble: '1.5' } }); } };
     const doc = await remoteDb(holder).collection('users').findOne({});
     expect(doc?.sessionVersion).toBe(3);
     expect(doc?.score).toBe(1.5);

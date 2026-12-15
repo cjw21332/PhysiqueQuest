@@ -1,8 +1,14 @@
 import { DurableObject } from 'cloudflare:workers';
-import { EJSON } from 'bson';
-import { MongoClient } from 'mongodb';
+import { EJSON, ObjectId } from 'bson';
+import { MongoClient, type ClientSession } from 'mongodb';
 import type { Env } from './env';
-import { METHODS, type HolderRpc, type Method } from './db';
+import { METHODS, type FencedOp, type FencedResult, type HolderRpc, type Method } from './db';
+
+const encode = (value: unknown) => EJSON.stringify(value ?? null, { relaxed: false });
+const decode = (text: string) => EJSON.parse(text, { relaxed: true });
+const COLLECTION = /^[a-z_]+$/;
+
+class Abort { constructor(readonly result: FencedResult) {} }
 
 /**
  * Holds one MongoDB connection open across requests. A plain Worker reconnects on every request
@@ -12,15 +18,49 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
   private client: Promise<MongoClient> | null = null;
 
   private mongo() {
-    this.client ??= new MongoClient(this.env.MONGODB_URI!, { maxPoolSize: 1, serverSelectionTimeoutMS: 5000 } as ConstructorParameters<typeof MongoClient>[1]).connect().catch(error => { this.client = null; throw error; });
+    this.client ??= new MongoClient(this.env.MONGODB_URI!, { maxPoolSize: 1, serverSelectionTimeoutMS: 5000 } as ConstructorParameters<typeof MongoClient>[1])
+      .connect().catch(error => { this.client = null; throw error; });
     return this.client;
   }
 
   async op(collection: string, method: Method, args: string): Promise<string> {
-    if (!METHODS.includes(method) || !/^[a-z_]+$/.test(collection)) throw new Error('Operation not allowed');
-    const parsed = EJSON.parse(args, { relaxed: true }) as unknown[];
+    if (!METHODS.includes(method) || !COLLECTION.test(collection)) throw new Error('Operation not allowed');
     const coll = (await this.mongo()).db().collection(collection) as unknown as Record<Method, (...a: unknown[]) => Promise<unknown>>;
-    const result = await coll[method](...parsed);
-    return EJSON.stringify(result ?? null, { relaxed: false });
+    return encode(await coll[method](...(decode(args) as unknown[])));
+  }
+
+  /** Port of AccountLifecycleFence.withActiveWrite: fence write + ops in one majority-acknowledged transaction. */
+  async fenced(userId: string, generation: number | null, opsText: string): Promise<string> {
+    const ops = decode(opsText) as FencedOp[];
+    if (!ObjectId.isValid(userId) || ops.some(o => !COLLECTION.test(o.coll))) throw new Error('Operation not allowed');
+    const client = await this.mongo();
+    const db = client.db();
+    const session: ClientSession = client.startSession();
+    try {
+      let results: unknown[] = [];
+      await session.withTransaction(async () => {
+        results = [];
+        const generationFilter = generation === null ? {} : generation === 0 ? { $or: [{ generation: 0 }, { generation: { $exists: false } }] } : { generation };
+        const fence = await db.collection('account_lifecycle').updateOne({ _id: new ObjectId(userId), status: 'active', ...generationFilter } as never, { $inc: { writeVersion: 1 } }, { session });
+        if (!fence.matchedCount) throw new Abort({ ok: false, reason: 'fence' });
+        for (const [index, o] of ops.entries()) {
+          const coll = db.collection(o.coll);
+          let r: unknown;
+          if (o.op === 'findOne') r = await coll.findOne(o.filter as never, { session });
+          else if (o.op === 'insertOne') r = await coll.insertOne(o.doc as never, { session });
+          else if (o.op === 'updateOne') r = await coll.updateOne(o.filter as never, o.update as never, { session });
+          else r = await coll.findOneAndUpdate(o.filter as never, o.update as never, { session, returnDocument: o.returnDocument ?? 'after' });
+          const missed = r === null || (typeof r === 'object' && r !== null && 'matchedCount' in r && (r as { matchedCount: number }).matchedCount === 0);
+          if ('require' in o && o.require && missed) throw new Abort({ ok: false, reason: 'required', index });
+          results.push(r);
+        }
+      }, { writeConcern: { w: 'majority' } });
+      return encode({ ok: true, results } satisfies FencedResult);
+    } catch (error) {
+      if (error instanceof Abort) return encode(error.result);
+      throw error;
+    } finally {
+      await session.endSession();
+    }
   }
 }

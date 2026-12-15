@@ -2,29 +2,56 @@ import { EJSON } from 'bson';
 import type { Env } from './env';
 
 export type Doc = Record<string, unknown>;
+export type UpdateResult = { matchedCount: number; modifiedCount: number };
 export interface Collection {
   findOne(filter: Doc, options?: Doc): Promise<Doc | null>;
   insertOne(doc: Doc): Promise<{ insertedId: unknown }>;
-  updateOne(filter: Doc, update: Doc, options?: Doc): Promise<{ matchedCount: number; modifiedCount: number }>;
+  updateOne(filter: Doc, update: Doc, options?: Doc): Promise<UpdateResult>;
+  findOneAndUpdate(filter: Doc, update: Doc, options?: { upsert?: boolean; returnDocument?: 'before' | 'after' }): Promise<Doc | null>;
 }
-export interface Db { collection(name: string): Collection }
+
+/** One step of a fenced transaction. `require: true` aborts the whole transaction when the step matches nothing. */
+export type FencedOp =
+  | { op: 'findOne'; coll: string; filter: Doc; require?: true }
+  | { op: 'insertOne'; coll: string; doc: Doc }
+  | { op: 'updateOne'; coll: string; filter: Doc; update: Doc; require?: true }
+  | { op: 'findOneAndUpdate'; coll: string; filter: Doc; update: Doc; returnDocument?: 'before' | 'after'; require?: true };
+export type FencedResult = { ok: true; results: unknown[] } | { ok: false; reason: 'fence' | 'required'; index?: number };
+
+export interface Db {
+  collection(name: string): Collection;
+  /**
+   * Same contract as backend AccountLifecycleFence.withActiveWrite: in one transaction, bump
+   * account_lifecycle.writeVersion for an active account (and the expected generation, when given),
+   * then run `ops` in order. Fails with 'fence' if the account isn't active, 'required' if a required step matched nothing.
+   */
+  fenced(userId: string, generation: number | undefined, ops: FencedOp[]): Promise<FencedResult>;
+}
 
 /** What the Worker calls on the holder: collection, operation, EJSON-encoded arguments → EJSON-encoded result. */
-export interface HolderRpc { op(collection: string, method: Method, args: string): Promise<string> }
-export const METHODS = ['findOne', 'insertOne', 'updateOne'] as const;
+export interface HolderRpc {
+  op(collection: string, method: Method, args: string): Promise<string>;
+  fenced(userId: string, generation: number | null, ops: string): Promise<string>;
+}
+export const METHODS = ['findOne', 'insertOne', 'updateOne', 'findOneAndUpdate'] as const;
 export type Method = (typeof METHODS)[number];
+
+// relaxed parse: ObjectId and Date are revived, numbers come back as plain JS numbers (not Int32 wrappers).
+const encode = (value: unknown) => EJSON.stringify(value, { relaxed: false });
+const decode = (text: string) => EJSON.parse(text, { relaxed: true });
 
 /** Worker-side database: every call goes to the Durable Object that keeps the one Atlas connection open. */
 export function remoteDb(holder: HolderRpc): Db {
-  const call = async (name: string, method: Method, args: unknown[]) =>
-    // relaxed parse: ObjectId and Date are revived, numbers come back as plain JS numbers (not Int32 wrappers).
-    EJSON.parse(await holder.op(name, method, EJSON.stringify(args, { relaxed: false })), { relaxed: true });
+  const call = async (name: string, method: Method, args: unknown[]) => decode(await holder.op(name, method, encode(args)));
+  const trim = (args: unknown[]): unknown[] => (args.length && args.at(-1) === undefined ? trim(args.slice(0, -1)) : args);
   return {
     collection: name => ({
-      findOne: (filter, options) => call(name, 'findOne', options ? [filter, options] : [filter]) as Promise<Doc | null>,
+      findOne: (filter, options) => call(name, 'findOne', trim([filter, options])) as Promise<Doc | null>,
       insertOne: doc => call(name, 'insertOne', [doc]) as Promise<{ insertedId: unknown }>,
-      updateOne: (filter, update, options) => call(name, 'updateOne', options ? [filter, update, options] : [filter, update]) as Promise<{ matchedCount: number; modifiedCount: number }>,
+      updateOne: (filter, update, options) => call(name, 'updateOne', trim([filter, update, options])) as Promise<UpdateResult>,
+      findOneAndUpdate: (filter, update, options) => call(name, 'findOneAndUpdate', trim([filter, update, options])) as Promise<Doc | null>,
     }),
+    fenced: async (userId, generation, ops) => decode(await holder.fenced(userId, generation ?? null, encode(ops))) as FencedResult,
   };
 }
 

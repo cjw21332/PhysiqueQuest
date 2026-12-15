@@ -1,26 +1,84 @@
 import { EJSON } from 'bson';
-import type { Collection, Db, Doc } from '../src/db';
+import type { Collection, Db, Doc, FencedOp, FencedResult } from '../src/db';
 
-/** In-memory stand-in for the Durable Object database, for tests only. Top-level equality filters; ids compare by string. */
+// EJSON keeps ObjectId and Date types, which structuredClone would strip.
+const clone = <T>(v: T): T => EJSON.parse(EJSON.stringify(v, { relaxed: false }), { relaxed: true }) as T;
+const isOps = (v: unknown): v is Doc => typeof v === 'object' && v !== null && !(v instanceof Date) && Object.keys(v).some(k => k.startsWith('$'));
+const comparable = (v: unknown) => (v instanceof Date ? v.getTime() : v);
+
+function matchValue(actual: unknown, expected: unknown): boolean {
+  if (isOps(expected)) {
+    return Object.entries(expected).every(([op, v]) => {
+      if (op === '$gt') return actual != null && (comparable(actual) as number) > (comparable(v) as number);
+      if (op === '$exists') return (actual !== undefined) === v;
+      if (op === '$in') return (v as unknown[]).some(x => matchValue(actual, x));
+      throw new Error(`memoryDb: unsupported operator ${op}`);
+    });
+  }
+  if (expected === null) return actual === null || actual === undefined; // Mongo: { f: null } matches missing fields
+  return String(comparable(actual)) === String(comparable(expected));
+}
+
+function matches(doc: Doc, filter: Doc): boolean {
+  return Object.entries(filter).every(([k, v]) => (k === '$or' ? (v as Doc[]).some(f => matches(doc, f)) : matchValue(doc[k], v)));
+}
+
+function apply(row: Doc, update: Doc, inserting: boolean) {
+  Object.assign(row, update.$set ?? {});
+  if (inserting) Object.assign(row, update.$setOnInsert ?? {});
+  for (const [k, n] of Object.entries((update.$inc ?? {}) as Record<string, number>)) row[k] = ((row[k] as number) ?? 0) + n;
+  for (const [k, v] of Object.entries((update.$push ?? {}) as Doc)) row[k] = [...((row[k] as unknown[]) ?? []), v];
+}
+
+/** In-memory stand-in for the Durable Object database, for tests only. Supports the filters and updates the Worker uses. */
 export function memoryDb(seed: Record<string, Doc[]> = {}): Db & { data: Record<string, Doc[]> } {
-  // EJSON keeps ObjectId and Date types, which structuredClone would strip.
-  const clone = <T>(v: T): T => EJSON.parse(EJSON.stringify(v, { relaxed: false }), { relaxed: true }) as T;
-  const data: Record<string, Doc[]> = clone(seed);
-  const same = (a: unknown, b: unknown) => String(a) === String(b);
-  const matches = (doc: Doc, filter: Doc) => Object.entries(filter).every(([k, v]) => same(doc[k], v));
+  let data: Record<string, Doc[]> = clone(seed);
   const coll = (name: string): Collection => {
-    const rows = (data[name] ??= []);
+    const rows = () => (data[name] ??= []);
     return {
-      async findOne(filter) { return rows.find(r => matches(r, filter)) ?? null; },
-      async insertOne(doc) { rows.push(clone(doc)); return { insertedId: doc._id }; },
+      async findOne(filter) { const r = rows().find(x => matches(x, filter)); return r ? clone(r) : null; },
+      async insertOne(doc) { rows().push(clone(doc)); return { insertedId: doc._id }; },
       async updateOne(filter, update) {
-        const row = rows.find(r => matches(r, filter));
+        const row = rows().find(r => matches(r, filter));
         if (!row) return { matchedCount: 0, modifiedCount: 0 };
-        Object.assign(row, update.$set ?? {});
-        for (const [k, n] of Object.entries((update.$inc ?? {}) as Record<string, number>)) row[k] = ((row[k] as number) ?? 0) + n;
+        apply(row, update, false);
         return { matchedCount: 1, modifiedCount: 1 };
+      },
+      async findOneAndUpdate(filter, update, options = {}) {
+        let row = rows().find(r => matches(r, filter));
+        if (!row) {
+          if (!options.upsert) return null;
+          row = Object.fromEntries(Object.entries(filter).filter(([, v]) => !isOps(v)));
+          rows().push(row);
+          apply(row, update, true);
+          return options.returnDocument === 'before' ? null : clone(row);
+        }
+        const before = clone(row);
+        apply(row, update, false);
+        return options.returnDocument === 'before' ? before : clone(row);
       },
     };
   };
-  return { data, collection: coll };
+  return {
+    get data() { return data; },
+    collection: coll,
+    async fenced(userId: string, generation: number | undefined, ops: FencedOp[]): Promise<FencedResult> {
+      const snapshot = clone(data);
+      const genFilter = generation === undefined ? {} : generation === 0 ? { $or: [{ generation: 0 }, { generation: { $exists: false } }] } : { generation };
+      const fence = await coll('account_lifecycle').updateOne({ _id: userId, status: 'active', ...genFilter }, { $inc: { writeVersion: 1 } });
+      if (!fence.matchedCount) { data = snapshot; return { ok: false, reason: 'fence' }; }
+      const results: unknown[] = [];
+      for (const [index, o] of ops.entries()) {
+        const c = coll(o.coll);
+        const r = o.op === 'findOne' ? await c.findOne(o.filter)
+          : o.op === 'insertOne' ? await c.insertOne(o.doc)
+          : o.op === 'updateOne' ? await c.updateOne(o.filter, o.update)
+          : await c.findOneAndUpdate(o.filter, o.update, { returnDocument: o.returnDocument ?? 'after' });
+        const missed = r === null || (typeof r === 'object' && r !== null && 'matchedCount' in r && (r as { matchedCount: number }).matchedCount === 0);
+        if ('require' in o && o.require && missed) { data = snapshot; return { ok: false, reason: 'required', index }; }
+        results.push(r);
+      }
+      return { ok: true, results };
+    },
+  };
 }

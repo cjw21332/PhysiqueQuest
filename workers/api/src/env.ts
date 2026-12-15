@@ -7,6 +7,14 @@ export type Env = {
   GOOGLE_WEB_CLIENT_ID: string;
   MONGODB_URI?: string;
   MONGO_HOLDER: DurableObjectNamespace;
+  // Copied from the Render service so session cookies and origin checks behave the same (backend/src/auth/session-cookie.ts).
+  NODE_ENV?: string;
+  CORS_ALLOWED_ORIGINS?: string;
+  FRONTEND_URL?: string;
+  COOKIE_SECURE?: string;
+  COOKIE_SAMESITE?: string;
+  COOKIE_DOMAIN?: string;
+  REFRESH_TOKEN_RECORD_BUFFER_DAYS?: string;
 };
 
 export const isMoved = (env: Env, key: string) => env.MOVED_ROUTES.split(',').map(s => s.trim()).includes(key);
