@@ -54,3 +54,8 @@ test('API client uses the runtime address injected by the mobile WebView', async
   assert.match(api, /resolveApiBaseUrl/);
   assert.match(api, /physiquequest-runtime-api-url/);
 });
+
+test('the phone app talks to the API through the Cloudflare Worker', async () => {
+  const app = JSON.parse(await readFile(new URL('../../mobile/app.json', import.meta.url), 'utf8'));
+  assert.equal(app.expo.extra.EXPO_PUBLIC_API_URL, 'https://pq-api.waletcharlesjames3-ba3.workers.dev/api');
+});
