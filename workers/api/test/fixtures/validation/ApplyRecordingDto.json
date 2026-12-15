@@ -1,0 +1,2575 @@
+[
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "programVersion must be shorter than or equal to 100 characters",
+    "programVersion must be longer than or equal to 1 characters",
+    "programVersion must be a string",
+    "dayIndex must not be greater than 6",
+    "dayIndex must not be less than 0",
+    "dayIndex must be an integer number",
+    "scheduledDate must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "scheduledDate must be a string",
+    "timezone must be a valid IANA time-zone",
+    "exerciseId must be shorter than or equal to 80 characters",
+    "exerciseId must be longer than or equal to 1 characters",
+    "exerciseId must be a string",
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ],
+   "unknownField": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property unknownField should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ],
+   "nested": {
+    "a": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property nested should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "programVersion must be shorter than or equal to 100 characters",
+    "programVersion must be longer than or equal to 1 characters",
+    "programVersion must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": null,
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "programVersion must be shorter than or equal to 100 characters",
+    "programVersion must be longer than or equal to 1 characters",
+    "programVersion must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": 123,
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "programVersion must be shorter than or equal to 100 characters",
+    "programVersion must be longer than or equal to 1 characters",
+    "programVersion must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "programVersion must be longer than or equal to 1 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "programVersion must be shorter than or equal to 100 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": [
+    1
+   ],
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "programVersion must be shorter than or equal to 100 characters",
+    "programVersion must be longer than or equal to 1 characters",
+    "programVersion must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": [
+    "ok"
+   ],
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "programVersion must be shorter than or equal to 100 characters",
+    "programVersion must be longer than or equal to 1 characters",
+    "programVersion must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": true,
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "programVersion must be shorter than or equal to 100 characters",
+    "programVersion must be longer than or equal to 1 characters",
+    "programVersion must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "  padded  ",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "programVersion": "  padded  ",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "programVersion": "not-a-date",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "programVersion": "not-a-date",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "programVersion": "2026-02-30",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "programVersion": "2026-02-30",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "programVersion": 45,
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "programVersion must be shorter than or equal to 100 characters",
+    "programVersion must be longer than or equal to 1 characters",
+    "programVersion must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "dayIndex must not be greater than 6",
+    "dayIndex must not be less than 0",
+    "dayIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": null,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "dayIndex must not be greater than 6",
+    "dayIndex must not be less than 0",
+    "dayIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 123,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "dayIndex must not be greater than 6"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": "",
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "dayIndex must not be greater than 6",
+    "dayIndex must not be less than 0",
+    "dayIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "dayIndex must not be greater than 6",
+    "dayIndex must not be less than 0",
+    "dayIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": [
+    1
+   ],
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "dayIndex must not be greater than 6",
+    "dayIndex must not be less than 0",
+    "dayIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": [
+    "ok"
+   ],
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "dayIndex must not be greater than 6",
+    "dayIndex must not be less than 0",
+    "dayIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": true,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "dayIndex must not be greater than 6",
+    "dayIndex must not be less than 0",
+    "dayIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": "  padded  ",
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "dayIndex must not be greater than 6",
+    "dayIndex must not be less than 0",
+    "dayIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": "not-a-date",
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "dayIndex must not be greater than 6",
+    "dayIndex must not be less than 0",
+    "dayIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": "2026-02-30",
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "dayIndex must not be greater than 6",
+    "dayIndex must not be less than 0",
+    "dayIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 45,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "dayIndex must not be greater than 6"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "scheduledDate must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "scheduledDate must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": null,
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "scheduledDate must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "scheduledDate must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": 123,
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "scheduledDate must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "scheduledDate must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "scheduledDate must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "scheduledDate must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": [
+    1
+   ],
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "scheduledDate must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "scheduledDate must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": [
+    "ok"
+   ],
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "scheduledDate must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "scheduledDate must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": true,
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "scheduledDate must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "scheduledDate must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "  padded  ",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "scheduledDate must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "not-a-date",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "scheduledDate must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-02-30",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-02-30",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": 45,
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "scheduledDate must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "scheduledDate must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": null,
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": 123,
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": [
+    1
+   ],
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": [
+    "ok"
+   ],
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": true,
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "  padded  ",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "not-a-date",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "2026-02-30",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": 45,
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseId must be shorter than or equal to 80 characters",
+    "exerciseId must be longer than or equal to 1 characters",
+    "exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": null,
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseId must be shorter than or equal to 80 characters",
+    "exerciseId must be longer than or equal to 1 characters",
+    "exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": 123,
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseId must be shorter than or equal to 80 characters",
+    "exerciseId must be longer than or equal to 1 characters",
+    "exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseId must be longer than or equal to 1 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseId must be shorter than or equal to 80 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": [
+    1
+   ],
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseId must be shorter than or equal to 80 characters",
+    "exerciseId must be longer than or equal to 1 characters",
+    "exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": [
+    "ok"
+   ],
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseId must be shorter than or equal to 80 characters",
+    "exerciseId must be longer than or equal to 1 characters",
+    "exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": true,
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseId must be shorter than or equal to 80 characters",
+    "exerciseId must be longer than or equal to 1 characters",
+    "exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "  padded  ",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "  padded  ",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "not-a-date",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "not-a-date",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "2026-02-30",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "2026-02-30",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": 45,
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseId must be shorter than or equal to 80 characters",
+    "exerciseId must be longer than or equal to 1 characters",
+    "exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": null
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": 123
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": ""
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    1
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    "ok"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": true
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": "  padded  "
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": "not-a-date"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": "2026-02-30"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": 45
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": null,
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.exerciseId must be shorter than or equal to 80 characters",
+    "exercises.0.exerciseId must be longer than or equal to 1 characters",
+    "exercises.0.exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": 999,
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.exerciseId must be shorter than or equal to 80 characters",
+    "exercises.0.exerciseId must be longer than or equal to 1 characters",
+    "exercises.0.exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": null,
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.name must be shorter than or equal to 120 characters",
+    "exercises.0.name must be longer than or equal to 1 characters",
+    "exercises.0.name must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": 999,
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.name must be shorter than or equal to 120 characters",
+    "exercises.0.name must be longer than or equal to 1 characters",
+    "exercises.0.name must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": null,
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.equipment must be shorter than or equal to 80 characters",
+    "exercises.0.equipment must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": 999,
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.equipment must be shorter than or equal to 80 characters",
+    "exercises.0.equipment must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": null,
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": null,
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": 999,
+     "sets": 3,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.prescription must be shorter than or equal to 80 characters",
+    "exercises.0.prescription must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": null,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.sets must not be greater than 10",
+    "exercises.0.sets must not be less than 1",
+    "exercises.0.sets must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 999,
+     "trackingPresetId": "p1"
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.sets must not be greater than 10"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": null
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": null
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": 999
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.trackingPresetId must be shorter than or equal to 80 characters",
+    "exercises.0.trackingPresetId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    {
+     "exerciseId": "bench",
+     "name": "Bench press",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "trackingPresetId": "p1",
+     "extra": 1
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.property extra should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": [
+    "x"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": "x"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "programVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "dayIndex": 1,
+   "scheduledDate": "2026-12-15",
+   "timezone": "Asia/Manila",
+   "exerciseId": "bench",
+   "exercises": []
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain at least 1 elements"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ }
+]

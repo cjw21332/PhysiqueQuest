@@ -1,0 +1,1386 @@
+[
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string",
+    "exerciseResults must contain no more than 50 elements",
+    "exerciseResults must be an array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3,
+   "unknownField": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property unknownField should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3,
+   "nested": {
+    "a": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property nested should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": null,
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": 123,
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": [
+    1
+   ],
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": [
+    "ok"
+   ],
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": true,
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "  padded  ",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "not-a-date",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-02-30",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": 45,
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "endedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": null,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": null,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 123,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 123,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": "",
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "durationSeconds must not be less than 0",
+    "durationSeconds must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "durationSeconds must not be less than 0",
+    "durationSeconds must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": [
+    1
+   ],
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "durationSeconds must not be less than 0",
+    "durationSeconds must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": [
+    "ok"
+   ],
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "durationSeconds must not be less than 0",
+    "durationSeconds must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": true,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "durationSeconds must not be less than 0",
+    "durationSeconds must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": "  padded  ",
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "durationSeconds must not be less than 0",
+    "durationSeconds must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": "not-a-date",
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "durationSeconds must not be less than 0",
+    "durationSeconds must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": "2026-02-30",
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "durationSeconds must not be less than 0",
+    "durationSeconds must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 45,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 45,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults must contain no more than 50 elements",
+    "exerciseResults must be an array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": null,
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults must contain no more than 50 elements",
+    "exerciseResults must be an array",
+    "each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": 123,
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults must contain no more than 50 elements",
+    "exerciseResults must be an array",
+    "each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": "",
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults must contain no more than 50 elements",
+    "exerciseResults must be an array",
+    "each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults must contain no more than 50 elements",
+    "exerciseResults must be an array",
+    "each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    1
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults.each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    "ok"
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults.each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": true,
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults must contain no more than 50 elements",
+    "exerciseResults must be an array",
+    "each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": "  padded  ",
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults must contain no more than 50 elements",
+    "exerciseResults must be an array",
+    "each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": "not-a-date",
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults must contain no more than 50 elements",
+    "exerciseResults must be an array",
+    "each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": "2026-02-30",
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults must contain no more than 50 elements",
+    "exerciseResults must be an array",
+    "each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": 45,
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults must contain no more than 50 elements",
+    "exerciseResults must be an array",
+    "each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": null
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": null
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 123
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 123
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": ""
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": [
+    1
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": [
+    "ok"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": true
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": "  padded  "
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": "not-a-date"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": "2026-02-30"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 45
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 45
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": null,
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults.0.exerciseId must be shorter than or equal to 80 characters",
+    "exerciseResults.0.exerciseId must be longer than or equal to 1 characters",
+    "exerciseResults.0.exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": 999,
+     "reps": 24,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults.0.exerciseId must be shorter than or equal to 80 characters",
+    "exerciseResults.0.exerciseId must be longer than or equal to 1 characters",
+    "exerciseResults.0.exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": null,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults.0.reps must not be greater than 1000",
+    "exerciseResults.0.reps must not be less than 0",
+    "exerciseResults.0.reps must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 999,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 999,
+     "loadKg": 60
+    }
+   ],
+   "expectedRevision": 3
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": null
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": null
+    }
+   ],
+   "expectedRevision": 3
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 999
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 999
+    }
+   ],
+   "expectedRevision": 3
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    {
+     "exerciseId": "bench",
+     "reps": 24,
+     "loadKg": 60,
+     "extra": 1
+    }
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults.0.property extra should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [
+    "x"
+   ],
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults.each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": "x",
+   "expectedRevision": 3
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exerciseResults must contain no more than 50 elements",
+    "exerciseResults must be an array",
+    "each value in nested property exerciseResults must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [],
+   "expectedRevision": 3
+  },
+  "ok": true,
+  "value": {
+   "endedAt": "2026-12-15T09:00:00.000Z",
+   "durationSeconds": 3600,
+   "exerciseResults": [],
+   "expectedRevision": 3
+  }
+ }
+]

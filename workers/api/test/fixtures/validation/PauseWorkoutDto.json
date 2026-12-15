@@ -1,0 +1,621 @@
+[
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": true,
+  "value": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value",
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1,
+   "unknownField": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property unknownField should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1,
+   "nested": {
+    "a": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property nested should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": null,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": 123,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": "",
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": [
+    1
+   ],
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": [
+    "ok"
+   ],
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": true,
+  "value": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  }
+ },
+ {
+  "body": {
+   "paused": "  padded  ",
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": "not-a-date",
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": "2026-02-30",
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": 45,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": null,
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": 123,
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": [
+    1
+   ],
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": [
+    "ok"
+   ],
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": true,
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "  padded  ",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "not-a-date",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-02-30",
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": 45,
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "occurredAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z"
+  },
+  "ok": true,
+  "value": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z"
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": null
+  },
+  "ok": true,
+  "value": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": null
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 123
+  },
+  "ok": true,
+  "value": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 123
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": ""
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": [
+    1
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": [
+    "ok"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": true
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": "  padded  "
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": "not-a-date"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": "2026-02-30"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 45
+  },
+  "ok": true,
+  "value": {
+   "paused": true,
+   "occurredAt": "2026-12-15T08:30:00.000Z",
+   "expectedRevision": 45
+  }
+ },
+ {
+  "body": {
+   "paused": "yes",
+   "occurredAt": "2026-12-15"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "paused must be a boolean value"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ }
+]

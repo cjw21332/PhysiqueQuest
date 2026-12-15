@@ -12,6 +12,15 @@ import { DietaryPlan, Meal, Water } from '../src/schemas/nutrition';
 import meal from './fixtures/validation/MealDto.json';
 import water from './fixtures/validation/WaterDto.json';
 import dietaryPlan from './fixtures/validation/DietaryPlanDto.json';
+import * as W from '../src/schemas/workouts';
+import fxCreateWorkout from './fixtures/validation/CreateWorkoutDto.json';
+import fxPauseWorkout from './fixtures/validation/PauseWorkoutDto.json';
+import fxSaveSet from './fixtures/validation/SaveSetDto.json';
+import fxUpdateRoutine from './fixtures/validation/UpdateRoutineDto.json';
+import fxCancelWorkout from './fixtures/validation/CancelWorkoutDto.json';
+import fxApplyRecording from './fixtures/validation/ApplyRecordingDto.json';
+import fxCompleteWorkout from './fixtures/validation/CompleteWorkoutDto.json';
+import fxRecordedWorkout from './fixtures/validation/RecordedWorkoutDto.json';
 
 type Fixture = { body: unknown; ok: boolean; value?: unknown; response?: unknown };
 function outcome(schema: Schema, body: unknown) {
@@ -28,6 +37,14 @@ describe.each([
   ['MealDto', Meal, meal],
   ['WaterDto', Water, water],
   ['DietaryPlanDto', DietaryPlan, dietaryPlan],
+  ['CreateWorkoutDto', W.CreateWorkout, fxCreateWorkout],
+  ['PauseWorkoutDto', W.PauseWorkout, fxPauseWorkout],
+  ['SaveSetDto', W.SaveSet, fxSaveSet],
+  ['UpdateRoutineDto', W.UpdateRoutine, fxUpdateRoutine],
+  ['CancelWorkoutDto', W.CancelWorkout, fxCancelWorkout],
+  ['ApplyRecordingDto', W.ApplyRecording, fxApplyRecording],
+  ['CompleteWorkoutDto', W.CompleteWorkout, fxCompleteWorkout],
+  ['RecordedWorkoutDto', W.RecordedWorkout, fxRecordedWorkout],
 ] as Array<[string, Schema, Fixture[]]>)('%s matches Nest for every fixture body', (_name, schema, fixtures) => {
   it.each(fixtures.map((f, i) => [i, f] as const))('case %i', (_i, fixture) => {
     expect(outcome(schema, fixture.body)).toEqual(fixture.ok ? { ok: true, value: fixture.value } : { ok: false, response: fixture.response });

@@ -1,0 +1,1492 @@
+[
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number",
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ],
+   "unknownField": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property unknownField should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ],
+   "nested": {
+    "a": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property nested should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "routineName": null,
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "routineName": null,
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "routineName": 123,
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "routineName must be shorter than or equal to 120 characters",
+    "routineName must match /\\S/ regular expression",
+    "routineName must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "routineName must match /\\S/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "routineName must be shorter than or equal to 120 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": [
+    1
+   ],
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "routineName must be shorter than or equal to 120 characters",
+    "routineName must match /\\S/ regular expression",
+    "routineName must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": [
+    "ok"
+   ],
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "routineName must be shorter than or equal to 120 characters",
+    "routineName must match /\\S/ regular expression",
+    "routineName must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": true,
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "routineName must be shorter than or equal to 120 characters",
+    "routineName must match /\\S/ regular expression",
+    "routineName must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "  padded  ",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "routineName": "  padded  ",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "routineName": "not-a-date",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "routineName": "not-a-date",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "routineName": "2026-02-30",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "routineName": "2026-02-30",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "routineName": 45,
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "routineName must be shorter than or equal to 120 characters",
+    "routineName must match /\\S/ regular expression",
+    "routineName must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": null,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 123,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "routineName": "Push",
+   "expectedRevision": 123,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": "",
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": [
+    1
+   ],
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": [
+    "ok"
+   ],
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": true,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": "  padded  ",
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": "not-a-date",
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": "2026-02-30",
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 45,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "routineName": "Push",
+   "expectedRevision": 45,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": null
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": 123
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": ""
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    1
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    "ok"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": true
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": "  padded  "
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": "not-a-date"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": "2026-02-30"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": 45
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": null,
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": null,
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": 999,
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.name must be shorter than or equal to 120 characters",
+    "exercises.0.name must match /\\S/ regular expression",
+    "exercises.0.name must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": null,
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": null,
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": 999,
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.equipment must be shorter than or equal to 80 characters",
+    "exercises.0.equipment must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": null,
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": null,
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": 999,
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.prescription must be shorter than or equal to 80 characters",
+    "exercises.0.prescription must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": null,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": null,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 999,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.sets must not be greater than 10"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": null,
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.exerciseId must be shorter than or equal to 80 characters",
+    "exercises.0.exerciseId must be longer than or equal to 1 characters",
+    "exercises.0.exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": 999,
+     "restBetweenSets": 90,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.exerciseId must be shorter than or equal to 80 characters",
+    "exercises.0.exerciseId must be longer than or equal to 1 characters",
+    "exercises.0.exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": null,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.restBetweenSets must not be greater than 600",
+    "exercises.0.restBetweenSets must not be less than 0",
+    "exercises.0.restBetweenSets must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 999,
+     "restAfterExercise": 120
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.restBetweenSets must not be greater than 600"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": null
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.restAfterExercise must not be greater than 600",
+    "exercises.0.restAfterExercise must not be less than 0",
+    "exercises.0.restAfterExercise must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 999
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.restAfterExercise must not be greater than 600"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "name": "Bench",
+     "equipment": "Barbell",
+     "prescription": "3 × 8",
+     "sets": 3,
+     "exerciseId": "bench",
+     "restBetweenSets": 90,
+     "restAfterExercise": 120,
+     "extra": 1
+    }
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.0.property extra should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    "x"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises.each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": "x"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain no more than 50 elements",
+    "exercises must contain at least 1 elements",
+    "exercises must be an array",
+    "each value in nested property exercises must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": []
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercises must contain at least 1 elements"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "exerciseId": "row",
+     "restBetweenSets": 0,
+     "restAfterExercise": 0
+    }
+   ]
+  },
+  "ok": true,
+  "value": {
+   "routineName": "Push",
+   "expectedRevision": 2,
+   "exercises": [
+    {
+     "exerciseId": "row",
+     "restBetweenSets": 0,
+     "restAfterExercise": 0
+    }
+   ]
+  }
+ }
+]

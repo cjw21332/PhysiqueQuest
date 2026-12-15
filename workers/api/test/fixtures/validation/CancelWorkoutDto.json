@@ -1,0 +1,213 @@
+[
+ {
+  "body": {
+   "expectedRevision": 0
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 0
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 0,
+   "unknownField": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property unknownField should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 0,
+   "nested": {
+    "a": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property nested should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": null
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 123
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 123
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": ""
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": [
+    1
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": [
+    "ok"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": true
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": "  padded  "
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": "not-a-date"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": "2026-02-30"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 45
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 45
+  }
+ }
+]

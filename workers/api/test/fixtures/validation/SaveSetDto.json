@@ -1,0 +1,3055 @@
+[
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number",
+    "result should not be null or undefined"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "unknownField": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property unknownField should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "nested": {
+    "a": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property nested should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": null,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 123,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 123,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": "",
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": [
+    1
+   ],
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": [
+    "ok"
+   ],
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": true,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": "  padded  ",
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": "not-a-date",
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": "2026-02-30",
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "expectedRevision must not be less than 0",
+    "expectedRevision must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 45,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 45,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result should not be null or undefined"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": null
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result should not be null or undefined",
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": 123
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": ""
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": [
+    1
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": [
+    "ok"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": true
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": "  padded  "
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": "not-a-date"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": "2026-02-30"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": 45
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": null,
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": null,
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setType must be one of the following values: normal, warmup, drop, failure"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": null,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": null,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.rpe must be one of the following values: 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": null,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": null,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.durationSeconds must not be greater than 86400",
+    "result.durationSeconds must not be less than 0",
+    "result.durationSeconds must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": null,
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setId must be shorter than or equal to 100 characters",
+    "result.setId must be longer than or equal to 1 characters",
+    "result.setId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setId must be shorter than or equal to 100 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setId must be shorter than or equal to 100 characters",
+    "result.setId must be longer than or equal to 1 characters",
+    "result.setId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": null,
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.exerciseId must be shorter than or equal to 80 characters",
+    "result.exerciseId must be longer than or equal to 1 characters",
+    "result.exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.exerciseId must be shorter than or equal to 80 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.exerciseId must be shorter than or equal to 80 characters",
+    "result.exerciseId must be longer than or equal to 1 characters",
+    "result.exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": null,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setIndex must not be greater than 9",
+    "result.setIndex must not be less than 0",
+    "result.setIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setIndex must not be greater than 9",
+    "result.setIndex must not be less than 0",
+    "result.setIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setIndex must not be greater than 9",
+    "result.setIndex must not be less than 0",
+    "result.setIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": null,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.reps must not be greater than 1000",
+    "result.reps must not be less than 0",
+    "result.reps must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.reps must not be greater than 1000",
+    "result.reps must not be less than 0",
+    "result.reps must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.reps must not be greater than 1000",
+    "result.reps must not be less than 0",
+    "result.reps must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": null,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": null,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.loadKg must not be greater than 1000",
+    "result.loadKg must not be less than 0",
+    "result.loadKg must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": null,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": null,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.loadValue must not be greater than 2204.63",
+    "result.loadValue must not be less than 0",
+    "result.loadValue must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": null,
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": null,
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.loadUnit must be one of the following values: kg, lbs"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": null,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": null,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.barWeightKg must not be greater than 100",
+    "result.barWeightKg must not be less than 0",
+    "result.barWeightKg must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": null,
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.status must be one of the following values: completed, skipped"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.status must be one of the following values: completed, skipped"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.status must be one of the following values: completed, skipped"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": null,
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.source must be one of the following values: manual, local-video"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.source must be one of the following values: manual, local-video"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.source must be one of the following values: manual, local-video"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": null,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": null,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.detectedReps must not be greater than 1000",
+    "result.detectedReps must not be less than 0",
+    "result.detectedReps must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": null,
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": null,
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.side must be one of the following values: left, right"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": null,
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": null,
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.algorithmVersion must be shorter than or equal to 40 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": null,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": null,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.clipDurationSeconds must not be greater than 120",
+    "result.clipDurationSeconds must not be less than 0",
+    "result.clipDurationSeconds must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": null
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": null
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.trackingPresetId must be shorter than or equal to 80 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "extra": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.property extra should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": "x"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": null
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result should not be null or undefined",
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": []
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": []
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.25,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.rpe must be one of the following values: 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 10,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setIndex must not be greater than 9"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ }
+]

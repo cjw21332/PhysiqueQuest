@@ -7,7 +7,8 @@ import { HttpError } from '../auth/http';
  * like class-validator, every failing rule is reported, bottom decorator first.
  */
 export type Rule = { test: (value: unknown) => boolean; message: (property: string) => string; each?: boolean };
-export type Field = { rules?: Rule[]; optional?: boolean; transform?: (value: unknown) => unknown; nested?: Schema };
+/** nestedEach: @ValidateNested({ each: true }), whose type message reads "each value in nested property …". */
+export type Field = { rules?: Rule[]; optional?: boolean; transform?: (value: unknown) => unknown; nested?: Schema; nestedEach?: boolean };
 export type Schema = Record<string, Field>;
 
 // validator.js isLength: surrogate pairs and presentation sequences count as one character.
@@ -47,6 +48,8 @@ export const r = {
   isArray: (): Rule => ({ test: Array.isArray, message: p => `${p} must be an array` }),
   arrayMinSize: (n: number): Rule => ({ test: v => Array.isArray(v) && v.length >= n, message: p => `${p} must contain at least ${n} elements` }),
   arrayMaxSize: (n: number): Rule => ({ test: v => Array.isArray(v) && v.length <= n, message: p => `${p} must contain no more than ${n} elements` }),
+  arrayUnique: (): Rule => ({ test: v => Array.isArray(v) && new Set(v).size === v.length, message: p => `All ${p}'s elements must be unique` }),
+  isTimeZone: (): Rule => ({ test: v => { if (!isStr(v)) return false; try { new Intl.DateTimeFormat(undefined, { timeZone: v }); return true; } catch { return false; } }, message: p => `${p} must be a valid IANA time-zone` }),
   defined: (): Rule => ({ test: v => v !== undefined && v !== null, message: p => `${p} should not be null or undefined` }),
   each: (rule: Rule): Rule => ({ ...rule, each: true }),
 };
@@ -71,11 +74,11 @@ function check(schema: Schema, input: Record<string, unknown>, prefix: string, m
       if (Array.isArray(value)) {
         out[key] = value.map((item, i) => item !== null && typeof item === 'object' && !Array.isArray(item)
           ? check(field.nested!, item as Record<string, unknown>, `${prefix}${key}.${i}.`, messages)
-          : (messages.push(`${prefix}${key}.${i}.nested property ${i} must be either object or array`), item));
+          : (messages.push(`${prefix}${key}.${field.nestedEach ? 'each value in ' : ''}nested property ${key} must be either object or array`), item));
       } else if (value !== null && typeof value === 'object') {
         out[key] = check(field.nested, value as Record<string, unknown>, `${prefix}${key}.`, messages);
       } else {
-        messages.push(`${prefix}nested property ${key} must be either object or array`);
+        messages.push(`${prefix}${field.nestedEach ? 'each value in ' : ''}nested property ${key} must be either object or array`);
       }
     }
   }

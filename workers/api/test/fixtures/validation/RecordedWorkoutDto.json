@@ -1,0 +1,6685 @@
+[
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "requestKey must be shorter than or equal to 100 characters",
+    "requestKey must be longer than or equal to 8 characters",
+    "requestKey must be a string",
+    "exercise should not be null or undefined",
+    "result should not be null or undefined",
+    "performedAt must be a valid ISO 8601 date string",
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila",
+   "unknownField": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property unknownField should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila",
+   "nested": {
+    "a": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property nested should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "requestKey must be shorter than or equal to 100 characters",
+    "requestKey must be longer than or equal to 8 characters",
+    "requestKey must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": null,
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "requestKey must be shorter than or equal to 100 characters",
+    "requestKey must be longer than or equal to 8 characters",
+    "requestKey must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": 123,
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "requestKey must be shorter than or equal to 100 characters",
+    "requestKey must be longer than or equal to 8 characters",
+    "requestKey must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "requestKey must be longer than or equal to 8 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "requestKey must be shorter than or equal to 100 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": [
+    1
+   ],
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "requestKey must be shorter than or equal to 100 characters",
+    "requestKey must be longer than or equal to 8 characters",
+    "requestKey must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": [
+    "ok"
+   ],
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "requestKey must be shorter than or equal to 100 characters",
+    "requestKey must be longer than or equal to 8 characters",
+    "requestKey must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": true,
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "requestKey must be shorter than or equal to 100 characters",
+    "requestKey must be longer than or equal to 8 characters",
+    "requestKey must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "  padded  ",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "  padded  ",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "not-a-date",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "not-a-date",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "2026-02-30",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "2026-02-30",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": 45,
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "requestKey must be shorter than or equal to 100 characters",
+    "requestKey must be longer than or equal to 8 characters",
+    "requestKey must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise should not be null or undefined"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": null,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise should not be null or undefined",
+    "nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": 123,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": "",
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": [
+    1
+   ],
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": [
+    "ok"
+   ],
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": true,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": "  padded  ",
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": "not-a-date",
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": "2026-02-30",
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": 45,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result should not be null or undefined"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": null,
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result should not be null or undefined",
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": 123,
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": "",
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": [
+    1
+   ],
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": [
+    "ok"
+   ],
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": true,
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": "  padded  ",
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": "not-a-date",
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": "2026-02-30",
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": 45,
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "performedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": null,
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "performedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": 123,
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "performedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "performedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "performedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": [
+    1
+   ],
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "performedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": [
+    "ok"
+   ],
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "performedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": true,
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "performedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "  padded  ",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "performedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "not-a-date",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "performedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-02-30",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "performedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": 45,
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "performedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": null
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": 123
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": ""
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": [
+    1
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": [
+    "ok"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": true
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "  padded  "
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "not-a-date"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "2026-02-30"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": 45
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "timezone must be a valid IANA time-zone"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": null,
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.exerciseId must be shorter than or equal to 80 characters",
+    "exercise.exerciseId must be longer than or equal to 1 characters",
+    "exercise.exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.exerciseId must be shorter than or equal to 80 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.exerciseId must be shorter than or equal to 80 characters",
+    "exercise.exerciseId must be longer than or equal to 1 characters",
+    "exercise.exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": null,
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.name must be shorter than or equal to 120 characters",
+    "exercise.name must be longer than or equal to 1 characters",
+    "exercise.name must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.name must be shorter than or equal to 120 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.name must be shorter than or equal to 120 characters",
+    "exercise.name must be longer than or equal to 1 characters",
+    "exercise.name must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": null,
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.equipment must be shorter than or equal to 80 characters",
+    "exercise.equipment must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.equipment must be shorter than or equal to 80 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.equipment must be shorter than or equal to 80 characters",
+    "exercise.equipment must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": null,
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": null,
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.prescription must be shorter than or equal to 80 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": null,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.sets must not be greater than 10",
+    "exercise.sets must not be less than 1",
+    "exercise.sets must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.sets must not be greater than 10",
+    "exercise.sets must not be less than 1",
+    "exercise.sets must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.sets must not be greater than 10",
+    "exercise.sets must not be less than 1",
+    "exercise.sets must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": null
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": null
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.trackingPresetId must be shorter than or equal to 80 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1",
+    "extra": 1
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise.property extra should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": "x",
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": null,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "exercise should not be null or undefined",
+    "nested property exercise must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": [],
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": [],
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": null,
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": null,
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setType must be one of the following values: normal, warmup, drop, failure"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": null,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": null,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.rpe must be one of the following values: 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": null,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": null,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.durationSeconds must not be greater than 86400",
+    "result.durationSeconds must not be less than 0",
+    "result.durationSeconds must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": null,
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setId must be shorter than or equal to 100 characters",
+    "result.setId must be longer than or equal to 1 characters",
+    "result.setId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setId must be shorter than or equal to 100 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setId must be shorter than or equal to 100 characters",
+    "result.setId must be longer than or equal to 1 characters",
+    "result.setId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": null,
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.exerciseId must be shorter than or equal to 80 characters",
+    "result.exerciseId must be longer than or equal to 1 characters",
+    "result.exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.exerciseId must be shorter than or equal to 80 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.exerciseId must be shorter than or equal to 80 characters",
+    "result.exerciseId must be longer than or equal to 1 characters",
+    "result.exerciseId must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": null,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setIndex must not be greater than 9",
+    "result.setIndex must not be less than 0",
+    "result.setIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setIndex must not be greater than 9",
+    "result.setIndex must not be less than 0",
+    "result.setIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.setIndex must not be greater than 9",
+    "result.setIndex must not be less than 0",
+    "result.setIndex must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": null,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.reps must not be greater than 1000",
+    "result.reps must not be less than 0",
+    "result.reps must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.reps must not be greater than 1000",
+    "result.reps must not be less than 0",
+    "result.reps must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.reps must not be greater than 1000",
+    "result.reps must not be less than 0",
+    "result.reps must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": null,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": null,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.loadKg must not be greater than 1000",
+    "result.loadKg must not be less than 0",
+    "result.loadKg must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": null,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": null,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.loadValue must not be greater than 2204.63",
+    "result.loadValue must not be less than 0",
+    "result.loadValue must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": null,
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": null,
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.loadUnit must be one of the following values: kg, lbs"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": null,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": null,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.barWeightKg must not be greater than 100",
+    "result.barWeightKg must not be less than 0",
+    "result.barWeightKg must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": null,
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.status must be one of the following values: completed, skipped"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.status must be one of the following values: completed, skipped"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.status must be one of the following values: completed, skipped"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": null,
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.source must be one of the following values: manual, local-video"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.source must be one of the following values: manual, local-video"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.source must be one of the following values: manual, local-video"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": null,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": null,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.detectedReps must not be greater than 1000",
+    "result.detectedReps must not be less than 0",
+    "result.detectedReps must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": null,
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": null,
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.side must be one of the following values: left, right"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": null,
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": null,
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.algorithmVersion must be shorter than or equal to 40 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": null,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": null,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.clipDurationSeconds must not be greater than 120",
+    "result.clipDurationSeconds must not be less than 0",
+    "result.clipDurationSeconds must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": null
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": null
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.trackingPresetId must be shorter than or equal to 80 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "extra": 1
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.property extra should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": "x",
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": null,
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result should not be null or undefined",
+    "nested property result must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": [],
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": [],
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ }
+]

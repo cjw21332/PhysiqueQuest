@@ -11,6 +11,7 @@ import { ProfilePhotoDto } from '../src/profile/profile.controller.js';
 import { UpdateSettingsDto } from '../src/settings/dto/settings.dto.js';
 import { CreateProgressDto } from '../src/progress/dto/progress.dto.js';
 import { DietaryPlanDto, MealDto, WaterDto } from '../src/nutrition/dto/nutrition.dto.js';
+import { ApplyRecordingDto, CancelWorkoutDto, CompleteWorkoutDto, CreateWorkoutDto, PauseWorkoutDto, RecordedWorkoutDto, SaveSetDto, UpdateRoutineDto } from '../src/workouts/dto/workout.dto.js';
 
 const OUT = new URL('../../workers/api/test/fixtures/validation/', import.meta.url);
 type Body = Record<string, unknown>;
@@ -35,7 +36,30 @@ const profile: Body = {
 const update: Body = { ...profile, restSeconds: 90, split: '' };
 
 const meal: Body = { name: ' Rice ', meal: 'Lunch', calories: 200, protein: 4, carbs: 45, fat: 0.5, detail: '1 cup', time: '12:30', source: 'Manual', id: 'm-1', date: '2026-12-10', brand: 'Acme', servingQuantity: 1, servingUnit: 'g', estWeightG: 150, servingSizeG: 150, barcode: '12345678', fdcId: 1001, saturatedFat: 0.1, sodium: 5 };
+const exercise: Body = { exerciseId: 'bench', name: 'Bench press', equipment: 'Barbell', prescription: '3 × 8', sets: 3, trackingPresetId: 'p1' };
+const setResult: Body = { setType: 'normal', rpe: 8.5, durationSeconds: 0, setId: 'bench:0', exerciseId: 'bench', setIndex: 0, reps: 8, loadKg: 60, loadValue: 60, loadUnit: 'kg', barWeightKg: 20, status: 'completed', source: 'manual', detectedReps: 8, side: 'left', algorithmVersion: 'v1', clipDurationSeconds: 12, trackingPresetId: 'p1' };
+const nestedCases = (key: string, base: Body, child: Body) => [
+  ...Object.keys(child).flatMap(k => [{ ...base, [key]: { ...child, [k]: null } }, { ...base, [key]: { ...child, [k]: 'x'.repeat(200) } }, { ...base, [key]: Object.fromEntries(Object.entries(child).filter(([c]) => c !== k)) }]),
+  { ...base, [key]: { ...child, extra: 1 } }, { ...base, [key]: 'x' }, { ...base, [key]: null }, { ...base, [key]: [] },
+];
+const listCases = (key: string, base: Body, child: Body) => [
+  ...Object.keys(child).flatMap(k => [{ ...base, [key]: [{ ...child, [k]: null }] }, { ...base, [key]: [{ ...child, [k]: 999 }] }]),
+  { ...base, [key]: [{ ...child, extra: 1 }] }, { ...base, [key]: ['x'] }, { ...base, [key]: 'x' }, { ...base, [key]: [] },
+];
+const create: Body = { routineName: 'Push day', exerciseIds: ['bench'], startedAt: '2026-12-15T08:00:00.000Z', requestKey: 'req-12345', origin: 'planned', exercises: [exercise], programVersion: 'a'.repeat(64), dayIndex: 1, scheduledDate: '2026-12-15', timezone: 'Asia/Manila' };
+const routine: Body = { routineName: 'Push', expectedRevision: 2, exercises: [{ name: 'Bench', equipment: 'Barbell', prescription: '3 × 8', sets: 3, exerciseId: 'bench', restBetweenSets: 90, restAfterExercise: 120 }] };
+const apply: Body = { programVersion: 'a'.repeat(64), dayIndex: 1, scheduledDate: '2026-12-15', timezone: 'Asia/Manila', exerciseId: 'bench', exercises: [exercise] };
+const complete: Body = { endedAt: '2026-12-15T09:00:00.000Z', durationSeconds: 3600, exerciseResults: [{ exerciseId: 'bench', reps: 24, loadKg: 60 }], expectedRevision: 3 };
+const recorded: Body = { requestKey: 'rec-12345', exercise, result: setResult, performedAt: '2026-12-15T08:00:00.000Z', timezone: 'Asia/Manila' };
 const cases: Array<[string, new () => object, Body[]]> = [
+  ['CreateWorkoutDto', CreateWorkoutDto, [...mutations(create), ...listCases('exercises', create, exercise), { ...create, exerciseIds: ['a', 'a'] }, { ...create, exerciseIds: [''] }, { ...create, timezone: 'Mars/Base' }, { ...create, routineName: '   ' }, { ...create, startedAt: '2026-12-15 08:00:00Z' }]],
+  ['PauseWorkoutDto', PauseWorkoutDto, [...mutations({ paused: true, occurredAt: '2026-12-15T08:30:00.000Z', expectedRevision: 1 }), { paused: 'yes', occurredAt: '2026-12-15' }]],
+  ['SaveSetDto', SaveSetDto, [...mutations({ expectedRevision: 1, result: setResult }), ...nestedCases('result', { expectedRevision: 1 }, setResult), { expectedRevision: 1, result: { ...setResult, rpe: 8.25 } }, { expectedRevision: 1, result: { ...setResult, setIndex: 10 } }]],
+  ['UpdateRoutineDto', UpdateRoutineDto, [...mutations(routine), ...listCases('exercises', routine, (routine.exercises as Body[])[0]), { ...routine, exercises: [{ exerciseId: 'row', restBetweenSets: 0, restAfterExercise: 0 }] }]],
+  ['CancelWorkoutDto', CancelWorkoutDto, mutations({ expectedRevision: 0 })],
+  ['ApplyRecordingDto', ApplyRecordingDto, [...mutations(apply), ...listCases('exercises', apply, exercise)]],
+  ['CompleteWorkoutDto', CompleteWorkoutDto, [...mutations(complete), ...listCases('exerciseResults', complete, (complete.exerciseResults as Body[])[0])]],
+  ['RecordedWorkoutDto', RecordedWorkoutDto, [...mutations(recorded), ...nestedCases('exercise', recorded, exercise), ...nestedCases('result', recorded, setResult)]],
   ['MealDto', MealDto, [...mutations(meal), { name: 'Egg', meal: 'Breakfast' }, { name: 'Egg', meal: 'Breakfast', calories: null, date: '2026-02-30' }, { name: 'Egg', meal: 'Breakfast', barcode: '1234567' }, { name: 'Egg', meal: 'Breakfast', servingQuantity: 0 }, { name: 'Egg', meal: 'Breakfast', fdcId: 1.5 }]],
   ['WaterDto', WaterDto, [...mutations({ date: '2026-12-10', glasses: 8 }), { date: '2026-12-10', glasses: 31 }, { date: '2026-12-10', glasses: 2.5 }, { date: '2026-12-10T00:00:00Z', glasses: 1 }]],
   ['DietaryPlanDto', DietaryPlanDto, [...mutations({ goal: 'Maintenance', calories: 2200, protein: 30, carbs: 45, fat: 25, activity: 'Moderate', startedAt: '2026-12-01T00:00:00.000Z' }), { goal: 'Maintenance', calories: 999, protein: 0, carbs: 81, fat: 25 }, { goal: 'Bulk', calories: 2200.5, protein: 30, carbs: 45, fat: 25 }]],
