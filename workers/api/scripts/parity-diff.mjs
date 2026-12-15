@@ -7,7 +7,8 @@ const token = process.env.PQ_TOKEN;
 if (!token) { console.error('PQ_TOKEN missing: run scripts/parity.ps1'); process.exit(2); }
 const routes = process.argv.slice(2);
 
-const IGNORED = new Set(['request_id']);
+// request_id is per request; sync's at/watermark/nextCursor are stamped with the time of each call.
+const IGNORED = new Set(['request_id', 'at', 'watermark', 'nextCursor']);
 function diff(a, b, path = '$', out = []) {
   if (Array.isArray(a) && Array.isArray(b)) {
     if (a.length !== b.length) out.push(`${path} (length ${a.length} vs ${b.length})`);

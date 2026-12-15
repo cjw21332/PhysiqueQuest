@@ -4,7 +4,9 @@ $ErrorActionPreference = 'Stop'
 $Render = 'https://physiquequest-api.onrender.com/api/auth'
 $Origin = @{ Origin = 'https://appassets.androidplatform.net' }
 $routes = @('/api/profile', '/api/settings', '/api/progress?metric=weight&limit=365&skip=0', '/api/progress?metric=chest&limit=365&skip=0',
-  '/api/progress?metric=waist&limit=365&skip=0', '/api/progress?metric=arms&limit=365&skip=0', '/api/progress?metric=benchPress&limit=365&skip=0', '/api/progress')
+  '/api/progress?metric=waist&limit=365&skip=0', '/api/progress?metric=arms&limit=365&skip=0', '/api/progress?metric=benchPress&limit=365&skip=0', '/api/progress',
+  '/api/nutrition', '/api/nutrition/water', '/api/workouts?limit=100', '/api/workouts/summary?timezone=Asia/Manila', '/api/workouts/active',
+  "/api/workouts?date=$((Get-Date).ToString('yyyy-MM-dd'))&timezone=Asia/Manila", '/api/sync/snapshots', '/api/sync/dashboard', '/api/sync?resource=workouts', '/api/sync?resource=progress')
 $email = Read-Host 'PhysiqueQuest email'
 $secure = Read-Host 'Password' -AsSecureString
 $password = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
