@@ -24,6 +24,8 @@ export type Env = {
   AUDIT_LOG_HOT_DAYS?: string;
   AUDIT_LOG_RETENTION_MONTHS?: string;
   EMAIL_VERIFICATION_ENFORCED?: string;
+  /** Render's key for profile health fields (Worker secret; unset = health fields can't be read or written here). */
+  HEALTH_DATA_ENCRYPTION_KEY?: string;
 };
 
 export const isMoved = (env: Env, key: string) => env.MOVED_ROUTES.split(',').map(s => s.trim()).includes(key);

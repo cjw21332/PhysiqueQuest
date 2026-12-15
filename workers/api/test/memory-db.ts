@@ -59,6 +59,12 @@ export function memoryDb(seed: Record<string, Doc[]> = {}): Db & { data: Record<
       },
     };
   };
+  const deleteOne = (name: string, filter: Doc) => {
+    const rows = (data[name] ??= []);
+    const i = rows.findIndex(r => matches(r, filter));
+    if (i >= 0) rows.splice(i, 1);
+    return { deletedCount: i >= 0 ? 1 : 0 };
+  };
   return {
     get data() { return data; },
     collection: coll,
@@ -73,6 +79,7 @@ export function memoryDb(seed: Record<string, Doc[]> = {}): Db & { data: Record<
         const r = o.op === 'findOne' ? await c.findOne(o.filter)
           : o.op === 'insertOne' ? await c.insertOne(o.doc)
           : o.op === 'updateOne' ? await c.updateOne(o.filter, o.update)
+          : o.op === 'deleteOne' ? deleteOne(o.coll, o.filter)
           : await c.findOneAndUpdate(o.filter, o.update, { returnDocument: o.returnDocument ?? 'after' });
         const missed = r === null || (typeof r === 'object' && r !== null && 'matchedCount' in r && (r as { matchedCount: number }).matchedCount === 0);
         if ('require' in o && o.require && missed) { data = snapshot; return { ok: false, reason: 'required', index }; }

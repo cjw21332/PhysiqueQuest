@@ -14,6 +14,7 @@ export interface Collection {
 export type FencedOp =
   | { op: 'findOne'; coll: string; filter: Doc; require?: true }
   | { op: 'insertOne'; coll: string; doc: Doc }
+  | { op: 'deleteOne'; coll: string; filter: Doc }
   | { op: 'updateOne'; coll: string; filter: Doc; update: Doc; require?: true }
   | { op: 'findOneAndUpdate'; coll: string; filter: Doc; update: Doc; returnDocument?: 'before' | 'after'; require?: true };
 export type FencedResult = { ok: true; results: unknown[] } | { ok: false; reason: 'fence' | 'required'; index?: number };

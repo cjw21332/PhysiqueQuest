@@ -38,11 +38,17 @@ export const readBody = async (c: C): Promise<Record<string, unknown>> => (c.get
  * request id → security headers → app-version gate → query allowlist → JSON body (413/400) → JwtAuthGuard → handler → audit.
  * Anything the group doesn't match (case variants, unported routes) falls through to Render.
  */
-export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps: { db?: (env: Env) => Db } = {}) {
+export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps: { db?: (env: Env) => Db; scope?: string[] } = {}) {
   const dbFor = deps.db ?? getDb;
   const r = new Hono<DataEnv>();
+  // Mounted at /api, `use('*')` sees every /api path: leave paths outside this group's own prefixes untouched
+  // (their body unread, their response unchanged) for the next group or the pass-through. Exact case and no trailing
+  // slash, like the route table: case variants and `x/` go to Render whole, which routes them case-insensitively.
+  const owned = new RegExp(`^/api(?:/v1)?/(?:${(deps.scope ?? [key]).join('|')})(?:/[^/]+)*$`);
+  const mine = (c: C) => owned.test(new URL(c.req.url).pathname);
 
   r.use('*', async (c, next) => {
+    if (!mine(c)) return next();
     if (!isMoved(c.env, key)) return proxyToOrigin(c.req.raw, c.env);
     const incoming = c.req.header('x-request-id');
     const requestId = incoming && /^[\w-]{1,64}$/.test(incoming) ? incoming : crypto.randomUUID();
@@ -59,6 +65,7 @@ export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps:
   });
 
   r.use('*', async (c, next) => {
+    if (!mine(c)) return next();
     const env = c.env;
     // securityMiddleware app-version gate
     const version = c.req.header('x-app-version');

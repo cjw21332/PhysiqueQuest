@@ -30,7 +30,7 @@ function demo(db = seed()) {
     r.put('/settings', async c => ok(c, await readBody(c)));
     r.post('/progress', async c => ok(c, await readBody(c)));
     r.get('/boom', () => { throw httpError(503, 'Nutrition verification is temporarily unavailable.'); });
-  }, { db: () => db });
+  }, { db: () => db, scope: ['progress', 'settings', 'boom'] });
 }
 const auth = async (extra: Record<string, string> = {}) => ({ authorization: `Bearer ${await token()}`, ...extra });
 
