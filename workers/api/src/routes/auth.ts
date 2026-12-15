@@ -220,6 +220,12 @@ export function authRoutes(deps: AuthDeps = {}) {
     return c.json({ loggedOut: true });
   });
 
+  // AuthController.me(): the app checks this on start, so it must not wait for Render to wake.
+  routes.get('/me', async c => {
+    const user = await bearerUser(c, dbFor(c.env));
+    return c.json({ id: user.userId, email: user.email, role: user.role, emailVerified: user.emailVerified, legacyEmailAccess: user.legacyEmailAccess, mustChangePassword: user.mustChangePassword });
+  });
+
   routes.post('/logout', async c => {
     const db = dbFor(c.env);
     const access = await bearerUser(c, db);

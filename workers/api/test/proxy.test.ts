@@ -24,7 +24,7 @@ describe('pass-through to Render', () => {
       for (const m of ['set', 'append', 'delete'] as const) Object.defineProperty(res.headers, m, { value() { throw new TypeError('immutable'); } });
       return res;
     });
-    const res = await app.request('/api/auth/me', { headers: { authorization: 'Bearer x' } }, { ...env, MOVED_ROUTES: 'auth-session' });
+    const res = await app.request('/api/auth/sessions', { headers: { authorization: 'Bearer x' } }, { ...env, MOVED_ROUTES: 'auth-session' });
     expect(seen).toHaveLength(1);
     expect(res.status).toBe(401);
     expect(res.headers.get('x-request-id')).toBe('render-id');

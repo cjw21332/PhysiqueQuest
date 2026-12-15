@@ -137,6 +137,7 @@ export function memoryDb(seed: Record<string, Doc[]> = {}, aggregates: Record<st
         const from = options.skip ?? 0;
         return clone(sorted.slice(from, options.limit ? from + options.limit : undefined).map(row => project(row, options.projection)));
       },
+      async countDocuments(filter) { return rows().filter(x => matches(x, filter)).length; },
       async insertOne(doc) { rows().push(clone(doc)); return { insertedId: doc._id }; },
       // Aggregations run on Atlas; tests stub the result per collection via aggregates[name].
       async aggregate(pipeline) { const stub = aggregates[name]; if (!stub) throw new Error('memoryDb: no aggregate stub for ' + name); return clone(stub(pipeline)); },

@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
-import type { Env } from './env';
+import { isMoved, type Env } from './env';
 import { proxyToOrigin } from './proxy';
+import { getDb, type Db } from './db';
 import { authRoutes } from './routes/auth';
 import { profileRoutes } from './routes/profile';
 import { settingsRoutes } from './routes/settings';
@@ -8,7 +9,7 @@ import { progressRoutes } from './routes/progress';
 import { nutritionRoutes } from './routes/nutrition';
 import { workoutRoutes } from './routes/workouts';
 import { syncRoutes } from './routes/sync';
-import { corsAllowed } from './auth/http';
+import { corsAllowed, errorEnvelope } from './auth/http';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -34,6 +35,23 @@ app.use('*', async (c, next) => {
 });
 
 app.get('/health', c => c.json({ status: 'ok' }));
+
+/** HealthController.ready (route key 'ready'): SessionBoundary waits on this with an 8 s timeout when the app starts. */
+export function readyRoute(deps: { db?: (env: Env) => Db } = {}) {
+  return new Hono<{ Bindings: Env }>().get('/ready', async c => {
+    if (!isMoved(c.env, 'ready')) return proxyToOrigin(c.req.raw, c.env);
+    try {
+      // find, not countDocuments: holders keep running their previous code for minutes after a deploy, and an
+      // operation they don't know yet would fail. Accounts being deleted are rare, so reading only _id is cheap.
+      const lifecycleRejections = (await (deps.db ?? getDb)(c.env).collection('account_lifecycle').find({ status: 'deleting', generation: { $gt: 0 } }, { projection: { _id: 1 } })).length;
+      return c.json({ status: 'ready', lifecycleRejections });
+    } catch (error) {
+      console.error('ready failed', error instanceof Error ? `${error.name}: ${error.message}` : 'unknown');
+      return c.json(errorEnvelope(503, {}), 503);
+    }
+  });
+}
+app.route('/', readyRoute());
 
 // Session routes (answered here only when MOVED_ROUTES includes auth-session).
 app.route('/', authRoutes());

@@ -7,7 +7,7 @@ import { HttpError, errorEnvelope, httpError, httpErrorBody } from './http';
 import { emailStatus } from './session';
 
 export type AccessUser = {
-  userId: string; tokenVersion: 1 | 2; generation: number; sid?: string; sessionVersion: number;
+  userId: string; email: string; tokenVersion: 1 | 2; generation: number; sid?: string; sessionVersion: number;
   emailVerified: boolean; legacyEmailAccess: boolean; role: string; mustChangePassword: boolean;
 };
 const SESSION_EXPIRED = { statusCode: 401, message: 'Session expired. Sign in again.', error: 'Unauthorized' };
@@ -30,7 +30,7 @@ export async function verifyAccess(token: string, env: Env, db: Db = getDb(env))
   const userId = new ObjectId(sub);
   const [lifecycle, user, session] = await Promise.all([
     db.collection('account_lifecycle').findOne({ _id: userId, status: 'active' }, { projection: { generation: 1 } }),
-    db.collection('users').findOne({ _id: userId }, { projection: { isActive: 1, sessionVersion: 1, emailVerified: 1, legacyEmailAccess: 1, authPolicyVersion: 1, role: 1, mustChangePassword: 1 } }),
+    db.collection('users').findOne({ _id: userId }, { projection: { email: 1, isActive: 1, sessionVersion: 1, emailVerified: 1, legacyEmailAccess: 1, authPolicyVersion: 1, role: 1, mustChangePassword: 1 } }),
     v2 ? db.collection('auth_sessions').findOne({ _id: sid as string }) : Promise.resolve(null),
   ]);
   if (!lifecycle || (lifecycle.generation !== undefined && (!Number.isSafeInteger(lifecycle.generation) || (lifecycle.generation as number) < 0))) return null;
@@ -38,7 +38,7 @@ export async function verifyAccess(token: string, env: Env, db: Db = getDb(env))
   if (v2 && (!session || String(session.userId) !== sub || session.sessionVersion !== sessionVersion || session.revokedAt || !(new Date(session.expiresAt as Date) > new Date()))) return null;
   if (!v2 && env.LEGACY_AUTH_ENABLED === 'false') throw httpErrorBody(426, { code: 'APP_UPDATE_REQUIRED', message: 'Update the app and sign in again.' });
   return {
-    userId: sub, tokenVersion: v2 ? 2 : 1, generation: (lifecycle.generation as number | undefined) ?? 0, ...(v2 ? { sid: sid as string } : {}), sessionVersion: (sessionVersion as number) ?? 0,
+    userId: sub, email: user.email as string, tokenVersion: v2 ? 2 : 1, generation: (lifecycle.generation as number | undefined) ?? 0, ...(v2 ? { sid: sid as string } : {}), sessionVersion: (sessionVersion as number) ?? 0,
     ...emailStatus(user), role: (user.role as string) ?? 'user', mustChangePassword: Boolean(user.mustChangePassword),
   };
 }
