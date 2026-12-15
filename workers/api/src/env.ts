@@ -6,6 +6,7 @@ export type Env = {
   JWT_SECRET: string;
   GOOGLE_WEB_CLIENT_ID: string;
   MONGODB_URI?: string;
+  MONGO_HOLDER: DurableObjectNamespace;
 };
 
 export const isMoved = (env: Env, key: string) => env.MOVED_ROUTES.split(',').map(s => s.trim()).includes(key);

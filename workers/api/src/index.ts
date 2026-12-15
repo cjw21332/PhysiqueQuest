@@ -1,12 +1,3 @@
-import { Hono } from 'hono';
-import type { Env } from './env';
-import { proxyToOrigin } from './proxy';
-
-const app = new Hono<{ Bindings: Env }>();
-
-app.get('/health', c => c.json({ status: 'ok' }));
-
-// Everything not answered above goes to Render unchanged.
-app.all('*', c => proxyToOrigin(c.req.raw, c.env));
-
-export default app;
+// Worker entry: the HTTP app plus the Durable Object class wrangler binds as MONGO_HOLDER.
+export { default } from './app';
+export { MongoHolder } from './holder';

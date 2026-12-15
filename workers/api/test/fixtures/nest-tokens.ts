@@ -1,0 +1,8 @@
+// Signed by backend/node_modules/@nestjs/jwt with secret "nest-fixture-secret" (2026-12-15).
+// Payload: { sub: "64b7f0c2a1b2c3d4e5f60718", sessionVersion: 3, sid: "a".repeat(64), tokenVersion: 2 }.
+export const NEST_SECRET = "nest-fixture-secret";
+export const NEST_TOKENS = {
+  "valid": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2NGI3ZjBjMmExYjJjM2Q0ZTVmNjA3MTgiLCJzZXNzaW9uVmVyc2lvbiI6Mywic2lkIjoiYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYSIsInRva2VuVmVyc2lvbiI6MiwiaWF0IjoxNzk3MzIxNzM1LCJleHAiOjQ5NTMwODE3MzV9.p9YBc-YA_bMa_qYb0X-PKt68sqVNAE_il89BYgF10g8",
+  "legacy": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2NGI3ZjBjMmExYjJjM2Q0ZTVmNjA3MTgiLCJzZXNzaW9uVmVyc2lvbiI6MywiaWF0IjoxNzk3MzIxNzM1LCJleHAiOjQ5NTMwODE3MzV9.MqIbT8PPMJqrAXsehctnaUXCjFP32g2DJbvDzkxTZ-o",
+  "expired": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2NGI3ZjBjMmExYjJjM2Q0ZTVmNjA3MTgiLCJzZXNzaW9uVmVyc2lvbiI6Mywic2lkIjoiYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYSIsInRva2VuVmVyc2lvbiI6MiwiZXhwIjoxNzk3MzIxNjc1LCJpYXQiOjE3OTczMjE3MzV9.U86GVzl4BJWvgPlJKBuVQ8uvRfIkjQkAKMjskYTEESw"
+} as const;

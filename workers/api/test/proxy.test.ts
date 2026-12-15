@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import app from '../src/index';
+import app from '../src/app';
 import type { Env } from '../src/env';
 
 const env = { ORIGIN_URL: 'https://origin.test', MOVED_ROUTES: '', JWT_SECRET: 'test-secret', GOOGLE_WEB_CLIENT_ID: 'client' } as Env;
