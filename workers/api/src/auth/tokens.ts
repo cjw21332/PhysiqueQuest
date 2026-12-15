@@ -21,6 +21,11 @@ export async function nextRefreshToken(token: string, jwtSecret: string): Promis
   return `${token.slice(0, 64)}.${hex(await hmac(key, await sha256Hex(token)))}`;
 }
 
+/** createHmac('sha256', secret).update(value).digest('hex') */
+export async function hmacHex(secret: string, value: string): Promise<string> {
+  return hex(await hmac(enc.encode(secret), value));
+}
+
 export function newRefreshToken(): { id: string; token: string } {
   const id = hex(crypto.getRandomValues(new Uint8Array(32)));
   return { id, token: `${id}.${hex(crypto.getRandomValues(new Uint8Array(32)))}` };

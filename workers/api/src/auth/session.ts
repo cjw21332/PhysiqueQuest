@@ -69,6 +69,12 @@ export async function revokeSession(db: Db, id: string, userId: string, generati
   if (!result.ok) throw unavailable();
 }
 
+/** AuthService.revokeAll(): sign out everywhere by bumping sessionVersion (legacy-token logout). */
+export async function revokeAll(db: Db, userId: string) {
+  const result = await db.fenced(userId, undefined, [{ op: 'updateOne', coll: 'users', filter: { _id: new ObjectId(userId) }, update: { $inc: { sessionVersion: 1 } } }]);
+  if (!result.ok) throw unavailable();
+}
+
 /** SessionService.revokeToken(): revoke the session a device still holds the current token for. */
 export async function revokeToken(db: Db, token: string) {
   if (!/^[a-f0-9]{64}\.[a-f0-9]{64}$/.test(token)) return;

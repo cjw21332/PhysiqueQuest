@@ -20,10 +20,10 @@ function seed(overrides: { session?: object; user?: object; lifecycle?: object |
 
 describe('verifyAccess', () => {
   it('accepts a token signed by Nest', async () => {
-    expect(await verifyAccess(NEST_TOKENS.valid, env, seed())).toEqual({ userId: String(userId), sid, sessionVersion: 3 });
+    expect(await verifyAccess(NEST_TOKENS.valid, env, seed())).toMatchObject({ userId: String(userId), tokenVersion: 2, sid, sessionVersion: 3, role: 'user', mustChangePassword: false });
   });
-  it('rejects tokenVersion !== 2', async () => {
-    expect(await verifyAccess(NEST_TOKENS.legacy, env, seed())).toBeNull();
+  it('accepts a legacy (v1) token like jwt.strategy while legacy auth is on (no session row check)', async () => {
+    expect(await verifyAccess(NEST_TOKENS.legacy, env, seed({ session: { revokedAt: new Date() } }))).toMatchObject({ userId: String(userId), tokenVersion: 1, sessionVersion: 3 });
   });
   it('rejects expired', async () => {
     expect(await verifyAccess(NEST_TOKENS.expired, env, seed())).toBeNull();

@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import type { Env } from './env';
 import { proxyToOrigin } from './proxy';
 import { authRoutes } from './routes/auth';
-import { originAllowed } from './auth/http';
+import { corsAllowed } from './auth/http';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -10,7 +10,7 @@ const app = new Hono<{ Bindings: Env }>();
 // Allowed preflights are answered here so a sleeping Render never delays sign-in.
 app.use('*', async (c, next) => {
   const origin = c.req.header('origin');
-  if (!origin || !originAllowed(c.env, origin)) return next();
+  if (!origin || !corsAllowed(c.env, origin)) return next();
   if (c.req.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: {
       'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true',

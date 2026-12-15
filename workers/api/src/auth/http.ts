@@ -17,9 +17,9 @@ export const httpException = (status: number, message: string) => new HttpError(
  * The JSON body backend SafeExceptionFilter sends: { statusCode, code: HTTP_<status> | INTERNAL, ...body, request_id }.
  * A body's own `code` (e.g. GOOGLE_REGISTRATION_REQUIRED) wins over the default, as it does there.
  */
-export function errorEnvelope(status: number, body: Record<string, unknown>): Record<string, unknown> {
+export function errorEnvelope(status: number, body: Record<string, unknown>, requestId: string = crypto.randomUUID()): Record<string, unknown> {
   const response = status >= 500 ? { message: 'Internal server error' } : body;
-  return { statusCode: status, code: status >= 500 ? 'INTERNAL' : `HTTP_${status}`, ...response, request_id: crypto.randomUUID() };
+  return { statusCode: status, code: status >= 500 ? 'INTERNAL' : `HTTP_${status}`, ...response, request_id: requestId };
 }
 
 export const SESSION_COOKIE = 'pq_refresh';
@@ -52,12 +52,17 @@ export function isAllowedFrontendOrigin(origin: string | undefined, configured: 
 const isJson = (c: Context) => (c.req.header('content-type') ?? '').split(';')[0].trim().toLowerCase() === 'application/json';
 
 /** Port of assertSessionRequest: JSON body from an allowed frontend origin. */
-export function assertSessionRequest(c: Context<{ Bindings: Env }>) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- any Variables shape
+export function assertSessionRequest(c: Context<{ Bindings: Env; Variables: any }>) {
   if (!isJson(c)) throw httpError(415, 'Use application/json');
   if (!originAllowed(c.env, c.req.header('origin'))) throw httpError(403, 'Origin is not allowed');
 }
 
-/** The backend's CORS rule: CORS_ALLOWED_ORIGINS, else FRONTEND_URL, else localhost. */
+/** Render adds these in code (application.ts) for CORS only; they may not use session routes. */
+const STATIC_SITES = ['https://physiquequest.vercel.app', 'https://physiquequest-download.vercel.app'];
+export const corsAllowed = (env: Env, origin: string | undefined) => (origin !== undefined && STATIC_SITES.includes(origin)) || originAllowed(env, origin);
+
+/** The backend's session-origin rule: CORS_ALLOWED_ORIGINS, else FRONTEND_URL, else localhost. */
 export function originAllowed(env: Env, origin: string | undefined): boolean {
   const origins = (env.CORS_ALLOWED_ORIGINS || env.FRONTEND_URL || 'http://localhost:3000').split(',').map(v => v.trim());
   return isAllowedFrontendOrigin(origin, origins, env.NODE_ENV);

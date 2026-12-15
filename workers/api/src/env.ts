@@ -15,6 +15,10 @@ export type Env = {
   COOKIE_SAMESITE?: string;
   COOKIE_DOMAIN?: string;
   REFRESH_TOKEN_RECORD_BUFFER_DAYS?: string;
+  LEGACY_AUTH_ENABLED?: string;
+  AUDIT_LOG_HOT_DAYS?: string;
+  AUDIT_LOG_RETENTION_MONTHS?: string;
+  EMAIL_VERIFICATION_ENFORCED?: string;
 };
 
 export const isMoved = (env: Env, key: string) => env.MOVED_ROUTES.split(',').map(s => s.trim()).includes(key);

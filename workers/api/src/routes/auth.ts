@@ -3,16 +3,18 @@ import type { JWTVerifyGetKey } from 'jose';
 import { ObjectId } from 'bson';
 import { isMoved, type Env } from '../env';
 import { getDb, type Db, type Doc } from '../db';
+import { writeAudit } from '../audit';
 import { proxyToOrigin } from '../proxy';
-import { verifyAccess } from '../auth/jwt';
+import { guardUser, verifyAccess } from '../auth/jwt';
 import { verifyPassword } from '../auth/password';
 import { verifyGoogleIdToken } from '../auth/google';
 import { sha256Hex } from '../auth/tokens';
 import { HttpError, errorEnvelope, assertDeviceRequest, assertSessionRequest, clearSessionCookie, clientIp, httpError, httpErrorBody, httpException, readRefreshCookie, sessionCookie } from '../auth/http';
-import { issueSession, lifecycleGeneration, refreshSession, revokeSession, revokeToken, validateUser, type SessionResult } from '../auth/session';
+import { issueSession, lifecycleGeneration, refreshSession, revokeAll, revokeSession, revokeToken, validateUser, type SessionResult } from '../auth/session';
 
 export type AuthDeps = { db?: (env: Env) => Db; googleKeys?: JWTVerifyGetKey; now?: () => Date };
-type C = Context<{ Bindings: Env }>;
+type Vars = { actor?: string; requestId: string };
+type C = Context<{ Bindings: Env; Variables: Vars }>;
 
 const EARLY_ACCESS_REVOKED = 'early-access-revoked';
 const EARLY_ACCESS_ENDED_MESSAGE = 'Your PhysiqueQuest early access has been paused, so this account is turned off for now. Contact the PhysiqueQuest team if you think this is a mistake.';
@@ -128,19 +130,33 @@ async function bearerUser(c: C, db: Db) {
   const header = c.req.header('authorization') ?? '';
   const user = header.startsWith('Bearer ') ? await verifyAccess(header.slice(7), c.env, db) : null;
   if (!user) throw httpError(401, 'Session expired. Sign in again.');
+  guardUser(user, c.req.method, new URL(c.req.url).pathname, c.env);
+  c.set('actor', user.userId);
   return user;
 }
 
 /** The session routes the Worker answers itself once MOVED_ROUTES includes "auth-session"; otherwise they pass through to Render. */
 export function authRoutes(deps: AuthDeps = {}) {
   const dbFor = deps.db ?? getDb;
-  const routes = new Hono<{ Bindings: Env }>();
+  const routes = new Hono<{ Bindings: Env; Variables: Vars }>();
 
-  routes.use('*', async (c, next) => (isMoved(c.env, 'auth-session') ? next() : proxyToOrigin(c.req.raw, c.env)));
+  routes.use('*', async (c, next) => {
+    if (!isMoved(c.env, 'auth-session')) return proxyToOrigin(c.req.raw, c.env);
+    // securityMiddleware: reuse a well-formed X-Request-ID, echo it, and audit every non-GET request without delaying it.
+    const incoming = c.req.header('x-request-id');
+    const requestId = incoming && /^[\w-]{1,64}$/.test(incoming) ? incoming : crypto.randomUUID();
+    c.set('requestId', requestId);
+    await next();
+    c.res.headers.set('X-Request-ID', requestId);
+    if (c.req.method === 'GET' || c.req.method === 'OPTIONS') return;
+    const audit = writeAudit(dbFor(c.env), c.env, { actorUserId: c.get('actor'), action: `${c.req.method} ${new URL(c.req.url).pathname}`, requestId, status: c.res.status, ip: c.req.header('cf-connecting-ip') })
+      .catch(() => console.warn('audit_persistence_failed', requestId));
+    try { c.executionCtx.waitUntil(audit); } catch { await audit; } // no execution context in tests
+  });
   routes.onError((error, c) => {
-    if (error instanceof HttpError) return c.json(errorEnvelope(error.status, error.body), error.status as 400);
+    if (error instanceof HttpError) return c.json(errorEnvelope(error.status, error.body, c.get('requestId')), error.status as 400);
     console.error('auth route failed', error instanceof Error ? error.name : 'unknown');
-    return c.json(errorEnvelope(500, {}), 500);
+    return c.json(errorEnvelope(500, {}, c.get('requestId')), 500);
   });
 
   routes.post('/session/login', async c => {
@@ -179,6 +195,7 @@ export function authRoutes(deps: AuthDeps = {}) {
     const db = dbFor(c.env);
     const access = await bearerUser(c, db);
     assertDeviceRequest(c);
+    if (access.tokenVersion !== 2) throw httpError(403, 'Sign in again to link this device.');
     const { refresh_token, user } = await issueSession(c.env, db, await validateUser(db, access.userId), deps.now?.());
     c.header('Cache-Control', 'no-store');
     return c.json({ device_token: refresh_token, user_id: user.id });
@@ -204,7 +221,8 @@ export function authRoutes(deps: AuthDeps = {}) {
     const db = dbFor(c.env);
     const access = await bearerUser(c, db);
     assertSessionRequest(c);
-    await revokeSession(db, access.sid, access.userId);
+    if (access.sid) await revokeSession(db, access.sid, access.userId);
+    else await revokeAll(db, access.userId);
     // In the app the access token belongs to the device session, so also end the cookie's own session.
     const cookie = readRefreshCookie(c);
     if (DEVICE_TOKEN.test(cookie)) await revokeToken(db, cookie);
