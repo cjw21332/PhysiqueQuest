@@ -45,14 +45,19 @@ export const readBody = async (c: C): Promise<Record<string, unknown>> => (c.get
  * request id → security headers → app-version gate → query allowlist → JSON body (413/400) → JwtAuthGuard → handler → audit.
  * Anything the group doesn't match (case variants, unported routes) falls through to Render.
  */
-export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps: { db?: (env: Env) => Db; scope?: string[] } = {}) {
+export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps: { db?: (env: Env) => Db } = {}) {
   const dbFor = deps.db ?? getDb;
   const r = new Hono<DataEnv>();
-  // Mounted at /api, `use('*')` sees every /api path: leave paths outside this group's own prefixes untouched
-  // (their body unread, their response unchanged) for the next group or the pass-through. Exact case and no trailing
-  // slash, like the route table: case variants and `x/` go to Render whole, which routes them case-insensitively.
-  const owned = new RegExp(`^/api(?:/v1)?/(?:${(deps.scope ?? [key]).join('|')})(?:/[^/]+)*$`);
-  const mine = (c: C) => owned.test(new URL(c.req.url).pathname);
+  // Mounted at /api, `use('*')` sees every /api path. A group answers only the method + route pairs it registered;
+  // everything else (unported routes under the same prefix, case variants, `x/`) goes on untouched, body unread,
+  // to the next group or the pass-through, and Render answers it.
+  let owned: Array<[string, RegExp]> | undefined;
+  const mine = (c: C) => {
+    owned ??= r.routes.filter(route => route.method !== 'ALL')
+      .map(route => [route.method, new RegExp(`^/api(?:/v1)?${route.path.replace(/:[^/]+/g, '[^/]+')}$`)] as [string, RegExp]);
+    const path = new URL(c.req.url).pathname;
+    return owned.some(([method, pattern]) => method === c.req.method && pattern.test(path));
+  };
 
   r.use('*', async (c, next) => {
     if (!mine(c)) return next();

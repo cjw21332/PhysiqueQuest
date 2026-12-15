@@ -2,6 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ObjectId } from 'bson';
 import { SignJWT } from 'jose';
+import { Hono } from 'hono';
+import { proxyToOrigin } from '../src/proxy';
 import { dataRoutes, ok, readBody } from '../src/http/edge';
 import { httpError } from '../src/auth/http';
 import type { Env } from '../src/env';
@@ -30,7 +32,7 @@ function demo(db = seed()) {
     r.put('/settings', async c => ok(c, await readBody(c)));
     r.post('/progress', async c => ok(c, await readBody(c)));
     r.get('/boom', () => { throw httpError(503, 'Nutrition verification is temporarily unavailable.'); });
-  }, { db: () => db, scope: ['progress', 'settings', 'boom'] });
+  }, { db: () => db });
 }
 const auth = async (extra: Record<string, string> = {}) => ({ authorization: `Bearer ${await token()}`, ...extra });
 
@@ -106,5 +108,18 @@ describe('dataRoutes: Nest global behaviour', () => {
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ a: 1 });
     expect(db.data.audit_logs[0]).toMatchObject({ action: 'POST /api/progress', status: 201 });
+  });
+});
+
+describe('dataRoutes: a group owns only its own method + route pairs', () => {
+  it('passes an unported route under the same prefix to Render with its body intact', async () => {
+    const seen: Request[] = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => { const req = new Request(input as RequestInfo, init); seen.push(req); return new Response('{"from":"render"}'); });
+    const app = new Hono<{ Bindings: Env }>()
+      .route('/', dataRoutes('demo', r => { r.put('/progress/:id', c => ok(c, {})); }, { db: () => seed() }))
+      .all('*', c => proxyToOrigin(c.req.raw, c.env));
+    const res = await app.request('/api/progress/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"photo":"abc"}' }, env);
+    expect(await res.json()).toEqual({ from: 'render' });
+    expect(await seen[0].text()).toBe('{"photo":"abc"}');
   });
 });
