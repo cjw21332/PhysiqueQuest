@@ -19,6 +19,8 @@ export type Env = {
   EDGE_PROXY_SECRET?: string;
   MONGO_POOL_SIZE?: string;
   MONGO_SHARDS?: string;
+  /** Holder closes its MongoDB client after this many ms with nothing running (default 30000), so it can hibernate. */
+  MONGO_IDLE_MS?: string;
   MIN_APP_VERSION?: string;
   /** AiRateLimitGuard limits (backend defaults 30 / 500); keep equal to the Render dashboard values. */
   AI_RATE_LIMIT_PER_USER_HOUR?: string;

@@ -5,6 +5,7 @@ import type { Env } from './env';
 import { METHODS, poolSize, remoteDb, retryOnStaleConnection, type FencedOp, type FencedResult, type HolderRpc, type Method } from './db';
 import { leaderboardService, PERIODS, type LeaderboardPeriod } from './leaderboard/service';
 import { activityState } from './activity/service';
+import { idleCloser } from './idle';
 
 const encode = (value: unknown) => EJSON.stringify(value ?? null, { relaxed: false });
 const decode = (text: string) => EJSON.parse(text, { relaxed: true });
@@ -18,6 +19,12 @@ class Abort { constructor(readonly result: FencedResult) {} }
  */
 export class MongoHolder extends DurableObject<Env> implements HolderRpc {
   private client: Promise<MongoClient> | null = null;
+  private idleState?: ReturnType<typeof idleCloser>;
+  /** Closes the client after MONGO_IDLE_MS (default 30 s) with nothing running, so this object can hibernate. */
+  private get idle() {
+    const ms = Number(this.env.MONGO_IDLE_MS);
+    return this.idleState ??= idleCloser(Number.isInteger(ms) && ms >= 1000 ? ms : 30_000, () => { void this.reset(); });
+  }
 
   private mongo() {
     this.client ??= new MongoClient(this.env.MONGODB_URI!, { maxPoolSize: poolSize(this.env), serverSelectionTimeoutMS: 5000 } as ConstructorParameters<typeof MongoClient>[1])
@@ -34,7 +41,7 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
 
   async op(collection: string, method: Method, args: string): Promise<string> {
     if (!METHODS.includes(method) || !COLLECTION.test(collection)) throw new Error('Operation not allowed');
-    return retryOnStaleConnection(() => this.runOp(collection, method, args), () => this.reset());
+    return this.idle.run(() => retryOnStaleConnection(() => this.runOp(collection, method, args), () => this.reset()));
   }
 
   private async runOp(collection: string, method: Method, args: string): Promise<string> {
@@ -58,7 +65,7 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
   async fenced(userId: string, generation: number | null, opsText: string): Promise<string> {
     const ops = decode(opsText) as FencedOp[];
     if (!ObjectId.isValid(userId) || ops.some(o => !COLLECTION.test(o.coll))) throw new Error('Operation not allowed');
-    return retryOnStaleConnection(() => this.runFenced(userId, generation, ops), () => this.reset());
+    return this.idle.run(() => retryOnStaleConnection(() => this.runFenced(userId, generation, ops), () => this.reset()));
   }
 
   private async runFenced(userId: string, generation: number | null, ops: FencedOp[]): Promise<string> {
@@ -102,17 +109,23 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
    */
   async leaderboard(userId: string, period: string, capture: boolean): Promise<string> {
     if (!ObjectId.isValid(userId) || !PERIODS.includes(period as LeaderboardPeriod)) throw new Error('Operation not allowed');
-    return encode(await leaderboardService(remoteDb(this)).get(userId, period as LeaderboardPeriod, capture));
+    const service = leaderboardService(remoteDb(this));
+    const board = await this.idle.run(() => service.get(userId, period as LeaderboardPeriod, capture));
+    this.idle.track(service.lastCapture);
+    return encode(board);
   }
 
   /** GET /activity/state's work (ActivityService.get), run here for the same CPU reason as the leaderboard. */
   async activityState(userId: string, timezone: string | null, generation: number): Promise<string> {
     if (!ObjectId.isValid(userId) || !Number.isSafeInteger(generation)) throw new Error('Operation not allowed');
-    return encode(await activityState(remoteDb(this), userId, timezone ?? undefined, generation));
+    const leaderboard = leaderboardService(remoteDb(this));
+    const state = await this.idle.run(() => activityState(remoteDb(this), userId, timezone ?? undefined, generation, { leaderboard }));
+    this.idle.track(leaderboard.lastCapture);
+    return encode(state);
   }
 
   /** The weekly ranker pass alone, for the Monday Cron Trigger. */
   async rankerPass(): Promise<void> {
-    await leaderboardService(remoteDb(this)).ensureRankerWeek();
+    await this.idle.run(() => leaderboardService(remoteDb(this)).ensureRankerWeek());
   }
 }
