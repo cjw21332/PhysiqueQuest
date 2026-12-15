@@ -54,8 +54,13 @@ const isJson = (c: Context) => (c.req.header('content-type') ?? '').split(';')[0
 /** Port of assertSessionRequest: JSON body from an allowed frontend origin. */
 export function assertSessionRequest(c: Context<{ Bindings: Env }>) {
   if (!isJson(c)) throw httpError(415, 'Use application/json');
-  const origins = (c.env.CORS_ALLOWED_ORIGINS || c.env.FRONTEND_URL || 'http://localhost:3000').split(',').map(v => v.trim());
-  if (!isAllowedFrontendOrigin(c.req.header('origin'), origins, c.env.NODE_ENV)) throw httpError(403, 'Origin is not allowed');
+  if (!originAllowed(c.env, c.req.header('origin'))) throw httpError(403, 'Origin is not allowed');
+}
+
+/** The backend's CORS rule: CORS_ALLOWED_ORIGINS, else FRONTEND_URL, else localhost. */
+export function originAllowed(env: Env, origin: string | undefined): boolean {
+  const origins = (env.CORS_ALLOWED_ORIGINS || env.FRONTEND_URL || 'http://localhost:3000').split(',').map(v => v.trim());
+  return isAllowedFrontendOrigin(origin, origins, env.NODE_ENV);
 }
 
 /** Port of assertDeviceRequest: native app shell only (no Origin, X-PQ-Device: 1). */
