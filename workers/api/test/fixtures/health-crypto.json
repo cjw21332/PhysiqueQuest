@@ -1,0 +1,46 @@
+{
+ "key": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+ "owner": "64b7f0c2a1b2c3d4e5f60718",
+ "plain": {
+  "userId": "64b7f0c2a1b2c3d4e5f60718",
+  "conditions": [
+   "asthma",
+   "Ünïcode ✓ 💪"
+  ],
+  "healthNotes": "Takes inhaler",
+  "contactName": "Pat",
+  "contactPhone": "0917 000 0000",
+  "contactRelationship": "Friend",
+  "injuries": [
+   "knee"
+  ],
+  "healthRisks": [],
+  "name": "not encrypted"
+ },
+ "profile": {
+  "userId": "64b7f0c2a1b2c3d4e5f60718",
+  "conditions": [
+   "pqenc:v1:Rng6gumuvVzu5saP.cJW_Zk16fvLuLuFAGQOBYA.RdIdsx6z",
+   "pqenc:v1:KRZjiIbPHJ1LYpyg.uZyyRBD4SrNJ_c8nhlc1kA.vjRQSr6swySMqbcGwgV61bL_"
+  ],
+  "healthNotes": "pqenc:v1:woK5VeM9cVy0f1Qo.OQa3SKXUN1n5CyP-nQqQeQ.loKZZVOtFBbwj2XFLw",
+  "contactName": "pqenc:v1:rOrZiDl2_LIHnACB._CU1jlEyS4GhE4yAJ8RQxQ.rjVX",
+  "contactPhone": "pqenc:v1:0evyiLUo5G-9tcYd.eGi2hD9ygaI3F-Cph7PF0g.XDR4jMBNz170nsM8Mw",
+  "contactRelationship": "pqenc:v1:R7FwUVVCJAvn02JS.70PztO9GxyNegliO1scTRg.XBbqZWCN",
+  "injuries": [
+   "pqenc:v1:ADEXt0twr92Fdz8Q.tjQ6xXEzkYs79py9JI4wxQ.CgdgqA"
+  ],
+  "healthRisks": [],
+  "name": "not encrypted"
+ },
+ "feedback": {
+  "userId": "64b7f0c2a1b2c3d4e5f60718",
+  "painLocations": [
+   "pqenc:v1:we4wNjwixJzQP8Cd.mgdwhC7WbFMvwP-ueWCKEg.Mq4_p-o0r8Cq0g",
+   "pqenc:v1:CjK941YNJXJJCxI9.ok40RYmrkgoZu8NN0HXwJA.TDAMvIda3Mo-"
+  ],
+  "notes": "pqenc:v1:bAp7mfXQrv9Mg95V.nF_P7TIr-7CXFIxEtF_TOA.4-BaF2iETZF8_A"
+ },
+ "tampered": "pqenc:v1:woK5VeM9cVy0f1Qo.OQa3SKXUN1n5CyP-nQqQeQ.loKZZVOtFBbwj2XFAA",
+ "wrongOwner": "pqenc:v1:gaThrb2P1BZv_GzO.jt8mjAFWUJCAivvBwtxNlw.MNvnYK2MKCiReidN0A"
+}
