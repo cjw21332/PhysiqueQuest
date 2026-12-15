@@ -1,0 +1,41 @@
+// Compares Render and the Worker for the signed-in owner, route by route (GET only, nothing is changed).
+// Prints PASS or the differing JSON paths — never values, so health fields never reach the screen.
+// Run through scripts/parity.ps1, which signs in and passes the access token as PQ_TOKEN.
+const RENDER = 'https://physiquequest-api.onrender.com';
+const WORKER = process.env.PQ_WORKER ?? 'https://pq-api-staging.waletcharlesjames3-ba3.workers.dev';
+const token = process.env.PQ_TOKEN;
+if (!token) { console.error('PQ_TOKEN missing: run scripts/parity.ps1'); process.exit(2); }
+const routes = process.argv.slice(2);
+
+const IGNORED = new Set(['request_id']);
+function diff(a, b, path = '$', out = []) {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) out.push(`${path} (length ${a.length} vs ${b.length})`);
+    for (let i = 0; i < Math.min(a.length, b.length); i++) diff(a[i], b[i], `${path}[${i}]`, out);
+  } else if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      if (IGNORED.has(k)) continue;
+      if (!(k in a)) out.push(`${path}.${k} (only on Worker)`);
+      else if (!(k in b)) out.push(`${path}.${k} (only on Render)`);
+      else diff(a[k], b[k], `${path}.${k}`, out);
+    }
+  } else if (a !== b) out.push(`${path} (${typeof a} vs ${typeof b}${typeof a === typeof b ? ', different value' : ''})`);
+  return out;
+}
+
+async function get(base, route) {
+  const res = await fetch(base + route, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(120_000) });
+  const text = await res.text();
+  let body; try { body = JSON.parse(text); } catch { body = text; }
+  return { status: res.status, body };
+}
+
+let failed = 0;
+for (const route of routes) {
+  const [render, worker] = await Promise.all([get(RENDER, route), get(WORKER, route)]);
+  const paths = render.status === worker.status ? diff(render.body, worker.body) : [`status ${render.status} vs ${worker.status}`];
+  if (paths.length) { failed++; console.log(`DIFF  ${route}`); for (const p of paths.slice(0, 15)) console.log(`        ${p}`); if (paths.length > 15) console.log(`        … ${paths.length - 15} more`); }
+  else console.log(`PASS  ${route}  (${render.status})`);
+}
+console.log(failed ? `${failed} route(s) differ.` : 'All routes match.');
+process.exit(failed ? 1 : 0);
