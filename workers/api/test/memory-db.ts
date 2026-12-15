@@ -35,7 +35,8 @@ function valuesAt(node: unknown, keys: string[]): unknown[] {
 function matches(doc: Doc, filter: Doc): boolean {
   return Object.entries(filter).every(([k, v]) => {
     if (k === '$or') return (v as Doc[]).some(f => matches(doc, f));
-    if (!k.includes('.')) return matchValue(doc[k], v);
+    // MongoDB: { arr: x } matches when the array contains x.
+    if (!k.includes('.')) return Array.isArray(doc[k]) && !Array.isArray(v) && !isOps(v) ? (doc[k] as unknown[]).some(x => matchValue(x, v)) : matchValue(doc[k], v);
     const found = valuesAt(doc, k.split('.'));
     return isOps(v) && '$ne' in v ? found.every(x => !matchValue(x, (v as Doc).$ne)) : found.some(x => matchValue(x, v));
   });

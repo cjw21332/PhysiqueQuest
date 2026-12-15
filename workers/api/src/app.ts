@@ -8,6 +8,7 @@ import { settingsRoutes } from './routes/settings';
 import { progressRoutes } from './routes/progress';
 import { nutritionRoutes } from './routes/nutrition';
 import { workoutRoutes } from './routes/workouts';
+import { workoutWriteRoutes } from './routes/workout-writes';
 import { syncRoutes } from './routes/sync';
 import { corsAllowed, errorEnvelope } from './auth/http';
 
@@ -61,6 +62,7 @@ app.route('/', settingsRoutes());
 app.route('/', progressRoutes());
 app.route('/', nutritionRoutes());
 app.route('/', workoutRoutes());
+app.route('/', workoutWriteRoutes());
 app.route('/', syncRoutes());
 
 // Everything not answered above goes to Render unchanged.

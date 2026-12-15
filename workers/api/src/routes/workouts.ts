@@ -9,19 +9,30 @@ import { getDb, type Db, type Doc } from '../db';
 import type { Env } from '../env';
 import { calendarWeekday, shiftCalendarDate, validCalendarDate, workoutCalendarDate, workoutCreditFilter } from '../workouts/contract';
 
-const COLL = 'workout_sessions';
+export const COLL = 'workout_sessions';
 export const Workout = defineModel({
   defaults: { pausedSeconds: () => 0, status: () => 'active', exerciseResults: () => [], exercises: () => [], sets: () => [], appliedRecordingIds: () => [], revision: () => 0 },
   mixed: ['exercises', 'sets'],
 });
 const notFound = () => httpError(404, 'Workout not found');
 
-function validTime(value: string, name: string) {
+export function validTime(value: string, name: string) {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime()) || date.getTime() > Date.now() + 60_000) throw httpError(400, `${name} is invalid or in the future`);
   return date;
 }
 const validZone = (timezone: string) => { try { new Intl.DateTimeFormat('en', { timeZone: timezone }); return true; } catch { return false; } };
+
+/** WorkoutsService.forDay after its checks: the week's candidates (lean), kept when their calendar date is `date`. */
+export async function dayWorkouts(db: Db, userId: ObjectId, date: string, timezone: string): Promise<Doc[]> {
+  const monday = shiftCalendarDate(date, -calendarWeekday(date));
+  const start = new Date(Date.parse(`${monday}T00:00:00Z`) - 36 * 60 * 60 * 1000);
+  const end = new Date(Date.parse(`${shiftCalendarDate(monday, 7)}T00:00:00Z`) + 36 * 60 * 60 * 1000);
+  const rows = await db.collection(COLL).find({
+    userId, $or: [{ scheduledDate: date }, { scheduledDate: { $exists: false }, startedAt: { $gte: start, $lt: end } }, { activityDate: date }],
+  }, { sort: { startedAt: -1, _id: -1 } });
+  return rows.filter(w => workoutCalendarDate({ ...w, startedAt: (w.startedAt as Date).toISOString() } as never, timezone) === date);
+}
 
 /** WorkoutsService.summary's aggregation, verbatim: it runs on Atlas exactly as Render runs it. */
 function summaryPipeline(userId: ObjectId, timezone: string): Doc[] {
@@ -63,13 +74,7 @@ export function workoutRoutes(deps: { db?: (env: Env) => Db } = {}) {
         const timezone = c.req.query('timezone') ?? 'UTC';
         if (!validCalendarDate(date)) throw httpError(400, 'Choose a valid workout date.');
         if (!validZone(timezone)) throw httpError(400, 'Choose a valid timezone.');
-        const monday = shiftCalendarDate(date, -calendarWeekday(date));
-        const start = new Date(Date.parse(`${monday}T00:00:00Z`) - 36 * 60 * 60 * 1000);
-        const end = new Date(Date.parse(`${shiftCalendarDate(monday, 7)}T00:00:00Z`) + 36 * 60 * 60 * 1000);
-        const rows = await dbOf(c.env).collection(COLL).find({
-          userId, $or: [{ scheduledDate: date }, { scheduledDate: { $exists: false }, startedAt: { $gte: start, $lt: end } }, { activityDate: date }],
-        }, { sort: { startedAt: -1, _id: -1 } });
-        const day = rows.filter(w => workoutCalendarDate({ ...w, startedAt: (w.startedAt as Date).toISOString() } as never, timezone) === date);
+        const day = await dayWorkouts(dbOf(c.env), userId, date, timezone);
         return ok(c, day.map(w => Workout.toJSON(w, { hydrated: false })));
       }
       const [time, cursorId] = c.req.query('before')?.split('|') ?? [];

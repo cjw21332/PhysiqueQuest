@@ -4,7 +4,7 @@ type Doc = Record<string, unknown>;
 type Defaults = Record<string, () => unknown>;
 
 /** Mongoose keeps undefined inside Mixed / [Object] values (the driver stores it as null) and strips it elsewhere. */
-function nullifyUndefined(value: unknown): unknown {
+export function nullifyUndefined(value: unknown): unknown {
   if (value === undefined) return null;
   if (Array.isArray(value)) return value.map(nullifyUndefined);
   if (value && typeof value === 'object' && value.constructor === Object) {
