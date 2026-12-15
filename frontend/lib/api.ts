@@ -329,6 +329,14 @@ function reportSlow(delta: 1 | -1) {
   window.dispatchEvent(new CustomEvent('physiquequest:slow-network', { detail: slowRequests }));
 }
 
+/** Sign-in calls give up after this, so a server waking from sleep (about a minute on Render's free tier) cannot leave Logging in… spinning forever. */
+export const AUTH_TIMEOUT_MS = 90_000;
+
+/** Starts waking a sleeping server while the person is still on the welcome or sign-in screen. The answer is ignored. */
+export function wakeApi(): void {
+  void fetch(`${getApiBaseUrl()}/config`, { credentials: 'omit' }).catch(() => undefined);
+}
+
 export class ApiTimeoutError extends Error {
   constructor(public readonly timeoutMs: number) {
     super('This is taking longer than expected. Please try again.');
@@ -511,6 +519,7 @@ class ApiClient {
     }>('/auth/session/register', {
       method: 'POST',
       body: JSON.stringify(data),
+      timeoutMs: AUTH_TIMEOUT_MS,
     });
   }
 
@@ -531,6 +540,7 @@ class ApiClient {
     }>('/auth/session/login', {
       method: 'POST',
       body: JSON.stringify(data),
+      timeoutMs: AUTH_TIMEOUT_MS,
     });
   }
 
@@ -548,6 +558,7 @@ class ApiClient {
     return this.request<{ email: string; name: string; registered: boolean; needsProfile?: boolean }>('/auth/google/check', {
       method: 'POST',
       body: JSON.stringify({ idToken, intent }),
+      timeoutMs: AUTH_TIMEOUT_MS,
     });
   }
 
@@ -559,6 +570,7 @@ class ApiClient {
     }>('/auth/session/google/login', {
       method: 'POST',
       body: JSON.stringify({ idToken }),
+      timeoutMs: AUTH_TIMEOUT_MS,
     });
   }
 
@@ -570,6 +582,7 @@ class ApiClient {
     }>('/auth/session/google/register', {
       method: 'POST',
       body: JSON.stringify(data),
+      timeoutMs: AUTH_TIMEOUT_MS,
     });
   }
 

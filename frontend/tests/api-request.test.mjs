@@ -139,3 +139,16 @@ test('an already cancelled chat is never sent or refreshed', async () => {
   assert.equal(requests, 0);
   assert.equal(refreshes, 0);
 });
+
+test('sign-in calls carry a time limit so a waking server cannot leave Logging in… spinning', async () => {
+  const calls = [];
+  const { api, AUTH_TIMEOUT_MS } = client(async (url, config) => { calls.push({ url, config }); return { ok: true, json: async () => ({ user: {}, access_token: 'a', expires_in: 1 }) }; });
+  await api.login({ email: 'a@b.co', password: 'x' });
+  await api.googleLogin('token');
+  await api.checkGoogleAccount('token', 'login');
+  await api.googleRegister({ idToken: 't', password: 'p', requestId: 'r', code: 'c', name: 'n', profile: {} });
+  await api.register({ name: 'n', email: 'a@b.co', password: 'p', requestId: 'r', code: 'c', profile: {} });
+  assert.equal(AUTH_TIMEOUT_MS, 90_000);
+  assert.equal(calls.length, 5);
+  for (const { url, config } of calls) assert.ok(config.signal, `${url} has no time limit`);
+});

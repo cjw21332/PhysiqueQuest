@@ -4,13 +4,13 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import './whatsNew.css';
 
-export const WHATS_NEW_VERSION = '1.9.2';
+export const WHATS_NEW_VERSION = '1.9.3';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'trend', title: 'Catch up on missed days', text: 'Missed workouts earlier this week? Coach Today builds a catch-up session that scales with how much you missed: at least 2 lifts each for chest, back and legs and 1 each for shoulders, triceps and biceps, compound lifts first with warm-up sets, at least 2 sets each and 2–3 min rest. Your program and the rest of the week stay the same.' },
-  { icon: 'clock', title: 'Your rest, your way', text: 'Choose a minimum rest between sets in Me › Training preference. 2 min means at least 2 min between sets and 3 min before the next exercise, in every session.' },
-  { icon: 'dumbbell', title: '60+ min sessions', text: 'A new session length for longer workouts, with about 10 exercises.' },
-  { icon: 'trophy', title: 'Every place is distinct', text: 'Leaderboard places no longer tie at 1 or 2. On equal points, whoever got there first ranks higher.' },
-  { icon: 'edit', title: 'Easier renaming', text: 'Renaming an exercise or your workout during a session now opens a clear sheet with Cancel and Save.' },
+  { icon: 'eq-full-gym', title: '30 pieces of equipment', text: 'Pick from 30 equipment items grouped by category, each with its own picture, so plans only use what you have.' },
+  { icon: 'calendar', title: 'More training splits', text: 'New evidence-based splits to choose from when you build a program.' },
+  { icon: 'coach', title: 'Redesigned Coach', text: 'Clearer Today, Programs and Library tabs, and a cleaner active workout and in-progress card.' },
+  { icon: 'trophy', title: 'Roomier quests', text: 'Quest weeks now start on Monday, cards have more room and points are labelled per day.' },
+  { icon: 'user', title: 'Cleaner screens', text: 'Home, Scan and Profile get clearer headings, consistent setting cards and icons that match their content.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).

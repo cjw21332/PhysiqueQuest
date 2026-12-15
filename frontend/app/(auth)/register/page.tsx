@@ -8,7 +8,7 @@ import GoogleRegistrationPassword from '../../../sections/Auth/GoogleRegistratio
 import AuthOutcomeModal from '../../../sections/Auth/AuthOutcomeModal';
 import { register, registerWithGoogle, loginWithGoogle, getCurrentUser } from '../../../lib/auth';
 import { calibrationDraftKey, clearCalibrationDraft, pendingCalibrationDraftKey } from '../../../lib/calibrationDraft';
-import { ApiRequestError, api } from '../../../lib/api';
+import { ApiRequestError, api, wakeApi } from '../../../lib/api';
 import { requestGoogleIdentity } from '../../../lib/googleAuth';
 import type { Profile } from '../../../sections/Home/types';
 import { useRouter } from 'next/navigation';
@@ -20,6 +20,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [consent, setConsent] = useState(false);
+  useEffect(wakeApi, []);
   const [calibrating, setCalibrating] = useState(false);
   const creatingAccount = false;
   const [calibrationError, setCalibrationError] = useState('');

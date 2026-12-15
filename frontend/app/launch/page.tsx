@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../sections/Home/icons';
 import { deviceOsStatus } from '../../lib/deviceReadiness.mjs';
 import { session } from '../../lib/session';
-import { getApiBaseUrl } from '../../lib/api';
+import { getApiBaseUrl, wakeApi } from '../../lib/api';
 import { useRouter } from 'next/navigation';
 
 type CameraPermission = 'granted' | 'denied' | 'prompt' | 'unavailable';
@@ -63,6 +63,7 @@ export default function LaunchPage() {
 
   useEffect(() => {
     if (returningUser) { router.replace('/home'); return; }
+    wakeApi();
     setReadiness(browserReadiness());
     const onReadiness = (event: Event) => {
       const detail = (event as CustomEvent<DeviceReadiness>).detail;

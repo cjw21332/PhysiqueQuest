@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AuthForm from '../../../sections/Auth/AuthForm';
 import ForgotPasswordFlow from '../../../sections/Forgot Password/ForgotPasswordFlow';
 import AuthOutcomeModal from '../../../sections/Auth/AuthOutcomeModal';
 import { login, loginWithGoogle } from '../../../lib/auth';
-import { ApiRequestError, api } from '../../../lib/api';
+import { ApiRequestError, api, wakeApi } from '../../../lib/api';
 import { requestGoogleIdentity } from '../../../lib/googleAuth';
 import { useRouter } from 'next/navigation';
 import { Icon } from '../../../sections/Home/icons';
@@ -19,6 +19,7 @@ export default function LoginPage() {
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [loginDialog, setLoginDialog] = useState<{ locked: boolean } | null>(null);
   const [notice, setNotice] = useState('');
+  useEffect(wakeApi, []);
 
   const routeSignedInUser = async () => {
     try {
