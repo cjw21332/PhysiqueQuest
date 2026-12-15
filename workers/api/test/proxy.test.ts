@@ -1,0 +1,72 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import app from '../src/index';
+import type { Env } from '../src/env';
+
+const env = { ORIGIN_URL: 'https://origin.test', MOVED_ROUTES: '', JWT_SECRET: 'test-secret', GOOGLE_WEB_CLIENT_ID: 'client' } as Env;
+
+afterEach(() => vi.restoreAllMocks());
+
+function mockOrigin(handler: (req: Request) => Response | Promise<Response>) {
+  const seen: Request[] = [];
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const req = new Request(input, init);
+    seen.push(req);
+    return handler(req);
+  });
+  return seen;
+}
+
+describe('pass-through to Render', () => {
+  it('passes unknown routes to origin unchanged', async () => {
+    const seen = mockOrigin(() => Response.json({ ok: true }, { status: 201 }));
+    const res = await app.request('/api/workouts?page=2', { method: 'POST', body: '{"a":1}', headers: { 'content-type': 'application/json', authorization: 'Bearer abc' } }, env);
+    expect(res.status).toBe(201);
+    expect(seen).toHaveLength(1);
+    const req = seen[0];
+    expect(req.method).toBe('POST');
+    expect(req.url).toBe('https://origin.test/api/workouts?page=2');
+    expect(req.headers.get('authorization')).toBe('Bearer abc');
+    expect(await req.text()).toBe('{"a":1}');
+  });
+
+  it('forwards every Set-Cookie', async () => {
+    mockOrigin(() => {
+      const headers = new Headers();
+      headers.append('set-cookie', 'a=1; Path=/');
+      headers.append('set-cookie', 'b=2; Path=/');
+      return new Response('{}', { headers });
+    });
+    const res = await app.request('/api/auth/session/refresh', { method: 'POST' }, env);
+    expect(res.headers.getSetCookie()).toEqual(['a=1; Path=/', 'b=2; Path=/']);
+  });
+
+  it('streams a 6 MB body', async () => {
+    let received = 0;
+    mockOrigin(async req => { received = (await req.arrayBuffer()).byteLength; return new Response('{}'); });
+    await app.request('/api/progress/photo', { method: 'POST', body: new Uint8Array(6 * 1024 * 1024) }, env);
+    expect(received).toBe(6 * 1024 * 1024);
+  });
+
+  it('answers 504 JSON when origin hangs', async () => {
+    mockOrigin(req => new Promise<Response>((_, reject) => req.signal.addEventListener('abort', () => reject(req.signal.reason))));
+    const { proxyToOrigin } = await import('../src/proxy');
+    const res = await proxyToOrigin(new Request('https://edge.test/api/profile'), env, 50);
+    expect(res.status).toBe(504);
+    expect(await res.json()).toEqual({ statusCode: 504, message: 'The server is waking up. Please try again.' });
+  });
+
+  it('health is local', async () => {
+    const seen = mockOrigin(() => new Response('should not be called'));
+    const res = await app.request('/health', {}, env);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: 'ok' });
+    expect(seen).toHaveLength(0);
+  });
+
+  it('config passes through, which also wakes Render', async () => {
+    const seen = mockOrigin(() => Response.json({ apiVersion: 1 }));
+    const res = await app.request('/api/config', {}, env);
+    expect(await res.json()).toEqual({ apiVersion: 1 });
+    expect(seen[0].url).toBe('https://origin.test/api/config');
+  });
+});
