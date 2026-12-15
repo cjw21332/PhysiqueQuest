@@ -63,6 +63,19 @@ function summaryPipeline(userId: ObjectId, timezone: string): Doc[] {
   ];
 }
 
+/** WorkoutsService.summary for a valid timezone (also read by the activity state). */
+export async function workoutSummary(db: Db, userId: ObjectId, timezone: string) {
+  const [result] = await db.collection(COLL).aggregate(summaryPipeline(userId, timezone));
+  const dates = (result?.dates ?? []) as Array<{ _id: string }>;
+  const records = (result?.personalRecords ?? []) as Array<Doc & { exerciseId: string }>;
+  const volumes = (result?.volumes ?? []) as Array<{ _id: string; volumeKg: number; date: string }>;
+  return {
+    trainingDates: dates.map(row => row._id),
+    personalRecords: records.map(record => { const volume = volumes.find(row => row._id === record.exerciseId); return { ...record, volumeKg: volume?.volumeKg, volumeDate: volume?.date }; }),
+    policyVersion: 2,
+  };
+}
+
 export function workoutRoutes(deps: { db?: (env: Env) => Db } = {}) {
   const dbOf = (env: Env) => (deps.db ?? getDb)(env);
   return dataRoutes('workouts', r => {
@@ -96,15 +109,7 @@ export function workoutRoutes(deps: { db?: (env: Env) => Db } = {}) {
     r.get('/workouts/summary', async c => {
       const timezone = c.req.query('timezone') ?? 'UTC';
       if (!validZone(timezone)) throw httpError(400, 'Timezone is invalid');
-      const [result] = await dbOf(c.env).collection(COLL).aggregate(summaryPipeline(new ObjectId(c.var.user.userId), timezone));
-      const dates = (result?.dates ?? []) as Array<{ _id: string }>;
-      const records = (result?.personalRecords ?? []) as Array<Doc & { exerciseId: string }>;
-      const volumes = (result?.volumes ?? []) as Array<{ _id: string; volumeKg: number; date: string }>;
-      return ok(c, {
-        trainingDates: dates.map(row => row._id),
-        personalRecords: records.map(record => { const volume = volumes.find(row => row._id === record.exerciseId); return { ...record, volumeKg: volume?.volumeKg, volumeDate: volume?.date }; }),
-        policyVersion: 2,
-      });
+      return ok(c, await workoutSummary(dbOf(c.env), new ObjectId(c.var.user.userId), timezone));
     });
 
     r.get('/workouts/:id', async c => {

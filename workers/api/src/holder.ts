@@ -4,6 +4,7 @@ import { MongoClient, type ClientSession } from 'mongodb';
 import type { Env } from './env';
 import { METHODS, poolSize, remoteDb, retryOnStaleConnection, type FencedOp, type FencedResult, type HolderRpc, type Method } from './db';
 import { leaderboardService, PERIODS, type LeaderboardPeriod } from './leaderboard/service';
+import { activityState } from './activity/service';
 
 const encode = (value: unknown) => EJSON.stringify(value ?? null, { relaxed: false });
 const decode = (text: string) => EJSON.parse(text, { relaxed: true });
@@ -102,6 +103,12 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
   async leaderboard(userId: string, period: string, capture: boolean): Promise<string> {
     if (!ObjectId.isValid(userId) || !PERIODS.includes(period as LeaderboardPeriod)) throw new Error('Operation not allowed');
     return encode(await leaderboardService(remoteDb(this)).get(userId, period as LeaderboardPeriod, capture));
+  }
+
+  /** GET /activity/state's work (ActivityService.get), run here for the same CPU reason as the leaderboard. */
+  async activityState(userId: string, timezone: string | null, generation: number): Promise<string> {
+    if (!ObjectId.isValid(userId) || !Number.isSafeInteger(generation)) throw new Error('Operation not allowed');
+    return encode(await activityState(remoteDb(this), userId, timezone ?? undefined, generation));
   }
 
   /** The weekly ranker pass alone, for the Monday Cron Trigger. */

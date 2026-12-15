@@ -40,6 +40,7 @@ export interface HolderRpc {
   fenced(userId: string, generation: number | null, ops: string): Promise<string>;
   leaderboard?(userId: string, period: string, capture: boolean): Promise<string>;
   rankerPass?(): Promise<void>;
+  activityState?(userId: string, timezone: string | null, generation: number): Promise<string>;
 }
 export const METHODS = ['findOne', 'insertOne', 'updateOne', 'findOneAndUpdate', 'find', 'aggregate', 'countDocuments'] as const;
 export type Method = (typeof METHODS)[number];

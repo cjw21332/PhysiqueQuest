@@ -16,6 +16,7 @@ function matchValue(actual: unknown, expected: unknown): boolean {
       if (op === '$lte') return actual != null && (comparable(actual) as number) <= (comparable(v) as number);
       if (op === '$ne') return !matchValue(actual, v);
       if (op === '$exists') return (actual !== undefined) === v;
+      if (op === '$type') return v === 'date' ? actual instanceof Date : v === 'string' ? typeof actual === 'string' : (() => { throw new Error('memoryDb: $type ' + String(v)); })();
       if (op === '$in') return (v as unknown[]).some(x => matchValue(actual, x));
       throw new Error(`memoryDb: unsupported operator ${op}`);
     });
