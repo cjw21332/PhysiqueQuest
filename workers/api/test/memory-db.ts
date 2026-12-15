@@ -108,13 +108,26 @@ function apply(row: Doc, update: Doc | Doc[], inserting: boolean, filter: Doc = 
   for (const [k, v] of Object.entries((update.$push ?? {}) as Doc)) setPath(row, k, [...((getPath(row, k) as unknown[]) ?? []), v]);
 }
 
+/** MongoDB projections: inclusion (_id kept unless 0) and $slice; a $slice-only projection keeps every field. */
+function project(row: Doc, projection?: Doc): Doc {
+  if (!projection || !Object.keys(projection).length) return row;
+  const slices = Object.entries(projection).filter(([, v]) => isOps(v));
+  const included = Object.entries(projection).filter(([, v]) => v === 1 || v === true).map(([k]) => k);
+  const out: Doc = included.length ? Object.fromEntries([...(projection._id === 0 ? [] : ['_id']), ...included].filter(k => k in row).map(k => [k, row[k]])) : { ...row };
+  for (const [k, v] of slices) {
+    const n = (v as { $slice: number }).$slice;
+    if (Array.isArray(row[k])) out[k] = n < 0 ? (row[k] as unknown[]).slice(n) : (row[k] as unknown[]).slice(0, n);
+  }
+  return out;
+}
+
 /** In-memory stand-in for the Durable Object database, for tests only. Supports the filters and updates the Worker uses. */
 export function memoryDb(seed: Record<string, Doc[]> = {}, aggregates: Record<string, (pipeline: Doc[]) => Doc[]> = {}): Db & { data: Record<string, Doc[]> } {
   let data: Record<string, Doc[]> = clone(seed);
   const coll = (name: string): Collection => {
     const rows = () => (data[name] ??= []);
     return {
-      async findOne(filter) { const r = rows().find(x => matches(x, filter)); return r ? clone(r) : null; },
+      async findOne(filter, options = {}) { const [r] = await this.find(filter, { ...(options as Doc), limit: 1 }); return r ?? null; },
       async find(filter, options = {}) {
         const cmp = (a: unknown, b: unknown) => { const x = comparable(a) as number, y = comparable(b) as number; return x < y ? -1 : x > y ? 1 : 0; };
         const sorted = rows().filter(x => matches(x, filter)).sort((a, b) => {
@@ -122,7 +135,7 @@ export function memoryDb(seed: Record<string, Doc[]> = {}, aggregates: Record<st
           return 0;
         });
         const from = options.skip ?? 0;
-        return clone(sorted.slice(from, options.limit ? from + options.limit : undefined));
+        return clone(sorted.slice(from, options.limit ? from + options.limit : undefined).map(row => project(row, options.projection)));
       },
       async insertOne(doc) { rows().push(clone(doc)); return { insertedId: doc._id }; },
       // Aggregations run on Atlas; tests stub the result per collection via aggregates[name].

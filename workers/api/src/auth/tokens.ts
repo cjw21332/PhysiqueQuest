@@ -26,6 +26,11 @@ export async function hmacHex(secret: string, value: string): Promise<string> {
   return hex(await hmac(enc.encode(secret), value));
 }
 
+/** createHmac('sha256', secret).update(value).digest() */
+export async function hmacBytes(secret: string, value: string): Promise<Uint8Array> {
+  return new Uint8Array(await hmac(enc.encode(secret), value));
+}
+
 export function newRefreshToken(): { id: string; token: string } {
   const id = hex(crypto.getRandomValues(new Uint8Array(32)));
   return { id, token: `${id}.${hex(crypto.getRandomValues(new Uint8Array(32)))}` };
