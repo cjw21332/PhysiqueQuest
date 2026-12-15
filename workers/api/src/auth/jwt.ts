@@ -3,9 +3,10 @@ import { jwtVerify } from 'jose';
 import { ObjectId } from 'bson';
 import type { Env } from '../env';
 import { getDb, type Db } from '../db';
+import { errorEnvelope } from './http';
 
 export type AccessUser = { userId: string; sid: string; sessionVersion: number };
-const SESSION_EXPIRED = { statusCode: 401, message: 'Session expired. Sign in again.' };
+const SESSION_EXPIRED = { statusCode: 401, message: 'Session expired. Sign in again.', error: 'Unauthorized' };
 
 /** Same checks as backend/src/auth/jwt.strategy.ts for rotating-session (tokenVersion 2) tokens. Any failure → null. */
 export async function verifyAccess(token: string, env: Env, db: Db = getDb(env)): Promise<AccessUser | null> {
@@ -37,7 +38,7 @@ export function requireUser(db: (env: Env) => Db = getDb): MiddlewareHandler<{ B
     const header = c.req.header('authorization') ?? '';
     const token = header.startsWith('Bearer ') ? header.slice(7) : '';
     const user = token ? await verifyAccess(token, c.env, db(c.env)) : null;
-    if (!user) return c.json(SESSION_EXPIRED, 401);
+    if (!user) return c.json(errorEnvelope(401, SESSION_EXPIRED), 401);
     c.set('user', user);
     await next();
   };

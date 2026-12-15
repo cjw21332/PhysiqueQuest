@@ -8,7 +8,7 @@ import { verifyAccess } from '../auth/jwt';
 import { verifyPassword } from '../auth/password';
 import { verifyGoogleIdToken } from '../auth/google';
 import { sha256Hex } from '../auth/tokens';
-import { HttpError, assertDeviceRequest, assertSessionRequest, clearSessionCookie, clientIp, httpError, httpErrorBody, httpException, readRefreshCookie, sessionCookie } from '../auth/http';
+import { HttpError, errorEnvelope, assertDeviceRequest, assertSessionRequest, clearSessionCookie, clientIp, httpError, httpErrorBody, httpException, readRefreshCookie, sessionCookie } from '../auth/http';
 import { issueSession, lifecycleGeneration, refreshSession, revokeSession, revokeToken, validateUser, type SessionResult } from '../auth/session';
 
 export type AuthDeps = { db?: (env: Env) => Db; googleKeys?: JWTVerifyGetKey; now?: () => Date };
@@ -26,7 +26,7 @@ async function body(c: C): Promise<Record<string, unknown>> {
   try {
     const value: unknown = await c.req.json();
     return value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
-  } catch { throw httpError(400, 'Request body must be valid JSON.'); }
+  } catch { throw httpException(400, 'Request body is not valid JSON'); }
 }
 
 /** Port of AuthThrottleGuard for the moved routes: 30 (refresh: 120) per IP and 10 per email, per minute. */
@@ -138,9 +138,9 @@ export function authRoutes(deps: AuthDeps = {}) {
 
   routes.use('*', async (c, next) => (isMoved(c.env, 'auth-session') ? next() : proxyToOrigin(c.req.raw, c.env)));
   routes.onError((error, c) => {
-    if (error instanceof HttpError) return c.json(error.body, error.status as 400);
+    if (error instanceof HttpError) return c.json(errorEnvelope(error.status, error.body), error.status as 400);
     console.error('auth route failed', error instanceof Error ? error.name : 'unknown');
-    return c.json({ statusCode: 500, message: 'Internal server error' }, 500);
+    return c.json(errorEnvelope(500, {}), 500);
   });
 
   routes.post('/session/login', async c => {

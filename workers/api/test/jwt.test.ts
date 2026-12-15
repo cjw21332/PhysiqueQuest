@@ -60,6 +60,6 @@ describe('requireUser', () => {
   it('answers 401 in the API error shape', async () => {
     const res = await app().request('/me', {}, env);
     expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({ statusCode: 401, message: 'Session expired. Sign in again.' });
+    expect(await res.json()).toEqual({ statusCode: 401, code: 'HTTP_401', message: 'Session expired. Sign in again.', error: 'Unauthorized', request_id: expect.any(String) });
   });
 });

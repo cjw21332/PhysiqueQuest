@@ -79,7 +79,8 @@ describe('POST /api/auth/session/login', () => {
     const db = seed();
     const res = await login(db, 'lifter@example.com', 'nope');
     expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({ statusCode: 401, message: 'Invalid email or password', error: 'Unauthorized' });
+    // Same envelope as backend SafeExceptionFilter: code + request_id around the Nest body.
+    expect(await res.json()).toEqual({ statusCode: 401, code: 'HTTP_401', message: 'Invalid email or password', error: 'Unauthorized', request_id: expect.stringMatching(/^[0-9a-f-]{36}$/) });
     expect(db.data.users[0].failedLoginAttempts).toBe(1);
   });
 
@@ -115,7 +116,7 @@ describe('POST /api/auth/session/login', () => {
     for (let i = 0; i < 11; i++) last = await app.request('/api/auth/session/login', json({ email: 'nobody@example.com', password: 'nope' }, { 'cf-connecting-ip': `198.51.100.${i}` }), env);
     expect(last.status).toBe(429);
     expect(last.headers.get('retry-after')).toBe('60');
-    expect(await last.json()).toEqual({ statusCode: 429, message: 'Too many attempts. Try again later.' });
+    expect(await last.json()).toEqual({ statusCode: 429, code: 'HTTP_429', message: 'Too many attempts. Try again later.', request_id: expect.any(String) });
   });
 
   it('passes through to Render when auth-session is not in MOVED_ROUTES', async () => {
@@ -227,7 +228,7 @@ describe('POST /api/auth/session/google/login', () => {
     const { keys, sign } = await googleSetup();
     const res = await authRoutes({ db: () => seed(), googleKeys: keys }).request('/api/auth/session/google/login', json({ idToken: await sign({ sub: 'g-2', email: 'new@example.com' }) }), env);
     expect(res.status).toBe(404);
-    expect(await res.json()).toMatchObject({ code: 'GOOGLE_REGISTRATION_REQUIRED', message: 'This Google account is not registered. Go to Register and choose Register with Google.' });
+    expect(await res.json()).toEqual({ statusCode: 404, code: 'GOOGLE_REGISTRATION_REQUIRED', message: 'This Google account is not registered. Go to Register and choose Register with Google.', request_id: expect.any(String) });
   });
 
   it('rejects an unverified Google email or a different bound identity', async () => {

@@ -13,6 +13,15 @@ export const httpErrorBody = (status: number, body: Record<string, unknown>) => 
 /** Like `new HttpException(message, status)` in Nest: { statusCode, message }. */
 export const httpException = (status: number, message: string) => new HttpError(status, { statusCode: status, message });
 
+/**
+ * The JSON body backend SafeExceptionFilter sends: { statusCode, code: HTTP_<status> | INTERNAL, ...body, request_id }.
+ * A body's own `code` (e.g. GOOGLE_REGISTRATION_REQUIRED) wins over the default, as it does there.
+ */
+export function errorEnvelope(status: number, body: Record<string, unknown>): Record<string, unknown> {
+  const response = status >= 500 ? { message: 'Internal server error' } : body;
+  return { statusCode: status, code: status >= 500 ? 'INTERNAL' : `HTTP_${status}`, ...response, request_id: crypto.randomUUID() };
+}
+
 export const SESSION_COOKIE = 'pq_refresh';
 const SESSION_MAX_AGE_S = 30 * 86_400;
 
