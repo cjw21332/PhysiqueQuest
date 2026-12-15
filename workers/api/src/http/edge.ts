@@ -118,7 +118,9 @@ export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps:
 
   r.onError((error, c) => {
     if (error instanceof HttpError) return fail(c, error.status, error.body);
-    console.error('data route failed', error instanceof Error ? error.name : 'unknown');
+    // Only our own fixed messages are logged; driver/other errors log their name alone (they can quote stored values).
+    const known = error instanceof Error && error.message === 'Health data encryption unavailable';
+    console.error('data route failed', error instanceof Error ? error.name : 'unknown', known ? error.message : '');
     return fail(c, 500, {});
   });
 
