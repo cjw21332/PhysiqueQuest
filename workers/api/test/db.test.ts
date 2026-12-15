@@ -52,3 +52,25 @@ describe('holderName', () => {
     expect(holderName({ MONGO_SHARDS: '99' } as never, () => 0.99)).toBe('main-3');
   });
 });
+
+describe('retryOnStaleConnection', () => {
+  const named = (name: string) => Object.assign(new Error(name), { name });
+  it('reconnects and retries once when nothing reached the server (stale cached client)', async () => {
+    const { retryOnStaleConnection } = await import('../src/db');
+    let calls = 0, resets = 0;
+    const result = await retryOnStaleConnection(async () => { if (++calls === 1) throw named('MongoServerSelectionError'); return 'ok'; }, async () => { resets++; });
+    expect([result, calls, resets]).toEqual(['ok', 2, 1]);
+  });
+  it('does not retry other errors (a write may already have happened)', async () => {
+    const { retryOnStaleConnection } = await import('../src/db');
+    let calls = 0;
+    await expect(retryOnStaleConnection(async () => { calls++; throw named('MongoNetworkError'); }, async () => {})).rejects.toThrow('MongoNetworkError');
+    expect(calls).toBe(1);
+  });
+  it('gives up after one retry', async () => {
+    const { retryOnStaleConnection } = await import('../src/db');
+    let calls = 0;
+    await expect(retryOnStaleConnection(async () => { calls++; throw named('MongoNotConnectedError'); }, async () => {})).rejects.toThrow();
+    expect(calls).toBe(2);
+  });
+});

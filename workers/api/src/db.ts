@@ -78,3 +78,20 @@ export function poolSize(env: Env): number {
   const n = Number(env.MONGO_POOL_SIZE);
   return Number.isInteger(n) && n >= 1 && n <= 20 ? n : 5;
 }
+
+/** Driver errors raised before anything is sent to the server: retrying cannot repeat a write. */
+const STALE_CONNECTION = new Set(['MongoServerSelectionError', 'MongoNotConnectedError', 'MongoTopologyClosedError']);
+
+/**
+ * A holder's cached client can go stale while the Durable Object sits idle (sockets dropped), after which every
+ * call fails server selection (seen in production 2026-12-15). Reset the client and retry once in that case only.
+ */
+export async function retryOnStaleConnection<T>(run: () => Promise<T>, reset: () => Promise<void>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (!(error instanceof Error) || !STALE_CONNECTION.has(error.name)) throw error;
+    await reset();
+    return run();
+  }
+}

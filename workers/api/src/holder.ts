@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { EJSON, ObjectId } from 'bson';
 import { MongoClient, type ClientSession } from 'mongodb';
 import type { Env } from './env';
-import { METHODS, poolSize, type FencedOp, type FencedResult, type HolderRpc, type Method } from './db';
+import { METHODS, poolSize, retryOnStaleConnection, type FencedOp, type FencedResult, type HolderRpc, type Method } from './db';
 
 const encode = (value: unknown) => EJSON.stringify(value ?? null, { relaxed: false });
 const decode = (text: string) => EJSON.parse(text, { relaxed: true });
@@ -23,8 +23,19 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
     return this.client;
   }
 
+/** Drops the cached client so the next call connects afresh. */
+  private async reset() {
+    const stale = this.client;
+    this.client = null;
+    await stale?.then(c => c.close(true)).catch(() => {});
+  }
+
   async op(collection: string, method: Method, args: string): Promise<string> {
     if (!METHODS.includes(method) || !COLLECTION.test(collection)) throw new Error('Operation not allowed');
+    return retryOnStaleConnection(() => this.runOp(collection, method, args), () => this.reset());
+  }
+
+  private async runOp(collection: string, method: Method, args: string): Promise<string> {
     const coll = (await this.mongo()).db().collection(collection) as unknown as Record<Method, (...a: unknown[]) => Promise<unknown>>;
     const a = decode(args) as unknown[];
     if (method === 'find') {
@@ -44,6 +55,10 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
   async fenced(userId: string, generation: number | null, opsText: string): Promise<string> {
     const ops = decode(opsText) as FencedOp[];
     if (!ObjectId.isValid(userId) || ops.some(o => !COLLECTION.test(o.coll))) throw new Error('Operation not allowed');
+    return retryOnStaleConnection(() => this.runFenced(userId, generation, ops), () => this.reset());
+  }
+
+  private async runFenced(userId: string, generation: number | null, ops: FencedOp[]): Promise<string> {
     const client = await this.mongo();
     const db = client.db();
     const session: ClientSession = client.startSession();
