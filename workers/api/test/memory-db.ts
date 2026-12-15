@@ -114,7 +114,20 @@ function project(row: Doc, projection?: Doc): Doc {
   if (!projection || !Object.keys(projection).length) return row;
   const slices = Object.entries(projection).filter(([, v]) => isOps(v));
   const included = Object.entries(projection).filter(([, v]) => v === 1 || v === true).map(([k]) => k);
-  const out: Doc = included.length ? Object.fromEntries([...(projection._id === 0 ? [] : ['_id']), ...included].filter(k => k in row).map(k => [k, row[k]])) : { ...row };
+  const out: Doc = included.length ? {} : { ...row };
+  // Inclusion paths may be dotted ('water.glasses'); through arrays MongoDB keeps the sub-field of every element.
+  const pick = (src: unknown, parts: string[], dst: Doc) => {
+    const [head, ...rest] = parts;
+    if (!src || typeof src !== 'object' || !(head in (src as Doc))) return;
+    const value = (src as Doc)[head];
+    if (!rest.length) { dst[head] = value; return; }
+    if (Array.isArray(value)) {
+      const prev = Array.isArray(dst[head]) ? dst[head] as Doc[] : value.map(() => ({}));
+      value.forEach((item, i) => { if (item && typeof item === 'object') pick(item, rest, prev[i] ??= {}); });
+      dst[head] = prev.filter((item, i) => value[i] && typeof value[i] === 'object');
+    } else if (value && typeof value === 'object' && !(value instanceof Date)) pick(value, rest, (dst[head] ??= {}) as Doc);
+  };
+  for (const k of [...(projection._id === 0 ? [] : ['_id']), ...included]) pick(row, k.split('.'), out);
   for (const [k, v] of slices) {
     const n = (v as { $slice: number }).$slice;
     if (Array.isArray(row[k])) out[k] = n < 0 ? (row[k] as unknown[]).slice(n) : (row[k] as unknown[]).slice(0, n);
