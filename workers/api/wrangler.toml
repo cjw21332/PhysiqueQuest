@@ -36,7 +36,7 @@ class_name = "MongoHolder"
 
 [env.staging.vars]
 ORIGIN_URL = "https://physiquequest-api.onrender.com"
-MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan"
+MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan,leaderboard"
 AI_RATE_LIMIT_PER_USER_HOUR = "30"
 AI_RATE_LIMIT_GLOBAL_DAY = "500"
 GOOGLE_WEB_CLIENT_ID = "390685281626-3g9bucvvl5t3sfjg3e6tj0gvaupsdcl5.apps.googleusercontent.com"
