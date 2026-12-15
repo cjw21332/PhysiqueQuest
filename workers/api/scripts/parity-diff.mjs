@@ -39,7 +39,9 @@ async function get(base, route) {
 
 let failed = 0;
 for (const route of routes) {
-  const [render, worker] = await Promise.all([get(RENDER, route), get(WORKER, route)]);
+  // These GETs write (snapshots, the weekly ranker pass, the quest chain): call Render first, then the Worker.
+  const sequential = /^\/api\/(leaderboard|activity)/.test(route);
+  const [render, worker] = sequential ? [await get(RENDER, route), await get(WORKER, route)] : await Promise.all([get(RENDER, route), get(WORKER, route)]);
   const paths = worker.render ? ['answered by Render (passed through), not the Worker']
     : render.status === worker.status ? diff(render.body, worker.body) : [`status ${render.status} vs ${worker.status}`];
   if (paths.length) { failed++; console.log(`DIFF  ${route}`); for (const p of paths.slice(0, 15)) console.log(`        ${p}`); if (paths.length > 15) console.log(`        … ${paths.length - 15} more`); }
