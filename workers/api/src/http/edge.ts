@@ -39,7 +39,6 @@ export async function fencedWrite(c: C, db: Db, op: FencedOp, missing?: () => Er
 /** Nest answers 201 to every POST in these controllers (no @HttpCode), 200 otherwise. */
 export const ok = (c: C, body: unknown) => c.json(body as object, c.req.method === 'POST' ? 201 : 200);
 
-/** The parsed JSON body (express.json: JSON objects/arrays only; a non-JSON request has an empty body). */
 /**
  * Hand an owned request to Render after all (e.g. a coach plan the edge has no saved copy of): the original method,
  * headers and body, and none of the edge's headers or audit row, since Render adds its own.
@@ -51,6 +50,7 @@ export async function passThrough(c: C): Promise<Response> {
   return proxyToOrigin(raw.method === 'GET' || raw.method === 'HEAD' ? raw : new Request(raw, { body: await c.req.arrayBuffer() }), c.env);
 }
 
+/** The parsed JSON body (express.json: JSON objects/arrays only; a non-JSON request has an empty body). */
 export const readBody = async (c: C): Promise<Record<string, unknown>> => (c.get('body') ?? {}) as Record<string, unknown>;
 
 /**
@@ -69,7 +69,9 @@ export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps:
     owned ??= r.routes.filter(route => route.method !== 'ALL')
       .map(route => [route.method, new RegExp(`^/api(?:/v1)?${route.path.replace(/:[^/]+/g, '[^/]+')}$`)] as [string, RegExp]);
     const path = new URL(c.req.url).pathname;
-    return owned.some(([method, pattern]) => method === c.req.method && pattern.test(path));
+    // Hono answers HEAD with the GET handler, so a HEAD must take the same key check and guards as GET.
+    const method = c.req.method === 'HEAD' ? 'GET' : c.req.method;
+    return owned.some(([m, pattern]) => m === method && pattern.test(path));
   };
 
   r.use('*', async (c, next) => {

@@ -51,6 +51,14 @@ describe('/api/coach (coach-data)', () => {
     expect(seen).toEqual(['https://origin.test/api/coach/programs']);
   });
 
+  it('HEAD is treated as GET: key off passes through, key on still needs a token', async () => {
+    const seen: string[] = [];
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async input => { seen.push((input as Request).method); return new Response(null); });
+    try { await call(seed(), 'HEAD', '/api/coach/programs', undefined, { moved: '' }); } finally { fetchSpy.mockRestore(); }
+    expect(seen).toEqual(['HEAD']);
+    expect((await call(seed(), 'HEAD', '/api/coach/programs', undefined, { auth: false })).status).toBe(401);
+  });
+
   it('list sorts by updatedAt desc and maps like Render', async () => {
     const older = new Date('2026-12-01T00:00:00Z'), newer = new Date('2026-12-02T00:00:00Z');
     const db = seed({ saved_programs: [

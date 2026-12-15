@@ -91,7 +91,9 @@ export function coachPlanRoutes(deps: { db?: (env: Env) => Db } = {}) {
       update: Timestamped.upsert({ $set: { plan: nullifyUndefined(plan) } }, 'findOneAndUpdate'),
     });
     const reread = await savedPlan(c, db, true);
-    if (!reread) return passThrough(c); // the profile changed between the write and the re-read; Render answers it
+    // The profile changed between the write and the re-read. Passing through would make Render run the edit again
+    // under the new hash (and maybe generate a plan); the saved plan no longer matches, which is Render's 409.
+    if (!reread) throw httpError(409, 'Your plan changed. Refresh it before saving.');
     return ok(c, reread);
   }
 
