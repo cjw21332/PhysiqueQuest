@@ -7,6 +7,7 @@ const now = new Date('2026-12-15T10:00:00.000Z');
 const nutrition = defineModel({
   defaults: { meals: () => [], water: () => [], scanSaveReceipts: () => [], consumedScanEvidence: () => [], dietaryPlan: () => null, previousCalorieTarget: () => null },
   subdocDefaults: { calories: null, detail: '', time: '', source: 'Manual', edited: false, protein: null, carbs: null, fat: null },
+  subdocPath: 'meals',
 });
 const settings = defineModel({ defaults: { values: () => ({}) } });
 
@@ -51,7 +52,7 @@ describe('defineModel', () => {
 
   it('toJSON: ObjectIds hex, Dates ISO, keeps __v, drops empty objects (minimize)', () => {
     const id = new ObjectId('64b7f0c2a1b2c3d4e5f60718');
-    expect(settings.toJSON({ _id: id, userId: id, values: {}, nested: { a: {} }, createdAt: now, __v: 0 }, { hydrated: false }))
+    expect(settings.toJSON({ _id: id, userId: id, values: {}, nested: { a: {} }, createdAt: now, __v: 0 }, { hydrated: true }))
       .toEqual({ _id: String(id), userId: String(id), createdAt: '2026-12-15T10:00:00.000Z', __v: 0 });
   });
 
@@ -59,5 +60,14 @@ describe('defineModel', () => {
     const doc = { _id: new ObjectId(), meals: [], water: [] };
     expect(nutrition.toJSON(doc, { hydrated: true })).toMatchObject({ scanSaveReceipts: [], consumedScanEvidence: [], dietaryPlan: null, previousCalorieTarget: null });
     expect('scanSaveReceipts' in nutrition.toJSON(doc, { hydrated: false })).toBe(false);
+  });
+
+  it('lean toJSON (res.json of a .lean() result) keeps empty objects — no minimize', () => {
+    expect(settings.toJSON({ values: {}, createdAt: now }, { hydrated: false })).toEqual({ values: {}, createdAt: '2026-12-15T10:00:00.000Z' });
+  });
+
+  it('hydrated toJSON fills missing subdoc defaults in each array element, keeping explicit values', () => {
+    const out = nutrition.toJSON({ meals: [{ id: 'm', name: 'Rice', meal: 'Lunch', date: '2026-12-15', calories: 200, source: 'Scanned' }] }, { hydrated: true });
+    expect((out.meals as unknown[])[0]).toEqual({ id: 'm', name: 'Rice', meal: 'Lunch', date: '2026-12-15', calories: 200, source: 'Scanned', detail: '', time: '', edited: false, protein: null, carbs: null, fat: null });
   });
 });

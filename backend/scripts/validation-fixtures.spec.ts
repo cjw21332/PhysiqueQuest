@@ -10,6 +10,7 @@ import { CreateProfileDto, UpdateProfileDto } from '../src/profile/dto/profile.d
 import { ProfilePhotoDto } from '../src/profile/profile.controller.js';
 import { UpdateSettingsDto } from '../src/settings/dto/settings.dto.js';
 import { CreateProgressDto } from '../src/progress/dto/progress.dto.js';
+import { DietaryPlanDto, MealDto, WaterDto } from '../src/nutrition/dto/nutrition.dto.js';
 
 const OUT = new URL('../../workers/api/test/fixtures/validation/', import.meta.url);
 type Body = Record<string, unknown>;
@@ -33,7 +34,11 @@ const profile: Body = {
 };
 const update: Body = { ...profile, restSeconds: 90, split: '' };
 
+const meal: Body = { name: ' Rice ', meal: 'Lunch', calories: 200, protein: 4, carbs: 45, fat: 0.5, detail: '1 cup', time: '12:30', source: 'Manual', id: 'm-1', date: '2026-12-10', brand: 'Acme', servingQuantity: 1, servingUnit: 'g', estWeightG: 150, servingSizeG: 150, barcode: '12345678', fdcId: 1001, saturatedFat: 0.1, sodium: 5 };
 const cases: Array<[string, new () => object, Body[]]> = [
+  ['MealDto', MealDto, [...mutations(meal), { name: 'Egg', meal: 'Breakfast' }, { name: 'Egg', meal: 'Breakfast', calories: null, date: '2026-02-30' }, { name: 'Egg', meal: 'Breakfast', barcode: '1234567' }, { name: 'Egg', meal: 'Breakfast', servingQuantity: 0 }, { name: 'Egg', meal: 'Breakfast', fdcId: 1.5 }]],
+  ['WaterDto', WaterDto, [...mutations({ date: '2026-12-10', glasses: 8 }), { date: '2026-12-10', glasses: 31 }, { date: '2026-12-10', glasses: 2.5 }, { date: '2026-12-10T00:00:00Z', glasses: 1 }]],
+  ['DietaryPlanDto', DietaryPlanDto, [...mutations({ goal: 'Maintenance', calories: 2200, protein: 30, carbs: 45, fat: 25, activity: 'Moderate', startedAt: '2026-12-01T00:00:00.000Z' }), { goal: 'Maintenance', calories: 999, protein: 0, carbs: 81, fat: 25 }, { goal: 'Bulk', calories: 2200.5, protein: 30, carbs: 45, fat: 25 }]],
   ['CreateProfileDto', CreateProfileDto, mutations(profile)],
   ['UpdateProfileDto', UpdateProfileDto, mutations(update)],
   ['ProfilePhotoDto', ProfilePhotoDto, [...mutations({ photo: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==' }), { photo: 'data:image/png;base64,AAAA' }, { photo: 'data:image/jpeg;base64,***' }]],

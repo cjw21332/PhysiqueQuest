@@ -5,6 +5,7 @@ import { authRoutes } from './routes/auth';
 import { profileRoutes } from './routes/profile';
 import { settingsRoutes } from './routes/settings';
 import { progressRoutes } from './routes/progress';
+import { nutritionRoutes } from './routes/nutrition';
 import { corsAllowed } from './auth/http';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -38,6 +39,7 @@ app.route('/', authRoutes());
 app.route('/', profileRoutes());
 app.route('/', settingsRoutes());
 app.route('/', progressRoutes());
+app.route('/', nutritionRoutes());
 
 // Everything not answered above goes to Render unchanged.
 app.all('*', c => proxyToOrigin(c.req.raw, c.env));

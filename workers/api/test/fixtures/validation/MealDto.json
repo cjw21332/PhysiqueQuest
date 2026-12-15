@@ -1,0 +1,9288 @@
+[
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "name must be shorter than or equal to 120 characters",
+    "name must be longer than or equal to 1 characters",
+    "name must be a string",
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "unknownField": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property unknownField should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "nested": {
+    "a": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property nested should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "name must be shorter than or equal to 120 characters",
+    "name must be longer than or equal to 1 characters",
+    "name must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": null,
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "name must be shorter than or equal to 120 characters",
+    "name must be longer than or equal to 1 characters",
+    "name must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": 123,
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "name must be shorter than or equal to 120 characters",
+    "name must be longer than or equal to 1 characters",
+    "name must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": "",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "name must be longer than or equal to 1 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "name must be shorter than or equal to 120 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": [
+    1
+   ],
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "name must be shorter than or equal to 120 characters",
+    "name must be longer than or equal to 1 characters",
+    "name must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": [
+    "ok"
+   ],
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "name must be shorter than or equal to 120 characters",
+    "name must be longer than or equal to 1 characters",
+    "name must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": true,
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "name must be shorter than or equal to 120 characters",
+    "name must be longer than or equal to 1 characters",
+    "name must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": "  padded  ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "padded",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": "not-a-date",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "not-a-date",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": "2026-02-30",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "2026-02-30",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": 45,
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "name must be shorter than or equal to 120 characters",
+    "name must be longer than or equal to 1 characters",
+    "name must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": null,
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": 123,
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": [
+    1
+   ],
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": [
+    "ok"
+   ],
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": true,
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "  padded  ",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "not-a-date",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "2026-02-30",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": 45,
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "meal must be one of the following values: Breakfast, Lunch, Snack, Dinner"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": null,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": null,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 123,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 123,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": "",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be less than 0",
+    "calories must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be less than 0",
+    "calories must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": [
+    1
+   ],
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be less than 0",
+    "calories must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": [
+    "ok"
+   ],
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be less than 0",
+    "calories must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": true,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be less than 0",
+    "calories must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": "  padded  ",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be less than 0",
+    "calories must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": "not-a-date",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be less than 0",
+    "calories must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": "2026-02-30",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be less than 0",
+    "calories must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 45,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 45,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": null,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": null,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 123,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 123,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": "",
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be less than 0",
+    "protein must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be less than 0",
+    "protein must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": [
+    1
+   ],
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be less than 0",
+    "protein must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": [
+    "ok"
+   ],
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be less than 0",
+    "protein must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": true,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be less than 0",
+    "protein must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": "  padded  ",
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be less than 0",
+    "protein must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": "not-a-date",
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be less than 0",
+    "protein must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": "2026-02-30",
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be less than 0",
+    "protein must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 45,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 45,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": null,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": null,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 123,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 123,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": "",
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be less than 0",
+    "carbs must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be less than 0",
+    "carbs must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": [
+    1
+   ],
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be less than 0",
+    "carbs must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": [
+    "ok"
+   ],
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be less than 0",
+    "carbs must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": true,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be less than 0",
+    "carbs must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": "  padded  ",
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be less than 0",
+    "carbs must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": "not-a-date",
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be less than 0",
+    "carbs must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": "2026-02-30",
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be less than 0",
+    "carbs must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": null,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": null,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 123,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 123,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": "",
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be less than 0",
+    "fat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be less than 0",
+    "fat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": [
+    1
+   ],
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be less than 0",
+    "fat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": [
+    "ok"
+   ],
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be less than 0",
+    "fat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": true,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be less than 0",
+    "fat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": "  padded  ",
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be less than 0",
+    "fat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": "not-a-date",
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be less than 0",
+    "fat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": "2026-02-30",
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be less than 0",
+    "fat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 45,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 45,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": null,
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": null,
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": 123,
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "detail must be shorter than or equal to 240 characters",
+    "detail must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "detail must be shorter than or equal to 240 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": [
+    1
+   ],
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "detail must be shorter than or equal to 240 characters",
+    "detail must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": [
+    "ok"
+   ],
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "detail must be shorter than or equal to 240 characters",
+    "detail must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": true,
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "detail must be shorter than or equal to 240 characters",
+    "detail must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "  padded  ",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "  padded  ",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "not-a-date",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "not-a-date",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "2026-02-30",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "2026-02-30",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": 45,
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "detail must be shorter than or equal to 240 characters",
+    "detail must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": null,
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": null,
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": 123,
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "time must be shorter than or equal to 20 characters",
+    "time must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "time must be shorter than or equal to 20 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": [
+    1
+   ],
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "time must be shorter than or equal to 20 characters",
+    "time must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": [
+    "ok"
+   ],
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "time must be shorter than or equal to 20 characters",
+    "time must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": true,
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "time must be shorter than or equal to 20 characters",
+    "time must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "  padded  ",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "  padded  ",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "not-a-date",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "not-a-date",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "2026-02-30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "2026-02-30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": 45,
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "time must be shorter than or equal to 20 characters",
+    "time must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": null,
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": null,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": 123,
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "source must be shorter than or equal to 30 characters",
+    "source must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "source must be shorter than or equal to 30 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": [
+    1
+   ],
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "source must be shorter than or equal to 30 characters",
+    "source must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": [
+    "ok"
+   ],
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "source must be shorter than or equal to 30 characters",
+    "source must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": true,
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "source must be shorter than or equal to 30 characters",
+    "source must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "  padded  ",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "  padded  ",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "not-a-date",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "not-a-date",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "2026-02-30",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "2026-02-30",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": 45,
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "source must be shorter than or equal to 30 characters",
+    "source must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": null,
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": null,
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": 123,
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "id must be shorter than or equal to 80 characters",
+    "id must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "id must be shorter than or equal to 80 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": [
+    1
+   ],
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "id must be shorter than or equal to 80 characters",
+    "id must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": [
+    "ok"
+   ],
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "id must be shorter than or equal to 80 characters",
+    "id must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": true,
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "id must be shorter than or equal to 80 characters",
+    "id must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "  padded  ",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "  padded  ",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "not-a-date",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "not-a-date",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "2026-02-30",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "2026-02-30",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": 45,
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "id must be shorter than or equal to 80 characters",
+    "id must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": null,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": null
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": 123,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": [
+    1
+   ],
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": [
+    "ok"
+   ],
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": true,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "  padded  ",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "not-a-date",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-02-30",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": 45,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": null,
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": null,
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": 123,
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "brand must be shorter than or equal to 120 characters",
+    "brand must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "brand must be shorter than or equal to 120 characters"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": [
+    1
+   ],
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "brand must be shorter than or equal to 120 characters",
+    "brand must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": [
+    "ok"
+   ],
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "brand must be shorter than or equal to 120 characters",
+    "brand must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": true,
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "brand must be shorter than or equal to 120 characters",
+    "brand must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "  padded  ",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "  padded  ",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "not-a-date",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "not-a-date",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "2026-02-30",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "2026-02-30",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": 45,
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "brand must be shorter than or equal to 120 characters",
+    "brand must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": null,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": null,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 123,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 123,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": "",
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingQuantity must not be greater than 100000",
+    "servingQuantity must not be less than 0.000001",
+    "servingQuantity must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingQuantity must not be greater than 100000",
+    "servingQuantity must not be less than 0.000001",
+    "servingQuantity must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": [
+    1
+   ],
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingQuantity must not be greater than 100000",
+    "servingQuantity must not be less than 0.000001",
+    "servingQuantity must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": [
+    "ok"
+   ],
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingQuantity must not be greater than 100000",
+    "servingQuantity must not be less than 0.000001",
+    "servingQuantity must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": true,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingQuantity must not be greater than 100000",
+    "servingQuantity must not be less than 0.000001",
+    "servingQuantity must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": "  padded  ",
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingQuantity must not be greater than 100000",
+    "servingQuantity must not be less than 0.000001",
+    "servingQuantity must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": "not-a-date",
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingQuantity must not be greater than 100000",
+    "servingQuantity must not be less than 0.000001",
+    "servingQuantity must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": "2026-02-30",
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingQuantity must not be greater than 100000",
+    "servingQuantity must not be less than 0.000001",
+    "servingQuantity must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 45,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 45,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": null,
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": null,
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": 123,
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingUnit must be one of the following values: g, ml"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingUnit must be one of the following values: g, ml"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingUnit must be one of the following values: g, ml"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": [
+    1
+   ],
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingUnit must be one of the following values: g, ml"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": [
+    "ok"
+   ],
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingUnit must be one of the following values: g, ml"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": true,
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingUnit must be one of the following values: g, ml"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "  padded  ",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingUnit must be one of the following values: g, ml"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "not-a-date",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingUnit must be one of the following values: g, ml"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "2026-02-30",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingUnit must be one of the following values: g, ml"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": 45,
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingUnit must be one of the following values: g, ml"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": null,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": null,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 123,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 123,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": "",
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "estWeightG must not be greater than 100000",
+    "estWeightG must not be less than 0.000001",
+    "estWeightG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "estWeightG must not be greater than 100000",
+    "estWeightG must not be less than 0.000001",
+    "estWeightG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": [
+    1
+   ],
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "estWeightG must not be greater than 100000",
+    "estWeightG must not be less than 0.000001",
+    "estWeightG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": [
+    "ok"
+   ],
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "estWeightG must not be greater than 100000",
+    "estWeightG must not be less than 0.000001",
+    "estWeightG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": true,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "estWeightG must not be greater than 100000",
+    "estWeightG must not be less than 0.000001",
+    "estWeightG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": "  padded  ",
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "estWeightG must not be greater than 100000",
+    "estWeightG must not be less than 0.000001",
+    "estWeightG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": "not-a-date",
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "estWeightG must not be greater than 100000",
+    "estWeightG must not be less than 0.000001",
+    "estWeightG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": "2026-02-30",
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "estWeightG must not be greater than 100000",
+    "estWeightG must not be less than 0.000001",
+    "estWeightG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 45,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 45,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": null,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": null,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 123,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 123,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": "",
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingSizeG must not be greater than 100000",
+    "servingSizeG must not be less than 0.000001",
+    "servingSizeG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingSizeG must not be greater than 100000",
+    "servingSizeG must not be less than 0.000001",
+    "servingSizeG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": [
+    1
+   ],
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingSizeG must not be greater than 100000",
+    "servingSizeG must not be less than 0.000001",
+    "servingSizeG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": [
+    "ok"
+   ],
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingSizeG must not be greater than 100000",
+    "servingSizeG must not be less than 0.000001",
+    "servingSizeG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": true,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingSizeG must not be greater than 100000",
+    "servingSizeG must not be less than 0.000001",
+    "servingSizeG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": "  padded  ",
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingSizeG must not be greater than 100000",
+    "servingSizeG must not be less than 0.000001",
+    "servingSizeG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": "not-a-date",
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingSizeG must not be greater than 100000",
+    "servingSizeG must not be less than 0.000001",
+    "servingSizeG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": "2026-02-30",
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingSizeG must not be greater than 100000",
+    "servingSizeG must not be less than 0.000001",
+    "servingSizeG must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 45,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 45,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": null,
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": null,
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": 123,
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "barcode must match /^(?:\\d{8}|\\d{12,14})$/ regular expression",
+    "barcode must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "barcode must match /^(?:\\d{8}|\\d{12,14})$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "barcode must match /^(?:\\d{8}|\\d{12,14})$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": [
+    1
+   ],
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "barcode must match /^(?:\\d{8}|\\d{12,14})$/ regular expression",
+    "barcode must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": [
+    "ok"
+   ],
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "barcode must match /^(?:\\d{8}|\\d{12,14})$/ regular expression",
+    "barcode must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": true,
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "barcode must match /^(?:\\d{8}|\\d{12,14})$/ regular expression",
+    "barcode must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "  padded  ",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "barcode must match /^(?:\\d{8}|\\d{12,14})$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "not-a-date",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "barcode must match /^(?:\\d{8}|\\d{12,14})$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "2026-02-30",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "barcode must match /^(?:\\d{8}|\\d{12,14})$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": 45,
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "barcode must match /^(?:\\d{8}|\\d{12,14})$/ regular expression",
+    "barcode must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": null,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": null,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 123,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 123,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": "",
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fdcId must not be less than 1",
+    "fdcId must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fdcId must not be less than 1",
+    "fdcId must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": [
+    1
+   ],
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fdcId must not be less than 1",
+    "fdcId must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": [
+    "ok"
+   ],
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fdcId must not be less than 1",
+    "fdcId must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": true,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fdcId must not be less than 1",
+    "fdcId must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": "  padded  ",
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fdcId must not be less than 1",
+    "fdcId must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": "not-a-date",
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fdcId must not be less than 1",
+    "fdcId must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": "2026-02-30",
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fdcId must not be less than 1",
+    "fdcId must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 45,
+   "saturatedFat": 0.1,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 45,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": null,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": null,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 123,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 123,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": "",
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "saturatedFat must not be greater than 10000000",
+    "saturatedFat must not be less than 0",
+    "saturatedFat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "saturatedFat must not be greater than 10000000",
+    "saturatedFat must not be less than 0",
+    "saturatedFat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": [
+    1
+   ],
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "saturatedFat must not be greater than 10000000",
+    "saturatedFat must not be less than 0",
+    "saturatedFat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": [
+    "ok"
+   ],
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "saturatedFat must not be greater than 10000000",
+    "saturatedFat must not be less than 0",
+    "saturatedFat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": true,
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "saturatedFat must not be greater than 10000000",
+    "saturatedFat must not be less than 0",
+    "saturatedFat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": "  padded  ",
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "saturatedFat must not be greater than 10000000",
+    "saturatedFat must not be less than 0",
+    "saturatedFat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": "not-a-date",
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "saturatedFat must not be greater than 10000000",
+    "saturatedFat must not be less than 0",
+    "saturatedFat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": "2026-02-30",
+   "sodium": 5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "saturatedFat must not be greater than 10000000",
+    "saturatedFat must not be less than 0",
+    "saturatedFat must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 45,
+   "sodium": 5
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 45,
+   "sodium": 5,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": null
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": null,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 123
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 123,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": ""
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "sodium must not be greater than 10000000",
+    "sodium must not be less than 0",
+    "sodium must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "sodium must not be greater than 10000000",
+    "sodium must not be less than 0",
+    "sodium must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": [
+    1
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "sodium must not be greater than 10000000",
+    "sodium must not be less than 0",
+    "sodium must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": [
+    "ok"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "sodium must not be greater than 10000000",
+    "sodium must not be less than 0",
+    "sodium must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": true
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "sodium must not be greater than 10000000",
+    "sodium must not be less than 0",
+    "sodium must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": "  padded  "
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "sodium must not be greater than 10000000",
+    "sodium must not be less than 0",
+    "sodium must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": "not-a-date"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "sodium must not be greater than 10000000",
+    "sodium must not be less than 0",
+    "sodium must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": "2026-02-30"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "sodium must not be greater than 10000000",
+    "sodium must not be less than 0",
+    "sodium must be a number conforming to the specified constraints"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": " Rice ",
+   "meal": "Lunch",
+   "calories": 200,
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "id": "m-1",
+   "date": "2026-12-10",
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "fdcId": 1001,
+   "saturatedFat": 0.1,
+   "sodium": 45
+  },
+  "ok": true,
+  "value": {
+   "saturatedFat": 0.1,
+   "sodium": 45,
+   "brand": "Acme",
+   "servingQuantity": 1,
+   "servingUnit": "g",
+   "estWeightG": 150,
+   "servingSizeG": 150,
+   "barcode": "12345678",
+   "id": "m-1",
+   "name": "Rice",
+   "meal": "Lunch",
+   "calories": 200,
+   "detail": "1 cup",
+   "time": "12:30",
+   "source": "Manual",
+   "protein": 4,
+   "carbs": 45,
+   "fat": 0.5,
+   "fdcId": 1001,
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "body": {
+   "name": "Egg",
+   "meal": "Breakfast"
+  },
+  "ok": true,
+  "value": {
+   "name": "Egg",
+   "meal": "Breakfast"
+  }
+ },
+ {
+  "body": {
+   "name": "Egg",
+   "meal": "Breakfast",
+   "calories": null,
+   "date": "2026-02-30"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": "Egg",
+   "meal": "Breakfast",
+   "barcode": "1234567"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "barcode must match /^(?:\\d{8}|\\d{12,14})$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": "Egg",
+   "meal": "Breakfast",
+   "servingQuantity": 0
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "servingQuantity must not be less than 0.000001"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "name": "Egg",
+   "meal": "Breakfast",
+   "fdcId": 1.5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fdcId must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ }
+]

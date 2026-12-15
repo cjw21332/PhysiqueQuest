@@ -7,7 +7,7 @@ export interface Collection {
   findOne(filter: Doc, options?: Doc): Promise<Doc | null>;
   insertOne(doc: Doc): Promise<{ insertedId: unknown }>;
   updateOne(filter: Doc, update: Doc, options?: Doc): Promise<UpdateResult>;
-  findOneAndUpdate(filter: Doc, update: Doc, options?: { upsert?: boolean; returnDocument?: 'before' | 'after' }): Promise<Doc | null>;
+  findOneAndUpdate(filter: Doc, update: Doc | Doc[], options?: { upsert?: boolean; returnDocument?: 'before' | 'after' }): Promise<Doc | null>;
   find(filter: Doc, options?: FindOptions): Promise<Doc[]>;
 }
 export type FindOptions = { sort?: Record<string, 1 | -1>; skip?: number; limit?: number; projection?: Doc };
@@ -19,7 +19,7 @@ export type FencedOp =
   | { op: 'deleteOne'; coll: string; filter: Doc }
   | { op: 'findOneAndDelete'; coll: string; filter: Doc }
   | { op: 'updateOne'; coll: string; filter: Doc; update: Doc; require?: true }
-  | { op: 'findOneAndUpdate'; coll: string; filter: Doc; update: Doc; returnDocument?: 'before' | 'after'; upsert?: true; require?: true };
+  | { op: 'findOneAndUpdate'; coll: string; filter: Doc; update: Doc | Doc[]; returnDocument?: 'before' | 'after'; upsert?: true; require?: true };
 export type FencedResult = { ok: true; results: unknown[] } | { ok: false; reason: 'fence' | 'required'; index?: number };
 
 export interface Db {

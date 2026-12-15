@@ -8,6 +8,10 @@ import updateProfile from './fixtures/validation/UpdateProfileDto.json';
 import profilePhoto from './fixtures/validation/ProfilePhotoDto.json';
 import updateSettings from './fixtures/validation/UpdateSettingsDto.json';
 import createProgress from './fixtures/validation/CreateProgressDto.json';
+import { DietaryPlan, Meal, Water } from '../src/schemas/nutrition';
+import meal from './fixtures/validation/MealDto.json';
+import water from './fixtures/validation/WaterDto.json';
+import dietaryPlan from './fixtures/validation/DietaryPlanDto.json';
 
 type Fixture = { body: unknown; ok: boolean; value?: unknown; response?: unknown };
 function outcome(schema: Schema, body: unknown) {
@@ -21,6 +25,9 @@ describe.each([
   ['ProfilePhotoDto', ProfilePhoto, profilePhoto],
   ['UpdateSettingsDto', UpdateSettings, updateSettings],
   ['CreateProgressDto', CreateProgress, createProgress],
+  ['MealDto', Meal, meal],
+  ['WaterDto', Water, water],
+  ['DietaryPlanDto', DietaryPlan, dietaryPlan],
 ] as Array<[string, Schema, Fixture[]]>)('%s matches Nest for every fixture body', (_name, schema, fixtures) => {
   it.each(fixtures.map((f, i) => [i, f] as const))('case %i', (_i, fixture) => {
     expect(outcome(schema, fixture.body)).toEqual(fixture.ok ? { ok: true, value: fixture.value } : { ok: false, response: fixture.response });

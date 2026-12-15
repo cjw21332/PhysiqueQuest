@@ -14,17 +14,17 @@ function nullifyUndefined(value: unknown): unknown {
 }
 const stripUndefined = (doc: Doc) => Object.fromEntries(Object.entries(doc).filter(([, v]) => v !== undefined));
 
-/** Document#toJSON(): ObjectIds as hex, Dates as ISO strings, empty objects dropped (minimize). */
-function serialize(value: unknown): unknown {
+/** JSON as Express sends it: ObjectIds as hex, Dates as ISO; Document#toJSON also drops empty objects (minimize). */
+function serialize(value: unknown, minimize: boolean): unknown {
   if (value instanceof ObjectId) return value.toHexString();
   if (value instanceof Date) return value.toISOString();
-  if (Array.isArray(value)) return value.map(serialize);
+  if (Array.isArray(value)) return value.map(v => serialize(v, minimize));
   if (value && typeof value === 'object') {
     const out: Doc = {};
     for (const [k, v] of Object.entries(value)) {
-      const s = serialize(v);
+      const s = serialize(v, minimize);
       if (s === undefined) continue;
-      if (s && typeof s === 'object' && !Array.isArray(s) && Object.keys(s).length === 0) continue;
+      if (minimize && s && typeof s === 'object' && !Array.isArray(s) && Object.keys(s).length === 0) continue;
       out[k] = s;
     }
     return out;
@@ -36,7 +36,7 @@ function serialize(value: unknown): unknown {
  * What Mongoose adds to raw documents and updates for one schema (spec §0): timestamps, __v on create and on
  * findOneAndUpdate upserts, setDefaultsOnInsert, typed-subdoc defaults, and the toJSON shape.
  */
-export function defineModel(schema: { defaults: Defaults; subdocDefaults?: Doc; mixed?: string[] }) {
+export function defineModel(schema: { defaults: Defaults; subdocDefaults?: Doc; subdocPath?: string; mixed?: string[] }) {
   const defaultsExcept = (taken: (path: string) => boolean) =>
     Object.fromEntries(Object.entries(schema.defaults).filter(([path]) => !taken(path)).map(([path, make]) => [path, make()]));
   const touches = (update: Doc) => (path: string) =>
@@ -66,9 +66,15 @@ export function defineModel(schema: { defaults: Defaults; subdocDefaults?: Doc; 
     subdoc(value: Doc): Doc {
       return { ...stripUndefined(value), ...Object.fromEntries(Object.entries(schema.subdocDefaults ?? {}).filter(([k]) => value[k] === undefined)) };
     },
-    /** The JSON a controller returns: hydrated documents gain missing defaults; lean ones don't. */
+    /** The JSON a controller returns: a hydrated document gains missing defaults (its subdocs too) and is minimized; a .lean() result is sent as stored. */
     toJSON(doc: Doc, { hydrated }: { hydrated: boolean }): Doc {
-      return serialize(hydrated ? { ...defaultsExcept(p => p in doc), ...doc } : doc) as Doc;
+      if (!hydrated) return serialize(doc, false) as Doc;
+      const full: Doc = { ...defaultsExcept(p => p in doc), ...doc };
+      const path = schema.subdocPath;
+      if (path && Array.isArray(full[path])) {
+        full[path] = (full[path] as Doc[]).map(item => ({ ...Object.fromEntries(Object.entries(schema.subdocDefaults ?? {}).filter(([k]) => !(k in item))), ...item }));
+      }
+      return serialize(full, true) as Doc;
     },
   };
 }

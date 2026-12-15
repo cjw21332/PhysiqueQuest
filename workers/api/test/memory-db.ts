@@ -20,8 +20,59 @@ function matchValue(actual: unknown, expected: unknown): boolean {
   return String(comparable(actual)) === String(comparable(expected));
 }
 
+/** Values at a dotted path, stepping into arrays like MongoDB ('meals.id' → every meal's id). */
+function valuesAt(node: unknown, keys: string[]): unknown[] {
+  if (!keys.length) return [node];
+  if (Array.isArray(node)) return node.flatMap(item => valuesAt(item, keys));
+  if (node === null || typeof node !== 'object') return [undefined];
+  return valuesAt((node as Doc)[keys[0]], keys.slice(1));
+}
+
 function matches(doc: Doc, filter: Doc): boolean {
-  return Object.entries(filter).every(([k, v]) => (k === '$or' ? (v as Doc[]).some(f => matches(doc, f)) : matchValue(doc[k], v)));
+  return Object.entries(filter).every(([k, v]) => {
+    if (k === '$or') return (v as Doc[]).some(f => matches(doc, f));
+    if (!k.includes('.')) return matchValue(doc[k], v);
+    const found = valuesAt(doc, k.split('.'));
+    return isOps(v) && '$ne' in v ? found.every(x => !matchValue(x, (v as Doc).$ne)) : found.some(x => matchValue(x, v));
+  });
+}
+
+/** The pipeline expressions Render's updates use ($set stages with $ifNull, $cond, $filter, ...). */
+function evaluate(expr: unknown, row: Doc, vars: Doc): unknown {
+  if (typeof expr === 'string' && expr.startsWith('$$')) {
+    const [name, ...rest] = expr.slice(2).split('.');
+    return name === 'NOW' ? vars.NOW : rest.reduce<unknown>((n, k) => (n as Doc | undefined)?.[k], vars[name]);
+  }
+  if (typeof expr === 'string' && expr.startsWith('$')) return getPath(row, expr.slice(1));
+  if (Array.isArray(expr)) return expr.map(e => evaluate(e, row, vars));
+  if (!isOps(expr)) {
+    if (expr && typeof expr === 'object' && !(expr instanceof Date) && !(expr instanceof ObjectId)) return Object.fromEntries(Object.entries(expr).map(([k, v]) => [k, evaluate(v, row, vars)]));
+    return expr;
+  }
+  const [[op, arg]] = Object.entries(expr);
+  const a = (i: number) => evaluate((arg as unknown[])[i], row, vars);
+  switch (op) {
+    case '$literal': return arg;
+    case '$ifNull': { const x = a(0); return x === null || x === undefined ? a(1) : x; }
+    case '$cond': return a(0) ? a(1) : a(2);
+    case '$and': return (arg as unknown[]).every((_, i) => a(i));
+    case '$ne': return String(comparable(a(0))) !== String(comparable(a(1)));
+    case '$isNumber': return typeof evaluate(arg, row, vars) === 'number';
+    case '$concatArrays': return (arg as unknown[]).flatMap((_, i) => a(i) as unknown[]);
+    case '$filter': {
+      const { input, as, cond } = arg as { input: unknown; as: string; cond: unknown };
+      return (evaluate(input, row, vars) as unknown[]).filter(item => evaluate(cond, row, { ...vars, [as]: item }));
+    }
+    default: throw new Error(`memoryDb: unsupported expression ${op}`);
+  }
+}
+function applyPipeline(row: Doc, stages: Doc[]) {
+  for (const stage of stages) {
+    const set = stage.$set as Doc | undefined;
+    if (!set) throw new Error('memoryDb: only $set stages are supported');
+    const values = Object.entries(set).map(([k, v]) => [k, evaluate(v, row, { NOW: new Date() })] as const);
+    for (const [k, v] of values) setPath(row, k, v);
+  }
 }
 
 /** MongoDB dotted paths: 'values.threshold' sets row.values.threshold, creating objects on the way. */
@@ -33,8 +84,21 @@ function setPath(row: Doc, path: string, value: unknown) {
 }
 const getPath = (row: Doc, path: string) => path.split('.').reduce<unknown>((n, k) => (n as Record<string, unknown> | undefined)?.[k], row);
 
-function apply(row: Doc, update: Doc, inserting: boolean) {
-  for (const [k, v] of Object.entries((update.$set ?? {}) as Doc)) setPath(row, k, v);
+function apply(row: Doc, update: Doc | Doc[], inserting: boolean, filter: Doc = {}) {
+  if (Array.isArray(update)) return applyPipeline(row, update);
+  // Positional 'arr.$.field': the first element the filter's 'arr.x' condition matched.
+  const positional = (key: string) => {
+    if (!key.includes('.$.')) return key;
+    const [arr] = key.split('.$.');
+    const cond = Object.entries(filter).find(([f]) => f.startsWith(`${arr}.`));
+    const i = (getPath(row, arr) as Doc[]).findIndex(el => !cond || matches(el, { [cond[0].slice(arr.length + 1)]: cond[1] }));
+    return key.replace('.$.', `.${i}.`);
+  };
+  for (const [k, v] of Object.entries((update.$set ?? {}) as Doc)) setPath(row, positional(k), v);
+  for (const [k, cond] of Object.entries((update.$pull ?? {}) as Doc)) {
+    const list = (getPath(row, k) as unknown[] | undefined) ?? [];
+    setPath(row, k, list.filter(el => !(isOps(cond) || typeof cond !== 'object' || cond === null ? matchValue(el, cond) : matches(el as Doc, cond as Doc))));
+  }
   if (inserting) for (const [k, v] of Object.entries((update.$setOnInsert ?? {}) as Doc)) setPath(row, k, v);
   for (const [k, n] of Object.entries((update.$inc ?? {}) as Record<string, number>)) setPath(row, k, ((getPath(row, k) as number) ?? 0) + n);
   for (const [k, v] of Object.entries((update.$push ?? {}) as Doc)) setPath(row, k, [...((getPath(row, k) as unknown[]) ?? []), v]);
@@ -60,7 +124,7 @@ export function memoryDb(seed: Record<string, Doc[]> = {}): Db & { data: Record<
       async updateOne(filter, update) {
         const row = rows().find(r => matches(r, filter));
         if (!row) return { matchedCount: 0, modifiedCount: 0 };
-        apply(row, update, false);
+        apply(row, update, false, filter);
         return { matchedCount: 1, modifiedCount: 1 };
       },
       async findOneAndUpdate(filter, update, options = {}) {
@@ -69,11 +133,11 @@ export function memoryDb(seed: Record<string, Doc[]> = {}): Db & { data: Record<
           if (!options.upsert) return null;
           row = { _id: new ObjectId(), ...Object.fromEntries(Object.entries(filter).filter(([, v]) => !isOps(v))) }; // MongoDB adds _id on upsert
           rows().push(row);
-          apply(row, update, true);
+          apply(row, update, true, filter);
           return options.returnDocument === 'before' ? null : clone(row);
         }
         const before = clone(row);
-        apply(row, update, false);
+        apply(row, update, false, filter);
         return options.returnDocument === 'before' ? before : clone(row);
       },
     };

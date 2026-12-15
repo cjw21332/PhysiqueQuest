@@ -1,0 +1,1836 @@
+[
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": true,
+  "value": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy",
+    "calories must not be greater than 6000",
+    "calories must not be less than 1000",
+    "calories must be an integer number",
+    "protein must not be greater than 80",
+    "protein must not be less than 1",
+    "protein must be an integer number",
+    "carbs must not be greater than 80",
+    "carbs must not be less than 1",
+    "carbs must be an integer number",
+    "fat must not be greater than 80",
+    "fat must not be less than 1",
+    "fat must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z",
+   "unknownField": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property unknownField should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z",
+   "nested": {
+    "a": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property nested should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": null,
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": 123,
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": [
+    1
+   ],
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": [
+    "ok"
+   ],
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": true,
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "  padded  ",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "not-a-date",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "2026-02-30",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": 45,
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be greater than 6000",
+    "calories must not be less than 1000",
+    "calories must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": null,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be greater than 6000",
+    "calories must not be less than 1000",
+    "calories must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 123,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be less than 1000"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": "",
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be greater than 6000",
+    "calories must not be less than 1000",
+    "calories must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be greater than 6000",
+    "calories must not be less than 1000",
+    "calories must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": [
+    1
+   ],
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be greater than 6000",
+    "calories must not be less than 1000",
+    "calories must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": [
+    "ok"
+   ],
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be greater than 6000",
+    "calories must not be less than 1000",
+    "calories must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": true,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be greater than 6000",
+    "calories must not be less than 1000",
+    "calories must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": "  padded  ",
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be greater than 6000",
+    "calories must not be less than 1000",
+    "calories must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": "not-a-date",
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be greater than 6000",
+    "calories must not be less than 1000",
+    "calories must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": "2026-02-30",
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be greater than 6000",
+    "calories must not be less than 1000",
+    "calories must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 45,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be less than 1000"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be greater than 80",
+    "protein must not be less than 1",
+    "protein must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": null,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be greater than 80",
+    "protein must not be less than 1",
+    "protein must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 123,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be greater than 80"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": "",
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be greater than 80",
+    "protein must not be less than 1",
+    "protein must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be greater than 80",
+    "protein must not be less than 1",
+    "protein must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": [
+    1
+   ],
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be greater than 80",
+    "protein must not be less than 1",
+    "protein must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": [
+    "ok"
+   ],
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be greater than 80",
+    "protein must not be less than 1",
+    "protein must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": true,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be greater than 80",
+    "protein must not be less than 1",
+    "protein must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": "  padded  ",
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be greater than 80",
+    "protein must not be less than 1",
+    "protein must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": "not-a-date",
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be greater than 80",
+    "protein must not be less than 1",
+    "protein must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": "2026-02-30",
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "protein must not be greater than 80",
+    "protein must not be less than 1",
+    "protein must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 45,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": true,
+  "value": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 45,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be greater than 80",
+    "carbs must not be less than 1",
+    "carbs must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": null,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be greater than 80",
+    "carbs must not be less than 1",
+    "carbs must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 123,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be greater than 80"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": "",
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be greater than 80",
+    "carbs must not be less than 1",
+    "carbs must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be greater than 80",
+    "carbs must not be less than 1",
+    "carbs must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": [
+    1
+   ],
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be greater than 80",
+    "carbs must not be less than 1",
+    "carbs must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": [
+    "ok"
+   ],
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be greater than 80",
+    "carbs must not be less than 1",
+    "carbs must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": true,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be greater than 80",
+    "carbs must not be less than 1",
+    "carbs must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": "  padded  ",
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be greater than 80",
+    "carbs must not be less than 1",
+    "carbs must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": "not-a-date",
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be greater than 80",
+    "carbs must not be less than 1",
+    "carbs must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": "2026-02-30",
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "carbs must not be greater than 80",
+    "carbs must not be less than 1",
+    "carbs must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": true,
+  "value": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be greater than 80",
+    "fat must not be less than 1",
+    "fat must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": null,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be greater than 80",
+    "fat must not be less than 1",
+    "fat must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 123,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be greater than 80"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": "",
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be greater than 80",
+    "fat must not be less than 1",
+    "fat must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be greater than 80",
+    "fat must not be less than 1",
+    "fat must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": [
+    1
+   ],
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be greater than 80",
+    "fat must not be less than 1",
+    "fat must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": [
+    "ok"
+   ],
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be greater than 80",
+    "fat must not be less than 1",
+    "fat must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": true,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be greater than 80",
+    "fat must not be less than 1",
+    "fat must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": "  padded  ",
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be greater than 80",
+    "fat must not be less than 1",
+    "fat must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": "not-a-date",
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be greater than 80",
+    "fat must not be less than 1",
+    "fat must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": "2026-02-30",
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "fat must not be greater than 80",
+    "fat must not be less than 1",
+    "fat must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 45,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": true,
+  "value": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 45,
+   "activity": "Moderate",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": true,
+  "value": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": null,
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": true,
+  "value": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": null,
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": 123,
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "activity must be one of the following values: Sedentary, Light, Moderate, Active, Athlete"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "activity must be one of the following values: Sedentary, Light, Moderate, Active, Athlete"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "activity must be one of the following values: Sedentary, Light, Moderate, Active, Athlete"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": [
+    1
+   ],
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "activity must be one of the following values: Sedentary, Light, Moderate, Active, Athlete"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": [
+    "ok"
+   ],
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "activity must be one of the following values: Sedentary, Light, Moderate, Active, Athlete"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": true,
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "activity must be one of the following values: Sedentary, Light, Moderate, Active, Athlete"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "  padded  ",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "activity must be one of the following values: Sedentary, Light, Moderate, Active, Athlete"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "not-a-date",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "activity must be one of the following values: Sedentary, Light, Moderate, Active, Athlete"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "2026-02-30",
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "activity must be one of the following values: Sedentary, Light, Moderate, Active, Athlete"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": 45,
+   "startedAt": "2026-12-01T00:00:00.000Z"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "activity must be one of the following values: Sedentary, Light, Moderate, Active, Athlete"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate"
+  },
+  "ok": true,
+  "value": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate"
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": null
+  },
+  "ok": true,
+  "value": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": null
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": 123
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "startedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": ""
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "startedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "startedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": [
+    1
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "startedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": [
+    "ok"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "startedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": true
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "startedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "  padded  "
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "startedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "not-a-date"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "startedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-02-30"
+  },
+  "ok": true,
+  "value": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": "2026-02-30"
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 2200,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25,
+   "activity": "Moderate",
+   "startedAt": 45
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "startedAt must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Maintenance",
+   "calories": 999,
+   "protein": 0,
+   "carbs": 81,
+   "fat": 25
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "calories must not be less than 1000",
+    "protein must not be less than 1",
+    "carbs must not be greater than 80"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "goal": "Bulk",
+   "calories": 2200.5,
+   "protein": 30,
+   "carbs": 45,
+   "fat": 25
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "goal must be one of the following values: Clean Bulk, Weight Loss, Maintenance, Hypertrophy",
+    "calories must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ }
+]

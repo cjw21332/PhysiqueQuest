@@ -28,8 +28,10 @@ const SECURITY_HEADERS: Record<string, string> = {
 const fail = (c: C, status: number, body: Record<string, unknown>) => c.json(errorEnvelope(status, body, c.get('requestId')), status as 400);
 
 /** One user-owned write inside AccountLifecycleFence.withActiveWrite, pinned to the token's lifecycle generation. */
-export async function fencedWrite(c: C, db: Db, op: FencedOp): Promise<unknown> {
+export async function fencedWrite(c: C, db: Db, op: FencedOp, missing?: () => Error): Promise<unknown> {
   const result = await db.fenced(c.var.user.userId, c.var.user.generation, [op]);
+  // A required step that matched nothing rolls the whole transaction back, as a throw inside withActiveWrite does.
+  if (!result.ok && result.reason === 'required' && missing) throw missing();
   if (!result.ok) throw httpError(403, 'Account data is unavailable.');
   return result.results[0];
 }

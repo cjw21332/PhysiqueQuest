@@ -1,0 +1,483 @@
+[
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": 8
+  },
+  "ok": true,
+  "value": {
+   "date": "2026-12-10",
+   "glasses": 8
+  }
+ },
+ {
+  "body": {},
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string",
+    "glasses must not be greater than 30",
+    "glasses must not be less than 0",
+    "glasses must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": 8,
+   "unknownField": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property unknownField should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": 8,
+   "nested": {
+    "a": 1
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "property nested should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "glasses": 8
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": null,
+   "glasses": 8
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": 123,
+   "glasses": 8
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "",
+   "glasses": 8
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "glasses": 8
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": [
+    1
+   ],
+   "glasses": 8
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": [
+    "ok"
+   ],
+   "glasses": 8
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": true,
+   "glasses": 8
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "  padded  ",
+   "glasses": 8
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "not-a-date",
+   "glasses": 8
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-02-30",
+   "glasses": 8
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": 45,
+   "glasses": 8
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must be a valid ISO 8601 date string",
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression",
+    "date must be a string"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30",
+    "glasses must not be less than 0",
+    "glasses must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": null
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30",
+    "glasses must not be less than 0",
+    "glasses must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": 123
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": ""
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30",
+    "glasses must not be less than 0",
+    "glasses must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30",
+    "glasses must not be less than 0",
+    "glasses must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": [
+    1
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30",
+    "glasses must not be less than 0",
+    "glasses must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": [
+    "ok"
+   ]
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30",
+    "glasses must not be less than 0",
+    "glasses must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": true
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30",
+    "glasses must not be less than 0",
+    "glasses must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": "  padded  "
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30",
+    "glasses must not be less than 0",
+    "glasses must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": "not-a-date"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30",
+    "glasses must not be less than 0",
+    "glasses must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": "2026-02-30"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30",
+    "glasses must not be less than 0",
+    "glasses must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": 45
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": 31
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must not be greater than 30"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10",
+   "glasses": 2.5
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "glasses must be an integer number"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "date": "2026-12-10T00:00:00Z",
+   "glasses": 1
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "date must match /^\\d{4}-\\d{2}-\\d{2}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ }
+]
