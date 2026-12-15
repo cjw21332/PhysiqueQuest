@@ -16,6 +16,7 @@ export type Env = {
   COOKIE_DOMAIN?: string;
   REFRESH_TOKEN_RECORD_BUFFER_DAYS?: string;
   LEGACY_AUTH_ENABLED?: string;
+  EDGE_PROXY_SECRET?: string;
   AUDIT_LOG_HOT_DAYS?: string;
   AUDIT_LOG_RETENTION_MONTHS?: string;
   EMAIL_VERIFICATION_ENFORCED?: string;

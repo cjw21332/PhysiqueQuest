@@ -11,6 +11,7 @@ import { FoodScanConfigService } from './common/foodscan/foodscan-config.js';
 import { isAllowedFrontendOrigin } from './common/cors-policy.js';
 import { SCANNER_ROUTE_PATHS } from './foodscan/foodscan.module.js';
 import { securityMiddleware } from './common/security.middleware.js';
+import { edgeClientIpMiddleware } from './common/edge-client-ip.middleware.js';
 import { SafeExceptionFilter } from './common/safe-exception.filter.js';
 import { compressionMiddleware } from './common/compression.middleware.js';
 import { json } from 'express';
@@ -30,6 +31,7 @@ export async function createApplication() {
   const logger = app.get(PinoLogger);
   app.useLogger(logger);
   app.enableShutdownHooks();
+  app.use(edgeClientIpMiddleware(process.env)); // before anything reads req.ip
   app.use(securityMiddleware(process.env, logger, event => app.get(PrivacyService).audit(event)));
   app.use(compressionMiddleware);
   app.use(queryValidationMiddleware);

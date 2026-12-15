@@ -8,7 +8,16 @@ export async function proxyToOrigin(req: Request, env: Env, timeoutMs = ORIGIN_T
   const incoming = new URL(req.url);
   const target = new URL(incoming.pathname + incoming.search, env.ORIGIN_URL);
   try {
-    return await fetch(new Request(target, req), { redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) });
+    const outgoing = new Request(target, req);
+    // Render sees one shared Worker address; send the real client IP with a shared key (backend edge-client-ip.middleware.ts).
+    outgoing.headers.delete('x-pq-client-ip');
+    outgoing.headers.delete('x-pq-edge-key');
+    const ip = req.headers.get('cf-connecting-ip');
+    if (env.EDGE_PROXY_SECRET && ip) {
+      outgoing.headers.set('x-pq-client-ip', ip);
+      outgoing.headers.set('x-pq-edge-key', env.EDGE_PROXY_SECRET);
+    }
+    return await fetch(outgoing, { redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) });
   } catch (error) {
     const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
     return Response.json(

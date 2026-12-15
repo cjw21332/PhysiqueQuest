@@ -70,3 +70,19 @@ describe('pass-through to Render', () => {
     expect(seen[0].url).toBe('https://origin.test/api/config');
   });
 });
+
+describe('client IP forwarding (Render rate limits and audit ipHash)', () => {
+  const EDGE = 'k'.repeat(48);
+  it('sends the real client IP with the shared key, replacing anything the client sent', async () => {
+    const seen = mockOrigin(() => new Response('{}'));
+    await app.request('/api/storage/uploads', { method: 'POST', body: '{}', headers: { 'cf-connecting-ip': '203.0.113.9', 'x-pq-client-ip': '6.6.6.6', 'x-pq-edge-key': 'forged' } }, { ...env, EDGE_PROXY_SECRET: EDGE } as Env);
+    expect(seen[0].headers.get('x-pq-client-ip')).toBe('203.0.113.9');
+    expect(seen[0].headers.get('x-pq-edge-key')).toBe(EDGE);
+  });
+  it('without a secret configured, strips both headers so nothing forged reaches Render', async () => {
+    const seen = mockOrigin(() => new Response('{}'));
+    await app.request('/api/storage/uploads', { method: 'POST', body: '{}', headers: { 'cf-connecting-ip': '203.0.113.9', 'x-pq-client-ip': '6.6.6.6', 'x-pq-edge-key': 'forged' } }, env);
+    expect(seen[0].headers.get('x-pq-client-ip')).toBeNull();
+    expect(seen[0].headers.get('x-pq-edge-key')).toBeNull();
+  });
+});
