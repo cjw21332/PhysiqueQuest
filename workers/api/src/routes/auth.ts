@@ -147,6 +147,9 @@ export function authRoutes(deps: AuthDeps = {}) {
     const requestId = incoming && /^[\w-]{1,64}$/.test(incoming) ? incoming : crypto.randomUUID();
     c.set('requestId', requestId);
     await next();
+    // Passed through: Render set its own request id and audits the request itself; fetched headers are immutable.
+    if (c.res.headers.has('x-request-id')) return;
+    c.res = new Response(c.res.body, c.res);
     c.res.headers.set('X-Request-ID', requestId);
     if (c.req.method === 'GET' || c.req.method === 'OPTIONS') return;
     const audit = writeAudit(dbFor(c.env), c.env, { actorUserId: c.get('actor'), action: `${c.req.method} ${new URL(c.req.url).pathname}`, requestId, status: c.res.status, ip: c.req.header('cf-connecting-ip') })

@@ -17,6 +17,19 @@ function mockOrigin(handler: (req: Request) => Response | Promise<Response>) {
 }
 
 describe('pass-through to Render', () => {
+  it('passes unmoved auth routes through untouched while auth-session is moved', async () => {
+    // A real fetch() response has immutable headers; the auth middleware must not try to change them.
+    const seen = mockOrigin(() => {
+      const res = Response.json({ statusCode: 401 }, { status: 401, headers: { 'x-request-id': 'render-id' } });
+      for (const m of ['set', 'append', 'delete'] as const) Object.defineProperty(res.headers, m, { value() { throw new TypeError('immutable'); } });
+      return res;
+    });
+    const res = await app.request('/api/auth/me', { headers: { authorization: 'Bearer x' } }, { ...env, MOVED_ROUTES: 'auth-session' });
+    expect(seen).toHaveLength(1);
+    expect(res.status).toBe(401);
+    expect(res.headers.get('x-request-id')).toBe('render-id');
+  });
+
   it('passes unknown routes to origin unchanged', async () => {
     const seen = mockOrigin(() => Response.json({ ok: true }, { status: 201 }));
     const res = await app.request('/api/workouts?page=2', { method: 'POST', body: '{"a":1}', headers: { 'content-type': 'application/json', authorization: 'Bearer abc' } }, env);
