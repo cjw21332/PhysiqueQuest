@@ -186,9 +186,14 @@ export class ActivityService {
       try { new Intl.DateTimeFormat('en-US', { timeZone: timezone }); }
       catch { throw new BadRequestException('Timezone is not supported'); }
     }
-    const current = await this.userState(userId);
-    current.state = { timezone: timezone ?? current.state.timezone ?? 'UTC' };
-    await new AccountLifecycleFence(this.model.db).withActiveWrite(userId, async session => current.save({ session }));
+    // Atomic dotted $set: rewriting the whole Mixed `state` would erase questChain, rankerQuest and other keys.
+    const id = new Types.ObjectId(userId);
+    if (timezone) await new AccountLifecycleFence(this.model.db).withActiveWrite(userId, async session => this.model.updateOne(
+      { userId: id },
+      { $set: { 'state.timezone': timezone }, $setOnInsert: { userId: id } },
+      { upsert: true, session },
+    ));
+    else await this.userState(userId);
     return this.get(userId);
   }
 }
