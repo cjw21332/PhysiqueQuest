@@ -3,6 +3,7 @@ import type { Env } from './env';
 import { proxyToOrigin } from './proxy';
 import { authRoutes } from './routes/auth';
 import { profileRoutes } from './routes/profile';
+import { settingsRoutes } from './routes/settings';
 import { corsAllowed } from './auth/http';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -34,6 +35,7 @@ app.get('/health', c => c.json({ status: 'ok' }));
 app.route('/', authRoutes());
 // Data routes (answered here only when MOVED_ROUTES includes their key; the Phase 2 plan switches them on one by one).
 app.route('/', profileRoutes());
+app.route('/', settingsRoutes());
 
 // Everything not answered above goes to Render unchanged.
 app.all('*', c => proxyToOrigin(c.req.raw, c.env));

@@ -2,10 +2,10 @@ import { Hono, type Context } from 'hono';
 import { routePath } from 'hono/route';
 import type { Env } from '../env';
 import { isMoved } from '../env';
-import { getDb, type Db } from '../db';
+import { getDb, type Db, type FencedOp } from '../db';
 import { proxyToOrigin } from '../proxy';
 import { writeAudit } from '../audit';
-import { HttpError, errorEnvelope } from '../auth/http';
+import { HttpError, errorEnvelope, httpError } from '../auth/http';
 import { guardUser, verifyAccess, type AccessUser } from '../auth/jwt';
 
 export type DataEnv = { Bindings: Env; Variables: { user: AccessUser; requestId: string; actor?: string; body?: unknown } };
@@ -26,6 +26,13 @@ const SECURITY_HEADERS: Record<string, string> = {
 };
 
 const fail = (c: C, status: number, body: Record<string, unknown>) => c.json(errorEnvelope(status, body, c.get('requestId')), status as 400);
+
+/** One user-owned write inside AccountLifecycleFence.withActiveWrite, pinned to the token's lifecycle generation. */
+export async function fencedWrite(c: C, db: Db, op: FencedOp): Promise<unknown> {
+  const result = await db.fenced(c.var.user.userId, c.var.user.generation, [op]);
+  if (!result.ok) throw httpError(403, 'Account data is unavailable.');
+  return result.results[0];
+}
 
 /** Nest answers 201 to every POST in these controllers (no @HttpCode), 200 otherwise. */
 export const ok = (c: C, body: unknown) => c.json(body as object, c.req.method === 'POST' ? 201 : 200);

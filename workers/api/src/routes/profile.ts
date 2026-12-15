@@ -1,13 +1,13 @@
 // Port of backend profile/profile.controller.ts + profile.service.ts (port map §2.1). Collection `profiles`.
 import { ObjectId } from 'bson';
 import type { Context } from 'hono';
-import { dataRoutes, ok, readBody, type DataEnv } from '../http/edge';
+import { dataRoutes, fencedWrite, ok, readBody, type DataEnv } from '../http/edge';
 import { validate } from '../http/validate';
 import { CreateProfile, UpdateProfile, ProfilePhoto } from '../schemas/stage2a';
 import { defineModel } from '../model';
 import { HEALTH_FIELDS, transformProfile } from '../health-crypto';
 import { httpError } from '../auth/http';
-import { getDb, type Db, type Doc, type FencedOp, type FencedResult } from '../db';
+import { getDb, type Db, type Doc } from '../db';
 import type { Env } from '../env';
 
 const COLL = 'profiles';
@@ -26,12 +26,6 @@ const castDates = (fields: Doc) => (typeof fields.healthConsentAt === 'string' ?
 /** Raw stored document → what the controller returns: health fields decrypted, hydrated defaults, toJSON. */
 async function present(c: C, doc: Doc) {
   return Profile.toJSON(await transformProfile({ ...doc }, false, c.env), { hydrated: true });
-}
-
-async function fencedWrite(c: C, db: Db, op: FencedOp): Promise<unknown> {
-  const result: FencedResult = await db.fenced(c.var.user.userId, c.var.user.generation, [op]);
-  if (!result.ok) throw httpError(403, 'Account data is unavailable.');
-  return result.results[0];
 }
 
 /** Encrypts the health fields a patch carries, bound to the owner (ProfileSchema pre findOneAndUpdate). */

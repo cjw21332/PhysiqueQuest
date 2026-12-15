@@ -50,7 +50,7 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
           else if (o.op === 'insertOne') r = await coll.insertOne(o.doc as never, { session });
           else if (o.op === 'updateOne') r = await coll.updateOne(o.filter as never, o.update as never, { session });
           else if (o.op === 'deleteOne') r = await coll.deleteOne(o.filter as never, { session });
-          else r = await coll.findOneAndUpdate(o.filter as never, o.update as never, { session, returnDocument: o.returnDocument ?? 'after' });
+          else r = await coll.findOneAndUpdate(o.filter as never, o.update as never, { session, returnDocument: o.returnDocument ?? 'after', upsert: o.upsert === true });
           const missed = r === null || (typeof r === 'object' && r !== null && 'matchedCount' in r && (r as { matchedCount: number }).matchedCount === 0);
           if ('require' in o && o.require && missed) throw new Abort({ ok: false, reason: 'required', index });
           results.push(r);

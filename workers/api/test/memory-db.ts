@@ -1,3 +1,4 @@
+import { ObjectId } from 'bson';
 import { EJSON } from 'bson';
 import type { Collection, Db, Doc, FencedOp, FencedResult } from '../src/db';
 
@@ -23,11 +24,20 @@ function matches(doc: Doc, filter: Doc): boolean {
   return Object.entries(filter).every(([k, v]) => (k === '$or' ? (v as Doc[]).some(f => matches(doc, f)) : matchValue(doc[k], v)));
 }
 
+/** MongoDB dotted paths: 'values.threshold' sets row.values.threshold, creating objects on the way. */
+function setPath(row: Doc, path: string, value: unknown) {
+  const keys = path.split('.');
+  let node = row as Record<string, unknown>;
+  for (const key of keys.slice(0, -1)) node = (node[key] ??= {}) as Record<string, unknown>;
+  node[keys.at(-1)!] = value;
+}
+const getPath = (row: Doc, path: string) => path.split('.').reduce<unknown>((n, k) => (n as Record<string, unknown> | undefined)?.[k], row);
+
 function apply(row: Doc, update: Doc, inserting: boolean) {
-  Object.assign(row, update.$set ?? {});
-  if (inserting) Object.assign(row, update.$setOnInsert ?? {});
-  for (const [k, n] of Object.entries((update.$inc ?? {}) as Record<string, number>)) row[k] = ((row[k] as number) ?? 0) + n;
-  for (const [k, v] of Object.entries((update.$push ?? {}) as Doc)) row[k] = [...((row[k] as unknown[]) ?? []), v];
+  for (const [k, v] of Object.entries((update.$set ?? {}) as Doc)) setPath(row, k, v);
+  if (inserting) for (const [k, v] of Object.entries((update.$setOnInsert ?? {}) as Doc)) setPath(row, k, v);
+  for (const [k, n] of Object.entries((update.$inc ?? {}) as Record<string, number>)) setPath(row, k, ((getPath(row, k) as number) ?? 0) + n);
+  for (const [k, v] of Object.entries((update.$push ?? {}) as Doc)) setPath(row, k, [...((getPath(row, k) as unknown[]) ?? []), v]);
 }
 
 /** In-memory stand-in for the Durable Object database, for tests only. Supports the filters and updates the Worker uses. */
@@ -48,7 +58,7 @@ export function memoryDb(seed: Record<string, Doc[]> = {}): Db & { data: Record<
         let row = rows().find(r => matches(r, filter));
         if (!row) {
           if (!options.upsert) return null;
-          row = Object.fromEntries(Object.entries(filter).filter(([, v]) => !isOps(v)));
+          row = { _id: new ObjectId(), ...Object.fromEntries(Object.entries(filter).filter(([, v]) => !isOps(v))) }; // MongoDB adds _id on upsert
           rows().push(row);
           apply(row, update, true);
           return options.returnDocument === 'before' ? null : clone(row);
@@ -80,7 +90,7 @@ export function memoryDb(seed: Record<string, Doc[]> = {}): Db & { data: Record<
           : o.op === 'insertOne' ? await c.insertOne(o.doc)
           : o.op === 'updateOne' ? await c.updateOne(o.filter, o.update)
           : o.op === 'deleteOne' ? deleteOne(o.coll, o.filter)
-          : await c.findOneAndUpdate(o.filter, o.update, { returnDocument: o.returnDocument ?? 'after' });
+          : await c.findOneAndUpdate(o.filter, o.update, { returnDocument: o.returnDocument ?? 'after', upsert: o.upsert === true });
         const missed = r === null || (typeof r === 'object' && r !== null && 'matchedCount' in r && (r as { matchedCount: number }).matchedCount === 0);
         if ('require' in o && o.require && missed) { data = snapshot; return { ok: false, reason: 'required', index }; }
         results.push(r);
