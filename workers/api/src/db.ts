@@ -38,6 +38,8 @@ export interface Db {
 export interface HolderRpc {
   op(collection: string, method: Method, args: string): Promise<string>;
   fenced(userId: string, generation: number | null, ops: string): Promise<string>;
+  leaderboard?(userId: string, period: string, capture: boolean): Promise<string>;
+  rankerPass?(): Promise<void>;
 }
 export const METHODS = ['findOne', 'insertOne', 'updateOne', 'findOneAndUpdate', 'find', 'aggregate', 'countDocuments'] as const;
 export type Method = (typeof METHODS)[number];

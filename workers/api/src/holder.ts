@@ -2,7 +2,8 @@ import { DurableObject } from 'cloudflare:workers';
 import { EJSON, ObjectId } from 'bson';
 import { MongoClient, type ClientSession } from 'mongodb';
 import type { Env } from './env';
-import { METHODS, poolSize, retryOnStaleConnection, type FencedOp, type FencedResult, type HolderRpc, type Method } from './db';
+import { METHODS, poolSize, remoteDb, retryOnStaleConnection, type FencedOp, type FencedResult, type HolderRpc, type Method } from './db';
+import { leaderboardService, PERIODS, type LeaderboardPeriod } from './leaderboard/service';
 
 const encode = (value: unknown) => EJSON.stringify(value ?? null, { relaxed: false });
 const decode = (text: string) => EJSON.parse(text, { relaxed: true });
@@ -91,5 +92,20 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
     } finally {
       await session.endSession();
     }
+  }
+
+  /**
+   * GET /leaderboard's work, run here: the holder has its own CPU budget (Stage 2c probe: 132 ms ok), while a
+   * Free-plan Worker request gets 10 ms. With `capture` it also runs the weekly ranker pass first and starts the
+   * snapshot writes, which finish after this call returns, as Render's fire-and-forget capture does.
+   */
+  async leaderboard(userId: string, period: string, capture: boolean): Promise<string> {
+    if (!ObjectId.isValid(userId) || !PERIODS.includes(period as LeaderboardPeriod)) throw new Error('Operation not allowed');
+    return encode(await leaderboardService(remoteDb(this)).get(userId, period as LeaderboardPeriod, capture));
+  }
+
+  /** The weekly ranker pass alone, for the Monday Cron Trigger. */
+  async rankerPass(): Promise<void> {
+    await leaderboardService(remoteDb(this)).ensureRankerWeek();
   }
 }
