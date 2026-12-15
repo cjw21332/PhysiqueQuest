@@ -10,6 +10,7 @@ import { nutritionRoutes } from './routes/nutrition';
 import { workoutRoutes } from './routes/workouts';
 import { workoutWriteRoutes } from './routes/workout-writes';
 import { syncRoutes } from './routes/sync';
+import { coachDataRoutes } from './routes/coach-data';
 import { corsAllowed, errorEnvelope } from './auth/http';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -64,6 +65,7 @@ app.route('/', nutritionRoutes());
 app.route('/', workoutRoutes());
 app.route('/', workoutWriteRoutes());
 app.route('/', syncRoutes());
+app.route('/', coachDataRoutes());
 
 // Everything not answered above goes to Render unchanged.
 app.all('*', c => proxyToOrigin(c.req.raw, c.env));
