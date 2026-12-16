@@ -6,8 +6,8 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 ORIGIN_URL = "https://physiquequest-api.onrender.com"
-# Rolled back 2026-12-16: the Durable Objects free-tier daily duration ran out. Everything passes to Render until re-enabled.
-MOVED_ROUTES = ""
+# Re-enabled 2026-12-16 after the idle-shutdown fix; leaderboard and activity wait for a day under 50% of the DO duration allowance.
+MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan"
 AI_RATE_LIMIT_PER_USER_HOUR = "30"
 AI_RATE_LIMIT_GLOBAL_DAY = "500"
 # One holder per environment (2026-12-16): ~11 users, and every extra holder spends the Free plan's Durable Objects duration.
