@@ -14,6 +14,7 @@ import { coachDataRoutes } from './routes/coach-data';
 import { coachPlanRoutes } from './routes/coach-plan';
 import { leaderboardRoutes } from './routes/leaderboard';
 import { activityRoutes } from './routes/activity';
+import { coachServiceRoutes } from './routes/coach-service';
 import { corsAllowed } from './auth/http';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -58,6 +59,8 @@ export function readyRoute(deps: { db?: (env: Env) => Db } = {}) {
   });
 }
 app.route('/', readyRoute());
+// The standalone coach service at the web's proxy path (key coach-service); registered before the /api data groups.
+app.route('/', coachServiceRoutes());
 
 // Session routes (answered here only when MOVED_ROUTES includes auth-session).
 app.route('/', authRoutes());

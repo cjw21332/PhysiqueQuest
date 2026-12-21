@@ -208,3 +208,13 @@ describe('/api/profile', () => {
     expect(await res.json()).toMatchObject({ statusCode: 400, message: ['property x should not exist'] });
   });
 });
+
+describe('optional emergency contact', () => {
+  it('creates a profile without a contact and lets a user clear one later', async () => {
+    const db = seed();
+    const { contactName: _name, contactPhone: _phone, ...noContact } = VALID;
+    expect((await call(db, 'POST', '/api/profile', noContact)).status).toBe(201);
+    expect((await call(db, 'PUT', '/api/profile', { contactName: 'Kim', contactPhone: '555-0100' })).status).toBe(200);
+    expect((await call(db, 'PUT', '/api/profile', { contactName: null, contactPhone: null })).status).toBe(200);
+  });
+});

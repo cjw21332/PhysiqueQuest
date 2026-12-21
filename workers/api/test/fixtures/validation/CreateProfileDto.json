@@ -98,13 +98,7 @@
     "duration must be a string",
     "each value in conditions must be a string",
     "conditions must contain no more than 30 elements",
-    "conditions must be an array",
-    "contactName must be shorter than or equal to 100 characters",
-    "contactName must be longer than or equal to 1 characters",
-    "contactName must be a string",
-    "contactPhone must be shorter than or equal to 30 characters",
-    "contactPhone must be longer than or equal to 3 characters",
-    "contactPhone must be a string"
+    "conditions must be an array"
    ],
    "error": "Bad Request",
    "statusCode": 400
@@ -7328,15 +7322,37 @@
    ],
    "healthConsentAt": "2026-12-01T00:00:00.000Z"
   },
-  "ok": false,
-  "response": {
-   "message": [
-    "contactName must be shorter than or equal to 100 characters",
-    "contactName must be longer than or equal to 1 characters",
-    "contactName must be a string"
+  "ok": true,
+  "value": {
+   "name": "Lifter",
+   "age": "30",
+   "height": "175",
+   "heightUnit": "cm",
+   "weight": "80",
+   "weightUnit": "kg",
+   "gender": "Male",
+   "chest": "100",
+   "chestUnit": "cm",
+   "activity": "Moderate",
+   "goal": "Build muscle",
+   "targetDate": "2027-01-01",
+   "equipment": [
+    "Barbell"
    ],
-   "error": "Bad Request",
-   "statusCode": 400
+   "days": [
+    "Mon",
+    "Wed"
+   ],
+   "duration": "45 min",
+   "split": "ppl-3",
+   "conditions": [],
+   "healthNotes": "none",
+   "contactPhone": "0917",
+   "contactRelationship": "Friend",
+   "injuries": [
+    "knee"
+   ],
+   "healthConsentAt": "2026-12-01T00:00:00.000Z"
   }
  },
  {
@@ -7373,15 +7389,38 @@
    ],
    "healthConsentAt": "2026-12-01T00:00:00.000Z"
   },
-  "ok": false,
-  "response": {
-   "message": [
-    "contactName must be shorter than or equal to 100 characters",
-    "contactName must be longer than or equal to 1 characters",
-    "contactName must be a string"
+  "ok": true,
+  "value": {
+   "name": "Lifter",
+   "age": "30",
+   "height": "175",
+   "heightUnit": "cm",
+   "weight": "80",
+   "weightUnit": "kg",
+   "gender": "Male",
+   "chest": "100",
+   "chestUnit": "cm",
+   "activity": "Moderate",
+   "goal": "Build muscle",
+   "targetDate": "2027-01-01",
+   "equipment": [
+    "Barbell"
    ],
-   "error": "Bad Request",
-   "statusCode": 400
+   "days": [
+    "Mon",
+    "Wed"
+   ],
+   "duration": "45 min",
+   "split": "ppl-3",
+   "conditions": [],
+   "healthNotes": "none",
+   "contactName": null,
+   "contactPhone": "0917",
+   "contactRelationship": "Friend",
+   "injuries": [
+    "knee"
+   ],
+   "healthConsentAt": "2026-12-01T00:00:00.000Z"
   }
  },
  {
@@ -7936,15 +7975,37 @@
    ],
    "healthConsentAt": "2026-12-01T00:00:00.000Z"
   },
-  "ok": false,
-  "response": {
-   "message": [
-    "contactPhone must be shorter than or equal to 30 characters",
-    "contactPhone must be longer than or equal to 3 characters",
-    "contactPhone must be a string"
+  "ok": true,
+  "value": {
+   "name": "Lifter",
+   "age": "30",
+   "height": "175",
+   "heightUnit": "cm",
+   "weight": "80",
+   "weightUnit": "kg",
+   "gender": "Male",
+   "chest": "100",
+   "chestUnit": "cm",
+   "activity": "Moderate",
+   "goal": "Build muscle",
+   "targetDate": "2027-01-01",
+   "equipment": [
+    "Barbell"
    ],
-   "error": "Bad Request",
-   "statusCode": 400
+   "days": [
+    "Mon",
+    "Wed"
+   ],
+   "duration": "45 min",
+   "split": "ppl-3",
+   "conditions": [],
+   "healthNotes": "none",
+   "contactName": "Pat",
+   "contactRelationship": "Friend",
+   "injuries": [
+    "knee"
+   ],
+   "healthConsentAt": "2026-12-01T00:00:00.000Z"
   }
  },
  {
@@ -7981,15 +8042,38 @@
    ],
    "healthConsentAt": "2026-12-01T00:00:00.000Z"
   },
-  "ok": false,
-  "response": {
-   "message": [
-    "contactPhone must be shorter than or equal to 30 characters",
-    "contactPhone must be longer than or equal to 3 characters",
-    "contactPhone must be a string"
+  "ok": true,
+  "value": {
+   "name": "Lifter",
+   "age": "30",
+   "height": "175",
+   "heightUnit": "cm",
+   "weight": "80",
+   "weightUnit": "kg",
+   "gender": "Male",
+   "chest": "100",
+   "chestUnit": "cm",
+   "activity": "Moderate",
+   "goal": "Build muscle",
+   "targetDate": "2027-01-01",
+   "equipment": [
+    "Barbell"
    ],
-   "error": "Bad Request",
-   "statusCode": 400
+   "days": [
+    "Mon",
+    "Wed"
+   ],
+   "duration": "45 min",
+   "split": "ppl-3",
+   "conditions": [],
+   "healthNotes": "none",
+   "contactName": "Pat",
+   "contactPhone": null,
+   "contactRelationship": "Friend",
+   "injuries": [
+    "knee"
+   ],
+   "healthConsentAt": "2026-12-01T00:00:00.000Z"
   }
  },
  {

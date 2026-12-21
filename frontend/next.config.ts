@@ -8,7 +8,7 @@ const nextConfig = (phase: string): NextConfig => ({
   output: mobileExport ? 'export' : 'standalone',
   outputFileTracingRoot: process.cwd().replace(/[\\/]frontend$/, ''),
   allowedDevOrigins: ['localhost', '*.*.*.*', ...(process.env.DEV_ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean)],
-  distDir: mobileExport ? '.next-mobile-export' : phase === PHASE_DEVELOPMENT_SERVER ? (process.env.NEXT_DEV_DIST_DIR || '.next-dev') : '.next',
+  distDir: mobileExport ? (process.env.PQ_EXPORT_DIR || '.next-mobile-export') : phase === PHASE_DEVELOPMENT_SERVER ? (process.env.NEXT_DEV_DIST_DIR || '.next-dev') : '.next',
   devIndicators: false,
   // proxyTimeout has to outlast the longest client deadline it carries:
   // a meal scan gives up at SCAN_TIMEOUT_MS (110s), and a shorter proxy

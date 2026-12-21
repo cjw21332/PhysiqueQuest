@@ -4,9 +4,11 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import './whatsNew.css';
 
-export const WHATS_NEW_VERSION = '1.9.4';
+export const WHATS_NEW_VERSION = '1.9.5';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'smartphone', title: 'Fits your whole screen', text: 'Every screen now uses the full width of your phone or tablet, with sign-in and setup centred, instead of a narrow column with empty sides.' },
+  { icon: 'clock', title: 'Steadier workouts', text: 'Your rest timer survives reloads, buzzes when rest ends, and the screen stays on during a session.' },
+  { icon: 'shield', title: 'Emergency contact is optional', text: 'Add one in Profile whenever you like.' },
+  { icon: 'nutrition-label', title: 'Clearer label scans', text: 'Values read from a nutrition label are no longer shown as estimates.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).
@@ -24,7 +26,12 @@ export default function WhatsNew({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     if (showThisLaunch === null) {
       let shown = false;
-      try { shown = sessionStorage.getItem(SHOWN_KEY) === '1' || localStorage.getItem(SEEN_VERSION_KEY) === WHATS_NEW_VERSION; } catch {}
+      try {
+        const seen = localStorage.getItem(SEEN_VERSION_KEY);
+        // First launch: nothing to compare against, so just record this version.
+        if (seen === null) localStorage.setItem(SEEN_VERSION_KEY, WHATS_NEW_VERSION);
+        shown = seen === null || sessionStorage.getItem(SHOWN_KEY) === '1' || seen === WHATS_NEW_VERSION;
+      } catch {}
       // Never interrupt a live workout.
       showThisLaunch = !shown && !pathname?.startsWith('/coach/session');
       if (showThisLaunch) try { sessionStorage.setItem(SHOWN_KEY, '1'); localStorage.setItem(SEEN_VERSION_KEY, WHATS_NEW_VERSION); } catch {}

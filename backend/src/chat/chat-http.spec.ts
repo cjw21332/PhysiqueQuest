@@ -44,10 +44,15 @@ describe('chat HTTP authentication and input contract', () => {
     await request(app.getHttpServer()).post('/chat').auth('synthetic-session', { type: 'bearer' }).send({ messages: [{ role: 'user', text: 'Home' }], includePersonalData: true }).expect(201);
     expect(reply).toHaveBeenLastCalledWith('aaaaaaaaaaaaaaaaaaaaaaaa', [{ role: 'user', text: 'Home' }], true, undefined, expect.any(AbortSignal));
   });
-  it('allows more than the former per-minute chat quota while still requiring authentication', async () => {
+  it('allows a normal conversation but enforces the hourly per-account chat quota', async () => {
     for (let index = 0; index < 12; index++) {
       await request(app.getHttpServer()).post('/chat').auth('synthetic-session', { type: 'bearer' }).send({ messages: [{ role: 'user', text: 'Home' }] }).expect(201);
     }
+    process.env.CHAT_RATE_LIMIT_PER_USER_HOUR = '13';
+    try {
+      const limited = await request(app.getHttpServer()).post('/chat').auth('synthetic-session', { type: 'bearer' }).send({ messages: [{ role: 'user', text: 'Home' }] }).expect(429);
+      expect(Number(limited.headers['retry-after'])).toBeGreaterThan(0);
+    } finally { delete process.env.CHAT_RATE_LIMIT_PER_USER_HOUR; }
     await request(app.getHttpServer()).post('/chat').send({ messages: [{ role: 'user', text: 'Home' }] }).expect(401);
   });
   it('accepts an application-page hint and keeps model readiness authenticated', async () => {

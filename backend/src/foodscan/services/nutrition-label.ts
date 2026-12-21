@@ -38,12 +38,21 @@ export async function readNutritionLabel(base64: string, mimeType: ImageMimeType
   }
 }
 
+/** Calories that disagree badly with 4/4/9 macros usually mean a misread digit; fibre and sugar alcohols explain smaller gaps. */
+export function labelEnergyConsistent(kcal: number, protein: number, carbs: number, fat: number): boolean {
+  const fromMacros = 4 * protein + 4 * carbs + 9 * fat;
+  const gap = Math.abs(kcal - fromMacros);
+  return gap <= 40 || gap <= 0.35 * Math.max(kcal, fromMacros);
+}
+export const LABEL_MIN_CONFIDENCE = 0.3;
+
 const round = (value: number) => Math.round(value * 10) / 10;
 
 /** Turns a label reading into one scan item with a signed per-100 g record, or null when the label cannot support one. */
 export function labelItemFromReading(reading: LabelReading, userId: string) {
   const { serving_size_g: grams, kcal, protein_g, carbs_g, fat_g } = reading;
   if (!reading.readable || !grams || grams > 5000 || kcal === null || protein_g === null || carbs_g === null || fat_g === null) return null;
+  if (reading.confidence < LABEL_MIN_CONFIDENCE || !labelEnergyConsistent(kcal, protein_g, carbs_g, fat_g)) return null;
   const name = reading.product_name.trim() || 'Packaged food';
   const per100 = (value: number) => round(value * 100 / grams);
   const record = labelNutrition({ name, kcal: per100(kcal), protein: per100(protein_g), carbs: per100(carbs_g), fat: per100(fat_g) }, userId);

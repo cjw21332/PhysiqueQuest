@@ -97,10 +97,10 @@ export class Profile {
   @Prop({ default: '' })
   healthNotes: string;
 
-  @Prop({ required: true })
+  @Prop({ default: '' })
   contactName: string;
 
-  @Prop({ required: true })
+  @Prop({ default: '' })
   contactPhone: string;
 
   @Prop()

@@ -5,6 +5,7 @@
     "dev": "next dev --hostname 0.0.0.0",
     "build": "next build",
     "build:mobile-shell": "node scripts/build-mobile-shell.mjs",
+    "build:web-export": "node scripts/build-web-export.mjs",
     "start": "next start",
     "lint": "oxlint app components hooks lib sections",
     "test:ui-guard": "node --test tests/mobile-redesign.test.mjs"

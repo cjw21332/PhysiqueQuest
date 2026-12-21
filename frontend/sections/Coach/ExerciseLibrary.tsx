@@ -12,8 +12,6 @@ import exerciseGifFallbacks from '../../lib/exerciseGifFallbacks.json';
 import { getCurrentUser } from '../../lib/auth';
 import { Icon } from '../Home/icons';
 import './libraryreference.css';
-import { canTrack, resolveTrackingConfig, type TrackingConfig } from '../../../backend/src/pose-tracker/exercise-registry';
-import PoseTrackerSession from './PoseTrackerSession';
 import { readPersonalExercises, type PersonalExercise } from '../../lib/personalExercises';
 import { useBackendConnection } from '../../hooks/useBackendConnection';
 import ExerciseInsights from './ExerciseInsights';
@@ -81,13 +79,6 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
   const [playing, setPlaying] = useState(false);
   const [frameReady, setFrameReady] = useState(false);
   const [mediaCached, setMediaCached] = useState(false);
-  const [preview, setPreview] = useState<ExerciseRecord | null>(null);
-  const [trackingConfigs,setTrackingConfigs] = useState<Record<string,TrackingConfig>>({});
-  useEffect(()=>{
-    if(!catalog?.items.length)return;let active=true;
-    void api.getPoseTrackerConfigs(catalog.items.map(r=>r._id)).then(rows=>{if(active&&Array.isArray(rows))setTrackingConfigs(Object.fromEntries(rows.map(r=>[r.exerciseId,r])));}).catch(()=>{});
-    return()=>{active=false;};
-  },[catalog]);
   const imageRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -164,12 +155,11 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
       if (!cancelled && error instanceof DOMException && ['QuotaExceededError', 'InvalidStateError', 'UnknownError'].includes(error.name)) setStorageUnavailable(true);
     });
     void synchronize();
-    const timer = window.setInterval(() => { void synchronize(); }, 60000);
     const reconnect = () => { setRetry(value => value + 1); void synchronize(); };
     const disconnect = () => { setOffline(true); setRetry(value => value + 1); };
     window.addEventListener('online', reconnect);
     window.addEventListener('offline', disconnect);
-    return () => { cancelled = true; window.clearInterval(timer); window.removeEventListener('online', reconnect); window.removeEventListener('offline', disconnect); };
+    return () => { cancelled = true; window.removeEventListener('online', reconnect); window.removeEventListener('offline', disconnect); };
   }, []);
 
   useEffect(() => {
@@ -208,10 +198,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
   };
 
   const reset = () => { setSearchTerm(''); setEquipment('Any equipment'); setBodyPart(''); setTarget(''); setSecondary(''); setSort(undefined); setPage(1); };
-  const trackingLabel = (item: ExerciseRecord) => { const config = trackingConfigs[item._id] ?? resolveTrackingConfig(item); return canTrack(config) ? (config.validationStatus === 'verified' || config.nativeSupport === 'FULLY_SUPPORTED' ? 'Camera tracking' : 'Camera tracking · beta') : 'Manual tracking'; };
   const personalMatches = personal.filter(item => item.name.toLowerCase().includes(searchTerm.trim().toLowerCase()) && (equipment === 'Any equipment' || item.equipment.toLowerCase() === equipment.toLowerCase()) && (!target || item.targetMuscle.toLowerCase() === target.toLowerCase()) && (!bodyPart || item.targetMuscle.toLowerCase() === bodyPart.toLowerCase()) && !secondary).sort((a, b) => sort === 'name-desc' ? b.name.localeCompare(a.name) : sort === 'equipment' ? a.equipment.localeCompare(b.equipment) || a.name.localeCompare(b.name) : sort === 'body-part' ? a.targetMuscle.localeCompare(b.targetMuscle) || a.name.localeCompare(b.name) : a.name.localeCompare(b.name));
-
-  if (preview) return <PoseTrackerSession key={preview._id} exercise={preview} onExit={() => setPreview(null)}/>;
 
   return <div className="coach-library" ref={libraryRef}>
     {/* Inside the Coach tabs the Library tab already names the page, so its own back/title header and intro are dropped. */}
@@ -220,7 +207,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
         <button type="button" className="coach-back" onClick={onBack} aria-label="Back to AI Coach"><Icon name="arrow" size={20}/></button>
         <h2 ref={headingRef} tabIndex={-1}>Exercise library</h2>
       </header>
-      <div className="library-discover-intro"><span aria-hidden="true"><Icon name="library-dumbbells" size={22}/></span><div><strong>Find your next exercise</strong><p>Explore movements, watch demonstrations and choose how to track.</p></div></div>
+      <div className="library-discover-intro"><span aria-hidden="true"><Icon name="library-dumbbells" size={22}/></span><div><strong>Find your next exercise</strong><p>Explore movements, watch demonstrations and log them your way.</p></div></div>
     </>}
     {catalog && offline && <p className="library-offline-status" role="status">Offline: showing saved exercises.</p>}
     {storageUnavailable && <p role="status">Offline saving is unavailable.</p>}
@@ -245,20 +232,20 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
       <FilterPicker label="Equipment type" value={equipment} options={[...equipmentOptions, ...filters.equipments, equipment].filter((value, index, all) => all.findIndex(other => titleCase(equipmentLabel(other)).toLowerCase() === titleCase(equipmentLabel(value)).toLowerCase()) === index).map(value => ({ value, label: titleCase(equipmentLabel(value)) }))} onChange={value => { setEquipment(value); setPage(1); }}/>
       <FilterPicker label="Target muscle" value={target} options={[{ value: '', label: 'All target muscles' }, ...filters.targetMuscles.map(value => ({ value, label: titleCase(value) }))]} onChange={value => { setTarget(value); setPage(1); }}/>
       <FilterPicker label="Secondary muscle" value={secondary} options={[{ value: '', label: 'All secondary muscles' }, ...filters.secondaryMuscles.map(value => ({ value, label: titleCase(value) }))]} onChange={value => { setSecondary(value); setPage(1); }}/>
-      <FilterPicker label="Sort by" value={sort || ''} options={[{ value: '', label: 'Camera options first' }, { value: 'name-asc', label: 'Name A–Z' }, { value: 'name-desc', label: 'Name Z–A' }, { value: 'body-part', label: 'Body part' }, { value: 'equipment', label: 'Equipment' }]} onChange={value => { setSort((value || undefined) as ExerciseDiscoveryQuery['sort']); setPage(1); }}/>
+      <FilterPicker label="Sort by" value={sort || ''} options={[{ value: '', label: 'Default order' }, { value: 'name-asc', label: 'Name A–Z' }, { value: 'name-desc', label: 'Name Z–A' }, { value: 'body-part', label: 'Body part' }, { value: 'equipment', label: 'Equipment' }]} onChange={value => { setSort((value || undefined) as ExerciseDiscoveryQuery['sort']); setPage(1); }}/>
       <div className="library-filter-clear">{(searchTerm || equipment !== 'Any equipment' || bodyPart || target || secondary || sort) && <button type="button" onClick={reset}>Clear filters</button>}</div>
     </div>
     {personal.length > 0 && <section className="personal-library" aria-labelledby="personal-library-title"><div className="personal-library-heading"><div><h3 id="personal-library-title">My exercises</h3><p>Synced to your account · manual tracking</p></div><span>{personalMatches.length}</span></div>{personalMatches.length ? <div className="personal-library-list">{personalMatches.map(item => <article className="personal-exercise-card" key={item._id}><div className="personal-exercise-info"><span className="personal-exercise-icon" aria-hidden="true"><Icon name="library-dumbbells" size={20}/></span><div><h4>{titleCase(item.name)}</h4><p>{titleCase(item.targetMuscle)} · {titleCase(item.equipment)}</p><span className="tracking-tag manual">Manual tracking</span></div></div>{onStartPersonal && <div className="personal-exercise-actions"><button type="button" className="secondary" aria-label={`Log ${item.name} manually`} onClick={() => onStartPersonal(item, 'manual')}>Log manually</button><button type="button" className="secondary" aria-label={`Review a video for ${item.name}`} disabled={!online} onClick={() => onStartPersonal(item, 'upload')}>Review a video</button></div>}</article>)}</div> : <p className="personal-library-empty">No personal exercises match these filters.</p>}</section>}
     {loading && <p role="status">Loading exercises…</p>}
     {error && <div className="empty-library" role="alert"><p>{error}</p><button type="button" className="secondary" onClick={() => setRetry(value => value + 1)}>Try again</button></div>}
     {!loading && catalog && <>
-      <div className="library-caption library-results-heading"><div><h3>Explore exercises</h3><p className="result-count" role="status">{catalog.total} {catalog.total === 1 ? 'exercise' : 'exercises'}</p></div><span>{sort ? 'Open a guide' : 'Camera options first on this page'}</span></div>
+      <div className="library-caption library-results-heading"><div><h3>Explore exercises</h3><p className="result-count" role="status">{catalog.total} {catalog.total === 1 ? 'exercise' : 'exercises'}</p></div><span>Open a guide</span></div>
       <div className="library-list">
         {catalog.items.map(item => {
           const hasDemo = !!item.gifUrl || !!videoFallbackById[item._id] || !!gifFallbackById[item._id];
           const variations = exerciseVariations(item.name);
           return <button type="button" className="library-item" key={item._id} aria-haspopup="dialog" onClick={event => { openerRef.current = event.currentTarget; setMediaError(false); setFallbackError(false); setGifFallbackError(false); setSelected(item); }}>
-          <span className="library-copy"><b>{titleCase(item.name)}</b><small>{metadata(item)}</small>{variations.length > 0 && <span className="library-variation-tag">Variation · {variations.join(' · ')}</span>}<span className="library-item-meta"><span className={`tracking-tag ${trackingLabel(item) !== 'Camera tracking' ? 'manual' : ''}`}>{trackingLabel(item)}</span>{hasDemo && <span className="library-demo-label"><Icon name="play" size={10}/> Demo video</span>}</span></span>
+          <span className="library-copy"><b>{titleCase(item.name)}</b><small>{metadata(item)}</small>{variations.length > 0 && <span className="library-variation-tag">Variation · {variations.join(' · ')}</span>}<span className="library-item-meta"><span className="tracking-tag manual">Manual logging</span>{hasDemo && <span className="library-demo-label"><Icon name="play" size={14}/> {item.gifUrl || gifFallbackById[item._id] ? 'Demo' : 'Demo video'}</span>}</span></span>
           <Icon name="arrow" size={16}/>
         </button>})}
         {!catalog.items.length && <div className="empty-library" role="status"><p>{searchTerm.trim() ? `No exercises match “${searchTerm.trim()}”. Check the spelling or clear the search and filters.` : 'No exercises match those filters.'}</p><button type="button" className="secondary" onClick={reset}>{searchTerm.trim() ? 'Clear search and filters' : 'Reset filters'}</button></div>}
@@ -281,18 +268,17 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
               <button type="button" className={`library-demo-toggle ${playing ? 'is-playing' : ''}`} aria-label={playing ? 'Pause exercise demonstration' : 'Play exercise demonstration'} onClick={() => { if (playing) freezeFrame(); setPlaying(value => !value); }}><Icon name={playing ? 'pause' : 'play'} size={22}/></button>
             </> : videoFallbackById[detail._id] && !fallbackError ? <video className="library-fallback-video" controls playsInline preload="metadata" aria-label={`Exercise demonstration - ${titleCase(detail.name)}`} src={videoFallbackById[detail._id].url} onError={() => setFallbackError(true)} /> : gifFallbackById[detail._id] && !gifFallbackError ? <img className="library-fallback-gif" src={gifFallbackById[detail._id].url} loading="lazy" alt={`Exercise demonstration - ${titleCase(detail.name)}`} onError={() => setGifFallbackError(true)} /> : <span className="library-video-unavailable"><Icon name="library-dumbbells" size={40}/><small>{mediaError || fallbackError || gifFallbackError ? 'Could not load this demonstration.' : 'No demonstration available'}</small></span>}
           </div>
-          {(!detail.gifUrl || mediaError) && videoFallbackById[detail._id] && <p className="library-preview-note">{videoFallbackById[detail._id].relation === 'related' ? `Related variation shown: ${videoFallbackById[detail._id].sourceName}. ` : `Movement shown: ${videoFallbackById[detail._id].sourceName}. `}<a href="https://github.com/harshvishu/free-exercise-db-with-videos" target="_blank" rel="noreferrer">Free Exercise DB with Videos</a>.</p>}
-          {(!detail.gifUrl || mediaError) && !videoFallbackById[detail._id] && gifFallbackById[detail._id] && <p className="library-preview-note">{gifFallbackById[detail._id].relation === 'related' ? `Related variation shown: ${gifFallbackById[detail._id].sourceName}. ` : `Movement shown: ${gifFallbackById[detail._id].sourceName}. `}<a href="https://github.com/Alejor-Dev/ejercicios-dataset" target="_blank" rel="noreferrer">ExerciseDB media archive</a> (educational use).</p>}
+          {(!detail.gifUrl || mediaError) && videoFallbackById[detail._id] && <p className="library-preview-note">{videoFallbackById[detail._id].relation === 'related' ? `Related variation shown: ${videoFallbackById[detail._id].sourceName}. ` : videoFallbackById[detail._id].relation === 'equivalent' ? `Similar movement shown: ${videoFallbackById[detail._id].sourceName}. ` : `Movement shown: ${videoFallbackById[detail._id].sourceName}. `}<a href="https://github.com/harshvishu/free-exercise-db-with-videos" target="_blank" rel="noreferrer">Free Exercise DB with Videos</a>.</p>}
+          {(!detail.gifUrl || mediaError) && !videoFallbackById[detail._id] && gifFallbackById[detail._id] && <p className="library-preview-note">{gifFallbackById[detail._id].relation === 'related' ? `Related variation shown: ${gifFallbackById[detail._id].sourceName}. ` : gifFallbackById[detail._id].relation === 'equivalent' ? `Similar movement shown: ${gifFallbackById[detail._id].sourceName}. ` : `Movement shown: ${gifFallbackById[detail._id].sourceName}. `}<a href="https://github.com/Alejor-Dev/ejercicios-dataset" target="_blank" rel="noreferrer">ExerciseDB media archive</a> (educational use).</p>}
           {(fallbackError || gifFallbackError || (mediaError && !videoFallbackById[detail._id] && !gifFallbackById[detail._id])) && <button type="button" className="secondary library-media-retry" onClick={() => { setFallbackError(false); setGifFallbackError(false); setDetailRetry(value => value + 1); }}>Retry demonstration</button>}
           {detail.gifUrl && !mediaError && <p className="library-preview-note">{mediaCached ? 'Demonstration available offline.' : 'Demonstration requires a connection.'}</p>}
-          <div className="library-recommendation">{detail.recommended && <span>Recommended <b>{detail.recommended}</b></span>}<span className="library-manual-label">{trackingLabel(detail)}</span></div>
+          <div className="library-recommendation">{detail.recommended && <span>Recommended <b>{detail.recommended}</b></span>}<span className="library-manual-label">Manual logging</span></div>
           {detail.description && !detail.targetMuscles?.length && <p className="library-description">{detail.description}</p>}
           <ExerciseInsights exerciseId={detail._id} primary={detail.targetMuscles?.length ? detail.targetMuscles : detail.targetMuscle ? [detail.targetMuscle] : []} secondary={detail.secondaryMuscles ?? []}>
           <section className="library-instructions"><h4>How to do it</h4>{detail.instructions?.length ? <ol>{detail.instructions.map((step, index) => <li key={index}><span>{index + 1}</span><p>{step.replace(/^Step\s*\d+\s*[:.\-]?\s*/i, '')}</p></li>)}</ol> : <p>No instructions are available for this exercise.</p>}</section>
           {!!detail.checks?.length && <section className="library-form-checks"><h4>Form cues</h4><ul>{detail.checks.map((cue, index) => <li key={index}>{cue}</li>)}</ul></section>}
           </ExerciseInsights>
           <p className="library-preview-note">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a>.</p>
-          <section className="library-tracking-cta" aria-label="Exercise tracking"><div><h4>Track your movement</h4><p>{canTrack(trackingConfigs[detail._id] ?? resolveTrackingConfig(detail)) ? 'Camera tracking is available as an estimate. Review the results after your session.' : 'Camera tracking for this movement is not ready yet. You can still log your workout manually.'}</p></div><button type="button" onClick={() => { setSelected(null); setPreview(detail); }}>View tracking options <Icon name="arrow" size={18}/></button></section>
         </>}
         </div>
       </article>

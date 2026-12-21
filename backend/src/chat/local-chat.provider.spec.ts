@@ -74,7 +74,7 @@ describe('OpenAI chat boundary', () => {
   it('limits concurrent requests and releases slots after failures', async () => {
     const releases: Array<() => void> = [];
     vi.mocked(openAIResponse).mockImplementation(() => new Promise((_, reject) => { releases.push(() => reject(new Error('failure'))); }));
-    const instance = provider();
+    const instance = new LocalChatProvider({ get: (key: string) => key === 'CHAT_MAX_CONCURRENCY' ? '2' : undefined } as never);
     const pending = [instance.generate([], ['system-home']), instance.generate([], ['system-home'])];
     const settled = Promise.allSettled(pending);
     await expect(instance.generate([], ['system-home'])).rejects.toThrow('busy');
@@ -82,6 +82,9 @@ describe('OpenAI chat boundary', () => {
     await settled;
     vi.mocked(openAIResponse).mockResolvedValueOnce(result({ inScope: true, answer: 'Ready', sourceIds: ['system-home'] }));
     await expect(instance.generate([], ['system-home'])).resolves.toHaveProperty('answer', 'Ready');
+  });
+  it('allows 8 concurrent chat generations by default', () => {
+    expect(chatConfig({}).maxConcurrency).toBe(8);
   });
   it('cancels a disconnected request and releases provider capacity', async () => {
     const controller = new AbortController();

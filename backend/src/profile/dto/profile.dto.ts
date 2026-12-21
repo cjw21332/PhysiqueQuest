@@ -120,16 +120,19 @@ export class CreateProfileDto {
   @MaxLength(500)
   healthNotes?: string;
 
+  // Optional: the inactivity alert that would use it is not active in manual sessions.
   @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
+  @IsOptional()
   @IsString()
   @MinLength(1)
   @MaxLength(100)
-  contactName: string;
+  contactName?: string;
 
+  @IsOptional()
   @IsString()
   @MinLength(3)
   @MaxLength(30)
-  contactPhone: string;
+  contactPhone?: string;
 
   @IsOptional()
   @IsIn(['Parent', 'Partner', 'Sibling', 'Friend', 'Other'])

@@ -3,7 +3,8 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const next = require.resolve('next/dist/bin/next');
-const coachUrl = process.env.NEXT_PUBLIC_COACH_API_URL || 'https://physiquequest-coach.onrender.com/api';
+// The pq-api Worker answers the catalog itself (key coach-service) and passes the rest to Render coach, so Coach never waits on a sleeping service.
+const coachUrl = process.env.NEXT_PUBLIC_COACH_API_URL || 'https://pq-api.waletcharlesjames3-ba3.workers.dev/api/coach-service';
 const coachOrigin = new URL(coachUrl);
 if (coachOrigin.protocol !== 'https:' || coachOrigin.hostname === 'localhost' || /^\d+\.\d+\.\d+\.\d+$/.test(coachOrigin.hostname) || coachOrigin.hostname.endsWith('.trycloudflare.com')) {
   throw new Error('A standalone build requires a public HTTPS Coach service URL.');

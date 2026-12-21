@@ -1250,7 +1250,7 @@ body{min-height:100dvh}
   border:0;background:transparent;color:#556176;
   display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:clamp(2px,0.4vh,4px);
-  min-height:clamp(44px,8vh,56px);cursor:pointer;
+  min-height:clamp(48px,8vh,56px);cursor:pointer;
   transition:color .2s;padding:clamp(4px,1vh,8px);
 }
 @media(prefers-reduced-motion:reduce){
@@ -7879,7 +7879,7 @@ button, input, select, textarea { max-width: 100%; }
   .scan-calories-remaining { font-size: 12px; }
   .scan-calories-remaining strong { font-size: 14px; }
   .scan-ring-target { font-size: 12px; }
-  .home-bottom-nav button { min-height: 44px; }
+  .home-bottom-nav button { min-height: 48px; }
   .home-bottom-nav button .nav-icon { min-height: 28px; }
   .home-ref-edit { min-height: 40px; }
   :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea):not(.visually-hidden):not([hidden]) {
@@ -9725,7 +9725,7 @@ button, input, select, textarea { max-width: 100%; }
 :root[data-theme='dark'] :is(.success-icon, .requirements-list li.met, .requirements-list li.met .check-icon) { color: var(--green); stroke: currentColor; }
 :root[data-theme='dark'] :is(.requirements-list li.unmet, .requirements-list li.unmet .check-icon) { color: var(--muted); stroke: currentColor; }
 :root[data-theme='dark'] :is(.forgot-password-modal input, .tracking-side input, .tracking-side select) { background: var(--soft); border-color: var(--line); color: var(--ink); }
-:root[data-theme='dark'] input::placeholder { color: #64748b; }
+:root[data-theme='dark'] :is(input, textarea)::placeholder { color: #8391a7; }
 :root[data-theme='dark'] :is(.resend-toast, .toast) { background: var(--bg-tertiary); color: var(--ink); }
 :root[data-theme='dark'] :is(.toast button, .library-caption small) { color: var(--muted); }
 :root[data-theme='dark'] :is(button, a):focus-visible { outline-color: #4ade80; }
@@ -10832,6 +10832,12 @@ dialog[open]::backdrop { animation: pq-fade-in .22s ease-out; }
 
 /* Equipment picker: category headings with a picked count. */
 .equipment-category { margin-top: 16px; }
+.equipment-category > summary.equipment-category-title { min-height: 48px; cursor: pointer; list-style: none; gap: 8px; }
+.equipment-category > summary.equipment-category-title::-webkit-details-marker { display: none; }
+.equipment-category > summary .equipment-category-name { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; letter-spacing: .02em; }
+.equipment-category > summary .equipment-category-name::before { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.equipment-category[open] > summary .equipment-category-name::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .equipment-category > summary .equipment-category-name::before { transition: none; } }
 .equipment-category-title { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 8px; color: var(--ink); font-size: 13px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
 .equipment-category-title span { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 

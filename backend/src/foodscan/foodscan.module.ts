@@ -33,7 +33,7 @@ export const SCANNER_ROUTE_PATHS = [
 ] as const;
 
 /**
- * Food scanning: Gemini vision for detection, USDA FoodData Central for
+ * Food scanning: OpenAI vision (OpenAIVisionService) for detection, USDA FoodData Central for
  * nutrition pricing.
  *
  * The config service is built during dependency resolution, so an invalid

@@ -12,18 +12,20 @@ export class ChatRateLimitGuard implements CanActivate {
     const http = context.switchToHttp(), req = http.getRequest();
     const now = Date.now();
     if (this.limits) {
-      const window = Math.floor(now / 60000);
-      const identities = [[`user:${req.user?.userId}`, 10], [`ip:${req.ip ?? 'unknown'}`, 30]] as const;
+      // Hourly, chat-only quota: generous for real conversations, bounded for cost. Kept apart from the shared AI (scan) quota.
+      const window = Math.floor(now / 3600000);
+      const limit = (name: string, fallback: number) => { const value = Number(process.env[name]); return Number.isSafeInteger(value) && value > 0 ? value : fallback; };
+      const identities = [[`user:${req.user?.userId}`, limit('CHAT_RATE_LIMIT_PER_USER_HOUR', 120)], [`ip:${req.ip ?? 'unknown'}`, limit('CHAT_RATE_LIMIT_PER_IP_HOUR', 300)]] as const;
       let counts: number[];
       try {
         counts = await consumeQuota(this.limits.db, req.user.userId, identities.map(([identity]) => ({
-          id: createHash('sha256').update(`chat:${identity}:${window}`).digest('hex'), owned: identity.startsWith('user:'), expiresAt: new Date((window + 2) * 60000),
+          id: createHash('sha256').update(`chat:h:${identity}:${window}`).digest('hex'), owned: identity.startsWith('user:'), expiresAt: new Date((window + 2) * 3600000),
         })), req.user.lifecycleGeneration);
       } catch { throw new ServiceUnavailableException('Phiq is temporarily unavailable. Try again shortly.'); }
       for (const [index, [, maximum]] of identities.entries()) {
         const hits = counts[index];
         if (hits > maximum) {
-          http.getResponse().setHeader('Retry-After', String(60 - Math.floor(now / 1000) % 60));
+          http.getResponse().setHeader('Retry-After', String(3600 - Math.floor(now / 1000) % 3600));
           throw new HttpException('Too many Phiq requests. Try again shortly.', 429);
         }
       }

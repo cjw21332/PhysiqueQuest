@@ -7,7 +7,6 @@ import { Icon } from '../Home/icons';
 import { mealNames, type MealName } from './types';
 import { defaultMeal } from './defaultMeal';
 import { scaleScannedItems } from './nutritionPresentation';
-import OutcomeDialog from '../../components/OutcomeDialog';
 import FoodNameSearch from './FoodNameSearch';
 import './reviewEstimate.css';
 
@@ -20,11 +19,12 @@ const portions = [.5, 1, 1.5, 2];
 const massUnits = { g: 1, kg: 1000, oz: 28.349523125, lb: 453.59237 } as const;
 type MassUnit = keyof typeof massUnits;
 
-export default function ReviewEstimate({ imageUrl, status, analysis, error, onBack, onRetake, onRetry, onAddManual, onSave, preview = false }: {
+export default function ReviewEstimate({ imageUrl, status, analysis, error, onBack, onRetake, onRetry, onAddManual, onSave, preview = false, mode = 'meal' }: {
   imageUrl: string; status: 'loading' | 'ready' | 'error'; analysis: ScanAnalysis | null; error: string;
   onBack: () => void; onRetake: () => void; onRetry: () => void; onAddManual: (meal: MealName) => void;
-  onSave: (meal: MealName, items: ScannedItem[]) => void | Promise<void>; preview?: boolean;
+  onSave: (meal: MealName, items: ScannedItem[]) => void | Promise<void>; preview?: boolean; mode?: 'meal' | 'label';
 }) {
+  const label = mode === 'label';
   const [meal, setMeal] = useState<MealName>(defaultMeal);
   const [portion, setPortion] = useState(1);
   const [excluded, setExcluded] = useState<number[]>([]);
@@ -32,7 +32,6 @@ export default function ReviewEstimate({ imageUrl, status, analysis, error, onBa
   const [elapsed, setElapsed] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
-  const [dismissedError, setDismissedError] = useState(false);
   const [replacements, setReplacements] = useState<Record<number, ScannedItem>>({});
   const [added, setAdded] = useState<ScannedItem[]>([]);
   const [editing, setEditing] = useState<number | 'new' | null>(null);
@@ -48,7 +47,6 @@ export default function ReviewEstimate({ imageUrl, status, analysis, error, onBa
   const items = [...(analysis?.items ?? []).map((item, index) => replacements[index] ?? item), ...added];
   const saveable = items.map((item, index) => ({ item, index }));
   useEffect(() => { setExcluded([]); setWeights({}); setReplacements({}); setAdded([]); setEditing(null); detailRequest.current++; setPortion(1); setSaveError(''); }, [analysis]);
-  useEffect(() => { if (status !== 'error') setDismissedError(false); }, [status]);
   useEffect(() => {
     if (status !== 'loading') { setElapsed(0); return; }
     const startedAt = Date.now(); setElapsed(0);
@@ -128,7 +126,7 @@ export default function ReviewEstimate({ imageUrl, status, analysis, error, onBa
   };
   return <div className="review-estimate-screen">
     <header className="scan-header review-estimate-header">
-      <div className="section-back-title pq-page-heading"><button type="button" className="coach-back" onClick={onBack} aria-label="Back to Nutrition"><Icon name="arrow" size={20}/></button><h2>Review your meal</h2></div>
+      <div className="section-back-title pq-page-heading"><button type="button" className="coach-back" onClick={onBack} aria-label="Back to Nutrition"><Icon name="arrow" size={20}/></button><h2>{label ? 'Review label values' : 'Review your meal'}</h2></div>
       <button type="button" onClick={onRetake}><Icon name="retake" size={15}/> Retake</button>
     </header>
     <div className="review-estimate-content">
@@ -137,14 +135,14 @@ export default function ReviewEstimate({ imageUrl, status, analysis, error, onBa
           {imageUrl ? <img src={imageUrl} alt="Meal photo for review"/> : <Icon name="image" size={24}/>}
           
         </div>
-        {status === 'loading' && <div className="detected-list review-loading" role="status"><span className="review-status-icon" aria-hidden="true"><Icon name="scan" size={22}/></span><div><h3>Analysing your meal</h3><p>Identifying foods and matching nutrition records…</p><p className="scan-waiting" aria-hidden="true"><span className="scan-spinner"/><span>Waiting for the result · {elapsed}s</span></p>{hint && <p className="scan-hint">{hint}</p>}<div className="scan-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, elapsed / (SCAN_TIMEOUT_MS / 1000) * 100)}%` }}/></div></div></div>}
-        {status === 'error' && <div className="detected-list" role="alert"><b>Could not analyse this photo</b><p>{error}</p><button type="button" className="scan-retry" onClick={onRetry}>Try again</button></div>}
+        {status === 'loading' && <div className="detected-list review-loading" role="status"><span className="review-status-icon" aria-hidden="true"><Icon name="scan" size={22}/></span><div><h3>{label ? 'Reading the label' : 'Analysing your meal'}</h3><p>{label ? 'Reading the Nutrition Facts panel…' : 'Identifying foods and matching nutrition records…'}</p><p className="scan-waiting" aria-hidden="true"><span className="scan-spinner"/><span>Waiting for the result · {elapsed}s</span></p>{hint && <p className="scan-hint">{hint}</p>}<div className="scan-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, elapsed / (SCAN_TIMEOUT_MS / 1000) * 100)}%` }}/></div></div></div>}
+        {status === 'error' && <div className="detected-list" role="alert"><b>{label ? 'Could not read this label' : 'Could not analyse this photo'}</b><p>{error}</p><button type="button" className="scan-retry" onClick={onRetry}>Try again</button></div>}
         {status === 'ready' && !items.length && <div className="detected-list"><b>No food recognised</b><p>Try a clearer shot, or enter the meal manually.</p></div>}
-        {status === 'ready' && !!items.length && <div className="detected-list"><div className="review-items-heading"><div><h3>Foods in your meal</h3><p>Check the foods and adjust their amounts.</p></div><span>{included.length} included</span></div><ul className="detected-items">
+        {status === 'ready' && !!items.length && <div className="detected-list"><div className="review-items-heading"><div><h3>Foods in your meal</h3><p>{label ? 'Check these values against the package.' : 'Check the foods and adjust their amounts.'}</p></div><span>{included.length} included</span></div><ul className="detected-items">
           {items.map((item, index) => <li key={index} className={`${item.found ? '' : 'unmatched'} ${excluded.includes(index) ? 'excluded' : ''}`}>
-            <div className="review-item-heading"><span className="detected-item-body"><b>{titleCase(item.food_name)}</b><small>{item.found ? (item.description || item.food_name) : 'Nutrition unavailable'}</small></span></div>
+            <div className="review-item-heading"><span className="detected-item-body"><b>{titleCase(item.food_name)}</b><small>{item.found ? (item.description || item.food_name) : 'Nutrition unavailable'}</small>{!label && item.identification_method !== 'manual' && item.identification_method !== 'corrected' && item.confidence > 0 && <small className="review-estimate-chip" style={{ display: 'inline-block', marginTop: 4, padding: '2px 8px', border: '1px solid var(--line)', borderRadius: 999 }}>Estimate · {item.confidence >= .8 ? 'high' : item.confidence >= .5 ? 'medium' : 'low'} confidence</small>}</span></div>
             <div className="review-item-actions"><button type="button" onClick={() => openEditor(index)}><Icon name="edit" size={15}/> Change food</button><button type="button" onClick={() => toggle(index)}><Icon name={excluded.includes(index) ? 'plus' : 'minus-circle'} size={15}/> {excluded.includes(index) ? 'Restore' : 'Exclude'}</button></div>
-            <label className="review-item-weight">Estimated weight (g) <input type="number" min="1" max="5000" step="any" inputMode="decimal" value={weights[index] ?? item.est_weight_g} onChange={event => setWeights(current => ({ ...current, [index]: event.target.value }))} aria-label={`Estimated weight for ${item.food_name} in grams`}/></label>
+            <label className="review-item-weight">{label ? 'Serving size (g)' : 'Estimated weight (g)'} <input type="number" min="1" max="5000" step="any" inputMode="decimal" value={weights[index] ?? item.est_weight_g} onChange={event => setWeights(current => ({ ...current, [index]: event.target.value }))} aria-label={`${label ? 'Serving size' : 'Estimated weight'} for ${item.food_name} in grams`}/></label>
             {item.found && <details className="review-source"><summary>Nutrition details</summary><p>{(() => { const corrected = scaleScannedItems([item], (Number(weights[index] ?? item.est_weight_g) || item.est_weight_g) / item.est_weight_g * portion)[0]; return `${corrected.kcal == null ? '—' : Math.round(corrected.kcal)} kcal · ${corrected.protein_g == null ? '—' : corrected.protein_g.toFixed(1)} g protein · ${corrected.carbs_g == null ? '—' : corrected.carbs_g.toFixed(1)} g carbs · ${corrected.fat_g == null ? '—' : corrected.fat_g.toFixed(1)} g fat`; })()}</p></details>}
           </li>)}</ul>{analysis?.degraded && <p className="detected-degraded">Some nutrition lookups failed. These values may be incomplete.</p>}</div>}
         {status === 'ready' && <button type="button" className="review-add-food" onClick={() => openEditor('new')}><Icon name="plus" size={17}/> Add missing food</button>}
@@ -164,7 +162,7 @@ export default function ReviewEstimate({ imageUrl, status, analysis, error, onBa
           <button type="button" disabled={detailLoading || !draftName.trim() || !draftWeight || !Number.isFinite(Number(draftWeight)) || Number(draftWeight) * massUnits[draftUnit] < 1 || Number(draftWeight) * massUnits[draftUnit] > 5000} onClick={applyEdit}>Use food</button>
         </section>}
       </div>
-      {status === 'ready' && items.length > 0 && <p className="review-estimate-note">Food and portion sizes are estimates. Check them before saving.</p>}
+      {status === 'ready' && items.length > 0 && <p className="review-estimate-note">{label ? 'Values are read from the label for one serving. Check them against the package before saving.' : 'Food and portion sizes are estimates. Check them before saving.'}</p>}
       <section className="scan-choice"><h3>Meal</h3><div className="scan-chips">{mealNames.map(option => <button type="button" key={option} aria-pressed={meal === option} className={meal === option ? 'active' : ''} onClick={() => setMeal(option)}>{option}</button>)}</div></section>
       <section className="scan-choice"><h3>Portion size</h3><p className="review-portion-note">Applies to all included foods</p><div className="scan-chips portions">{portions.map(value => <button type="button" key={value} aria-pressed={portion === value} className={portion === value ? 'active' : ''} onClick={() => setPortion(value)}>{value}×</button>)}</div></section>
       {status === 'ready' && <section className="review-macros"><h3>Meal nutrition</h3>{included.length > 0 && incomplete && <p>Some foods have no nutrition match. Totals show known values only.</p>}<div className="estimated-macros">{([['Calories', totals.kcal, 'kcal', 'kcal'], ['Protein', totals.protein, 'g', 'protein_g'], ['Carbohydrates', totals.carbs, 'g', 'carbs_g'], ['Fat', totals.fat, 'g', 'fat_g']] as const).map(([label, value, unit, key]) => { const known = value === null ? knownTotal(key) : null; return <div key={label} data-macro={key}><span>{label}</span><span><b>{value !== null ? `${Math.round(value)} ${unit}` : known !== null ? `${Math.round(known)} ${unit} known` : 'Unavailable'}</b>{value === null && known !== null && <small> · Incomplete</small>}</span></div>; })}</div></section>}
@@ -172,6 +170,5 @@ export default function ReviewEstimate({ imageUrl, status, analysis, error, onBa
       {invalidWeight && <p className="error" role="alert">Enter a weight between 1 and 5000 g for each included food.</p>}
     </div>
     <footer className="scan-footer split-footer review-estimate-footer"><button type="button" className="secondary" onClick={() => onAddManual(meal)}>Add manually</button><button type="button" className="primary" disabled={saving || editing !== null || status !== 'ready' || !included.length || invalidWeight} onClick={()=>void save()}>{saving ? 'Saving…' : 'Save meal'}</button></footer>
-    {status === 'error' && !dismissedError && <OutcomeDialog kind="error" title="Could not analyse this photo" message={error} actionLabel="Try again" onAction={onRetry} secondaryLabel="Retake photo" onSecondary={onRetake} onClose={() => setDismissedError(true)}/>}
   </div>;
 }

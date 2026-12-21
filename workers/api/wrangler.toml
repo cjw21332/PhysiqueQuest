@@ -6,8 +6,11 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 ORIGIN_URL = "https://physiquequest-api.onrender.com"
+# Standalone coach service behind /api/coach-service/* (key coach-service answers catalog reads from Atlas).
+COACH_ORIGIN_URL = "https://physiquequest-coach.onrender.com"
 # Re-enabled 2026-12-16 after the idle-shutdown fix; leaderboard and activity wait for a day under 50% of the DO duration allowance.
-MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan"
+# coach-service on 2026-12-21 (P3, staging parity 22/22): catalog reads from Atlas; plan generation still goes to Render coach.
+MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan,coach-service"
 AI_RATE_LIMIT_PER_USER_HOUR = "30"
 AI_RATE_LIMIT_GLOBAL_DAY = "500"
 # One holder per environment (2026-12-16): ~11 users, and every extra holder spends the Free plan's Durable Objects duration.
@@ -45,9 +48,18 @@ class_name = "MongoHolder"
 [env.staging.triggers]
 crons = []
 
+# Staging serves the static web build (frontend: npm run build:web-export) on its own origin, so the web app never waits
+# on the sleeping Render web service. API paths run the Worker; a path with no file gets 404.html, never Render.
+[env.staging.assets]
+directory = "../../frontend/.next-web-export"
+run_worker_first = ["/api/*", "/health", "/ready"]
+not_found_handling = "404-page"
+
 [env.staging.vars]
 ORIGIN_URL = "https://physiquequest-api.onrender.com"
-MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan,leaderboard,activity"
+# Standalone coach service behind /api/coach-service/* (key coach-service answers catalog reads from Atlas).
+COACH_ORIGIN_URL = "https://physiquequest-coach.onrender.com"
+MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan,leaderboard,activity,coach-service"
 AI_RATE_LIMIT_PER_USER_HOUR = "30"
 AI_RATE_LIMIT_GLOBAL_DAY = "500"
 # One holder per environment (2026-12-16): ~11 users, and every extra holder spends the Free plan's Durable Objects duration.
@@ -55,7 +67,9 @@ MONGO_SHARDS = "1"
 GOOGLE_WEB_CLIENT_ID = "390685281626-3g9bucvvl5t3sfjg3e6tj0gvaupsdcl5.apps.googleusercontent.com"
 NODE_ENV = "production"
 # Origins Render's CORS accepts (probed 2026-12-15).
-CORS_ALLOWED_ORIGINS = "https://appassets.androidplatform.net,https://physiquequest-web.onrender.com"
+CORS_ALLOWED_ORIGINS = "https://appassets.androidplatform.net,https://physiquequest-web.onrender.com,https://pq-api-staging.waletcharlesjames3-ba3.workers.dev"
+# Render trusts only its own web site: same-origin requests from the web build reach Render with this Origin.
+WEB_ORIGIN_ALIAS = "https://physiquequest-web.onrender.com"
 # Render sends SameSite=None (read from its Set-Cookie): the app page and the API are different sites.
 COOKIE_SAMESITE = "none"
 COOKIE_SECURE = "true"

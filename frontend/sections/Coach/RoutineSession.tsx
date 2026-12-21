@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiRequestError, getApiBaseUrl, type WorkoutSessionRecord, type WorkoutSetResult } from '../../lib/api';
 import { getCurrentUser } from '../../lib/auth';
-import LiveSession from './LiveSession';
+import LiveSession, { postToHost } from './LiveSession';
 import { Icon } from '../Home/icons';
 import { DEFAULT_REST_SECONDS, exerciseProgress, prescribedWork, plannedLoadKg, plannedLoadUnit, plannedOnBar } from './workoutRoutine';
 import WorkoutFeedback, { answerKey, cachedAnswers } from './WorkoutFeedback';
@@ -20,7 +20,7 @@ import { rampWeight, warmupRoutine, warmupSetPlan } from '../../lib/warmup';
 type SetType = 'normal' | 'warmup' | 'drop' | 'failure';
 const STATUS_META = { completed: { label: 'Done', icon: 'check-circle' }, 'in progress': { label: 'In progress', icon: 'pulse' }, upcoming: { label: 'Up next', icon: 'clock' }, skipped: { label: 'Skipped', icon: 'minus-circle' } } as const;
 type SetValues = { reps: string; weight: string; rpe?: string };
-type Draft = { selected: number; values: Record<string, SetValues>; checkpoint?: string; unit?: 'kg' | 'lbs'; units?: Record<string, 'kg' | 'lbs'>; setTypes?: Record<string, SetType>; warmedUp?: boolean; warmups?: Record<string, boolean> };
+type Draft = { selected: number; values: Record<string, SetValues>; checkpoint?: string; unit?: 'kg' | 'lbs'; units?: Record<string, 'kg' | 'lbs'>; setTypes?: Record<string, SetType>; warmedUp?: boolean; warmups?: Record<string, boolean>; restUntil?: number };
 export function workoutDraftKey(id: string) { return `physiquequest-workout-draft:${getApiBaseUrl()}:${getCurrentUser()?.id ?? 'signed-out'}:${id}`; }
 export function readWorkoutDraft(id: string): Draft {
   try {
@@ -35,10 +35,16 @@ export function readWorkoutDraft(id: string): Draft {
       const setTypes = Object.fromEntries(Object.entries(value.setTypes ?? {}).filter(([, type]) => ['normal','warmup','drop','failure'].includes(String(type)))) as Draft['setTypes'];
       // Ticked warm-up moves ("move:2") and warm-up sets ("<exerciseId>:w0"); booleans only.
       const warmups = Object.fromEntries(Object.entries(value.warmups ?? {}).slice(0, 200).filter(([key, done]) => key.length <= 140 && done === true)) as Draft['warmups'];
-      return { selected: value.selected, values, units, setTypes, warmups, warmedUp: value.warmedUp === true, unit: value.unit === 'kg' ? 'kg' : 'lbs', checkpoint: typeof value.checkpoint === 'string' && Number.isFinite(Date.parse(value.checkpoint)) ? value.checkpoint : undefined };
+      return { selected: value.selected, values, units, setTypes, warmups, warmedUp: value.warmedUp === true, ...(Number.isFinite(value.restUntil) && value.restUntil > Date.now() && value.restUntil < Date.now() + 3_600_000 && { restUntil: value.restUntil }), unit: value.unit === 'kg' ? 'kg' : 'lbs', checkpoint: typeof value.checkpoint === 'string' && Number.isFinite(Date.parse(value.checkpoint)) ? value.checkpoint : undefined };
     }
   } catch { /* A damaged or unavailable device draft never replaces server records. */ }
   return { selected: 0, values: {} };
+}
+
+/** Rest is over: buzz through the native host, or the browser when available. */
+function restEndCue() {
+  postToHost({ type: 'haptic', pattern: 'rest-end' });
+  try { navigator.vibrate?.([200, 100, 200]); } catch { /* Unsupported devices stay silent. */ }
 }
 
 export default function RoutineSession({ workout, thresholdSeconds, contactName, contactPhone, onSaved, onComplete, mode = 'manual', title = 'Workout session', onCancel }: {
@@ -61,10 +67,12 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
   const [menu, setMenu] = useState<string | null>(null);
   const [reordering, setReordering] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
-  const [restUntil, setRestUntil] = useState(0);
+  const [restUntil, setRestUntilState] = useState(() => draft.restUntil ?? 0);
   const [restNow, setRestNow] = useState(Date.now());
   const restDialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => { if (!restUntil) return; const timer = window.setInterval(() => { const now = Date.now(); setRestNow(now); if (now >= restUntil) setRestUntil(0); }, 1000); return () => window.clearInterval(timer); }, [restUntil]);
+  // Saved with the draft so a reload or app kill keeps the rest countdown.
+  const setRestUntil = (until: number) => { setRestUntilState(until); persist({ ...draftRef.current, restUntil: until || undefined }); };
+  useEffect(() => { if (!restUntil) return; const timer = window.setInterval(() => { const now = Date.now(); setRestNow(now); if (now >= restUntil) { setRestUntil(0); restEndCue(); } }, 1000); return () => window.clearInterval(timer); }, [restUntil]);
   // Exercise just finished: its quick review keeps the rest dialog open after the timer ends.
   const [reviewing, setReviewing] = useState<string | null>(null);
   useEffect(() => {
@@ -356,7 +364,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
     {editor && editor.kind !== 'replace' && <WorkoutEditor title={editor.kind === 'routine' ? 'Rename workout' : 'Rename exercise'} label={editor.kind === 'routine' ? 'Workout session name' : 'Name'} hint={editor.kind === 'routine' ? 'Shown on this session, its report and your history.' : 'Changes how this exercise is named in this workout.'} initialName={editor.kind === 'routine' ? record.routineName || title : exercises.find(row => row.exerciseId === editor.id)?.name || ''} busy={saving} error={error} onClose={() => setEditor(null)} onSave={name => { void changeRoutine(editor.kind === 'routine' ? exercises : exercises.map(row => row.exerciseId === editor.id ? { ...row, name } : row), editor.kind === 'routine' ? name : undefined).then(ok => { if (ok) setEditor(null); }); }}/>}
     {cancelling && <DeleteConfirmation title="Cancel workout?" description="This discards this workout and all its sets. It will not count toward your progress. Choose End session instead to keep your logged sets." confirmLabel="Discard workout" busy={saving} error={error} onCancel={() => setCancelling(false)} onConfirm={() => void attempt(async () => { await api.cancelWorkout(workout._id, recordRef.current.revision ?? 0); try { localStorage.removeItem(workoutDraftKey(workout._id)); } catch {} onCancel?.(); })}/>}
     {removing && <DeleteConfirmation title="Remove this exercise?" description={`${titleCase(exercises.find(row => row.exerciseId === removing)?.name ?? 'This exercise')} will be removed from this workout. Exercises with saved sets cannot be removed or replaced.`} confirmLabel="Remove exercise" busy={saving} error={error} onCancel={() => { setRemoving(null); setError(''); }} onConfirm={() => { void changeRoutine(exercises.filter(row => row.exerciseId !== removing)).then(ok => { if (ok) { setRemoving(null); setMenu(null); } }); }}/>}
-    <dialog ref={restDialog} className="routine-rest-dialog" aria-labelledby="routine-rest-title" onCancel={event => { event.preventDefault(); endRest(); }}><h2 id="routine-rest-title">Rest time</h2><p>{reviewing ? `${titleCase(reviewing)} done. Quick check before you move on — stop if you feel chest pain, dizziness or sharp joint pain.` : 'Take a breath before your next set.'}</p><strong role="timer" aria-label="Rest time remaining">{Math.floor(Math.max(0, Math.ceil((restUntil - restNow) / 1000)) / 60)}:{String(Math.max(0, Math.ceil((restUntil - restNow) / 1000)) % 60).padStart(2, '0')}</strong>{reviewing && <WorkoutFeedback key={reviewing} source="manual" exercise={reviewing} sessionRef={workout._id} saved={cachedAnswers(workout._id)[answerKey(reviewing)]}/>}<div className="routine-rest-actions"><button type="button" onClick={() => setRestUntil(until => Math.max(until, Date.now()) + 60000)}>+1 min</button><button type="button" onClick={endRest}>{reviewing && !restUntil ? 'Continue' : 'End rest'}</button></div></dialog>
+    <dialog ref={restDialog} className="routine-rest-dialog" aria-labelledby="routine-rest-title" onCancel={event => { event.preventDefault(); endRest(); }}><h2 id="routine-rest-title">Rest time</h2><p>{reviewing ? `${titleCase(reviewing)} done. Quick check before you move on — stop if you feel chest pain, dizziness or sharp joint pain.` : 'Take a breath before your next set.'}</p><strong role="timer" aria-label="Rest time remaining">{Math.floor(Math.max(0, Math.ceil((restUntil - restNow) / 1000)) / 60)}:{String(Math.max(0, Math.ceil((restUntil - restNow) / 1000)) % 60).padStart(2, '0')}</strong>{reviewing && <WorkoutFeedback key={reviewing} source="manual" exercise={reviewing} sessionRef={workout._id} saved={cachedAnswers(workout._id)[answerKey(reviewing)]}/>}<div className="routine-rest-actions"><button type="button" onClick={() => setRestUntil(Math.max(restUntil, Date.now()) + 60000)}>+1 min</button><button type="button" onClick={endRest}>{reviewing && !restUntil ? 'Continue' : 'End rest'}</button></div></dialog>
     {ending !== null && <dialog ref={endDialog} aria-labelledby="routine-end-title" className="routine-end-dialog" onCancel={event=>{event.preventDefault();if(!saving)setEnding(null);}}><h2 id="routine-end-title">End workout early?</h2><p>{total - completed} sets are not completed. Remaining sets will be saved as skipped. Unsaved inputs are not counted.</p>{error && <p role="alert">{error}</p>}<button type="button" disabled={saving} onClick={()=>{completionRequest.current=null;setEnding(null);}}>Keep training</button><button type="button" disabled={saving} onClick={()=>void finish(ending)}>{saving ? 'Saving…' : 'Save and end workout'}</button></dialog>}
   </div>;
 }

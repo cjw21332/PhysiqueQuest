@@ -17,7 +17,10 @@ function matchValue(actual: unknown, expected: unknown): boolean {
       if (op === '$ne') return !matchValue(actual, v);
       if (op === '$exists') return (actual !== undefined) === v;
       if (op === '$type') return v === 'date' ? actual instanceof Date : v === 'string' ? typeof actual === 'string' : (() => { throw new Error('memoryDb: $type ' + String(v)); })();
-      if (op === '$in') return (v as unknown[]).some(x => matchValue(actual, x));
+      // Like MongoDB, $in and $regex match an array field when any element matches.
+      if (op === '$in') return (v as unknown[]).some(x => Array.isArray(actual) ? actual.some(a => matchValue(a, x)) : matchValue(actual, x));
+      if (op === '$options') return true;
+      if (op === '$regex') return (Array.isArray(actual) ? actual : [actual]).some(x => typeof x === 'string' && new RegExp(v as string, ((expected as Doc).$options as string) ?? '').test(x));
       throw new Error(`memoryDb: unsupported operator ${op}`);
     });
   }

@@ -7,11 +7,13 @@ import FoodScannerCamera, { type FoodCameraRequest } from './FoodScannerCamera';
 import { Camera, CameraView } from 'expo-camera';
 import type { GoogleSignin as GoogleSigninApi } from '@react-native-google-signin/google-signin';
 import * as Device from 'expo-device';
+import * as Haptics from 'expo-haptics';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import * as Network from 'expo-network';
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, NativeModules, Platform, ToastAndroid, TurboModuleRegistry } from 'react-native';
+import { AppState, BackHandler, Linking, NativeModules, Platform, ToastAndroid, TurboModuleRegistry } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import {
   ActivityIndicator,
@@ -261,6 +263,8 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
   const [key, setKey] = useState(0);
   const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline'>('checking');
   const [readiness, setReadiness] = useState<DeviceReadiness | null>(null);
+  // The blocked-camera notice shows only after a camera feature asked for access, not on every screen.
+  const [cameraNoticeWanted, setCameraNoticeWanted] = useState(false);
   const [cameraPreview, setCameraPreview] = useState<NativeCameraPreview | null>(null);
   const [providerSession, setProviderSession] = useState<{token?:string;exercise:string;name:string;pattern:string;support:string;contactName?:string;age?:number;override?:ExerciseConfigOverride}|null>(null);
   const [poseDeliveryStatus, setPoseDeliveryStatus] = useState<'idle' | 'pending' | 'delivered' | 'failed'>('idle');
@@ -618,6 +622,7 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
               exercise?: string;
               name?: string;
               pattern?: string;
+              on?: boolean;
               support?: string;
               contactName?: string;
               age?: unknown;
@@ -690,6 +695,7 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
             }
             if (message.type === 'posetracker-native-stop') setProviderSession(null);
             if (message.type === 'pose-safety-status' && providerSession && ['pending', 'delivered', 'failed'].includes(message.status ?? '')) setPoseDeliveryStatus(message.status as 'pending' | 'delivered' | 'failed');
+            if (message.type === 'food-camera-start' || message.type === 'camera-start') setCameraNoticeWanted(true);
             if (message.type === 'food-camera-start' && typeof message.requestId === 'string' && message.requestId.length <= 100 && message.mode === 'photo' && isCameraFrame(message.frame)) {
               stopNativeCamera();
               setFoodCamera({ requestId: message.requestId, mode: 'photo', frame: message.frame!, facing: message.facing === 'front' ? 'front' : 'back', capture: 0, label: message.label === true });
@@ -697,9 +703,12 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
             if (message.type === 'food-camera-frame' && isCameraFrame(message.frame)) setFoodCamera(current => current && current.requestId === message.requestId ? { ...current, frame: message.frame! } : current);
             if (message.type === 'food-camera-capture') setFoodCamera(current => current && current.requestId === message.requestId && current.mode === 'photo' ? { ...current, capture: current.capture + 1 } : current);
             if (message.type === 'food-camera-stop') setFoodCamera(current => current?.requestId === message.requestId ? null : current);
-            if (message.type === 'request-camera-permission') void requestCameraPermission();
+            if (message.type === 'request-camera-permission') { setCameraNoticeWanted(true); void requestCameraPermission(); }
             if (message.type === 'request-push-permission') void requestPush();
             if (message.type === 'request-device-readiness') void publishReadiness();
+            // Workout session: keep the screen on and buzz when rest ends. Fixed tag; no page-supplied values reach native APIs.
+            if (message.type === 'keep-awake') { if (message.on === true) void activateKeepAwakeAsync('workout-session').catch(() => undefined); else deactivateKeepAwake('workout-session'); }
+            if (message.type === 'haptic' && message.pattern === 'rest-end') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
             if (message.type === 'pose-status' && !nativePoseAvailable) {
               webRef.current?.injectJavaScript(poseScript({ type: 'error', requestId: message.requestId, side: message.side, message: 'Camera rep counting needs a development build. Camera preview and manual counting are available.' }));
             }
@@ -880,9 +889,13 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
           )}
         </View>
       )}
-      {loadedAddress && !error && readiness?.cameraPermission === 'denied' && (
-        <View style={[styles.permissionBanner, { top: insets.top + 62, left: insets.left + 12, right: insets.right + 12 }]}>
-          <Text style={styles.permissionText}>Camera permission is blocked. Enable it in your phone settings to use camera features.</Text>
+      {loadedAddress && !error && cameraNoticeWanted && readiness?.cameraPermission === 'denied' && (
+        <View accessibilityRole="alert" style={[styles.permissionBanner, { top: insets.top + 62, left: insets.left + 12, right: insets.right + 12 }]}>
+          <Text style={styles.permissionText}>Camera access is off. You can still log food and workouts manually.</Text>
+          <View style={styles.permissionActions}>
+            <Pressable accessibilityRole="button" style={styles.permissionButton} onPress={() => void Linking.openSettings()}><Text style={styles.permissionButtonText}>Open settings</Text></Pressable>
+            <Pressable accessibilityRole="button" style={styles.permissionButton} onPress={() => setCameraNoticeWanted(false)}><Text style={styles.permissionButtonText}>Dismiss</Text></Pressable>
+          </View>
         </View>
       )}
       {error && (
@@ -1136,5 +1149,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#f87171',
   },
-  permissionText: { color: '#f87171', fontSize: 12, fontWeight: '600' },
+  permissionText: { color: '#fecaca', fontSize: 14, fontWeight: '600' },
+  permissionActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 6 },
+  permissionButton: { minHeight: 48, minWidth: 48, paddingHorizontal: 12, justifyContent: 'center' },
+  permissionButtonText: { color: '#ffffff', fontSize: 14, fontWeight: '700' },
 });

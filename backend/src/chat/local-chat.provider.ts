@@ -9,7 +9,7 @@ import { CHAT_CONFIG_KEYS, chatConfig, isPrivateChatAddress } from './chat-confi
 import { SEMANTIC_ROUTING_INSTRUCTIONS, SEMANTIC_ROUTING_PRECISION, SEMANTIC_SCHEMA, completeSemanticPlan, parseSemanticPlan, semanticCandidates, semanticHints, type SemanticPlan } from './chat-semantic-router.js';
 import { openAIResponse, OPENAI_MODEL } from '../common/openai.js';
 
-export type LocalChatMessage = { role: 'system' | 'user'; content: string };
+export type LocalChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 export type GroundedReply = { inScope: boolean; answer: string; sourceIds: string[] };
 type ChatSettings = ReturnType<typeof chatConfig>;
 
@@ -106,7 +106,16 @@ export class LocalChatProvider implements OnApplicationBootstrap, OnModuleDestro
   }
 
   /** No host, model identifier, conversation, user data, or provider errors are exposed. */
+  private statusCache?: { ready: boolean; expiresAt: number };
   async status(): Promise<{ ready: boolean }> {
+    // Cached so opening the chat sheet does not call the provider every time.
+    if (this.statusCache && this.statusCache.expiresAt > Date.now()) return { ready: this.statusCache.ready };
+    const result = await this.liveStatus();
+    this.statusCache = { ready: result.ready, expiresAt: Date.now() + (result.ready ? 60_000 : 10_000) };
+    return result;
+  }
+
+  private async liveStatus(): Promise<{ ready: boolean }> {
     const key = process.env.OPENAI_API_KEY?.trim();
     if (!key) return { ready: false };
     try {

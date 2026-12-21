@@ -4,6 +4,7 @@ import { Type } from 'class-transformer';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { ChatService } from './chat.service.js';
+import { ChatRateLimitGuard } from './chat-rate-limit.guard.js';
 
 class ChatMessage {
   @IsIn(['user', 'assistant']) role: 'user' | 'assistant';
@@ -19,7 +20,7 @@ export class ChatRequest {
 export class ChatController {
   constructor(private readonly chat: ChatService) {}
   @Get('status') status() { return this.chat.status(); }
-  @Post() async send(@Req() req: Request & { user: { userId: string } }, @Body() body: ChatRequest) {
+  @Post() @UseGuards(ChatRateLimitGuard) async send(@Req() req: Request & { user: { userId: string } }, @Body() body: ChatRequest) {
     const cancellation = new AbortController();
     const onClose = () => { if (!req.res?.writableEnded) cancellation.abort(); };
     req.res?.once('close', onClose);

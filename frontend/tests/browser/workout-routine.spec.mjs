@@ -424,7 +424,8 @@ test('profile and nutrition reads recover from a temporary server error', async 
   await expect.poll(() => state.reads.nutrition).toBeGreaterThanOrEqual(2);
   await expect(page.getByRole('heading', { name: /nutrition/i }).first()).toBeVisible();
 });
-test('Phiq keeps data sharing optional, hides sources and clears its conversation', async ({ page }) => {
+test('Phiq keeps data sharing optional, collapses sources and clears its conversation', async ({ page }) => {
+  page.on('dialog', d => void d.accept());
   await fixture(page);
   const requests = [];
   let refreshOnce = true;
@@ -455,8 +456,9 @@ test('Phiq keeps data sharing optional, hides sources and clears its conversatio
   await input.fill('How does Coach work?');
   await dialog.getByRole('button', { name: 'Send message' }).click();
   await expect(dialog.getByText('Coach supports manual set logging.')).toBeVisible();
-  await expect(dialog.getByRole('list', { name: 'Reply sources' })).toHaveCount(0);
-  await expect(dialog.getByText('Coach guide', { exact: true })).toHaveCount(0);
+  await expect(dialog.getByText('Coach guide', { exact: true })).toBeHidden();
+  await dialog.getByText('Sources', { exact: true }).click();
+  await expect(dialog.getByText('Coach guide', { exact: true })).toBeVisible();
   expect(requests[0].includePersonalData).toBe(false);
   expect(requests[0].page).toBe('/coach');
   // Refreshing the same account must preserve its in-memory conversation.
@@ -466,12 +468,10 @@ test('Phiq keeps data sharing optional, hides sources and clears its conversatio
   await input.fill('What workouts have I saved?');
   await dialog.getByRole('button', { name: 'Send message' }).click();
   await expect(dialog.getByText('Your saved workouts are available.')).toBeVisible();
-  await expect(dialog.getByRole('list', { name: 'Reply sources' })).toHaveCount(0);
-  await expect(dialog.getByText(/Sources:|Your saved goals and preferences/)).toHaveCount(0);
+  await expect(dialog.getByText('Your workouts', { exact: true })).toBeHidden();
   expect(requests.at(-1)).toEqual({ messages: [{ role: 'user', text: 'What workouts have I saved?' }], includePersonalData: true, page: '/coach' });
   await dialog.getByRole('button', { name: 'Clear chat' }).click();
   await expect(dialog.getByText('Your saved workouts are available.')).toHaveCount(0);
-  await expect(dialog.getByRole('list', { name: 'Reply sources' })).toHaveCount(0);
   await page.route('**/api/chat', route => route.fulfill({ status: 503, headers, json: { message: 'Internal model host secret detail' } }));
   await input.fill('How does Scan work?');
   await dialog.getByRole('button', { name: 'Send message' }).click();
@@ -482,6 +482,7 @@ test('Phiq keeps data sharing optional, hides sources and clears its conversatio
   await expect(launcher).toBeFocused();
 });
 test('Phiq drops an in-flight response when consent changes', async ({ page }) => {
+  page.on('dialog', d => void d.accept());
   await fixture(page);
   let release;
   const pending = new Promise(resolve => { release = resolve; });
@@ -578,8 +579,7 @@ for (const path of ['/home/notifications', '/coach', '/scan/history', '/quests',
     await dialog.getByRole('button', { name: 'Explain this page', exact: true }).click();
     await expect(dialog.getByText('This page is part of PhysiqueQuest.', { exact: true })).toBeVisible();
     expect(submitted).toEqual({ messages: [{ role: 'user', text: 'How do I use this page?' }], includePersonalData: false, page: path });
-    await expect(dialog.getByText('Hidden internal reference', { exact: true })).toHaveCount(0);
-    await expect(dialog.getByRole('list', { name: 'Reply sources' })).toHaveCount(0);
+    await expect(dialog.getByText('Hidden internal reference', { exact: true })).toBeHidden();
   });
 }
 async function resume(page) {

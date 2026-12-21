@@ -12,6 +12,9 @@ export async function proxyToOrigin(req: Request, env: Env, timeoutMs = ORIGIN_T
     // Render sees one shared Worker address; send the real client IP with a shared key (backend edge-client-ip.middleware.ts).
     outgoing.headers.delete('x-pq-client-ip');
     outgoing.headers.delete('x-pq-edge-key');
+    // The web app served from this Worker is same-origin; Render only knows the site it replaces (WEB_ORIGIN_ALIAS).
+    // Only a browser-set Origin equal to this Worker's own origin is rewritten, so cross-site requests keep Render's check.
+    if (env.WEB_ORIGIN_ALIAS && req.headers.get('origin') === incoming.origin) outgoing.headers.set('origin', env.WEB_ORIGIN_ALIAS);
     const ip = req.headers.get('cf-connecting-ip');
     if (env.EDGE_PROXY_SECRET && ip) {
       outgoing.headers.set('x-pq-client-ip', ip);

@@ -37,7 +37,7 @@ export default function BottomNav({ coachIcon = 'coach' }: { coachIcon?: string 
           onClick={() => handleNavigation(tab.path)}
         >
           <span className="nav-icon" aria-hidden="true">
-            <Icon name={tab.label === 'Coach' ? coachIcon : tab.icon} size={17}/>
+            <Icon name={tab.label === 'Coach' ? coachIcon : tab.icon} size={20}/>
           </span>
           <small>{tab.label === 'Me' ? 'Profile' : tab.label}</small>
         </button>

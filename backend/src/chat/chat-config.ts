@@ -46,7 +46,7 @@ export function chatConfig(env: Record<string, unknown>) {
     url: url.origin, hostname: host, model, timeoutMs: integer('CHAT_TIMEOUT_MS', 50000, 1000, 55000),
     keepAlive, keepAliveSeconds, maxOutputTokens: integer('CHAT_MAX_OUTPUT_TOKENS', 384, 64, 2048),
     contextTokens: integer('CHAT_CONTEXT_TOKENS', 8192, 2048, 32768),
-    maxConcurrency: integer('CHAT_MAX_CONCURRENCY', 2, 1, 16),
+    maxConcurrency: integer('CHAT_MAX_CONCURRENCY', 8, 1, 16),
     modelCheckTtlMs: integer('CHAT_MODEL_CHECK_TTL_MS', 30000, 0, 60000),
     warmupEnabled: warmup ? warmup === 'true' : read('NODE_ENV') === 'production',
     warmupTimeoutMs: integer('CHAT_WARMUP_TIMEOUT_MS', 180000, 1000, 300000),

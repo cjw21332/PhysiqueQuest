@@ -103,5 +103,5 @@ export default function AppLayout({
         ? 'journey-dark-theme'
         : 'system-dark-theme';
   const offlineLeaderboard = !connected && pathname === '/quests/leaderboard';
-  return <ConnectionContext.Provider value={connected}><div className={`${theme} signed-in-layout`}> {offlineLeaderboard ? <OfflineLeaderboard /> : children}{isClient && isAuthenticated() && <WhatsNew onClose={() => setWhatsNewDone(true)} />}{connected && isClient && isAuthenticated() && <><CoachChat />{whatsNewDone && <BadgeCelebrations />}</>}</div></ConnectionContext.Provider>;
+  return <ConnectionContext.Provider value={connected}><div className={`${theme} signed-in-layout`}> {offlineLeaderboard ? <OfflineLeaderboard /> : children}{isClient && isAuthenticated() && <WhatsNew onClose={() => setWhatsNewDone(true)} />}{isClient && isAuthenticated() && <><CoachChat offline={!connected} />{connected && whatsNewDone && <BadgeCelebrations />}</>}</div></ConnectionContext.Provider>;
 }

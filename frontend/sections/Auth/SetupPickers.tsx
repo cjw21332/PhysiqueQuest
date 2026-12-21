@@ -41,10 +41,11 @@ export function EquipmentPicker({ value, onChange }: { value: string[]; onChange
     {EQUIPMENT_CATEGORIES.map(category => {
       const choices = EQUIPMENT_CHOICES.filter(choice => choice.category === category);
       const picked = choices.filter(choice => fullGym || value.includes(choice.value)).length;
-      return <section className="equipment-category" key={category} aria-label={category}>
-        <h3 className="equipment-category-title">{category}<span>{picked}/{choices.length}</span></h3>
+      // Collapsible so long lists can be hidden; selections are kept while closed.
+      return <details className="equipment-category" key={category} aria-label={category} open>
+        <summary className="equipment-category-title"><span className="equipment-category-name">{category}</span><span>{picked}/{choices.length} selected</span></summary>
         <div className="equipment-grid equipment-grid-detailed">{choices.map(option)}</div>
-      </section>;
+      </details>;
     })}
   </>;
 }

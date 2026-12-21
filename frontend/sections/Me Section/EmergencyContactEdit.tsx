@@ -33,13 +33,15 @@ export default function EmergencyContactEdit({ profile, onBack, onSave, error }:
 
   const handleSave = async () => {
     setSaving(true);
-    try { if (await onSave(data)) onBack(); } finally { setSaving(false); }
+    // Blank clears the optional contact; the API rejects empty strings.
+    const patch = Object.fromEntries(Object.entries(data).map(([key, value]) => [key, value.trim() || null])) as unknown as Partial<ExtendedProfile>;
+    try { if (await onSave(patch)) onBack(); } finally { setSaving(false); }
   };
 
   return (
     <MeEditLayout
       title="Emergency contact"
-      description={<span className="me-required-description">Who we alert if something goes wrong.<small className="required">Required</small></span>}
+      description={<span className="me-required-description">Someone to contact in an emergency.<small>Optional</small></span>}
       onBack={onBack}
       onDiscard={onBack}
       onSave={handleSave}
@@ -49,7 +51,7 @@ export default function EmergencyContactEdit({ profile, onBack, onSave, error }:
     >
       <div className="safety-note emergency-contact-note">
         <span><Icon name="shield" size={16} /></span>
-        <p>If you stop moving during a session and don't respond, we'll alert this person with your location when alert delivery is configured.</p>
+        <p>Saved privately with your profile. Automatic inactivity alerts are not active during manual workouts, so PhysiqueQuest will not contact this person on its own. PhysiqueQuest is not an emergency service.</p>
       </div>
 
       <label className="field">

@@ -13,7 +13,7 @@ import type { Env } from '../env';
 const COLL = 'profiles';
 const Profile = defineModel({ defaults: { photo: () => '', conditions: () => [], injuries: () => [], healthRisks: () => [], healthNotes: () => '' } });
 // Schema paths with `required: true`: `$set` of null fails runValidators → Render answers 500.
-const REQUIRED = ['name', 'age', 'height', 'weight', 'gender', 'activity', 'goal', 'duration', 'contactName', 'contactPhone', 'heightUnit', 'weightUnit', 'equipment', 'days'];
+const REQUIRED = ['name', 'age', 'height', 'weight', 'gender', 'activity', 'goal', 'duration', 'heightUnit', 'weightUnit', 'equipment', 'days'];
 const notFound = () => httpError(404, 'Profile not found');
 const CONSENT = 'Consent is required to store injuries or health risks.';
 

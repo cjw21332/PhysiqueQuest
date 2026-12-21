@@ -39,3 +39,9 @@
 .coach-chat-composer button { width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 50%; background: var(--line); color: var(--muted); font-size: 22px; }
 .coach-chat-composer button:not(:disabled) { background: var(--green); color: var(--surface); }
 .coach-chat-launcher:focus-visible, .coach-chat-header button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+.coach-chat-disclaimer { flex: 0 0 auto; margin: 0; padding: 6px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.4; }
+.coach-chat-sources { margin-top: 6px; color: var(--muted); font-size: 12px; }
+.coach-chat-sources summary { min-height: 32px; display: flex; align-items: center; cursor: pointer; }
+.coach-chat-sources ul { margin: 0 0 4px; padding-left: 18px; overflow-wrap: anywhere; }
+.coach-chat-sources summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

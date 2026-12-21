@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { openAIResponse } from '../../common/openai.js';
-import { labelItemFromReading, readNutritionLabel } from './nutrition-label.js';
+import { labelEnergyConsistent, labelItemFromReading, readNutritionLabel } from './nutrition-label.js';
 import { verifiedWebNutrition } from './web-nutrition.js';
 
 vi.mock('../../common/openai.js', () => ({ OPENAI_MODEL: 'test-model', openAIResponse: vi.fn(), OpenAIRequestError: class extends Error { status = 0; } }));
@@ -22,6 +22,13 @@ describe('nutrition label reading', () => {
     expect(labelItemFromReading({ ...reading, fat_g: null }, 'user-one')).toBeNull();
     expect(labelItemFromReading({ ...reading, readable: false }, 'user-one')).toBeNull();
     expect(labelItemFromReading({ ...reading, kcal: 900 }, 'user-one')).toBeNull(); // 3000 kcal per 100 g
+  });
+  it('refuses low-confidence readings and calories that contradict the macros', () => {
+    expect(labelItemFromReading({ ...reading, confidence: 0.2 }, 'user-one')).toBeNull();
+    expect(labelEnergyConsistent(250, 10, 30, 10)).toBe(true); // 250 vs 250
+    expect(labelEnergyConsistent(110, 3, 24, 0.5)).toBe(true); // fibre-style gap
+    expect(labelEnergyConsistent(25, 10, 30, 10)).toBe(false); // dropped digit
+    expect(labelEnergyConsistent(950, 10, 30, 10)).toBe(false);
   });
   it('parses the model transcription and reports an unreadable label as a clear request error', async () => {
     vi.mocked(openAIResponse).mockResolvedValueOnce({ content: JSON.stringify(reading), usage: undefined });

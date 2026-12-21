@@ -92,6 +92,15 @@ describe('client IP forwarding (Render rate limits and audit ipHash)', () => {
     expect(seen[0].headers.get('x-pq-client-ip')).toBe('203.0.113.9');
     expect(seen[0].headers.get('x-pq-edge-key')).toBe(EDGE);
   });
+  it('sends WEB_ORIGIN_ALIAS for same-origin pages only', async () => {
+    const seen = mockOrigin(() => Response.json({}));
+    const aliased = { ...env, WEB_ORIGIN_ALIAS: 'https://web.test' };
+    await app.request('https://w.test/api/chat', { method: 'POST', headers: { origin: 'https://w.test' } }, aliased);
+    await app.request('https://w.test/api/chat', { method: 'POST', headers: { origin: 'https://evil.test' } }, aliased);
+    await app.request('https://w.test/api/chat', { method: 'POST', headers: { origin: 'https://w.test' } }, env);
+    expect(seen.map(r => r.headers.get('origin'))).toEqual(['https://web.test', 'https://evil.test', 'https://w.test']);
+  });
+
   it('without a secret configured, strips both headers so nothing forged reaches Render', async () => {
     const seen = mockOrigin(() => new Response('{}'));
     await app.request('/api/storage/uploads', { method: 'POST', body: '{}', headers: { 'cf-connecting-ip': '203.0.113.9', 'x-pq-client-ip': '6.6.6.6', 'x-pq-edge-key': 'forged' } }, env);

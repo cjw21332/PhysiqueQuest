@@ -1,6 +1,10 @@
 export type Env = {
   /** NestJS service on Render that answers every route not yet moved here. */
   ORIGIN_URL: string;
+  /** Standalone coach service on Render behind /api/coach-service/* (default physiquequest-coach.onrender.com). */
+  COACH_ORIGIN_URL?: string;
+  /** Origin Render already trusts, sent in place of this Worker's own origin when the web app is served from here. */
+  WEB_ORIGIN_ALIAS?: string;
   /** Comma-separated route keys the Worker answers itself (e.g. "auth-session"); empty = pass everything through. */
   MOVED_ROUTES: string;
   JWT_SECRET: string;

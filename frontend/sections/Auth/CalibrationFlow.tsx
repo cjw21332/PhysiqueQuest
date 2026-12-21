@@ -147,8 +147,8 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
       setStep(4);
       return;
     }
-    if (!data.contactName.trim() || !data.contactPhone.trim()) {
-      setError('Add an emergency contact name and mobile number to continue.');
+    if (Boolean(data.contactName.trim()) !== Boolean(data.contactPhone.trim())) {
+      setError('Add both a contact name and mobile number, or leave both blank.');
       return;
     }
 
@@ -165,7 +165,7 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
       goal: data.goal, targetWeight: data.targetWeight, targetDate: data.targetDate,
       equipment: data.equipment, days, ...(data.split && { split: data.split }),
       duration: data.duration, conditions: data.conditions, healthNotes: data.healthNotes.trim(),
-      contactName: data.contactName.trim(), contactPhone: data.contactPhone.trim(),
+      ...(data.contactName.trim() && { contactName: data.contactName.trim(), contactPhone: data.contactPhone.trim() }),
     }); } finally { submitting.current = false; setSaving(false); }
   }
 
@@ -331,8 +331,8 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
             </div>
             </>}
             <div className="choice-group emergency">
-              <div className="group-title"><b>Emergency contact</b><small className="required">Required</small></div>
-              <div className="safety-note"><span><Icon name="shield" size={16} /></span><p>Emergency contact information is saved with your profile. Alerts depend on device permissions and the configured delivery service.</p></div>
+              <div className="group-title"><b>Emergency contact</b><small>Optional</small></div>
+              <div className="safety-note"><span><Icon name="shield" size={16} /></span><p>Saved privately with your profile. PhysiqueQuest does not currently send automatic alerts during manual workouts, and it is not an emergency service. You can add or change this later in Profile.</p></div>
               <label className="field"><span>Name</span><div className="input-wrap"><input value={data.contactName} onChange={(event) => setField('contactName', event.target.value)} autoComplete="name" maxLength={100} /></div></label>
               <label className="field"><span>Mobile number</span><div className="input-wrap"><input type="tel" value={data.contactPhone} onChange={(event) => setField('contactPhone', formatPhoneNumber(event.target.value))} autoComplete="tel" placeholder="0999 999 9999" maxLength={13} /></div></label>
             </div>

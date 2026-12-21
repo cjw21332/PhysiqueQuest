@@ -37,7 +37,7 @@ type Props = {
 };
 
 /** Posts a command to the Expo host. Does nothing in a plain browser. */
-function postToHost(message: Record<string, unknown>) {
+export function postToHost(message: Record<string, unknown>) {
   const bridge = (window as unknown as { ReactNativeWebView?: { postMessage: (data: string) => void } }).ReactNativeWebView;
   bridge?.postMessage(JSON.stringify(message));
 }
@@ -78,12 +78,37 @@ export default function LiveSession({ exercise, workoutId, thresholdSeconds, con
     elapsed: time,
   }, true);
 
+  const secondsRef = useRef(seconds);
+  secondsRef.current = seconds;
   useEffect(() => {
     if (paused || phase !== 'active') return;
-    const id = window.setInterval(() => setSeconds(s => s + 1), 1000);
+    // Wall-clock based so a throttled or backgrounded WebView does not lose time.
+    const base = Date.now() - secondsRef.current * 1000;
+    const id = window.setInterval(() => setSeconds(Math.floor((Date.now() - base) / 1000)), 1000);
     return () => window.clearInterval(id);
   }, [paused, phase]);
-  useEffect(() => { onCheckpoint?.(); }, [seconds, onCheckpoint]);
+  // Checkpoint every 15 s and whenever the app is hidden, instead of writing storage every second.
+  useEffect(() => { if (seconds % 15 === 0) onCheckpoint?.(); }, [seconds, onCheckpoint]);
+  useEffect(() => {
+    const save = () => { if (document.visibilityState === 'hidden') onCheckpoint?.(); };
+    // visibilitychange bubbles from document to window.
+    window.addEventListener('visibilitychange', save);
+    window.addEventListener('pagehide', save);
+    return () => { window.removeEventListener('visibilitychange', save); window.removeEventListener('pagehide', save); };
+  }, [onCheckpoint]);
+  // Keep the screen on while a session is active (native host, with the browser Wake Lock API as fallback).
+  useEffect(() => {
+    if (phase !== 'active') return;
+    postToHost({ type: 'keep-awake', on: true });
+    let lock: { release: () => Promise<void> } | undefined;
+    let cancelled = false;
+    const request = () => (globalThis.navigator as Navigator | undefined as (Navigator & { wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> } }) | undefined)?.wakeLock?.request('screen')
+      .then(sentinel => { if (cancelled) void sentinel.release(); else lock = sentinel; }).catch(() => undefined);
+    void request();
+    const reacquire = () => { if (document.visibilityState === 'visible') void request(); };
+    window.addEventListener('visibilitychange', reacquire);
+    return () => { cancelled = true; window.removeEventListener('visibilitychange', reacquire); void lock?.release().catch(() => undefined); postToHost({ type: 'keep-awake', on: false }); };
+  }, [phase]);
 
   // Countdown ticks down locally once the host reports it started; the host decides when it ends.
   useEffect(() => {

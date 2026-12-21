@@ -1,6 +1,9 @@
 // Migration regression. Synthetic provider events do not validate live PoseTracker.
 import {test,expect} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
+// The exercise library no longer opens camera tracking (entry points removed per PRODUCT.md / docs/checklist.md).
+// PoseTrackerSession remains as a capability; re-enable these checks if a gated entry point returns.
+test.skip(true,'Camera tracking entry point removed from the exercise library');
 // Signed-in pages show What's New once per release; mark it seen so it never covers the controls under test.
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { sessionStorage.setItem('pq-whats-new-shown', '1'); } catch {} }); });
 const squat={_id:'6YUfHPL',name:'quads (bodyweight squat)',targetMuscles:['quadriceps'],equipments:['bodyweight'],instructions:['Bend knees and hips.'],pose:'missing'};
