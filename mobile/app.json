@@ -4,7 +4,7 @@
     "slug": "physiquequest",
     "scheme": "physiquequest",
     "icon": "./assets/physiquequest-icon.png",
-    "version": "1.9.3",
+    "version": "1.9.4",
     "platforms": [
       "android",
       "ios"
@@ -32,7 +32,7 @@
       "backgroundColor": "#0b0f15"
     },
     "android": {
-      "versionCode": 33,
+      "versionCode": 34,
       "package": "com.physiquequest.app",
       "googleServicesFile": "./google-services.json",
       "icon": "./assets/physiquequest-icon-round.png",

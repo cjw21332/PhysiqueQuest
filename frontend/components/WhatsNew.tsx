@@ -4,13 +4,9 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import './whatsNew.css';
 
-export const WHATS_NEW_VERSION = '1.9.3';
+export const WHATS_NEW_VERSION = '1.9.4';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'eq-full-gym', title: '30 pieces of equipment', text: 'Pick from 30 equipment items grouped by category, each with its own picture, so plans only use what you have.' },
-  { icon: 'calendar', title: 'More training splits', text: 'New evidence-based splits to choose from when you build a program.' },
-  { icon: 'coach', title: 'Redesigned Coach', text: 'Clearer Today, Programs and Library tabs, and a cleaner active workout and in-progress card.' },
-  { icon: 'trophy', title: 'Roomier quests', text: 'Quest weeks now start on Monday, cards have more room and points are labelled per day.' },
-  { icon: 'user', title: 'Cleaner screens', text: 'Home, Scan and Profile get clearer headings, consistent setting cards and icons that match their content.' },
+  { icon: 'smartphone', title: 'Fits your whole screen', text: 'Every screen now uses the full width of your phone or tablet, with sign-in and setup centred, instead of a narrow column with empty sides.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).

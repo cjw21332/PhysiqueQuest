@@ -1,4 +1,4 @@
-.manual-report { width: 100%; max-width: 440px; margin: 0 auto; color: var(--ink); }
+.manual-report { width: 100%; max-width: var(--content-max); margin: 0 auto; color: var(--ink); }
 .manual-report-header { display: flex; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--line); }
 .manual-report-header button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); }
 .manual-report-header button svg { transform: rotate(180deg); }

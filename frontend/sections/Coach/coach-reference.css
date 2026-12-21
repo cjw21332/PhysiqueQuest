@@ -1,6 +1,6 @@
 /* Coach reference: plain white surfaces, compact type, quiet rules and green actions. */
 .coach-reference {
-  --coach-width: 560px;
+  --coach-width: var(--content-max);
   --coach-nav-height: 72px;
   height: 100%;
   min-height: 0;

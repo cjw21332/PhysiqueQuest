@@ -1,7 +1,7 @@
 {
   "name": "physique-quest-expo",
   "private": true,
-  "version": "1.9.3",
+  "version": "1.9.4",
   "main": "index.ts",
   "scripts": {
     "expo": "node start-local.mjs --go",
