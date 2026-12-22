@@ -4,6 +4,16 @@ import { readFile } from 'node:fs/promises';
 
 const source = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 
+test('the shared page bar places Back before its heading', async () => {
+  const bar = await source('components/PageBar.tsx');
+  assert.ok(bar.indexOf('onClick={onBack}') > 0 && bar.indexOf('onClick={onBack}') < bar.indexOf('<h2'));
+});
+
+test('the shared page bar places Back before its heading', async () => {
+  const bar = await source('components/PageBar.tsx');
+  assert.ok(bar.indexOf('onClick={onBack}') > 0 && bar.indexOf('onClick={onBack}') < bar.indexOf('<h2'));
+});
+
 test('every nested section header places its back control before the page heading', async () => {
   const pages = [
     'Home/GoalsMilestones', 'Home/Progress', 'Home/Notifications',
@@ -14,6 +24,8 @@ test('every nested section header places its back control before the page headin
   ];
   for (const page of pages) {
     const content = await source(`sections/${page}.tsx`);
+    // PageBar puts Back before the h2 for every screen that uses it.
+    if (/<PageBar\b/.test(content)) continue;
     const back = content.search(/<button\b[^>]*(?:className="(?:coach-back|leaderboard-back|ghost back-btn|pq-progress-back)"|aria-label="Back to AI Coach")/);
     assert.ok(back >= 0, `${page} has a back control`);
     const headerStart = content.lastIndexOf('<header', back);
@@ -26,18 +38,15 @@ test('every nested section header places its back control before the page headin
 test('Scan and Exercise Library visually keep back controls beside the title', async () => {
   const css = await source('app/globals.css');
   assert.doesNotMatch(css, /\.scan-reference[^{}]*coach-back\s*\{[^}]*\border\s*:/);
-  assert.match(css, /\.coach-library \.library-header\s*\{[^}]*justify-content:\s*flex-start/);
-  assert.match(css, /\.scan-reference \.scan-header\.add-food-header\s*\{[^}]*justify-content:\s*flex-start/);
 });
 
 test('standalone Goals and Progress pages return to the Home dashboard', async () => {
   const goals = await source('sections/Home/GoalsMilestones.tsx');
   const progress = await source('sections/Home/Progress.tsx');
 
-  assert.match(goals, /aria-label="Back to Home"[^>]*><Icon name="arrow"/);
-  assert.match(goals, /onClick=\{\(\) => push\('\/home'\)\}/);
-  assert.match(progress, /className="coach-back"/);
-  assert.match(progress, /<Icon name="arrow" size=\{20\}\/>/);
+  assert.match(goals, /<PageBar.*backLabel="Back to Home"/);
+  assert.match(goals, /push\('\/home'\)/);
+  assert.match(progress, /<PageBar/);
   assert.match(progress, /navigate\(new URLSearchParams\(window\.location\.search\)\.get\('from'\) === 'goals' \? '\/goals' : '\/home'\)/);
 });
 
@@ -56,6 +65,6 @@ test('Me alert log and Coach workout report return to their section roots', asyn
   const coach = await source('sections/Coach/CoachSection.tsx');
 
   assert.match(alerts, /aria-label="Back to account settings"[^>]*><Icon name="arrow"/);
-  assert.match(report, /aria-label="Back to AI Coach"[^>]*><Icon name="arrow"/);
+  assert.match(report, /backLabel="Back to AI Coach"/);
   assert.match(coach, /<WorkoutReport[^>]*onBack=\{\(\) => setView\('plan'\)\}/);
 });

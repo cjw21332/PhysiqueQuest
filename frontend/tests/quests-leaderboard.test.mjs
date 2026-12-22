@@ -17,10 +17,9 @@ test('quests screen opens a period-switchable leaderboard with an account rankin
 });
 
 test('leaderboard layout adapts its ranked list and podium to narrow screens', async () => {
-  const styles = await source('app/globals.css');
-  assert.match(styles, /\.leaderboard-scroll/);
-  assert.match(styles, /\.leaderboard-podium/);
-  assert.match(styles, /@media\s*\(max-width:\s*390px\)/);
+  const styles = await source('sections/Quests Section/quests.css');
+  assert.match(styles, /\.qx-podium \{[^}]*minmax\(0, 1fr\)/);
+  assert.match(styles, /@media|data-large-text/);
 });
 
 test('leaderboard is fed by the ranking API instead of sample data', async () => {

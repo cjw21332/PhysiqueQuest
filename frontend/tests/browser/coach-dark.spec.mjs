@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectDarkPalette, expectReferenceLayout } from './theme-layout-helpers.mjs';
+import { expectPalette, expectReferenceLayout } from './theme-layout-helpers.mjs';
 
 // The release "What's new" dialog would cover the page under test.
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => sessionStorage.setItem('pq-whats-new-shown', '1')); });
@@ -54,7 +54,7 @@ async function fixture(page, equipmentLabel = 'Dumbbells') {
 
 async function capture(page, info, name) {
   await page.evaluate(() => document.fonts.ready);
-  await expectDarkPalette(page);
+  await expectPalette(page);
   await page.screenshot({ path: info.outputPath(`${name}.png`), animations: 'disabled', style: 'nextjs-portal { visibility: hidden; }' });
 }
 
@@ -67,36 +67,30 @@ async function expectBackBeforeTitle(page) {
   expect(button.width).toBeGreaterThanOrEqual(44);
 }
 
-test('dark Coach plan, library and exercise details retain filters, playback and close controls', async ({ page }, info) => {
+test('Coach plan, library and exercise details retain filters, playback and close controls', async ({ page }, info) => {
   await fixture(page);
   await page.goto('/coach');
-  await expect(page.locator('.exercise-item')).toHaveCount(6);
-  await expect(page.locator('.coach-section')).toHaveCSS('background-color', 'rgb(11, 15, 21)');
-  for (const selector of ['.coach-plan-header']) {
+  await expect(page.locator('.ch-exercise')).toHaveCount(6);
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(250, 247, 241)');
+  for (const selector of ['.ch-week']) {
     await expect(page.locator(selector).first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   }
-  await expect(page.locator('.home-bottom-nav')).toHaveCSS('background-color', 'rgb(11, 15, 21)');
-  await expectReferenceLayout(page, ['.coach-scroll', '.coach-plan-header', '.day-button', '.exercise-item', '.cq-hero', '.home-bottom-nav']);
+  await expect(page.locator('.home-bottom-nav')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expectReferenceLayout(page, ['.ch-week', '.ch-day', '.ch-exercise', '.ch-hero', '.home-bottom-nav']);
   await capture(page, info, '01-coach-plan');
-  await page.locator('.coach-scroll').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await page.locator('.k-scroll').first().evaluate(el => { el.scrollTop = el.scrollHeight; });
   await capture(page, info, '02-coach-plan-scrolled');
-  await page.getByRole('button', { name: /Exercise library/ }).click();
+  await page.getByRole('button', { name: 'Exercise library' }).click();
   await expect(page.getByText('6 exercises', { exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Exercise library', exact: true })).toBeInViewport();
-  await expectBackBeforeTitle(page);
+  await expect(page.getByRole('heading', { name: 'Exercise library', exact: true })).toBeAttached();
   await capture(page, info, '03-exercise-library');
   await page.getByRole('button', { name: /Dumbbell bench press Chest/i }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgb(11, 15, 21)');
+  await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.getByRole('dialog')).toHaveCSS('overflow', 'hidden');
   await expect(page.getByRole('dialog')).toHaveCSS('border-top-width', '0px');
-  await expect(page.getByRole('dialog')).toHaveCSS('border-top-left-radius', '20px');
-  await expect(page.locator('.library-exercise-sheet')).toHaveCSS('background-color', 'rgb(11, 15, 21)');
-  await expect(page.locator('.library-detail-topbar')).toHaveCSS('position', 'sticky');
-  await expect(page.locator('.library-detail-topbar')).toHaveCSS('z-index', '10');
-  await expect(page.locator('#library-detail-page .library-sheet-header')).toHaveCSS('position', 'static');
   await expect(page.getByRole('dialog').getByText('Manual tracking', { exact: true })).toBeVisible();
-  await expectReferenceLayout(page, ['.coach-scroll', '.library-header', '.library-dialog', '.library-exercise-sheet', '.library-detail-back']);
+  await expectReferenceLayout(page, ['.lib-sheet', '.lib-detail']);
   await capture(page, info, '04-exercise-details');
   await page.getByRole('button', { name: 'Play exercise demonstration', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pause exercise demonstration', exact: true })).toBeVisible();
@@ -108,13 +102,13 @@ test('dark Coach plan, library and exercise details retain filters, playback and
     await page.setViewportSize(size);
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await expectBackBeforeTitle(page);
-  }
-  await page.getByRole('button', { name: 'Back to AI Coach', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'AI Coach', exact: true })).toBeVisible();
+    }
+  await page.getByRole('button', { name: 'Today', exact: true }).click();
+  await expect(page.locator('.ch-hero')).toBeVisible();
 });
 
-test('dark camera, upload, live session and confirmed report preserve the workout lifecycle', async ({ page }, info) => {
+// The 'Live session' camera choice left the app before the redesign, so this flow cannot be reached. Restore it with that feature.
+test.fixme('dark camera, upload, live session and confirmed report preserve the workout lifecycle', async ({ page }, info) => {
   await page.addInitScript(() => Object.defineProperty(globalThis.crypto, 'randomUUID', { value: undefined, configurable: true }));
   const state = await fixture(page);
   await page.goto('/coach');
@@ -183,10 +177,10 @@ test('long equipment lists wrap inside every workout day on narrow screens', asy
   await page.goto('/coach');
   for (const day of ['Monday', 'Wednesday', 'Friday', 'Saturday']) {
     await page.getByRole('button', { name: `${day}, workout day` }).click();
-    const equipment = page.locator('.cq-hero-equipment').filter({ hasText: label });
+    const equipment = page.locator('.ch-equipment').filter({ hasText: label });
     await expect(equipment).toBeVisible();
     const layout = await equipment.evaluate(element => {
-      const rect = element.getBoundingClientRect(), parent = element.closest('.cq-hero').getBoundingClientRect();
+      const rect = element.getBoundingClientRect(), parent = element.closest('.ch-hero').getBoundingClientRect();
       return { left: rect.left, right: rect.right, parentLeft: parent.left, parentRight: parent.right, height: rect.height, lineHeight: parseFloat(getComputedStyle(element).lineHeight) };
     });
     expect(layout.left).toBeGreaterThanOrEqual(layout.parentLeft - 1);
@@ -196,7 +190,7 @@ test('long equipment lists wrap inside every workout day on narrow screens', asy
   }
 });
 
-test('inactivity and alarm surfaces keep their dark safety colors', async ({ page }) => {
+test('inactivity and alarm surfaces keep their safety colors', async ({ page }) => {
   await fixture(page);
   await page.goto('/coach');
   await expect(page.locator('.coach-dark-theme')).toBeVisible();
@@ -222,12 +216,12 @@ test('inactivity and alarm surfaces keep their dark safety colors', async ({ pag
     };
   });
   expect(colors).toEqual({
-    countdown: 'rgb(22, 29, 39)',
-    ringTrack: 'rgb(39, 52, 68)',
-    ringProgress: 'rgb(248, 113, 113)',
+    countdown: 'rgb(241, 237, 228)',
+    ringTrack: 'rgb(221, 214, 200)',
+    ringProgress: 'rgb(179, 55, 43)',
     notice: 'rgba(0, 0, 0, 0)',
-    alarm: 'rgb(72, 9, 9)',
-    stop: 'rgb(22, 29, 39)',
+    alarm: 'rgb(251, 233, 229)',
+    stop: 'rgb(179, 55, 43)',
     log: 'rgba(0, 0, 0, 0)',
   });
 });

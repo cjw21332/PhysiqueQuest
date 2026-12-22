@@ -1,115 +1,205 @@
 ---
 name: PhysiqueQuest Design System
-description: "Training log: dark, bold, quiet. Oversized numbers, hairline lists, green only for actions and progress."
+description: "Daylight: warm off-white canvas, charcoal text, deep emerald actions, sparing lime progress. Calm, native-feeling, one clear next step per screen."
 colors:
-  progress-green: "#22c55e"
-  progress-hover: "#4ade80"
-  progress-tint: "#143b26"
-  night: "#0b0f15"
-  night-panel: "#161d27"
-  night-raised: "#212b3b"
-  steel-border: "#273444"
-  steel: "#94a3b8"
-  steel-muted: "#64748b"
-  text: "#f8fafc"
-  warning-coral: "#f87171"
-  warning-field: "#480909"
-  focus-halo: "#4ade8065"
-  accent-teal: "#2dd4bf"
-  accent-teal-tint: "#0b302d"
-  accent-amber: "#fbbf24"
-  accent-amber-tint: "#3b2914"
-  accent-violet: "#a78bfa"
-  accent-violet-tint: "#2a2148"
-  accent-sky: "#38bdf8"
-  accent-sky-tint: "#0c2a3a"
+  canvas: "#faf7f1"
+  surface-raised: "#ffffff"
+  surface-sunken: "#f1ede4"
+  surface-press: "#e6e0d4"
+  hairline: "#ddd6c8"
+  control-border: "#8b9189"
+  charcoal: "#1f2421"
+  charcoal-muted: "#5f665f"
+  emerald: "#0b5d42"
+  emerald-tint: "#e3eee5"
+  lime: "#c4e84b"
+  coral: "#b3372b"
+  coral-tint: "#fbe9e5"
+  data-teal: "#0f766e"
+  data-amber: "#8a5a00"
+  data-violet: "#6d4bc3"
+  data-sky: "#1f6f9f"
 typography:
-  family: "Inter, sans-serif (bundled variable font)"
-  hero-figure: "--t-hero, clamp(44px, 14vw, 56px), 800, -0.045em, tabular"
-  page-title: "--t-title, clamp(28px, 8.6vw, 34px), 800, -0.035em"
-  sheet-title: "26px, 800, -0.03em"
-  section: "--t-section, 20px, 700, -0.02em"
-  body: "--t-body, 16px"
-  supporting: "--t-sub, 14px"
-  caption: "--t-cap, 13px; 12px is the floor"
+  family: "Inter variable (bundled), system fallback"
+  hero-figure: "--t-hero, clamp(2.5rem, 12vw, 3.5rem), 700, tabular"
+  page-title: "--t-title, clamp(1.75rem, 7.6vw, 2.125rem), 700"
+  section: "--t-section, 1.25rem, 650"
+  body: "--t-body, 1rem"
+  supporting: "--t-sub, .875rem"
+  caption: "--t-cap, .8125rem; 12px is the floor"
 rounded:
-  small: "--r-sm, 6px (checkboxes, day buttons, code digits)"
-  control: "--r, 10px (buttons, fields, chips, images)"
-  sheet: "--r-sheet, 20px (top corners of bottom sheets)"
-  round: "50% (avatars, radios, status dots)"
+  small: "--r-sm, 8px"
+  control: "--r, 14px"
+  panel: "--r-lg, 22px"
+  sheet: "--r-sheet, 28px"
 spacing:
-  gutter: "--gutter, 20px; 16px at 340px and below"
-  section: "24px above, 28px below"
-  row: "min 60px, 12-14px block padding"
+  gutter: "--gutter, 20px; 16px at 340px and below; 32px from 700px"
+  scale: "4, 8, 12, 16, 24, 32, 48"
 ---
 
 # PhysiqueQuest Design System
 
-Direction approved December 22, 2026: **Training log**. It replaces the card, tint and icon-chip language of v1.6-1.9. Runtime tokens live in `frontend/app/theme.css`; behaviour rules (data truth, safety, persistence, accessibility) remain in [.agents/rules/DESIGN.md](.agents/rules/DESIGN.md). Where that guide describes older panels, pills, tints, radii or type sizes, this file wins.
+Direction: **Daylight**. It replaces the dark "Training log" system of 1.9.6.
 
-## The five rules
+Status, December 22, 2026: tokens and shared components are being introduced with Welcome, Home and the active workout. Other screens follow after the user approves the direction, so until then some of them only inherit the new colours.
 
-1. **Lines, not boxes.** Sections are separated by space and one 1px `--line` hairline. No cards, tinted panels, shadows, gradients or washes. A filled surface (`--soft`) is only for fields and sheets.
-2. **One large number per screen.** The figure the user came for is set at `--t-hero`, tabular, with its unit beside it in muted `--t-section`. Everything else stays at body size or below.
-3. **The hairline is the progress bar.** A row's bottom rule fills with green as it completes (2-3px, square ends). No thick tracks or pill bars. Rings are kept only where they already carry data (Scan calories, rest timer).
-4. **Green means act or progress.** Primary button, text action, active marker, progress fill. It is never decoration. Coral is only for errors, safety and destructive actions.
-5. **Icons are naked.** Shared `Icon` set, 20-24px, `--muted`, no tile or circle behind them. Drop the icon when the label already says it. No emoji.
+Runtime tokens live in `frontend/app/theme.css`. Data truth, safety, persistence and accessibility rules also live in [.agents/rules/DESIGN.md](.agents/rules/DESIGN.md). Where that guide describes a dark palette, older panels or older geometry, this file wins.
 
-## Data colours
+## Reading the product
 
-Teal, amber, violet and sky mark data only: a 6-8px dot, a thin bar or a chart mark for protein, carbohydrates, fats and water. Never as a panel, chip, button, icon tile or heading colour, and never without a text label. Badge artwork and rank medals keep their own colours inside the artwork.
+A training log and coach for Gen Z lifters, used one-handed between sets, often with tired hands and bright gym light. It should feel like a well-made phone app: quiet chrome, plain words, and one obvious thing to do next.
+
+- Posture: one brand look on iOS and Android, with platform behaviour (safe areas, back, text scaling, reduced motion) left alone.
+- Expression 5, motion 3, density 4. The active workout runs at density 6.
+
+## Principles
+
+1. **One next step.** Each screen has a single filled primary action. Everything else is a row, a quiet button or a text action.
+2. **Hierarchy follows the job.** Home leads with today's action, the workout leads with the set in front of you, Scan leads with ways to log. Do not reuse one layout everywhere.
+3. **Group with space first.** Use space and a hairline before a container. A panel marks one distinct object, never every section. No nested panels.
+4. **Numbers say what they are.** Real metrics are large, tabular and carry a unit. Estimated and suggested values are named as such.
+5. **State is never colour alone.** Pair colour with a word, icon or shape.
+
+## Colour
+
+| Role | Token | Use |
+|:--|:--|:--|
+| Canvas | `--bg`, `--surface` | Page background |
+| Raised | `--raised` | Panels, sheets, tab bar |
+| Sunken | `--soft` | Fields, segmented controls, quiet buttons |
+| Text | `--ink`, `--muted` | Primary and supporting text |
+| Action | `--green` with `--on-green` | Primary buttons, links, selected state, progress on canvas |
+| Tint | `--green-light` | Selected row, logged set |
+| Progress accent | `--lime` | See the lime rule |
+| Danger | `--red-text`, `--red-light` | Errors, safety, destructive |
+| Macros | `--green`, `--chart-carbs`, `--chart-fat` | Protein, carbohydrate, fat, on every screen |
+| Chart remainder | `--chart-rest` | Everything else in a stacked bar |
+| Water | `--sky` | Water only |
+
+**The lime rule.** Lime has 1.3:1 contrast on the canvas and 5.6:1 on emerald. It may only appear on an emerald or charcoal surface, always beside a text value. Progress on the canvas is emerald on a sunken track. Lime is never text on a light surface, a button or a decoration.
+
+Data colours mark a dot, bar or chart series and always have a label. Badge art and rank medals keep their own colours inside the artwork.
+
+There is one theme. It does not follow the operating system's dark setting. Native camera viewfinders and the alarm keep dark surfaces, because that is what the task needs.
+
+## Type
+
+Inter, already bundled. Sizes are in `rem` so OS text scaling works. Weights: 700 for titles and figures, 650 for section heads and buttons, 500 for labels, 400 for body. Sentence case everywhere. No tracked capitals and no eyebrow labels above titles. Figures use `font-variant-numeric: tabular-nums`. Never truncate a name the user needs to choose correctly; let it wrap.
+
+## Layout and devices
+
+- Fill the width. Content uses `--gutter` insets, with a 720px reading measure from 760px up. Forms use 560px. No phone-shaped frame on large screens.
+- From 760px wide, Home and other dashboards become two columns: the next action and the week on the left, details on the right.
+- Landscape phones keep the header and primary action reachable; content scrolls beneath.
+- Pad with `--sat`, `--sar`, `--sab` and `--sal`. Never hard-code a status bar height.
+- At `data-large-text` (1.5 and above), rows stack and buttons wrap. Nothing becomes a fixed height.
+- Touch targets are 48px. 44px is the floor for compact, repeated controls.
 
 ## Components
 
-- **Tab header** (`components/TabHeader.tsx`): quiet line above, `--t-title` title, text action on the right. Not sticky.
-- **Sub-page header**: 60px, 44px back arrow, 17px title, hairline below, sticky.
-- **Row**: label left (16px/500-600), caption under it (13px muted), value or chevron right, hairline below. Whole row is the target.
-- **Stat strip**: two or three figures (24px/700) over 13px muted labels, no boxes.
-- **Primary button**: 52px, `--r`, green fill, `--surface` text, 16px/700, one per view. **Secondary**: same size, hairline border, no fill. **Text action**: green 14px/600, 44px tall. **Destructive**: coral text; coral fill only inside its confirmation sheet.
-- **Segmented control**: underlined tabs; the active one has ink text and a 2px green rule.
-- **Chip** (filter or choice): 44px, `--r`, hairline border, muted text. Selected: green border plus 1px inset ring and ink text. Never a filled pill.
-- **Checkbox / radio**: 24px at the right end of the row.
-- **Field**: label above (14px/600), 52px, `--soft`, hairline, `--r`, 16px text (prevents iOS zoom), green border on focus. Error text below in coral.
-- **Sheet**: every dialog rises from the bottom edge, 20px top corners, `--bg-secondary`, 26px title, left-aligned text, stacked 52px actions. No icon badge.
-- **Notice**: plain muted text. A warning gets a 2px coral or amber top rule, not a filled box.
-- **Empty state**: left-aligned 20px title, one line of help, the action that fills it. **Loading**: lines that match the final layout. **Error**: coral sentence plus a green Retry text action.
-- **Tab bar**: flat, hairline on top, 2px green marker over the active tab, labels always visible. Tabs and order never change.
-- **Phiq**: 48px flat green launcher; its sheet follows the sheet and row rules.
-- **Label text** is sentence case. No uppercase eyebrows, no tracked capitals.
+- **Tab bar**: Home, Coach, Scan, Quests, Profile. Icon and label always visible. The active tab has the filled icon in emerald on a tint capsule and a bold label.
+- **Tab header**: title at `--t-title`, then up to two text actions on the right, one of them Ask Phiq. There is no floating chat button.
+- **Sub-page header**: 56px, back arrow, title, sticky.
+- **Primary button**: 54px, `--r`, emerald with cream text. One per view. **Secondary**: same size, sunken fill, charcoal text. **Text action**: emerald, 48px tall. **Destructive**: coral text; coral fill only inside its confirmation.
+- **Next-action panel**: emerald, `--r-lg`, cream text, lime progress and a cream button. One per app area, on Home. It is the only coloured panel.
+- **Week strip**: seven columns, each with a day letter and a mark: filled with a check for trained, ring for planned, dot for rest. Today is underlined. A text summary states the count.
+- **Row**: label, caption, value or chevron; at least 56px; hairline between rows, none after the last.
+- **Metric**: figure, unit, label, then a bar if there is a target.
+- **Segmented control**: sunken track with a raised selected segment. For views of one screen, never page anchors.
+- **Filter chip**: 44px, border; selected is emerald tint, emerald border and a check.
+- **Field**: visible label, 52px, sunken fill, 16px text. Error sits under its field with an icon and says how to fix it.
+- **Sheet**: rises from the bottom, `--r-sheet` top corners, visible title and Close, scrolls inside, stays above the keyboard. From 760px it centres.
+- **Set row** (active workout): set number, weight, reps, Done. *Suggested* values are muted with a dashed underline. *Edited* values are charcoal. *Logged* rows have an emerald tint and a filled check. Warm-up sets sit in their own group labelled Warm-up.
+- **Rest bar**: docked at the bottom of the workout, never a blocking dialog. Shows time left, +1 min and End rest.
+- **Notice**: icon, sentence, action. **Empty**: title, one line, the action that fills it. **Loading**: shapes that match the final layout. **Error**: what failed, what was kept, Try again.
 
-## Content and behaviour that stays
+## Charts
 
-**Network, session and permission states.** One toast at a time from the app shell, in priority order: connected, back online, sign in to sync (session expired), offline (with Try again and Continue offline), slow connection, then reconnecting. "Slow connection" appears when any API request (except chat and photo scans, which show their own progress) runs past 6 seconds, says nothing entered is lost, and clears itself when requests finish. Framework 401/403 responses read "Your session expired. Sign in again." and "You don't have permission to do that."; specific server messages are shown as written. Denied camera access never blocks manual logging; denied notifications explain how to enable them; denied location still sends emergency alerts without a location.
+- `components/chartMarks.tsx` is the only file that imports `react-gifted-charts`. Screens use `components/Charts.tsx`: `TrendLine`, `Bars`, `MultiLine`, `Spark`, `Donut`, `Radar`.
+- Each chart has one headline figure, the change from the previous period and the `7D 30D 90D 1Y` switch.
+- One emerald series and at most muted tones beside it. Dashed horizontal guides, no box, no vertical grid. Axis numbers are short (`12.4k`) and tabular.
+- Press or hover shows the exact value. The chart's accessible label states every value.
+- Gaps stay gaps: a day without a lift has no strength point. Volume and set counts are zero on rest days.
+- `components/BodyMap.tsx` draws the `react-native-body-highlighter` artwork, light to dark in emerald. It shows sets logged and never claims recovery or fatigue.
 
-**One highlight per control.** A field shows exactly one focus indicator: its own green border, or, for composite fields (`.input-wrap`, search bars), the wrapper's green border while inner controls keep their normal border. Do not add focus halos (`box-shadow` rings) on top of a green border. Focus outlines appear only during keyboard navigation: `InputModality` sets `html[data-keyboard]` on Tab or arrow keys and clears it on any tap or click, and `:root:not([data-keyboard]) :focus-visible` removes the ring after taps. These are requirements, not a claim that every existing small control already passes an accessibility audit.
+## Safety controls
 
-Manual workout logging uses numbered expandable exercise cards with compact set rows, a weight-unit selector, and adjustable rest durations. Saved loads remain in kilograms on the server; the displayed unit and unsaved entries follow the selected unit. Keep existing workout recovery, save feedback, and safety controls available; the manual view does not display the camera preview.
+- "I'm okay" and "Hold to stop alarm" are always on screen: sticky above the safe area, at least 64px tall, in portrait, landscape, large text and with a keyboard open.
+- When a safety check starts it replaces the workout, and every sheet or dialog above it closes. Nothing may cover it or make it inert.
+- "Hold to stop alarm" is solid red with a dark fill that shows the hold. "I'm okay" is solid emerald.
+- Safety text is never dimmed, animated in or shortened.
 
-Food History uses the reference's unboxed vertical layout: period pills, a prominent daily average, a compact daily bar chart with a target line, macro tracks, and expandable dated records. Use muted green bars, mint for the latest day, and Amber for days above target. Show every day in longer periods while reducing date labels to fit. Adapt the chart and tracks to the dark palette, retain readable labels and 44px filter targets, and keep the shared bottom navigation and back control.
+## Icons and imagery
 
-My Dietary Plan uses the Scan shell and bottom navigation. Its segmented views show the active targets, editable goals and macro split, and a four-meal allocation. Use Night surfaces, green selection and actions, and Steel metadata. Display estimates and recorded meal totals as such; do not invent audit scores, progress, or phase end dates. AI recommendations are reviewed before saving and explain which profile data is sent to the provider.
+One component, `Icon` in `frontend/sections/Home/icons.tsx`, and four approved sources. Never draw an icon and never add a fifth pack.
 
-An empty nutrition account starts with its own zero-state data and normal API-backed logging. **View sample nutrition** explicitly enters a labeled sample experience; **Start my log** returns to real logging. Sample actions remain local. Real photo selection exits sample mode. Neither an empty response nor a failed request silently selects demonstration data.
+| Where | Source | Style |
+|---|---|---|
+| Tab bar, star rating, play and pause | Phosphor (MIT) | Regular when off, Fill when on; always the same icon |
+| Lists, forms, cards, settings, headers, admin, native screens | Lucide (ISC) | 2px stroke, 24px grid |
+| Food, body and body-weight icons | Health Icons (CC0) | Outline, paths copied unchanged into `healthIcons.ts` |
+| Gaps in the above | Tabler (MIT) | 2px stroke |
 
-Leaderboard uses a tabbed Quests/Strength selector, period or lift filters, a three-place podium, compact ranking rows and a highlighted personal rank. Strength rankings use self-reported completed sets, clearly label estimated one-rep maximum and bodyweight-relative scores, and never present them as verified lifts or sample standings.
-
-Quests opens with the level and streak figures, compact divided mission rows, and a four-column badge grid in the shared dark theme. Display missions, personal records, badges and streak information derived from account records; do not invent freeze or penalty data from a mockup. Personal quests are labelled by slot, not by difficulty: Quest 1 (record), Quest 2 (routine), Quest 3 (volume); a finished quest is replaced in the same slot and keeps its label, with difficulty shown as "Level N". The journal's Violet "View all" link opens Personal quests (`/quests/personal`): Violet summary tiles (finished, in progress, XP), the current quests, and finished quests newest first (latest 100 kept).
-
-Auth forms submit with Enter, expose required fields and pending state, and retain entered values after failure. Recovery and auth outcomes use native modal dialogs, keeping background controls inert. Recovery supports Escape and restores its opener; the account-created outcome retains its explicit calibration action. Registration policy links open clearly marked, empty draft pages in new tabs pending team review.
+- Default size 24px; 16 to 20px beside small text. Icons take the text colour.
+- Check that a name exists in the installed package before using it. `tests/icons.test.mjs` fails on an unknown name.
+- Import Phosphor and native Lucide icons one by one, never from the whole package.
+- `unsourced` in `icons.tsx` lists equipment that no approved library has. Those drawings stay only until the owner supplies or approves art. Do not add to the list or swap in an unrelated icon.
+- Licence notices live in `frontend/public/third-party-icons.txt`.
+- No tinted tile behind row icons. No emoji. Equipment always has a text label, and a barbell, EZ bar, trap bar, cable and Smith machine must be told apart without colour.
+- Exercise media comes from the catalogue; when it fails, show the name, the target muscle and Try again. The PhysiqueQuest logo is used as supplied, on white.
 
 ## Motion
 
-Press feedback 120ms, sheets and tabs 200-280ms, progress fills 500ms. Transform and opacity only, plus the width of a progress fill. Honour reduced motion.
+Press 100ms, tabs and sheets 200 to 260ms, progress 400ms, all ease-out. Only transform, opacity and a progress width. Motion never delays logging a set. Reduced motion removes slides and celebrations and keeps the result.
+
+## Focus
+
+A field shows one indicator: its own emerald border, or its wrapper's. No halo on top. Focus outlines appear for keyboard use only: `InputModality` sets `html[data-keyboard]` on Tab or arrow keys and clears it on tap.
+
+## Words
+
+Say what the button does. Use the same word through a flow. Keep: "Working set", "Suggested", "Logged", "Skipped", "Estimate". No filler, no exclamation marks, no guilt about streaks. Do not call an estimate a measurement.
+
+## Behaviour that stays
+
+- **Connection.** One toast at a time: connected, back online, sign in to sync, offline (Try again, Continue offline), slow connection, reconnecting. "Slow connection" appears after 6 seconds for any request except chat and photo scans and says nothing entered is lost. A 401 reads "Your session expired. Sign in again." and a 403 "You don't have permission to do that."; specific server messages are shown as written.
+- **Permissions.** Ask only at the feature that needs it. Denied camera never blocks manual logging. Denied notifications explain how to enable them. Denied location still sends an emergency alert without a location.
+- **Workout.** Loads are stored in kilograms; the chosen unit is display only. Keep draft recovery, save feedback and conflict handling. The manual view does not show the camera.
+- **Nutrition.** An empty account starts at zero. "View sample nutrition" is explicit and "Start my log" leaves it. A failed request never shows sample data. Show every day in long periods while thinning date labels.
+- **Dietary plan.** Estimates and logged totals are labelled. AI recommendations are reviewed before saving and say which profile data is sent.
+- **Leaderboard.** Quests and Strength stay separate. Strength uses self-reported sets with an estimated one-rep maximum, never presented as verified.
+- **Quests.** Missions, records, badges and streaks come from account records. Personal quests are labelled by slot (record, routine, volume); a finished quest is replaced in the same slot and keeps its label.
+- **Auth.** Forms submit with Enter and keep values after failure. Recovery and outcomes use native modal dialogs, support Escape and restore focus. Policy links open in new tabs.
+- **Phiq.** Saved-data access is off by default and explicit.
 
 ## App icon
 
-The launcher icon is the round logo on white (the logo's own ring colour), never on black. Android adaptive icons put the logo circle across the 72-unit visible area of the 108-unit canvas on a white background, so circle-shaped launchers show just the round logo; launchers that force their own shape (for example ColorOS rounded squares) show the logo on white. iOS requires an opaque square that the system masks, so it uses the same round logo on white.
+The round logo on white, never on black. Android adaptive icons place the logo circle across the 72-unit visible area of the 108-unit canvas on white. iOS uses the same logo on an opaque white square.
 
-## Do's and Don'ts
+## Rules for changes
 
-- **Do** keep 44px targets, visible focus, safe-area padding, labels and every loading, empty, offline and error state.
-- **Do** reuse the tokens; a new colour needs a token here, in `theme.css` and in `tests/browser/theme-layout-helpers.mjs`.
-- **Don't** add a UI kit, icon package, font or a parallel override stylesheet. Replace the old rule.
-- **Don't** hide Back, Close, edit or completion controls for looks.
-- **Don't** invent data, results or penalties.
-- The download site keeps its own rules in [promo/DESIGN.md](promo/DESIGN.md).
+- Reuse tokens. A new colour needs an entry here, in `theme.css` and in `frontend/tests/browser/theme-layout-helpers.mjs`.
+- Rebuild a screen with its own class names and delete the rules it replaces. Do not add another override layer to `globals.css`.
+- Do not add a UI kit, another icon source or a font.
+- Do not hide Back, Close, edit or completion controls for looks.
+- Do not invent data, results or penalties.
+- The admin console and the download site ([promo/DESIGN.md](promo/DESIGN.md)) keep their own styles.
+
+## Welcome artwork
+
+- Use real photos, not drawn people or food. First slide: `frontend/public/welcome/gym.webp`, a gym photo by Donovan Valdivia (https://unsplash.com/photos/man-in-black-t-shirt-carrying-barbell-ZW_TNzH1KiA).
+- Second slide: `food.webp`, a photo by fariz albar (https://unsplash.com/photos/a-plate-of-food-with-rice-fried-egg-and-fried-chicken-c00mHdiHsgQ). Both are free under the Unsplash License, including commercial use; no Unsplash+ images.
+- Every picture fills the whole frame. Words sit on a solid emerald panel over its bottom edge, never straight on the photo.
+- Last three slides: real app screens in `frontend/public/welcome/`, captured on made-up data. Recapture them whenever the workout, Phiq or the badge vault changes.
+- The tour moves on every 4 seconds, and on a tap, a swipe or mouse hover, then loops from 5 back to 1. With reduced motion it changes without sliding. Describe scan results as estimates.
+
+## Words
+
+Show only what a person needs for the next action on this screen.
+
+- One heading per section. No eyebrow or kicker above it, and no subtitle that repeats it.
+- Remove intros, tips and descriptions of how the app works. If a control needs explaining, rename it.
+- State a fact once per screen. Hide zero-value counts and rows that say nothing has happened, unless that is the screen's empty state.
+- Helper text is one short sentence, and only where a mistake is likely.
+- An empty state is one line and one action.
+- Always keep: safety and alarm wording, consent and privacy, legal text, medical and estimate labels, units, field errors, failure messages with their retry, consequences in confirmations, licence credits, and accessible names.

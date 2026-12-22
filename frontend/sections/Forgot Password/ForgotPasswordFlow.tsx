@@ -43,8 +43,8 @@ export default function ForgotPasswordFlow({ onClose, onSuccess, mode = 'reset',
   }, []);
 
   useEffect(() => {
-    const panel = dialogRef.current?.querySelector('.forgot-password-modal:not(.forgot-password-modal-background)');
-    ((panel?.querySelector('input:not([readonly])') ?? panel?.querySelector('button')) as HTMLElement | null)?.focus();
+    const panel = dialogRef.current;
+    ((panel?.querySelector('input:not([readonly])') ?? panel?.querySelector('.pq-sheet-foot button')) as HTMLElement | null)?.focus();
     if (step === 'verify') codeInputs.current[0]?.focus();
   }, [step]);
 
@@ -231,35 +231,35 @@ export default function ForgotPasswordFlow({ onClose, onSuccess, mode = 'reset',
 
   const formatCountdown = `${String(Math.floor(resendSeconds / 60)).padStart(2, '0')}:${String(resendSeconds % 60).padStart(2, '0')}`;
 
-  return <dialog ref={dialogRef} className="forgot-password-overlay" aria-modal="true" aria-label={step === 'verify' ? 'Check your email' : step === 'password' ? 'Set new password' : step === 'success' ? 'Password updated' : mode === 'verify-email' ? 'Verify your email' : mode === 'change' ? 'Change your password' : 'Reset your password'} onCancel={event => { event.preventDefault(); onClose(); }}>
-    <div className={`forgot-password-modal forgot-step-${step}`}>
-    {steps > 1 && step !== 'success' && <div className="forgot-progress" aria-label={`Step ${stepNumber} of ${steps}`} role="img">{Array.from({ length: steps }, (_, index) => <i key={index} className={index < stepNumber ? 'done' : ''}/>)}<span aria-hidden="true">Step {stepNumber} of {steps}</span></div>}
+  return <dialog ref={dialogRef} className="pq-sheet" aria-modal="true" aria-label={step === 'verify' ? 'Check your email' : step === 'password' ? 'Set new password' : step === 'success' ? 'Password updated' : mode === 'verify-email' ? 'Verify your email' : mode === 'change' ? 'Change your password' : 'Reset your password'} onCancel={event => { event.preventDefault(); onClose(); }}>
+    <div className="pq-sheet-body fp">
+    {steps > 1 && step !== 'success' && <div className="ob-progress fp-steps" aria-label={`Step ${stepNumber} of ${steps}`} role="img">{Array.from({ length: steps }, (_, index) => <i key={index} className={index < stepNumber ? 'is-on' : ''}/>)}<span aria-hidden="true">Step {stepNumber} of {steps}</span></div>}
     {step === 'reset' && <>
-      <div className="modal-header"><span className="forgot-step-icon" aria-hidden="true"><Icon name={mode === 'verify-email' ? 'mail' : 'lock'} size={20}/></span><h3>{mode === 'verify-email' ? 'Verify your email' : mode === 'change' ? 'Change your password' : 'Reset your password'}</h3><button type="button" className="close-btn" onClick={onClose} aria-label="Close"><Icon name="close" size={20}/></button></div>
+      <div className="pq-sheet-head"><h3>{mode === 'verify-email' ? 'Verify your email' : mode === 'change' ? 'Change your password' : 'Reset your password'}</h3><button type="button" className="pq-sheet-close" onClick={onClose} aria-label="Close"><Icon name="close" size={20}/></button></div>
       <form onSubmit={event => void requestCode(event)} noValidate>
-        <div className="modal-body">
-          <p className="modal-description">{mode === 'verify-email' ? 'Confirm your email address to finish verifying your account.' : mode === 'change' ? 'We’ll email a 6-digit code to the address on your account. It only takes a minute.' : 'Enter the email you signed up with. We’ll send a 6-digit code so you can choose a new password.'}</p>
+        <div className="pq-sheet-scroll f-form">
+          <p className="k-note">We’ll email you a 6-digit code.</p>
           {mode === 'change' || mode === 'verify-email'
-            ? <label className="forgot-field"><span>Account email</span><input type="email" value={email} readOnly /></label>
-            : <label className="forgot-field"><span>Email address</span><input type="email" autoComplete="email" required value={email} onChange={event => { setEmail(event.target.value); setError(''); }} placeholder="you@email.com" aria-invalid={error ? true : undefined} aria-describedby={error ? 'forgot-error' : undefined} /></label>}
-          {error && <p id="forgot-error" className="error-hint" role="alert">{error}</p>}
+            ? <label className="k-field"><span className="k-label">Account email</span><input className="k-input" type="email" value={email} readOnly /></label>
+            : <label className="k-field"><span className="k-label">Email address</span><input className="k-input" type="email" autoComplete="email" required value={email} onChange={event => { setEmail(event.target.value); setError(''); }} placeholder="you@email.com" aria-invalid={error ? true : undefined} aria-describedby={error ? 'forgot-error' : undefined} /></label>}
+          {error && <p id="forgot-error" className="k-error" role="alert">{error}</p>}
         </div>
-        <div className="modal-footer"><button type="submit" className="btn-primary" disabled={busy}>{busy ? 'Sending code…' : 'Send code'}</button></div>
+        <div className="pq-sheet-foot"><button type="submit" className="pq-button is-primary" disabled={busy}>{busy ? 'Sending code…' : 'Send code'}</button></div>
       </form>
     </>}
 
     {step === 'verify' && <>
-      <div className="modal-header"><span className="forgot-step-icon" aria-hidden="true"><Icon name="mail" size={20}/></span><h3>Check your email</h3><button type="button" className="close-btn" onClick={onClose} aria-label="Close"><Icon name="close" size={20}/></button></div>
+      <div className="pq-sheet-head"><h3>Check your email</h3><button type="button" className="pq-sheet-close" onClick={onClose} aria-label="Close"><Icon name="close" size={20}/></button></div>
       <form ref={verifyForm} onSubmit={event => void verifyCode(event)}>
-        <div className="modal-body">
-          <p className="modal-description">Enter the 6-digit code we sent to <strong>{email}</strong>. It expires in 10 minutes.{mode === 'reset' && <> <button type="button" className="btn-link forgot-change-email" disabled={busy} onClick={() => { setStep('reset'); setCode(''); setError(''); }}>Wrong email?</button></>}</p>
-          <div className="forgot-field">
-            <span className="otp-label">6-digit code</span>
-            <div className="otp-digit-inputs" role="group" aria-label="6-digit verification code" aria-describedby={error ? 'forgot-error' : undefined} onPaste={pasteCode}>
+        <div className="pq-sheet-scroll f-form">
+          <p className="k-note">Enter the 6-digit code we sent to <strong>{email}</strong>. It expires in 10 minutes.{mode === 'reset' && <> <button type="button" className="k-text fp-inline" disabled={busy} onClick={() => { setStep('reset'); setCode(''); setError(''); }}>Wrong email?</button></>}</p>
+          <div className="k-field">
+            <span className="k-label">6-digit code</span>
+            <div className="fp-code" role="group" aria-label="6-digit verification code" aria-describedby={error ? 'forgot-error' : undefined} onPaste={pasteCode}>
               {Array.from({ length: OTP_LENGTH }, (_, index) => <input
                 key={index}
                 ref={element => { codeInputs.current[index] = element; }}
-                className="otp-digit"
+                className="k-input"
                 aria-label={`Digit ${index + 1} of ${OTP_LENGTH}`}
                 inputMode="numeric"
                 autoComplete={index === 0 ? 'one-time-code' : 'off'}
@@ -272,11 +272,11 @@ export default function ForgotPasswordFlow({ onClose, onSuccess, mode = 'reset',
               />)}
             </div>
           </div>
-          {error && <p id="forgot-error" className="error-hint" role="alert">{error}</p>}
+          {error && <p id="forgot-error" className="k-error" role="alert">{error}</p>}
         </div>
-        <div className="modal-footer">
-          <button type="submit" className="btn-primary" disabled={busy}>{busy ? 'Verifying…' : 'Verify code'}</button>
-          <button type="button" className="btn-link resend-code-button" onClick={() => void resendCode()} disabled={busy || resendSeconds > 0}>
+        <div className="pq-sheet-foot">
+          <button type="submit" className="pq-button is-primary" disabled={busy}>{busy ? 'Verifying…' : 'Verify code'}</button>
+          <button type="button" className="k-text" onClick={() => void resendCode()} disabled={busy || resendSeconds > 0}>
             {resendSeconds > 0 ? `Didn’t get it? Resend in ${formatCountdown}` : 'Didn’t get it? Resend code'}
           </button>
         </div>
@@ -284,30 +284,22 @@ export default function ForgotPasswordFlow({ onClose, onSuccess, mode = 'reset',
     </>}
 
     {step === 'password' && <>
-      <div className="modal-header"><span className="forgot-step-icon" aria-hidden="true"><Icon name="shield" size={20}/></span><h3>{mode === 'change' ? 'Set new password' : 'Create new password'}</h3><button type="button" className="close-btn" onClick={onClose} aria-label="Close"><Icon name="close" size={20}/></button></div>
+      <div className="pq-sheet-head"><h3>{mode === 'change' ? 'Set new password' : 'Create new password'}</h3><button type="button" className="pq-sheet-close" onClick={onClose} aria-label="Close"><Icon name="close" size={20}/></button></div>
       <form onSubmit={event => void confirm(event)} noValidate>
-        <div className="modal-body">
-          <p className="modal-description">Code verified. Choose a new password you haven’t used here before.</p>
-          <label className="forgot-field"><span>New password</span><div className="password-input-wrap"><input type={showPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} maxLength={15} value={password} onChange={event => { setPassword(event.target.value); setError(''); }} aria-invalid={error && passwordErrorField === 'password' ? true : undefined} aria-describedby={error && passwordErrorField === 'password' ? 'forgot-error' : undefined} /><button type="button" className="eye-toggle" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide new password' : 'Show new password'} aria-pressed={showPassword}><EyeIcon visible={showPassword} /></button></div></label>
+        <div className="pq-sheet-scroll f-form">
+          <label className="k-field"><span className="k-label">New password</span><div className="f-box"><input type={showPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} maxLength={15} value={password} onChange={event => { setPassword(event.target.value); setError(''); }} aria-invalid={error && passwordErrorField === 'password' ? true : undefined} aria-describedby={error && passwordErrorField === 'password' ? 'forgot-error' : undefined} /><button type="button" className="k-icon" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide new password' : 'Show new password'} aria-pressed={showPassword}><Icon name={showPassword ? 'eyeOff' : 'eye'} size={20}/></button></div></label>
           <PasswordStrengthChecker password={password} />
-          <label className="forgot-field"><span>Confirm new password</span><div className="password-input-wrap"><input type={showConfirmPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} maxLength={15} value={confirmPassword} onChange={event => { setConfirmPassword(event.target.value); setError(''); }} aria-invalid={error && passwordErrorField === 'confirm' ? true : undefined} aria-describedby={error && passwordErrorField === 'confirm' ? 'forgot-error' : undefined} /><button type="button" className="eye-toggle" onClick={() => setShowConfirmPassword(value => !value)} aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'} aria-pressed={showConfirmPassword}><EyeIcon visible={showConfirmPassword} /></button></div></label>
-          {error && <p id="forgot-error" className="error-hint" role="alert">{error}</p>}
+          <label className="k-field"><span className="k-label">Confirm new password</span><div className="f-box"><input type={showConfirmPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} maxLength={15} value={confirmPassword} onChange={event => { setConfirmPassword(event.target.value); setError(''); }} aria-invalid={error && passwordErrorField === 'confirm' ? true : undefined} aria-describedby={error && passwordErrorField === 'confirm' ? 'forgot-error' : undefined} /><button type="button" className="k-icon" onClick={() => setShowConfirmPassword(value => !value)} aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'} aria-pressed={showConfirmPassword}><Icon name={showConfirmPassword ? 'eyeOff' : 'eye'} size={20}/></button></div></label>
+          {error && <p id="forgot-error" className="k-error" role="alert">{error}</p>}
         </div>
-        <div className="modal-footer"><button type="submit" className="btn-primary" disabled={busy}>{busy ? 'Updating…' : 'Update password'}</button></div>
+        <div className="pq-sheet-foot"><button type="submit" className="pq-button is-primary" disabled={busy}>{busy ? 'Updating…' : 'Update password'}</button></div>
       </form>
     </>}
 
     {step === 'success' && <>
-      <div className="success-modal-content"><div className="success-icon"><Icon name="check" size={32} /></div><h3 className="success-title">Password updated</h3><p className="success-description">{mode === 'change' ? 'Your password was changed. Use it the next time you sign in.' : 'You’re all set. Sign in with your new password.'}</p></div>
-      <div className="modal-footer"><button type="button" className="btn-primary" onClick={() => { onSuccess(); onClose(); }}>{mode === 'change' ? 'Done' : 'Back to sign in'}</button></div>
+      <div className="fp-done"><Icon name="check" size={40}/><h3>Password updated</h3><p className="k-note">{mode === 'change' ? 'Use it the next time you sign in.' : 'Sign in with your new password.'}</p></div>
+      <div className="pq-sheet-foot"><button type="button" className="pq-button is-primary" onClick={() => { onSuccess(); onClose(); }}>{mode === 'change' ? 'Done' : 'Back to sign in'}</button></div>
     </>}
   </div></dialog>;
 }
 
-function EyeIcon({ visible }: { visible: boolean }) {
-  return <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" />
-    <circle cx="12" cy="12" r="2.7" />
-    {visible && <path d="m4 4 16 16" />}
-  </svg>;
-}

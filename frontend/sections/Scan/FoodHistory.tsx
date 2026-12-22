@@ -2,22 +2,30 @@
 import AdditionalNutrition from '../Scan/AdditionalNutrition';
 import { titleCase } from '../../lib/titleCase';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { FoodEntry } from './types';
 import { nutritionTargets as defaultTargets } from './types';
 import { Icon } from '../Home/icons';
 import { nutrientLabel, nutrientTotal } from './nutrientTotal';
 import { summarizeHistory } from './nutritionPresentation';
 import { useActivity } from '../../hooks/useActivity';
+import PageBar from '../../components/PageBar';
+import { Bars, dayTick, Delta, Donut, RangeSwitch } from '../../components/Charts';
+import { useAnalytics } from '../../hooks/useAnalytics';
+import type { AnalyticsRange } from '../../lib/api';
+import { localDate } from '../../lib/progressDates';
 
-const ranges = [{ label: '7 days', days: 7 }, { label: '30 days', days: 30 }, { label: '90 days', days: 90 }];
+// Whole weeks for the longer ranges, as in the analytics endpoint.
+const rangeDays: Record<AnalyticsRange, number> = { '7D': 7, '30D': 30, '90D': 91, '1Y': 364 };
+const macroColors = { protein: 'var(--green)', carbs: 'var(--chart-carbs)', fat: 'var(--chart-fat)' };
+const dayLabel = (date: string) => localDate(date)!.toLocaleDateString([], { month: 'short', day: 'numeric' });
 const evidenceLabel = (value?: string) => ({ user_confirmed: 'User confirmed', visually_identified: 'Visually identified', estimated: 'Estimated', unknown: 'Unknown' }[value ?? 'unknown'] ?? 'Unknown');
 export default function FoodHistory({ meals, onBack, targets: nutritionTargets = defaultTargets, previousCalorieTarget = null, backLabel = 'Back to Nutrition' }: { meals: FoodEntry[]; onBack: () => void; targets?: typeof defaultTargets; previousCalorieTarget?: number | null; backLabel?: string }) {
-  const [range, setRange] = useState(ranges[0]);
+  const [range, setRange] = useState<AnalyticsRange>('7D');
   const [openedDate, setOpenedDate] = useState<string | null>(null);
   const [today, setToday] = useState(() => new Date());
   const { activity, loading: accountLoading } = useActivity();
-  const chartRef = useRef<HTMLDivElement>(null);
+  const previous = useAnalytics('nutrition', range).data;
   useEffect(() => {
     const next = new Date(today); next.setHours(24, 0, 0, 100);
     const timer = window.setTimeout(() => setToday(new Date()), Math.max(1, next.getTime() - Date.now()));
@@ -25,40 +33,45 @@ export default function FoodHistory({ meals, onBack, targets: nutritionTargets =
   }, [today]);
   const accountDate = activity.accountCreatedAt ? new Date(activity.accountCreatedAt) : null;
   const validAccountDate = accountDate && Number.isFinite(accountDate.getTime()) && accountDate.getTime() <= today.getTime() ? activity.accountCreatedAt : null;
-  const summary = useMemo(() => summarizeHistory(meals, range.days, today, range.days === 90 ? validAccountDate : undefined), [meals, range, today, validAccountDate]);
+  const summary = useMemo(() => summarizeHistory(meals, rangeDays[range], today, rangeDays[range] > 30 ? validAccountDate : undefined), [meals, range, today, validAccountDate]);
   const visibleMeals = summary.visible.filter(entry => !!entry.date);
-  useEffect(() => { if (chartRef.current) chartRef.current.scrollLeft = chartRef.current.scrollWidth; }, [range, visibleMeals.length]);
   const days = summary.daily;
-  const chartWidth = days.length > 30 ? days.length * 10 : days.length > 7 ? days.length * 16 : 0;
-  const chartEntries = days;
-  const maxCalories = Math.max(nutritionTargets.calories, previousCalorieTarget ?? 0, ...chartEntries.flatMap(entry => entry.calories === null ? [] : [entry.calories])) * 1.08;
+  const weekly = rangeDays[range] > 30, step = weekly ? 7 : 1;
+  // Weekly bars average the days with known calories, so they compare with the daily target.
+  const bars = Array.from({ length: Math.ceil(days.length / step) }, (_, index) => days.slice(index * step, (index + 1) * step)).map(group => {
+    const known = group.flatMap(day => day.count && day.calories !== null ? [day.calories] : []);
+    const value = known.length ? Math.round(known.reduce((sum, kcal) => sum + kcal, 0) / known.length) : 0;
+    const name = weekly ? `Week of ${dayLabel(group[0].date)}` : dayLabel(group[0].date);
+    return { tick: dayTick(localDate(group[0].date)!, days.length), value, name, amount: known.length ? `${value.toLocaleString()} kcal` : group.some(day => day.count) ? 'Incomplete' : 'No meals saved' };
+  });
   const loggedCalories = nutrientTotal(visibleMeals, entry => entry.calories);
   const records = days.filter(day => day.count > 0).slice().reverse();
+  const change = summary.average !== null && previous?.previousAverageCalories ? summary.average - previous.previousAverageCalories : null;
   const difference = summary.average === null ? null : nutritionTargets.calories - summary.average;
-  return <div className="food-history-screen">
-    <header className="scan-header add-food-header pq-page-heading"><button type="button" className="coach-back" onClick={onBack} aria-label={backLabel}><Icon name="arrow" size={20}/></button><h2>Food history</h2></header>
-    <div className="history-tabs" role="group" aria-label="History period">{ranges.map(item => <button type="button" key={item.label} className={range.label === item.label ? 'active' : ''} aria-pressed={range.label === item.label} onClick={() => { setRange(item); setOpenedDate(null); }}>{item.label}</button>)}</div>
-    {range.days === 90 && accountLoading ? <p className="history-chart-note" role="status">Loading account history…</p> : visibleMeals.length === 0 ? <section className="history-records"><h3>No meals saved</h3><p>Meals you log will appear here.{range.days === 90 && !validAccountDate ? ' Account creation date unavailable; showing up to 90 days.' : ''}</p></section> : <>
-      <section className="history-summary" aria-label="Intake summary">
-        <div className="history-summary-head"><div><h3>Average daily intake</h3><p>Based on {records.length} {records.length === 1 ? 'day' : 'days'} with saved meals</p></div></div>
-        <div className="history-total"><b>{summary.average?.toLocaleString() ?? 'Incomplete'}</b> {summary.average !== null && <span>kcal / day</span>}</div>
-        {difference !== null && <p className="history-comparison">{Math.abs(difference).toLocaleString()} kcal {difference >= 0 ? 'below' : 'above'} your {nutritionTargets.calories.toLocaleString()} kcal target</p>}
-        <p className="history-summary-note">Logged meals may not represent everything you ate.</p>
+  return <div className="k-page k-enter">
+    <PageBar title="Food history" onBack={onBack} backLabel={backLabel}/>
+    <div><RangeSwitch label="History period" value={range} onChange={value => { setRange(value); setOpenedDate(null); }}/></div>
+    {weekly && accountLoading ? <p className="k-note k-block" role="status">Loading account history…</p> : visibleMeals.length === 0 ? <section className="k-empty"><h3><strong>No meals saved</strong></h3>{weekly && !validAccountDate && <p>Account creation date unavailable; showing the full period.</p>}</section> : <>
+      <section className="k-block" aria-label="Intake summary">
+        <div className="k-head"><h3>Average daily intake</h3></div>
+        <p className="k-note">Based on {records.length} {records.length === 1 ? 'day' : 'days'} with saved meals</p>
+        <p className="k-figure sn-average">{summary.average?.toLocaleString() ?? 'Incomplete'} {summary.average !== null && <small>kcal / day</small>}</p>
+        {change !== null && <Delta change={change} unit=" kcal"/>}
+        {difference !== null && <p className="sn-remaining">{Math.abs(difference).toLocaleString()} kcal {difference >= 0 ? 'below' : 'above'} your {nutritionTargets.calories.toLocaleString()} kcal target</p>}
+        <p className="sn-small">Logged meals may not represent everything you ate.</p>
       </section>
-      <section className="history-chart-section" aria-labelledby="history-chart-title"><div className="history-section-heading"><h3 id="history-chart-title">Daily calories</h3><span>Target {nutritionTargets.calories.toLocaleString()} kcal</span></div>
-      <p className="history-chart-note">{range.days === 90 && days.length > 0 ? `${new Date(`${days[0].date}T12:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} – ${new Date(`${days[days.length - 1].date}T12:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}. ` : ''}{days.length > 7 ? 'Swipe to view all days. ' : ''}Days without meals are blank.{range.days === 90 && !validAccountDate ? ' Account creation date unavailable; showing up to 90 days.' : ''}</p>
-      <div className="history-chart-key"><span><i className="history-key-target"/>Current target: {nutritionTargets.calories.toLocaleString()} kcal</span><span><i className="history-key-logged"/>Logged: {nutrientLabel(loggedCalories, 'kcal')}</span><span>{previousCalorieTarget !== null && <i className="history-key-previous"/>}{previousCalorieTarget === null ? 'Previous target: unavailable' : `Previous target: ${previousCalorieTarget.toLocaleString()} kcal`}</span></div>
-      {previousCalorieTarget !== null && <p className="history-chart-note">The previous target is a reference, not a timeline of past targets.</p>}
-      <div className="history-chart-layout"><div className="history-y-axis" aria-hidden="true"><span>{Math.round(maxCalories).toLocaleString()}</span><span>{Math.round(maxCalories / 2).toLocaleString()}</span><span>0</span></div>
-      <div ref={chartRef} className="history-chart-scroll" tabIndex={0} role="region" aria-label="Daily calorie chart; scroll to see all days">
-      <div className="history-chart" style={{ minWidth: chartWidth }} role="img" aria-label={`Calories by date, vertical axis from 0 to ${Math.round(maxCalories)} kilocalories. Daily target ${nutritionTargets.calories} kcal. ${previousCalorieTarget === null ? 'Previous target unavailable.' : `Previous target ${previousCalorieTarget} kcal, shown as a dashed reference line.`} Days without saved meals are blank.`}>
-        <div className="history-target-line" style={{ bottom: `${nutritionTargets.calories / maxCalories * 100}%` }}><span>Target</span></div>
-        {previousCalorieTarget !== null && <div className="history-previous-target-line" style={{ bottom: `${previousCalorieTarget / maxCalories * 100}%` }} aria-hidden="true"/>}
-        {chartEntries.map(({ date, calories }, index) => <div className="history-chart-column" key={date} title={`${date}: ${nutrientLabel(calories, 'kcal')}`}><i className={calories !== null && calories > nutritionTargets.calories ? 'over' : index === chartEntries.length - 1 ? 'latest' : ''} style={{ height: `${calories ? Math.max(4, calories / maxCalories * 100) : 0}%` }}/>{(days.length <= 7 || index % (days.length <= 30 ? 6 : 18) === 0 || index === days.length - 1) && <small>{days.length <= 7 ? ['Su', 'M', 'T', 'W', 'Th', 'F', 'S'][new Date(`${date}T12:00:00`).getDay()] : new Date(`${date}T12:00:00`).toLocaleDateString([], { month: 'numeric', day: 'numeric' })}</small>}</div>)}
-      </div></div></div></section>
-      <section className="history-macros"><h3>Average macro split</h3>{(['protein', 'carbs', 'fat'] as const).map(key => <div className="history-macro" key={key}><div><span>{key === 'fat' ? 'Fat' : key[0].toUpperCase() + key.slice(1)}</span><b>{summary.split[key] === null ? nutrientLabel(summary.grams[key], 'g total') : summary.split[key] + '%'}</b></div><div className="history-macro-track"><span style={{ width: summary.split[key] === null ? '0%' : summary.split[key] + '%' }}/></div></div>)}</section>
-      <AdditionalNutrition entries={visibleMeals}/>
-      <section className="history-records"><div className="history-section-heading"><h3>Meal records</h3><span>{records.length} {records.length === 1 ? 'day' : 'days'}</span></div>{records.map(day => <div className="history-record-group" key={day.date}><button type="button" className="history-entry" aria-expanded={openedDate === day.date} onClick={() => setOpenedDate(current => current === day.date ? null : day.date)}><span><b>{new Date(`${day.date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</b><small>{day.count} {day.count === 1 ? 'food' : 'foods'} logged</small></span><strong>{nutrientLabel(day.calories, 'kcal')}</strong><Icon name={openedDate === day.date ? 'chevron-down' : 'chevron-right'} size={16}/></button>{openedDate === day.date && <ul className="history-record-details">{visibleMeals.filter(entry => entry.date === day.date).map(entry => <li key={entry.id}><span>{entry.meal} · {titleCase(entry.name)}<small>{[entry.source, entry.detail, entry.time].filter(Boolean).join(' · ')}<br/>Protein {nutrientLabel(entry.protein, 'g')} · Carbs {nutrientLabel(entry.carbs, 'g')} · Fat {nutrientLabel(entry.fat, 'g')}{entry.estWeightG != null && ' · ' + entry.estWeightG + ' g'}{entry.foodEvidence && <><br/>Food: {evidenceLabel(entry.foodEvidence.name)} · Quantity: {evidenceLabel(entry.foodEvidence.quantity)}<br/>Preparation: {entry.preparation || 'Not specified'} ({evidenceLabel(entry.foodEvidence.preparation)}) · Added oil or fat: {entry.addedOil || 'Not specified'} ({evidenceLabel(entry.foodEvidence.added_oil)})</>}</small></span><b>{nutrientLabel(entry.calories, 'kcal')}</b></li>)}</ul>}</div>)}</section>
+      <section className="k-block" aria-labelledby="history-chart-title"><div className="k-head"><h3 id="history-chart-title">{weekly ? 'Average daily calories by week' : 'Daily calories'}</h3></div>
+      {weekly && (days.length > 0 || !validAccountDate) &&<p className="sn-small">{weekly && days.length > 0 ? `${new Date(`${days[0].date}T12:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} – ${new Date(`${days[days.length - 1].date}T12:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}.` : ''}{weekly && !validAccountDate ? ' Account creation date unavailable; showing the full period.' : ''}</p>}
+      <div className="sn-key"><span><i/>Current target: {nutritionTargets.calories.toLocaleString()} kcal</span><span><i className="is-logged"/>Logged: {nutrientLabel(loggedCalories, 'kcal')}</span>{previousCalorieTarget !== null && <span><i className="is-previous"/>Previous target: {previousCalorieTarget.toLocaleString()} kcal</span>}</div>
+      <div className="sn-chart"><Bars target={nutritionTargets.calories} previousTarget={previousCalorieTarget ?? undefined}
+        label={`${weekly ? 'Average daily calories by week' : 'Calories by date'}. Daily target ${nutritionTargets.calories} kcal. ${previousCalorieTarget === null ? '' : `Previous target ${previousCalorieTarget} kcal, shown as a dashed line. `}${bars.map(bar => `${bar.name}: ${bar.amount}`).join('; ')}.`}
+        bars={bars.map(bar => ({ tick: bar.tick, value: bar.value, color: bar.value > nutritionTargets.calories ? 'var(--amber)' : undefined, tip: <><b>{bar.amount}</b><span>{bar.name}</span></> }))}/></div></section>
+      <section className="k-block"><div className="k-head"><h3>Average macro split</h3></div><div className="ch-split">
+        {summary.split.protein !== null && <Donut label={`Share of calories: protein ${summary.split.protein}%, carbs ${summary.split.carbs}%, fat ${summary.split.fat}%.`} parts={(['protein', 'carbs', 'fat'] as const).map(key => ({ value: summary.split[key] ?? 0, color: macroColors[key] }))}/>}
+        <dl>{(['protein', 'carbs', 'fat'] as const).map((key, index) => { const before = previous?.split[index]?.previousShare; return <div key={key} data-macro={key}><i style={{ background: macroColors[key] }}/><dt>{key[0].toUpperCase() + key.slice(1)}</dt><dd>{summary.split[key] === null ? nutrientLabel(summary.grams[key], 'g total') : summary.split[key] + '%'}{before != null && <small>{Math.round(before)}% before</small>}</dd></div>; })}</dl>
+      </div></section>
+      <div className="sn-nutrients"><AdditionalNutrition entries={visibleMeals}/></div>
+      <section className="k-block"><div className="k-head"><h3>Meal records</h3></div><ul className="k-group sn-records">{records.map(day => <li key={day.date}><button type="button" className="k-row" aria-expanded={openedDate === day.date} onClick={() => setOpenedDate(current => current === day.date ? null : day.date)}><span className="k-grow"><strong>{new Date(`${day.date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</strong><small>{day.count} {day.count === 1 ? 'food' : 'foods'} logged</small></span><span className="k-end"><strong>{nutrientLabel(day.calories, 'kcal')}</strong></span><Icon name={openedDate === day.date ? 'chevron-down' : 'chevron-right'} size={16}/></button>{openedDate === day.date && <ul>{visibleMeals.filter(entry => entry.date === day.date).map(entry => <li key={entry.id}><span>{entry.meal} · {titleCase(entry.name)}<small>{[entry.source, entry.detail, entry.time].filter(Boolean).join(' · ')}<br/>Protein {nutrientLabel(entry.protein, 'g')} · Carbs {nutrientLabel(entry.carbs, 'g')} · Fat {nutrientLabel(entry.fat, 'g')}{entry.estWeightG != null && ' · ' + entry.estWeightG + ' g'}{entry.foodEvidence && <><br/>Food: {evidenceLabel(entry.foodEvidence.name)} · Quantity: {evidenceLabel(entry.foodEvidence.quantity)}<br/>Preparation: {entry.preparation || 'Not specified'} ({evidenceLabel(entry.foodEvidence.preparation)}) · Added oil or fat: {entry.addedOil || 'Not specified'} ({evidenceLabel(entry.foodEvidence.added_oil)})</>}</small></span><b>{nutrientLabel(entry.calories, 'kcal')}</b></li>)}</ul>}</li>)}</ul></section>
     </>}
   </div>;
 }

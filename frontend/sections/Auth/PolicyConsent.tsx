@@ -1,5 +1,6 @@
 'use client';
 
+import { Icon } from '../Home/icons';
 import { useEffect, useRef, useState } from 'react';
 import { PolicyDocument } from '../../components/PolicyDocuments';
 
@@ -25,17 +26,16 @@ export default function PolicyConsent({ checked, onChange, disabled = false, ope
   };
 
   return <>
-    <div className="consent policy-consent">
+    <div className="f-check au-consent">
       <input id="policy-agreement" type="checkbox" required disabled={disabled} checked={checked} aria-label="Agree to the Terms and acknowledge the privacy and camera notices" onChange={event => { if (event.target.checked) show(); else onChange(false); }}/>
-      <div className="policy-consent-copy"><label htmlFor="policy-agreement">I agree to the Terms and Conditions and acknowledge the Privacy and Camera notices.</label><button type="button" className="policy-inline-link" onClick={show}>Read the agreements</button></div>
+      <div><label htmlFor="policy-agreement">I agree to the Terms and Conditions and acknowledge the Privacy and Camera notices.</label><button type="button" className="k-text f-flush" onClick={show}>Read the agreements</button></div>
     </div>
-    <dialog ref={dialog} className="policy-dialog" aria-labelledby="policy-dialog-title" onCancel={event => { event.preventDefault(); setOpen(false); }} onClose={() => setOpen(false)}>
-      <header className="policy-dialog-header"><div><p>Before you continue</p><h2 id="policy-dialog-title">Review your agreement</h2></div><button type="button" className="policy-dialog-close" aria-label="Close agreement" onClick={() => setOpen(false)}>×</button></header>
-      <div ref={content} className="policy-dialog-content" tabIndex={0} role="region" aria-label="Terms and privacy notices" onScroll={onScroll}>
-        <p>Please review all three documents. Scroll to the end to continue.</p>
+    <dialog ref={dialog} className="pq-sheet" aria-labelledby="policy-dialog-title" onCancel={event => { event.preventDefault(); setOpen(false); }} onClose={() => setOpen(false)}>
+      <div className="pq-sheet-body"><header className="pq-sheet-head"><h2 id="policy-dialog-title">Review your agreement</h2><button type="button" className="pq-sheet-close" aria-label="Close agreement" onClick={() => setOpen(false)}><Icon name="close" size={22}/></button></header>
+      <div ref={content} className="pq-sheet-scroll" tabIndex={0} role="region" aria-label="Terms and privacy notices" onScroll={onScroll}>
         <PolicyDocument kind="terms"/><PolicyDocument kind="privacy"/><PolicyDocument kind="camera"/>
       </div>
-      <footer className="policy-dialog-footer"><p aria-live="polite">{reachedEnd ? 'You have reached the end.' : 'Scroll to the end to enable agreement.'}</p><button type="button" className="primary" disabled={!reachedEnd} onClick={() => { onChange(true); setOpen(false); }}>Agree and continue</button><button type="button" className="policy-not-now" onClick={() => setOpen(false)}>Not now</button></footer>
+      <footer className="pq-sheet-foot"><p className="k-note" aria-live="polite">{reachedEnd ? 'You have reached the end.' : 'Scroll to the end to enable agreement.'}</p><button type="button" className="pq-button is-primary" disabled={!reachedEnd} onClick={() => { onChange(true); setOpen(false); }}>Agree and continue</button><button type="button" className="pq-button" onClick={() => setOpen(false)}>Not now</button></footer></div>
     </dialog>
   </>;
 }

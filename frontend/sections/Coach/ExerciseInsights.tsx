@@ -20,24 +20,24 @@ export default function ExerciseInsights({ exerciseId, primary, secondary, child
   const saveNote = () => { const value = note.trim(); if (value) localStorage.setItem(noteKey(exerciseId), value); else localStorage.removeItem(noteKey(exerciseId)); setNote(value); setSaved(value); };
 
   return <>
-    {(primary.length > 0 || secondary.length > 0) && <section className="library-muscles" aria-labelledby={`muscles-${exerciseId}`}>
+    {(primary.length > 0 || secondary.length > 0) && <section className="lib-muscles" aria-labelledby={`muscles-${exerciseId}`}>
       <h4 id={`muscles-${exerciseId}`}>Target muscles</h4>
       <ul>
-        {primary.map(muscle => <li key={`p-${muscle}`}><b>{titleCase(muscle)}</b><span className="is-primary">Primary</span></li>)}
-        {secondary.map(muscle => <li key={`s-${muscle}`}><b>{titleCase(muscle)}</b><span>Secondary</span></li>)}
+        {primary.map(muscle => <li key={`p-${muscle}`}><b>{titleCase(muscle)}</b><span>Primary</span></li>)}
+        {secondary.map(muscle => <li key={`s-${muscle}`} className="is-secondary"><b>{titleCase(muscle)}</b><span>Secondary</span></li>)}
       </ul>
     </section>}
-    <div className="library-detail-tabs" role="group" aria-label="Exercise details">
+    <div className="k-seg" role="group" aria-label="Exercise details">
       <button type="button" aria-pressed={tab === 'how'} onClick={() => setTab('how')}>How to</button>
       <button type="button" aria-pressed={tab === 'history'} onClick={() => setTab('history')}>History</button>
     </div>
-    {tab === 'how' ? children : <section className="library-history" aria-label="Your history">
-      {workoutLoading && !sessions.length ? <p role="status">Loading your history…</p> : sessions.length ? <ol>{sessions.map(session => <li key={session.id}><b>{dateLabel(session.date)}</b><span>{session.sets.join(' · ')}</span></li>)}</ol> : <p>No sessions yet. Your sets show here after you log this exercise.</p>}
+    {tab === 'how' ? children : <section className="lib-history" aria-label="Your history">
+      {workoutLoading && !sessions.length ? <p role="status">Loading your history…</p> : sessions.length ? <ol>{sessions.map(session => <li key={session.id}><b>{dateLabel(session.date)}</b><span>{session.sets.join(' · ')}</span></li>)}</ol> : <p>No sessions yet.</p>}
     </section>}
-    <section className="library-notes">
-      <label htmlFor={`note-${exerciseId}`}><span>Notes</span><small>Saved on this device</small></label>
-      <textarea id={`note-${exerciseId}`} maxLength={NOTE_LIMIT} rows={3} placeholder="Add your personal notes…" value={note} onChange={event => setNote(event.target.value)}/>
-      <div><small aria-live="polite">{note.length}/{NOTE_LIMIT}</small><button type="button" className="secondary" disabled={note.trim() === saved} onClick={saveNote}>Save note</button></div>
+    <section className="lib-notes">
+      <label className="k-label" htmlFor={`note-${exerciseId}`}><span>Notes</span> <small>Saved on this device</small></label>
+      <textarea className="k-input" id={`note-${exerciseId}`} maxLength={NOTE_LIMIT} rows={3} placeholder="Add your personal notes…" value={note} onChange={event => setNote(event.target.value)}/>
+      <div><small aria-live="polite">{note.length}/{NOTE_LIMIT}</small><button type="button" className="k-text" disabled={note.trim() === saved} onClick={saveNote}>Save note</button></div>
     </section>
   </>;
 }

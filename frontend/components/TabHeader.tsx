@@ -1,12 +1,7 @@
 import type { ReactNode } from 'react';
+import { AskPhiq } from './PageBar';
 
-/**
- * Header for the five main tabs (Home, Coach, Scan, Quests, Me): small eyebrow, large title and optional
- * actions on the right. Styled by `.pq-tab-header` in globals.css; sub-pages use `.pq-page-heading` instead.
- */
-export default function TabHeader({ eyebrow, title, as: Heading = 'h2', className = '', children }: { eyebrow?: ReactNode; title: ReactNode; as?: 'h1' | 'h2'; className?: string; children?: ReactNode }) {
-  return <header className={`pq-tab-header ${className}`.trim()}>
-    <div className="pq-tab-copy">{eyebrow && <p className="pq-tab-eyebrow">{eyebrow}</p>}<Heading className="pq-tab-title">{title}</Heading></div>
-    {children && <div className="pq-tab-actions">{children}</div>}
-  </header>;
+/** Large title for the five main tabs, with optional actions and Ask Phiq on the right. Sub-pages use PageBar. */
+export default function TabHeader({ title, as: Heading = 'h2', children }: { title: ReactNode; as?: 'h1' | 'h2'; children?: ReactNode }) {
+  return <header className="k-top"><Heading>{title}</Heading>{children}<AskPhiq/></header>;
 }

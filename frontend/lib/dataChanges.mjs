@@ -1,6 +1,6 @@
 export const DATA_CHANGE_KEY = 'physiquequest-data-change-v1';
 export const DATA_CHANGE_EVENT = 'physiquequest:data-change';
-const allowed = new Set(['profile', 'nutrition', 'activity', 'coach', 'notifications', 'progress:weight', 'progress:waist', 'progress:benchPress', 'workouts', 'workout-summary', 'exercise-library', 'settings', 'saved-programs']);
+const allowed = new Set(['profile', 'nutrition', 'activity', 'coach', 'notifications', 'progress:weight', 'progress:waist', 'progress:benchPress', 'workouts', 'workout-summary', 'exercise-library', 'settings', 'saved-programs', 'analytics:strength:7D', 'analytics:strength:30D', 'analytics:strength:90D', 'analytics:strength:1Y', 'analytics:training:7D', 'analytics:training:30D', 'analytics:training:90D', 'analytics:training:1Y', 'analytics:nutrition:7D', 'analytics:nutrition:30D', 'analytics:nutrition:90D', 'analytics:nutrition:1Y']);
 
 export function parseDataChange(raw, scope) {
   try {

@@ -40,7 +40,7 @@ async function toLastStep(page, open = true) {
   await basics(page);
   await page.getByRole('button',{name:'Skip body measurements',exact:true}).click();
   await page.getByRole('button',{name:'Next: Goals',exact:true}).click();
-  await page.getByRole('button',{name:/Build muscle Resistance training/}).click();
+  await page.getByRole('button',{name:/^Build muscle/}).click();
   await page.getByRole('button',{name:'Skip weight target & date',exact:true}).click();
   await page.getByRole('button',{name:'Next: Training',exact:true}).click();
   await page.getByRole('button',{name:/^Bodyweight/}).click();
@@ -68,7 +68,7 @@ test('close/reopen restores step and values; optional skips survive and final sa
     await page.screenshot({path:info.outputPath(`calibration-resume-${width}.png`),animations:'disabled'});
   }
   await page.getByRole('button',{name:'Save profile & continue',exact:true}).click();
-  await expect(page.locator('.calibration-wizard [role="alert"]')).toContainText('Profile save unavailable');
+  await expect(page.getByRole('region', { name: /Calibration step/ }).getByRole('alert')).toContainText('Profile save unavailable');
   expect(await page.evaluate(()=>Object.keys(localStorage).some(key=>key.startsWith('physiquequest-calibration:')))).toBe(true);
   await page.getByRole('button',{name:'Save profile & continue',exact:true}).dblclick();
   await expect(page).toHaveURL(/\/home$/);
@@ -85,7 +85,7 @@ test('skipped details can be added again and required fields remain required',as
   await page.getByRole('button',{name:'Add body measurements',exact:true}).click();
   await expect(page.getByLabel('Chest',{exact:true})).toHaveValue('');
   await page.getByRole('button',{name:'Next: Goals',exact:true}).click();
-  await expect(page.locator('.calibration-wizard [role="alert"]')).toContainText('Enter an age');
+  await expect(page.getByRole('region', { name: /Calibration step/ }).getByRole('alert')).toContainText('Enter an age');
 });
 test('malformed and other-account drafts never restore personal details',async({page})=>{
   await account(page);await page.goto('/register');await basics(page);
@@ -129,7 +129,7 @@ test('switching accounts while setup is open cannot submit another account’s d
   const state=await account(page);await toLastStep(page);
   await page.evaluate(()=>localStorage.setItem('physiquequest-auth',JSON.stringify({id:'other-user',token:'other-token',name:'Other'})));
   await page.getByRole('button',{name:'Save profile & continue',exact:true}).click();
-  await expect(page.locator('.calibration-wizard [role="alert"]')).toContainText('account or connection changed');
+  await expect(page.getByRole('region', { name: /Calibration step/ }).getByRole('alert')).toContainText('account or connection changed');
   expect(state.writes).toBe(0);
   expect(await page.evaluate(()=>Object.keys(localStorage).some(key=>key.startsWith('physiquequest-calibration:')&&key.endsWith(':other-user')))).toBe(false);
 });
@@ -144,7 +144,7 @@ test('an account switch during final save cannot clear the new account’s draft
     localStorage.setItem('physiquequest-auth',JSON.stringify({id:'other-user',token:'other-token',name:'Other'}));
   });
   await click;
-  await expect(page.locator('.calibration-wizard [role="alert"]')).toContainText('account or connection changed');
+  await expect(page.getByRole('region', { name: /Calibration step/ }).getByRole('alert')).toContainText('account or connection changed');
   expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('physiquequest-calibration:')).map(key=>localStorage.getItem(key)))).toContain('other-account-draft');
 });
 test('an incomplete account without a device draft returns to calibration after login',async({page})=>{

@@ -1,3 +1,4 @@
+import './icon-require.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -24,8 +25,10 @@ const components = async (file, react = React) => {
   const foodNameSearch = await load('sections/Scan/FoodNameSearch.tsx', name => name === '../../lib/api' ? { api: {} } : name.endsWith('/titleCase') ? { titleCase } : require(name));
   const mealDiary = await load('sections/Scan/MealDiary.tsx', name => name === '../Home/icons' ? icons : name === './types' ? types : name === './nutrientTotal' ? nutrientTotal : name.endsWith('/titleCase') ? { titleCase } : require(name));
   const waterTracker = await load('sections/Scan/WaterTracker.tsx', name => name === '../Home/icons' ? icons : require(name));
-  const deleteConfirmation = await load('components/DeleteConfirmation.tsx', name => name === '../sections/Home/icons' ? icons : require(name));
-  return load(`sections/Scan/${file}.tsx`, name => name === 'react' ? react : name === '../Home/icons' ? icons : name === './types' ? types : name === '../Home/CalorieProgress' ? calorieProgress : name === './FoodNameSearch' ? foodNameSearch : name === './MealDiary' ? mealDiary : name === './WaterTracker' ? waterTracker : name === '../../components/DeleteConfirmation' ? deleteConfirmation : name === '../Scan/AdditionalNutrition' ? additionalNutrition : name === '../Scan/nutrientTotal' || name === './nutrientTotal' ? nutrientTotal : name.endsWith('/titleCase') ? { titleCase } : require(name));
+  const sheet = await load('components/Sheet.tsx', name => name === '../sections/Home/icons' ? icons : name === './sheet.css' ? {} : require(name));
+  const deleteConfirmation = await load('components/DeleteConfirmation.tsx', name => name === './Sheet' ? sheet : require(name));
+  const pageBar = await load('components/PageBar.tsx', name => name === '../sections/Home/icons' ? icons : require(name));
+  return load(`sections/Scan/${file}.tsx`, name => name === 'react' ? react : name === '../../components/PageBar' ? pageBar : name === '../Home/icons' ? icons : name === './types' ? types : name === '../Home/CalorieProgress' ? calorieProgress : name === './FoodNameSearch' ? foodNameSearch : name === './MealDiary' ? mealDiary : name === './WaterTracker' ? waterTracker : name === '../../components/DeleteConfirmation' ? deleteConfirmation : name === '../Scan/AdditionalNutrition' ? additionalNutrition : name === '../Scan/nutrientTotal' || name === './nutrientTotal' ? nutrientTotal : name.endsWith('/titleCase') ? { titleCase } : require(name));
 };
 
 test('shared Home calorie progress handles empty, partial, and exceeded targets', async () => {
@@ -142,12 +145,12 @@ test('changing a known quantity scales nutrition, while an unknown quantity does
   let saved;
   const props = { entries: [{ ...sampleMeals[0], estWeightG: 100, calories: 200, protein: 10, fiber: 4 }], onBack() {}, async onSave(value) { saved = value; } };
   const render = () => { cursor = 0; return Editor(props); };
-  find(render(), node => node.type === 'input' && node.props['aria-describedby'] === 'meal-quantity-hint').props.onChange({ target: { value: '250' } });
+  find(render(), node => node.type === 'input' && node.props.id === 'meal-quantity').props.onChange({ target: { value: '250' } });
   await render().props.onSubmit({ preventDefault() {} });
   assert.equal(saved.estWeightG, 250); assert.equal(saved.calories, 500); assert.equal(saved.protein, 25); assert.equal(saved.fiber, 10);
   state.length = 0;
   props.entries = [{ ...sampleMeals[0], calories: 200 }];
-  find(render(), node => node.type === 'input' && node.props['aria-describedby'] === 'meal-quantity-hint').props.onChange({ target: { value: '250' } });
+  find(render(), node => node.type === 'input' && node.props.id === 'meal-quantity').props.onChange({ target: { value: '250' } });
   await render().props.onSubmit({ preventDefault() {} });
   assert.equal(saved.estWeightG, 250); assert.equal(saved.calories, 200);
 });

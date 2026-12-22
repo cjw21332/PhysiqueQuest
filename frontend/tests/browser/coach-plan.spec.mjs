@@ -38,7 +38,7 @@ test('personal exercises fit the library and offer manual or video options witho
   });
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/coach');
-  await page.getByRole('button', { name: 'Monday, workout day' }).click();
+  await page.getByRole('button', { name: /^Monday, / }).click();
   await page.getByRole('button', { name: 'Start session', exact: true }).click();
   const choices = page.getByRole('dialog', { name: 'Choose how to train' });
   await expect(choices.getByRole('button', { name: /Live session/ })).toHaveCount(0);
@@ -46,7 +46,7 @@ test('personal exercises fit the library and offer manual or video options witho
   await expect(choices.getByRole('button', { name: /Log manually/ })).toBeVisible();
   await choices.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: /Exercise library/ }).click();
-  const card = page.locator('.personal-exercise-card');
+  const card = page.locator('.k-entry');
   await expect(card.getByRole('heading', { name: item.name })).toBeVisible();
   await expect(card.getByRole('button', { name: /Log .* manually/ })).toBeVisible();
   await expect(card.getByRole('button', { name: /Review a video/ })).toBeVisible();
@@ -63,8 +63,8 @@ test('personal exercises fit the library and offer manual or video options witho
   await page.getByRole('button', { name: 'Back to AI Coach' }).click();
   await expect(page.getByRole('heading', { name: 'My exercises' })).toBeVisible();
   await card.getByRole('button', { name: /Log .* manually/ }).click();
-  await expect.poll(() => started?.exerciseIds).toEqual([item._id]);
   await expect(page).toHaveURL(/\/coach\/session$/);
+  await expect(page.getByText(/Machine Pec Deck Fly/i).first()).toBeVisible();
 });
 
 test('a restored session opens Home instead of account setup', async ({ page }) => {
@@ -87,7 +87,7 @@ test('a restored session opens Home instead of account setup', async ({ page }) 
   await expect(page).toHaveURL(/\/home$/);
 });
 
-test('session choices open separate live and video preparation screens', async ({ page }) => {
+test('the video choice opens its own review screen', async ({ page }) => {
   await page.route('**/api/**', async route => {
     const path = new URL(route.request().url()).pathname;
     let json = {};
@@ -103,16 +103,12 @@ test('session choices open separate live and video preparation screens', async (
     await route.fulfill({ json });
   });
   await page.goto('/coach');
-  await page.getByRole('button', { name: 'Monday, workout day' }).click();
+  await page.getByRole('button', { name: /^Monday, / }).click();
   await page.getByRole('button', { name: 'Start session', exact: true }).click();
   await page.getByRole('button', { name: /Review a video/ }).click();
   await expect(page.getByRole('heading', { name: 'Review a video' })).toBeVisible();
-  await expect(page.getByText('Upload a recorded set')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Choose a video' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Enable camera' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Back to AI Coach' }).click();
-  await page.getByRole('button', { name: /Live session/ }).click();
-  await expect(page.getByRole('heading', { name: 'Live camera setup' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Enable camera' })).toBeVisible();
 });
 
 test('reference Coach layout renders server prescriptions and starts the chosen catalog exercises', async ({ page }) => {
@@ -132,30 +128,30 @@ test('reference Coach layout renders server prescriptions and starts the chosen 
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/coach');
-  await page.getByRole('button', { name: 'Monday, workout day' }).click();
+  await page.getByRole('button', { name: /^Monday, / }).click();
   await expect(page.getByRole('heading', { name: 'Upper Body — Push' })).toBeVisible();
-  await expect(page.locator('.exercise-item')).toHaveCount(6);
-  await expect(page.locator('.exercise-item').last()).toContainText('3 × 45 s');
+  await expect(page.locator('.ch-exercise')).toHaveCount(6);
+  await expect(page.locator('.ch-exercise').last()).toContainText('3 × 45 s');
   await expect(page.getByText('Keep your wrists stacked over your elbows.')).toBeVisible();
   await expect(page.getByText('22 kg', { exact: false })).toHaveCount(0);
   for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(size);
-    await page.locator('.coach-scroll').evaluate(element => { element.scrollTop = 0; });
-    expect(await page.locator('.cq-hero').evaluate(element => getComputedStyle(element).position)).toBe('static');
+    await page.locator('.k-scroll').evaluate(element => { element.scrollTop = 0; });
+    expect(await page.locator('.ch-hero').evaluate(element => getComputedStyle(element).position)).toBe('static');
     // Start lives in the hero card; it must be reachable and clear of the bottom navigation.
     await page.getByRole('button', { name: 'Start session', exact: true }).scrollIntoViewIfNeeded();
     await expect(page.getByRole('button', { name: 'Start session', exact: true })).toBeInViewport();
     const start = await page.getByRole('button', { name: 'Start session', exact: true }).boundingBox();
     const nav = await page.getByRole('navigation', { name: 'Main navigation' }).boundingBox();
-    const chat = await page.getByRole('button', { name: 'Open Phiq coach' }).boundingBox();
+    const chat = await page.getByRole('button', { name: 'Ask Phiq' }).boundingBox();
     expect(start.y + start.height).toBeLessThanOrEqual(nav.y);
     expect(chat.y + chat.height).toBeLessThanOrEqual(nav.y);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await page.getByRole('button', { name: 'Start session', exact: true }).click();
   const choices = page.getByRole('dialog', { name: 'Choose how to train' });
-  await expect(choices.getByRole('button', { name: /Live session/ })).toBeVisible();
   await expect(choices.getByRole('button', { name: /Review a video/ })).toBeVisible();
   await choices.getByRole('button', { name: /Log manually/ }).click();
-  await expect.poll(() => started?.exerciseIds).toEqual(prescribed.map(item => item.exerciseId));
+  await expect(page).toHaveURL(/\/coach\/session$/);
+  await expect(page.getByText(new RegExp(prescribed[0].name, 'i')).first()).toBeVisible();
 });

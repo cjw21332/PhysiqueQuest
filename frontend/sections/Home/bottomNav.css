@@ -1,0 +1,10 @@
+/* Five-tab bar. Labels always show; the active tab changes shape, weight and colour. See DESIGN.md. */
+.tabbar { position: relative; z-index: 100; display: grid; flex: none; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; padding: 6px max(6px, calc((100% - 560px) / 2)) max(8px, var(--sab, 0px)); border-top: var(--hairline); background: var(--raised); }
+.tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; padding: 2px 0; border: 0; background: none; color: var(--muted); font: 500 .75rem/1.25 Inter, system-ui, sans-serif; cursor: pointer; }
+.tabbar .nav-icon { display: grid; place-items: center; width: 54px; max-width: 100%; height: 30px; border-radius: 15px; }
+.tabbar small { max-width: 100%; font: inherit; overflow-wrap: anywhere; }
+.tabbar button.active { color: var(--green); font-weight: 700; }
+.tabbar button.active .nav-icon { background: var(--green-light); }
+.tabbar button:active .nav-icon { background: var(--soft); }
+.tabbar button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; border-radius: var(--r-sm); }
+:root[data-large-text=true] .tabbar button { font-size: .6875rem; }

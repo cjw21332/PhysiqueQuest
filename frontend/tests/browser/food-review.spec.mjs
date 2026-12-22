@@ -28,9 +28,9 @@ test('reviews a scan, replaces a food, adds another and saves only included item
   await expect(page.getByPlaceholder('e.g. 1 cup rice, fried egg')).toBeVisible();
   for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
     await page.setViewportSize(viewport);
-    const bounds = await page.locator('.scan-description-dialog').boundingBox();
+    const bounds = await page.locator('.sn-describe').boundingBox();
     expect(bounds).not.toBeNull();
-    expect(Math.abs(bounds.x + bounds.width / 2 - viewport.width / 2)).toBeLessThan(2);
+    expect(Math.abs(bounds.x + bounds.width / 2 - viewport.width / 2)).toBeLessThan(6); // the page reserves a scrollbar gutter on desktop
     expect(Math.abs(bounds.y + bounds.height - viewport.height)).toBeLessThan(2); // bottom sheet
     expect(bounds.width).toBeLessThanOrEqual(viewport.width);
     await page.screenshot({ path: testInfo.outputPath(`description-${viewport.width}.png`) });
@@ -43,15 +43,15 @@ test('reviews a scan, replaces a food, adds another and saves only included item
     await page.setViewportSize(viewport);
     const dimensions = await page.evaluate(() => {
       const overlay = document.createElement('div');
-      overlay.className = 'food-camera-overlay';
-      overlay.innerHTML = '<div class="food-camera"><header><button>Close</button><h2>Food Scanner</h2><button>Switch</button></header><div class="food-camera-viewport"><div class="food-camera-scan-frame"></div></div><div class="food-camera-actions"><button>Choose</button><button class="food-camera-shutter"></button><button>Switch</button></div></div>';
+      overlay.className = 'sn-cam-overlay';
+      overlay.innerHTML = '<div class="sn-cam"><header class="sn-cam-head"><button>Close</button><h2>Food Scanner</h2><span></span></header><div class="sn-cam-view"><div class="sn-cam-frame"></div></div><div class="sn-cam-controls"><button>Choose</button><button class="sn-cam-shutter"></button><button>Switch</button></div></div>';
       document.body.append(overlay);
-      const camera = overlay.querySelector('.food-camera-scan-frame').getBoundingClientRect();
-      const review = document.querySelector('.review-estimate-screen .meal-photo').getBoundingClientRect();
+      const camera = overlay.querySelector('.sn-cam-frame').getBoundingClientRect();
+      const review = document.querySelector('.sn-photo').getBoundingClientRect();
       overlay.remove();
       return { camera: { width: camera.width, height: camera.height }, review: { width: review.width, height: review.height } };
     });
-    expect(Math.abs(dimensions.camera.width - dimensions.review.width)).toBeLessThan(2);
+    expect(Math.abs(dimensions.camera.width - dimensions.review.width)).toBeLessThan(9); // 80% of the desktop scrollbar; phones have none
     expect(Math.abs(dimensions.camera.height - dimensions.review.height)).toBeLessThan(2);
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -59,7 +59,7 @@ test('reviews a scan, replaces a food, adds another and saves only included item
   await page.getByText('Nutrition details').click();
   await expect(page.getByText(/Web nutrition estimate|example\.test\/food/)).toHaveCount(0);
   await page.getByText('Nutrition details').click();
-  const itemName = page.locator('.detected-item-body b').first();
+  const itemName = page.locator('.sn-item-name b').first();
   await itemName.scrollIntoViewIfNeeded();
   await itemName.click();
   await expect(page.getByRole('heading', { name: 'Review your meal' })).toBeVisible();
@@ -70,20 +70,20 @@ test('reviews a scan, replaces a food, adds another and saves only included item
   await expect(page.getByText(/Selected: Roasted chicken breast/)).toBeVisible();
   await page.getByRole('button', { name: 'Use food' }).click();
   await page.getByLabel('Estimated weight for Roasted chicken breast in grams').fill('120');
-  await page.locator('.detected-items li').first().getByText('Nutrition details').click();
-  await expect(page.locator('.detected-items li').first().getByText(/198 kcal/)).toBeVisible();
+  await page.locator('.sn-items li').first().getByText('Nutrition details').click();
+  await expect(page.locator('.sn-items li').first().getByText(/198 kcal/)).toBeVisible();
   await page.getByRole('button', { name: 'Add missing food' }).click();
   await page.getByRole('searchbox', { name: 'Food name' }).fill('egg');
   await page.getByRole('button', { name: /Fried Egg/ }).click();
   await expect(page.getByText(/Selected: Fried egg/)).toBeVisible();
   await page.getByLabel('Quantity', { exact: true }).fill('50');
   await page.getByRole('button', { name: 'Use food' }).click();
-  const egg = page.locator('.detected-items li').filter({ hasText: 'Fried Egg' });
+  const egg = page.locator('.sn-items li').filter({ hasText: 'Fried Egg' });
   await egg.getByRole('button', { name: 'Exclude' }).click();
   await expect(egg.getByRole('button', { name: 'Restore' })).toBeVisible();
-  await expect(page.locator('.estimated-macros').getByText('198 kcal', { exact: true })).toBeVisible();
+  await expect(page.locator('.sn-totals').getByText('198 kcal', { exact: true })).toBeVisible();
   await egg.getByRole('button', { name: 'Restore' }).click();
-  await expect(page.locator('.estimated-macros').getByText('298 kcal', { exact: true })).toBeVisible();
+  await expect(page.locator('.sn-totals').getByText('298 kcal', { exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('review.png'), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole('button', { name: 'Save meal' }).click();

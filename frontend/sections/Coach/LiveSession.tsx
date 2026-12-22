@@ -32,7 +32,8 @@ type Props = {
   onCheckpoint?: () => void;
   controlsDisabled?: boolean;
   routineTitle?: ReactNode;
-  onCancel?: () => void;
+  routineProgress?: ReactNode;
+  onMenu?: () => void;
   renderRoutine?: (paused: boolean) => ReactNode;
 };
 
@@ -46,7 +47,7 @@ function newKey() {
   return globalThis.crypto?.randomUUID?.() ?? `inactivity-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export default function LiveSession({ exercise, workoutId, thresholdSeconds, contactName, contactPhone, onEnd, onPause, initialSeconds = 0, initialPaused = false, onCheckpoint, controlsDisabled = false, renderRoutine, routineTitle, onCancel }: Props) {
+export default function LiveSession({ exercise, workoutId, thresholdSeconds, contactName, contactPhone, onEnd, onPause, initialSeconds = 0, initialPaused = false, onCheckpoint, controlsDisabled = false, renderRoutine, routineTitle, routineProgress, onMenu }: Props) {
   const [seconds, setSeconds] = useState(initialSeconds);
   const [paused, setPaused] = useState(initialPaused);
   useEffect(() => { setPaused(initialPaused); }, [initialPaused]);
@@ -304,15 +305,18 @@ export default function LiveSession({ exercise, workoutId, thresholdSeconds, con
   }
 
   return (
-    <section className={`live-session ${renderRoutine ? 'manual-session' : ''}`}>
-      {renderRoutine && <div className="session-controls">
-        <button type="button" className="pause-button" aria-label={paused ? 'Resume workout' : 'Pause workout'} disabled={busy || controlsDisabled} onClick={() => void togglePause()}>{paused ? <Icon name="play" size={16}/> : <Icon name="pause" size={16}/>}{paused ? 'Resume' : 'Pause'}</button>
-        <button type="button" className="end-button" disabled={busy || controlsDisabled} onClick={() => void end()}>{busy ? 'Saving...' : 'End session'}</button>
-      </div>}
-      <header className="live-session-head">
-        <div className="session-meta">{renderRoutine ? routineTitle : titleCase(exercise.name)}</div>
-        <b className="session-time" aria-label="Elapsed time">{time}{renderRoutine && <small> Total workout time</small>}</b>
-      </header>
+    <section className={renderRoutine ? 'manual-session' : 'live-session'}>
+      {renderRoutine ? <header className="wo-head">
+        <div><h1>{routineTitle}</h1><b className="session-time" role="timer" aria-live="off" aria-label="Elapsed time">{time}</b></div>
+        <button type="button" className={`wo-pause${paused ? ' is-paused' : ''}`} aria-label={paused ? 'Resume workout' : 'Pause workout'} disabled={busy || controlsDisabled} onClick={() => void togglePause()}>{paused ? <Icon name="play" size={16}/> : <Icon name="pause" size={16}/>}{paused ? 'Resume' : 'Pause'}</button>
+        <button type="button" className="wo-icon" aria-label="Workout menu" aria-haspopup="dialog" onClick={onMenu}><Icon name="more" size={24}/></button>
+        {routineProgress}
+        {paused && <p className="wo-paused" role="status">Session paused. Resume to log sets.</p>}
+        {error && <p className="wo-alert is-error" role="alert">{error}</p>}
+      </header> : <header className="live-session-head">
+        <div className="session-meta">{titleCase(exercise.name)}</div>
+        <b className="session-time" aria-label="Elapsed time">{time}</b>
+      </header>}
       {renderRoutine?.(paused)}
       {!renderRoutine && <><div ref={camera.frameRef} className="live-video">
         <video ref={camera.videoRef} className={`live-camera ${camera.facing === 'front' ? 'front-facing' : ''}`} autoPlay muted playsInline style={camera.nativePreview ? { opacity: 0 } : undefined} />
@@ -345,9 +349,8 @@ export default function LiveSession({ exercise, workoutId, thresholdSeconds, con
         <button type="button" className="pause-button" aria-label={paused ? 'Resume workout' : 'Pause workout'} disabled={busy || controlsDisabled} onClick={() => void togglePause()}>{paused ? <Icon name="play" size={16}/> : <Icon name="pause" size={16}/>}{paused ? 'Resume' : 'Pause'}</button>
         <button type="button" className="end-button" disabled={busy || controlsDisabled} onClick={() => void end()}>{busy ? 'Saving...' : 'End session'}</button>
       </div>}
-      {renderRoutine && <button type="button" className="manual-cancel" disabled={busy || controlsDisabled} onClick={onCancel}>Cancel Workout</button>}
-      {paused && <div className="paused-banner">Session paused</div>}
-      {error && <p className="scan-warning" role="alert">{error}</p>}
+      {!renderRoutine && paused && <div className="paused-banner">Session paused</div>}
+      {!renderRoutine && error && <p className="scan-warning" role="alert">{error}</p>}
     </section>
   );
 }

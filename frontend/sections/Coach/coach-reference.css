@@ -3,42 +3,5 @@
 .coach-reference > .coach-scroll { position: static; max-width: var(--coach-width); padding: 0 var(--gutter) 12px; }
 
 /* Day editor */
-.program-editor { margin: 0; }
-.program-editor-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-.program-editor-heading p { margin: 0; color: var(--muted); font-size: var(--t-sub); }
-.program-editor-heading h3 { margin: 4px 0 0; font-size: var(--t-title); font-weight: 800; letter-spacing: -.035em; line-height: 1.08; }
-.program-editor-heading button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--t-body); font-weight: 600; }
-.program-editor label { display: grid; gap: 8px; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
-.program-editor input { box-sizing: border-box; width: 100%; min-height: 52px; padding: 12px 14px; border: var(--hairline); border-radius: var(--r); background: var(--soft); color: var(--ink); font: inherit; font-size: var(--t-body); font-weight: 400; }
-.program-editor-help { margin: 12px 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
-.program-editor-list { display: grid; border-top: var(--hairline); }
-.program-editor-row { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 0; border-bottom: var(--hairline); }
-.program-editor-row > span { flex: 0 0 18px; color: var(--muted); font-size: var(--t-body); }
-.program-editor-row > .program-editor-exercise { display: grid; flex: 1; gap: 2px; min-width: 0; }
-.program-editor-row strong { font-size: var(--t-body); font-weight: 600; overflow-wrap: anywhere; }
-.program-editor-row small, .program-picker-results small { color: var(--muted); font-size: var(--t-cap); }
-.program-editor-row-actions { display: flex; flex: none; }
-.program-editor-row-actions button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--muted); }
-.program-add { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 60px; padding: 0; border: 0; border-bottom: var(--hairline); background: none; color: var(--green); font-size: var(--t-body); font-weight: 600; }
-.program-picker { padding: 16px 0; border-bottom: var(--hairline); }
-.program-picker-results { display: grid; max-height: 260px; margin-top: 8px; overflow: auto; }
-.program-picker-results button { display: grid; gap: 2px; min-height: 52px; padding: 10px 0; border: 0; border-bottom: var(--hairline); background: none; color: var(--ink); font-size: var(--t-body); text-align: left; }
-.program-editor-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 24px; }
-.program-editor-actions button { min-height: 52px; }
-.program-editor :is(button, input):focus-visible, .session-choice button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 /* Choose how to train: bottom sheet */
-.session-choice[open] { position: fixed; inset: auto 0 0; box-sizing: border-box; width: min(100%, 560px); max-width: 100%; max-height: 90dvh; margin: auto auto 0; padding: 24px var(--gutter) calc(20px + var(--sab, 0px)); overflow: auto; border: 0; border-top: var(--hairline); border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--bg-secondary); color: var(--ink); }
-.session-choice::backdrop { background: rgb(0 0 0 / 70%); }
-.session-choice header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.session-choice h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
-.session-choice p { margin: 8px 0 0; color: var(--muted); font-size: var(--t-body); line-height: 1.5; }
-.session-choice header button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin: -7px -12px 0 0; border: 0; background: none; color: var(--ink); }
-.session-choice-option { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 76px; padding: 14px 0; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; }
-.session-choice-option:last-of-type { border-bottom: 0; }
-.session-choice-option:disabled { opacity: .55; }
-.session-choice-option > span:first-child { display: grid; flex: none; place-items: center; width: 24px; color: var(--green); }
-.session-choice-option > span:nth-child(2) { display: grid; flex: 1; gap: 2px; }
-.session-choice-option strong { font-size: var(--t-body); font-weight: 600; }
-.session-choice-option small { color: var(--muted); font-size: var(--t-sub); line-height: 1.4; }
-.session-choice-option > svg { flex: none; color: var(--muted); }

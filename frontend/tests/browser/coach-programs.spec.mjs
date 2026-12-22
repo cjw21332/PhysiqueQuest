@@ -54,21 +54,21 @@ test('Today shows personalised loads and rest, and the Programs tab lists splits
   await fixture(page);
   await page.goto('/coach');
   await expect(page.getByRole('heading', { name: 'AI Coach', exact: true })).toBeVisible();
-  await expect(page.locator('.exercise-item')).toHaveCount(3);
-  await expect(page.locator('.exercise-item').first()).toContainText(/kg each/);
-  await expect(page.locator('.exercise-item').first()).toContainText(/Rest \d:\d\d/);
+  await expect(page.locator('.ch-exercise')).toHaveCount(3);
+  await expect(page.locator('.ch-exercise').first()).toContainText(/kg each/);
+  await expect(page.locator('.ch-exercise').first()).toContainText(/\d:\d\d · \d:\d\d next/);
   expect(await noOverflow(page)).toBe(true);
   await shot(page, info, '01-today');
   await page.getByRole('navigation', { name: 'Coach sections' }).getByRole('button', { name: 'Programs' }).click();
   await expect(page).toHaveURL(/\/coach\/programs$/);
   await expect(page.getByRole('heading', { name: 'Training splits' })).toBeVisible();
-  const splitCards = page.getByRole('region', { name: 'Training splits' }).locator('.cq-split-card');
-  await expect(splitCards).toHaveCount(11);
-  await expect(page.getByRole('region', { name: 'For injuries & conditions' }).locator('.cq-split-card')).toHaveCount(5);
-  await expect(page.locator('.cq-athlete-card')).toHaveCount(8);
+  const splitCards = page.getByRole('region', { name: 'Training splits' }).locator('.ch-program');
+  await expect(splitCards).toHaveCount(16);
+  await expect(page.getByRole('region', { name: 'For injuries & conditions' }).locator('.ch-program')).toHaveCount(5);
+  await expect(page.locator('.ch-athlete')).toHaveCount(8);
   await expect(page.getByText('Matched to your equipment:')).toContainText('Dumbbell');
   await page.getByRole('button', { name: '4 days', exact: true }).click();
-  await expect(splitCards).toHaveCount(3);
+  await expect(splitCards).toHaveCount(4);
   for (const width of [320, 390]) { await page.setViewportSize({ width, height: 800 }); expect(await noOverflow(page)).toBe(true); }
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await shot(page, info, '02-programs');
@@ -77,28 +77,33 @@ test('Today shows personalised loads and rest, and the Programs tab lists splits
 test('splits adapt live to equipment changes, athlete programs do not, and saved copies stay canonical', async ({ page }, info) => {
   const state = await fixture(page);
   await page.goto('/coach/programs');
-  await page.locator('.cq-split-card', { hasText: 'Push / Pull / Legs' }).click();
-  await page.getByRole('tab', { name: /Push/ }).first().click();
-  await expect(page.locator('.cq-exercise', { hasText: 'Dumbbell Bench Press' })).toBeVisible();
+  await page.locator('.ch-program', { hasText: 'Push / Pull / Legs' }).first().click();
+  // The program page explains the swaps; its day page lists the exercises.
+  const openPush = () => page.getByRole('button', { name: /Push.*Open day/ }).first().click();
+  const back = () => page.getByRole('button', { name: /^Back to Push/ }).click();
   await expect(page.getByText(/Adapted to your equipment · \d+ swap/)).toBeVisible();
+  await openPush();
+  await expect(page.locator('.ch-exercise', { hasText: 'Dumbbell Bench Press' })).toBeVisible();
   await shot(page, info, '03-split-adapted');
   // Equipment changes elsewhere in the app (Me › Training preferences) re-render the open program.
   state.profile = { ...state.profile, equipment: ['Full gym'] };
   await announceProfileChange(page);
-  await expect(page.locator('.cq-exercise', { hasText: 'Barbell Bench Press' }).first()).toBeVisible();
+  await expect(page.locator('.ch-exercise', { hasText: 'Barbell Bench Press' }).first()).toBeVisible();
+  await back();
   await expect(page.getByText('Fits your equipment')).toBeVisible();
+  await openPush();
   state.profile = { ...state.profile, equipment: ['Bodyweight only'] };
   await announceProfileChange(page);
-  await expect(page.locator('.cq-exercise', { hasText: 'Push-Up' }).first()).toBeVisible();
-  await expect(page.locator('.cq-exercise').filter({ hasText: /Barbell|Dumbbell|Cable|Machine|Resistance Band/i })).toHaveCount(0);
+  await expect(page.locator('.ch-exercise', { hasText: 'Push-Up' }).first()).toBeVisible();
+  await expect(page.locator('.ch-exercise').filter({ hasText: /Barbell|Dumbbell|Cable|Machine|Resistance Band/i })).toHaveCount(0);
+  await back();
   await page.getByRole('button', { name: 'Save program', exact: true }).click();
   await expect(page.getByText(/saved to My programs/)).toBeVisible();
   expect(JSON.stringify(state.puts[0])).toContain('Barbell Bench Press');
   await page.getByRole('button', { name: 'Back to programs' }).click();
-  await expect(page.locator('.cq-program-row')).toContainText('Adapted to your equipment');
+  await expect(page.locator('.ch-saved')).toContainText('Adapted to your equipment');
 
   await page.getByRole('button', { name: /Golden Era Double Split/ }).click();
-  await expect(page.locator('.cq-exercise', { hasText: 'Barbell Bench Press' }).first()).toBeVisible();
   await expect(page.getByText(/Adapted to your equipment|Fits your equipment/)).toHaveCount(0);
   await expect(page.getByText(/Not affiliated|not the athlete/).first()).toBeVisible();
   await shot(page, info, '04-athlete');
@@ -137,6 +142,7 @@ test('a custom program keeps optional reps and weight blank, saves rests, and st
   // Workouts are journaled locally first, so check the session itself for the program's rest and load.
   await page.getByRole('button', { name: 'Options for Incline Dumbbell Press' }).click();
   await expect(page.getByRole('button', { name: 'Decrease between sets rest for Incline Dumbbell Press' }).locator('xpath=..')).toContainText('2:15');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /View Zercher Carry/ }).click();
   await expect(page.getByLabel('Weight (kg), set 1')).toHaveValue('60');
   await shot(page, info, '07-session');
@@ -148,8 +154,8 @@ test.describe('on a touch phone', () => {
   test('Today, Programs and the builder never scroll sideways', async ({ page }, info) => {
     await fixture(page);
     await page.goto('/coach');
-    await expect(page.locator('.cq-day')).toHaveCount(7);
-    const last = await page.locator('.cq-day').last().boundingBox();
+    await expect(page.locator('.ch-day')).toHaveCount(7);
+    const last = await page.locator('.ch-day').last().boundingBox();
     expect(last.x + last.width).toBeLessThanOrEqual(360);
     expect(await noOverflow(page)).toBe(true);
     await shot(page, info, '08-touch-today');

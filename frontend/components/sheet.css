@@ -1,0 +1,31 @@
+/* Shared sheet, buttons and action rows. See DESIGN.md. */
+.pq-sheet { width: 100%; max-width: 560px; max-height: calc(100dvh - var(--sat, 0px) - 16px); margin: auto auto 0; padding: 0; overflow: hidden; border: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--raised); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+.pq-sheet::backdrop { background: rgb(31 36 33 / .48); }
+.pq-sheet-body { display: flex; flex-direction: column; max-height: inherit; }
+.pq-sheet-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 12px 8px var(--gutter); }
+.pq-sheet-head h2 { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; overflow-wrap: anywhere; }
+.pq-sheet-close { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); }
+.pq-sheet-scroll { min-height: 0; padding: 0 var(--gutter) 20px; overflow-y: auto; overscroll-behavior: contain; }
+.pq-sheet-description { margin: 0 0 16px; color: var(--muted); font-size: var(--t-body); line-height: 1.5; }
+.pq-sheet-foot { display: grid; flex: none; gap: 8px; padding: 12px var(--gutter) max(16px, var(--sab, 0px)); border-top: var(--hairline); }
+.pq-sheet-body > .pq-sheet-scroll:last-child { padding-bottom: max(20px, var(--sab, 0px)); }
+
+.pq-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; padding: 12px 20px; border: 0; border-radius: var(--r); background: var(--soft); color: var(--ink); font: 650 var(--t-body)/1.25 Inter, system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; transition: transform .1s ease-out; }
+.pq-button:active:not(:disabled) { transform: scale(.98); }
+.pq-button.is-primary { background: var(--green); color: var(--on-green); }
+.pq-button.is-danger { background: var(--red-text); color: #fff; }
+.pq-button.is-quiet-danger { background: none; color: var(--red-text); }
+.pq-button:disabled { opacity: .5; cursor: not-allowed; }
+
+.pq-action { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 12px 0; border: 0; border-bottom: var(--hairline); background: none; color: var(--ink); font: 500 var(--t-body)/1.35 Inter, system-ui, sans-serif; text-align: left; cursor: pointer; }
+.pq-action:last-child { border-bottom: 0; }
+.pq-action > svg { flex: none; color: var(--muted); }
+.pq-action small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--t-cap); font-weight: 400; }
+.pq-action.is-danger, .pq-action.is-danger > svg { color: var(--red-text); }
+.pq-action:disabled { opacity: .5; cursor: not-allowed; }
+
+@media (min-width: 760px) { .pq-sheet { margin: auto; border-radius: var(--r-sheet); } }
+@media (prefers-reduced-motion: no-preference) {
+  .pq-sheet[open] { animation: pq-sheet-in .24s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes pq-sheet-in { from { transform: translateY(32px); opacity: 0; } }
+}

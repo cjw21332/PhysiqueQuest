@@ -27,9 +27,9 @@ test('bottom navigation scales text, exposes current destination and supports to
       expect(box.y+box.height).toBeLessThanOrEqual(height);
       expect(await button.evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true);
     }
-    expect(await nav.locator('small').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12*scale);
+    expect(await nav.locator('small').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(scale>1?22:12);
     await expect(nav).toBeInViewport();
-    for(const button of await page.locator('.week-days-grid button').all()) { const box=await button.boundingBox();expect(box.width).toBeGreaterThanOrEqual(48);expect(box.height).toBeGreaterThanOrEqual(48); }
+    for(const button of await page.locator('.ch-day').all()) { const box=await button.boundingBox();expect(box.width).toBeGreaterThanOrEqual(48);expect(box.height).toBeGreaterThanOrEqual(48); }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.screenshot({path:info.outputPath(`nav-${width}-${scale}.png`),animations:'disabled'});
   }

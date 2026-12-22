@@ -45,17 +45,16 @@ test('goals show where you stand, the implied pace and no commitment question', 
   await mockApi(page);
   await page.goto('/me/goals');
   await expect(page.getByText('How serious are you?')).toHaveCount(0);
-  const summary = page.locator('.goal-progress-summary');
+  const summary = page.locator('.f-pace');
   await expect(summary).toContainText('80 kg');
   await expect(summary).toContainText('5 kg');
   await expect(summary).toContainText(/per week to reach it by this date/);
-  await expect(page.getByText(/estimated daily target is about/)).toContainText('kcal');
+  await expect(page.getByText(/Estimated daily target: about/)).toContainText('kcal');
 });
 
-test('quests label points, jump to sections and open where a mission is done', async ({ page }) => {
+test('quests label points and open where a mission is done', async ({ page }) => {
   await mockApi(page);
   await page.goto('/quests');
-  await expect(page.getByRole('navigation', { name: 'Jump to a section' }).getByRole('button')).toHaveText(['Today', 'Personal', 'Weekly', 'Badges']);
   await expect(page.getByText('+60 pts')).toBeVisible();
   await expect(page.getByRole('button', { name: /Drink 8 glasses/ })).toHaveCount(0); // finished missions stay plain rows
   await page.getByRole('button', { name: /Log 3 Meals.*Opens Scan/ }).click();
@@ -70,9 +69,9 @@ test('leaderboard says nobody has points yet instead of ranking a week of zeros'
   await expect(page.getByRole('heading', { name: 'Nobody has points yet' })).toBeVisible();
   await expect(page.getByText(/to pass/)).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Your standing' })).toContainText('#2'); // distinct places from the server, never a shared #1
-  await expect(page.locator('.lb-row .lb-rank')).toHaveText(['1', '2', '3']);
-  await expect(page.locator('.lb-podium')).toHaveCount(0);
-  await expect(page.locator('.lb-move')).toHaveCount(0); // movement means nothing until someone scores
+  await expect(page.locator('.qx-rank-row .qx-rank')).toHaveText(['1', '2', '3']);
+  await expect(page.locator('.qx-podium')).toHaveCount(0);
+  await expect(page.locator('.qx-move')).toHaveCount(0); // movement means nothing until someone scores
 });
 
 test('missed training days fold into today as a compound catch-up without changing the program', async ({ page }) => {
@@ -92,7 +91,7 @@ test('missed training days fold into today as a compound catch-up without changi
   const card = page.getByRole('region', { name: 'Catch up on Push and Pull' });
   await expect(card).toBeVisible();
   await card.getByText(/lifts · .* sets/).click();
-  await expect(card.getByRole('listitem')).toHaveText([/Barbell Back Squat.*3 × 5.*Today/, /Leg Extension.*Today/, /Barbell Row.*From Pull/, /Barbell Bench Press.*2 ×.*From Push/, /Cable Fly.*From Push/, /Barbell Curl.*From Pull/]);  // The regular Legs session is still there, unchanged.
+  await expect(card.getByRole('listitem')).toHaveText([/Barbell Back Squat.*Today.*3 × 5/, /Leg Extension.*Today/, /Barbell Row.*From Pull/, /Barbell Bench Press.*From Push.*2 ×/, /Cable Fly.*From Push/, /Barbell Curl.*From Pull/]);  // The regular Legs session is still there, unchanged.
   await expect(page.getByRole('heading', { name: 'Legs', level: 3 })).toBeVisible();
   await card.getByRole('button', { name: 'Start catch-up session' }).click();
   await expect(page.getByRole('dialog', { name: 'Choose how to train' })).toBeVisible();

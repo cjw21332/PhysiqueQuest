@@ -1,0 +1,102 @@
+{
+  "tool": "mobile-design-review",
+  "version": 1,
+  "date": "2026-12-23",
+  "designDoc": "DESIGN.md",
+  "designScore": "A",
+  "slopScore": "A",
+  "categories": {
+    "navigation": "A-",
+    "screenAnatomy": "A",
+    "typography": "A",
+    "color": "B",
+    "surfaces": "A",
+    "states": "A",
+    "interaction": "A-",
+    "forms": "A",
+    "performance": "A",
+    "copy": "A-"
+  },
+  "findings": [
+    {
+      "id": "FINDING-001",
+      "impact": "medium",
+      "category": "color",
+      "summary": "Native camera, alarm and tracker screens in mobile/ still use the old dark palette",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-002",
+      "impact": "medium",
+      "category": "color",
+      "summary": "The exported workout share image still uses the old dark design",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-003",
+      "impact": "medium",
+      "category": "copy",
+      "summary": "23 equipment drawings have no match in the approved icon libraries",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-004",
+      "impact": "medium",
+      "category": "navigation",
+      "summary": "Pose tracking and record-video are not reachable from the workout (also true before the redesign)",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-005",
+      "impact": "medium",
+      "category": "interaction",
+      "summary": "Label scan has no torch (also true before the redesign)",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-006",
+      "impact": "polish",
+      "category": "performance",
+      "summary": "globals.css still holds legacy rules under the new layer",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-007",
+      "impact": "high",
+      "category": "states",
+      "summary": "Settings switches saved but kept showing the old value",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-008",
+      "impact": "high",
+      "category": "interaction",
+      "summary": "Hold to stop alarm was pale and its hold progress nearly invisible",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-009",
+      "impact": "medium",
+      "category": "interaction",
+      "summary": "I'm okay button was 56px, below the documented 64px",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-010",
+      "impact": "medium",
+      "category": "copy",
+      "summary": "Hand-drawn and text-glyph icons across web, admin and native",
+      "status": "fixed"
+    }
+  ],
+  "unverified": [
+    "Android phone or emulator",
+    "iPhone and iPad",
+    "real keyboard on a device",
+    "splash to first screen",
+    "scroll performance",
+    "native camera and pose tracking",
+    "live backend, notifications and emergency alerts",
+    "native screens after the icon change"
+  ]
+}

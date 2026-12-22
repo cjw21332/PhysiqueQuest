@@ -27,7 +27,9 @@ import { useScreenRoute } from '../../hooks/useScreenRoute';
 import OutcomeDialog from '../../components/OutcomeDialog';
 import { beginPendingScanSave, clearPendingScanSave, readPendingScanSave, scanSaveScope, withScanSaveLock, type PendingScanSave } from '../../lib/scanSaveRecovery';
 import { ScanConnectionBanner, ScanEmptyState, ScanSkeleton, useDeviceOnline } from './ScanStates';
-import './scanExperience.css';
+import '../../components/sheet.css';
+import './scan.css';
+import Sheet from '../../components/Sheet';
 
 type View = 'nutrition' | 'review' | 'add' | 'history' | 'edit' | 'plan' | 'supplements';
 type ScanStatus = 'loading' | 'ready' | 'error';
@@ -167,7 +169,7 @@ export default function ScanSection({ profile }: { profile: Profile }) {
         await addMealsFromScan({...pending.payload,meal:pending.payload.meal as MealName});
         clearPendingScanSave(scope,pending.key);setPendingSave(null);
       });
-      setHighlightedMeal(meal);setView('nutrition');setNotice(`Saved to ${meal}. Your meal diary has been updated.`);
+      setHighlightedMeal(meal);setView('nutrition');setNotice(`Saved to ${meal}.`);
     }catch(err){setActionError(err instanceof Error?err.message:'Could not confirm the meal save.');throw err;}
   };
   const recoverSave=async()=>{
@@ -180,7 +182,7 @@ export default function ScanSection({ profile }: { profile: Profile }) {
         if(receipt.status!=='confirmed')await addMealsFromScan({...pending.payload,meal:pending.payload.meal as MealName});
         clearPendingScanSave(scope,pending.key);setPendingSave(null);
       });
-      await refresh();setHighlightedMeal(pendingSave?.payload.meal as MealName | undefined);setView('nutrition');setNotice('The previous meal save is confirmed. Your meal diary has been updated.');
+      await refresh();setHighlightedMeal(pendingSave?.payload.meal as MealName | undefined);setView('nutrition');setNotice('The previous meal save is confirmed.');
     }catch(err){setRecoveryError(err instanceof Error?err.message:'Could not confirm the previous meal save. Try again.');}
     finally{setRecovering(false);}
   };
@@ -189,64 +191,54 @@ export default function ScanSection({ profile }: { profile: Profile }) {
     const entry={name:food.name,meal,calories:food.calories,detail:`${food.name} · ${unit==='grams'?`${amount} g`:`${amount} serving(s) (${Math.round(grams)} g)`}`,time:now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false}),source:'Manual' as const,protein:food.protein,carbs:food.carbs,fat:food.fat,fdcId:food.fdcId,estWeightG:grams,...(food.servingSizeG>0?{servingSizeG:food.servingSizeG}:{})};
     setActionError('');
     if(preview || food.fdcId < 0){addPreviewEntries([{...entry,id:`preview-food-${Date.now()}`,date:day}]);return;}
-    try{await addMeal(entry);setHighlightedMeal(meal);setView('nutrition');setNotice(`Saved to ${meal}. Your meal diary has been updated.`);}catch(err){setActionError(err instanceof Error?err.message:'Could not save meal.');throw err;}
+    try{await addMeal(entry);setHighlightedMeal(meal);setView('nutrition');setNotice(`Saved to ${meal}.`);}catch(err){setActionError(err instanceof Error?err.message:'Could not save meal.');throw err;}
   };
   const openSampleReview=()=>{setPhotoSourceOpen(false);setSampleReview(true);setImageUrl('/scan-meal-reference.png');setScanStatus('ready');setScanError('');setAnalysis(previewScan);setView('review');};
   const retake=()=>{cancelAnalysis();setView('nutrition');setPhotoSourceOpen(true);};
   const retryScan=()=>{if(photo.current)void analyse(photo.current, scanDescription.current);};
-  if (!connected) return <section className="scan-section scan-reference scan-view-nutrition">
-    <div ref={contentRef} className="scan-content">
-    <ScanConnectionBanner online={deviceOnline}/>
+  if (!connected) return <section className="k-screen sn">
+    <div ref={contentRef} className="k-scroll scan-content">
+    <div className="sn-alerts"><ScanConnectionBanner online={deviceOnline}/></div>
     {loading ? <ScanSkeleton label={deviceOnline ? 'Loading saved meals while PhysiqueQuest connects…' : 'Loading meals saved on this device…'}/> : error ? <ScanEmptyState online={deviceOnline} onRetry={()=>void refresh()}/> :
       view === 'history' ? <FoodHistory targets={targets} previousCalorieTarget={previousCalorieTarget} meals={meals} onBack={()=>setView('nutrition')}/> :
       view === 'supplements' ? <SupplementGuide profile={profile} onBack={()=>setView('nutrition')}/> :
-      view === 'plan' ? dietaryPlan ? <DietaryPlan key="offline-plan" readOnly saved={dietaryPlan} profile={profile} meals={todayMeals} onBack={()=>setView('nutrition')}/> : <p>No saved dietary plan.</p> :
+      view === 'plan' ? dietaryPlan ? <DietaryPlan key="offline-plan" readOnly saved={dietaryPlan} profile={profile} meals={todayMeals} onBack={()=>setView('nutrition')}/> : <p className="k-empty">No saved dietary plan.</p> :
       <NutritionDashboard readOnly day={day} dayPicker={<DayPicker day={day} onDay={setDay} loggedDays={new Set(meals.flatMap(meal => meal.date ? [meal.date] : []))}/>} targets={targets} onPlan={()=>setView('plan')} onSupplements={()=>setView('supplements')} meals={meals.filter(row=>row.date===day)} historyMeals={meals} water={water} onWater={async()=>{}} onScan={()=>{}} onAdd={()=>{}} onEdit={()=>{}} onHistory={openHistory}/>}
     </div>
     <BottomNav/>
   </section>;
-  return <section className={`scan-section scan-reference scan-view-${view}`}>
+  return <section className="k-screen sn">
     <input ref={uploadInput} className="visually-hidden" type="file" accept="image/*,.heic,.heif" aria-label="Upload a meal photo" onChange={e=>{const file=e.target.files?.[0];if(file){setDescription('');setPhotoSourceOpen(false);setUploadPending(file);}e.target.value='';}}/>
     {cameraOpen && <FoodCamera label={scanMode.current==='label'} onClose={()=>setCameraOpen(false)} onCapture={file=>{setCameraOpen(false);setDescription('');if(scanMode.current==='label'){onPhoto(file);return;}setUploadPending(file);setDescriptionOpen(true);}} onGallery={()=>{setCameraOpen(false);uploadInput.current?.click();}} />}
     {uploadPending && !descriptionOpen && <PhotoConfirmation file={uploadPending} onCancel={()=>setUploadPending(null)} onConfirm={()=>setDescriptionOpen(true)}/>}
     {uploadPending && descriptionOpen && <FoodDescriptionDialog value={description} onChange={setDescription} onClose={()=>setDescriptionOpen(false)} onAnalyse={value=>{const file=uploadPending;setDescriptionOpen(false);setUploadPending(null);onPhoto(file,value);}}/>}
-    {photoSourceOpen&&<div className="scan-source-overlay" onClick={()=>setPhotoSourceOpen(false)}>
-      <section className="scan-source-dialog" role="dialog" aria-modal="true" aria-labelledby="scan-source-title" onClick={event=>event.stopPropagation()}>
-        <h2 id="scan-source-title">Add food</h2>
-        <p>Snap your plate, scan a packaged food&apos;s label, or search for what you ate.</p>
-        <button type="button" className="scan-source-option" autoFocus onClick={()=>{scanMode.current='meal';setPhotoSourceOpen(false);setCameraOpen(true);}}>
-          <span className="scan-source-icon"><Icon name="camera" size={21}/></span>
-          <span><strong>Take a photo</strong><small>Open your camera</small></span>
-          <Icon name="arrow" size={17}/>
+    {photoSourceOpen&&<Sheet title="Add food" onClose={()=>setPhotoSourceOpen(false)}>
+        <button type="button" className="pq-action" ref={node=>node?.setAttribute('autofocus','')} onClick={()=>{scanMode.current='meal';setPhotoSourceOpen(false);setCameraOpen(true);}}>
+          <Icon name="camera" size={21}/>Take a photo
         </button>
-        <button type="button" className="scan-source-option" onClick={()=>{scanMode.current='meal';uploadInput.current?.click();}} data-source="upload">
-          <span className="scan-source-icon"><Icon name="image" size={21}/></span>
-          <span><strong>Upload a photo</strong><small>Choose from your photos or files</small></span>
-          <Icon name="arrow" size={17}/>
+        <button type="button" className="pq-action" onClick={()=>{scanMode.current='meal';uploadInput.current?.click();}} data-source="upload">
+          <Icon name="image" size={21}/>Upload a photo
         </button>
-        {!preview&&<button type="button" className="scan-source-option" onClick={()=>{scanMode.current='label';setPhotoSourceOpen(false);setCameraOpen(true);}} data-source="label">
-          <span className="scan-source-icon"><Icon name="nutrition-label" size={21}/></span>
-          <span><strong>Scan a nutrition label</strong><small>Read one serving from a packaged food&apos;s Nutrition Facts</small></span>
-          <Icon name="arrow" size={17}/>
+        {!preview&&<button type="button" className="pq-action" onClick={()=>{scanMode.current='label';setPhotoSourceOpen(false);setCameraOpen(true);}} data-source="label">
+          <Icon name="nutrition-label" size={21}/>Scan a nutrition label
         </button>}
-        <button type="button" className="scan-source-option" onClick={()=>{setPhotoSourceOpen(false);add(selectedMeal);}} data-source="search">
-          <span className="scan-source-icon"><Icon name="search" size={21}/></span>
-          <span><strong>Search or pick a recent food</strong><small>Find it by name; your recent foods are one tap away</small></span>
-          <Icon name="arrow" size={17}/>
+        <button type="button" className="pq-action" onClick={()=>{setPhotoSourceOpen(false);add(selectedMeal);}} data-source="search">
+          <Icon name="search" size={21}/>Search or pick a recent food
         </button>
-        {preview&&<button type="button" className="scan-source-option" onClick={openSampleReview}><span className="scan-source-icon"><Icon name="meal" size={21}/></span><span><strong>View sample estimate</strong><small>Preview only · no photo analysis</small></span><Icon name="arrow" size={17}/></button>}
-        <button type="button" className="scan-source-cancel" onClick={()=>setPhotoSourceOpen(false)}>Cancel</button>
-      </section>
-    </div>}
-    <div ref={contentRef} className="scan-content">
+        {preview&&<button type="button" className="pq-action" onClick={openSampleReview}><Icon name="meal" size={21}/><span>View sample estimate<small>Preview only · no photo analysis</small></span></button>}
+        <button type="button" className="pq-button" onClick={()=>setPhotoSourceOpen(false)}>Cancel</button>
+    </Sheet>}
+    <div ref={contentRef} className="k-scroll scan-content">
     {loading && view === 'nutrition' ? <ScanSkeleton label="Syncing your nutrition…"/> : <>
-    {error && <p className="error" role="alert">{error}</p>}
-    {pendingSave && <section className="scan-warning" aria-label="Meal save recovery"><p><strong>Previous meal save needs checking</strong><br/>Its outcome is unknown. Check it before saving another scan.</p><button className="scan-retry" type="button" disabled={recovering} onClick={()=>void recoverSave()}>{recovering?'Checking…':'Check and recover'}</button></section>}
-    {recoveryError && <p className="error" role="alert">{recoveryError}</p>}
-    {preview && (view!=='review'||sampleReview) && <p className="scan-preview-label">Sample preview · not your saved nutrition data <button type="button" onClick={()=>{setPreviewRequested(false);setSampleReview(false);setNotice('');setActionError('');setView('nutrition');}}>Start my log</button></p>}
-    {!preview && previewEligible && !loading && !error && meals.length===0 && water===0 && view==='nutrition' && <button type="button" className="scan-preview-toggle" onClick={()=>{setPreviewSnapshot(createNutritionPreview());setPreviewRequested(true);}}>View sample nutrition</button>}
-    {error&&<button type="button" className="scan-retry" onClick={()=>void refresh()}>Retry nutrition</button>}
-    {view==='nutrition'&&<NutritionDashboard day={day} dayPicker={<DayPicker day={day} onDay={setDay} loggedDays={loggedDays}/>} mealsHeading={day===formatLocalDate()?"Today's meals":`Meals on ${new Date(`${day}T12:00:00`).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})}`} targets={targets} onPlan={()=>setView('plan')} onSupplements={()=>setView('supplements')} meals={todayMeals} historyMeals={displayMeals} water={displayWater} onWater={setWater} onScan={scan} onAdd={add} onEdit={edit} onHistory={openHistory} highlightedMeal={highlightedMeal}/>}
+    <div className="sn-alerts">
+    {error && <p className="k-notice is-danger" role="alert">{error}</p>}
+    {pendingSave && <section className="k-notice sn-stack" aria-label="Meal save recovery"><p><strong>Previous meal save needs checking</strong><br/>Its outcome is unknown. Check it before saving another scan.</p><button className="pq-button" type="button" disabled={recovering} onClick={()=>void recoverSave()}>{recovering?'Checking…':'Check and recover'}</button></section>}
+    {recoveryError && <p className="k-notice is-danger" role="alert">{recoveryError}</p>}
+    {preview && (view!=='review'||sampleReview) && <div className="k-notice sn-row-split">Sample preview · not your saved nutrition data <button type="button" className="k-text" onClick={()=>{setPreviewRequested(false);setSampleReview(false);setNotice('');setActionError('');setView('nutrition');}}>Start my log</button></div>}
+    {!preview && previewEligible && !loading && !error && meals.length===0 && water===0 && view==='nutrition' && <button type="button" className="k-text" onClick={()=>{setPreviewSnapshot(createNutritionPreview());setPreviewRequested(true);}}>View sample nutrition</button>}
+    {error&&<button type="button" className="k-text" onClick={()=>void refresh()}>Retry nutrition</button>}
+    </div>
+    {view==='nutrition'&&<NutritionDashboard day={day} dayPicker={<DayPicker day={day} onDay={setDay} loggedDays={loggedDays}/>} mealsHeading={day===formatLocalDate()?"Today's meals":`Meals on ${new Date(`${day}T12:00:00`).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})}`} targets={targets} onPlan={()=>setView('plan')} onSupplements={()=>setView('supplements')} meals={todayMeals} historyMeals={displayMeals} water={displayWater} onWater={setWater} onScan={scan} onLabel={preview?undefined:()=>{scanMode.current='label';setCameraOpen(true);}} onUpload={()=>{scanMode.current='meal';uploadInput.current?.click();}} onSearch={()=>add(selectedMeal)} onAdd={add} onEdit={edit} onHistory={openHistory} highlightedMeal={highlightedMeal}/>}
     {view==='supplements'&&<SupplementGuide profile={profile} onBack={()=>setView('nutrition')}/>}
     {view==='plan'&&<DietaryPlan saved={dietaryPlan} profile={profile} meals={todayMeals} onBack={()=>setView('nutrition')}/>}
     {view==='review'&&<ReviewEstimate mode={scanMode.current} imageUrl={imageUrl} preview={sampleReview} status={scanStatus} analysis={analysis} error={scanError} onBack={()=>{cancelAnalysis();setView('nutrition');}} onRetake={retake} onRetry={retryScan} onAddManual={add} onSave={saveScan}/>}

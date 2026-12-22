@@ -1,0 +1,45 @@
+.ch-plot { position: relative; margin-bottom: 8px; min-width: 0; touch-action: pan-y; user-select: none; }
+.ch-marks { overflow: hidden; pointer-events: none; }
+.ch-cursor { position: absolute; top: 6px; border-left: 1px solid var(--ink); opacity: .45; pointer-events: none; }
+.ch-tip { position: absolute; z-index: 2; bottom: calc(100% - 20px); display: grid; gap: 2px; box-sizing: border-box; width: max-content; max-width: 200px; padding: 8px 12px; border-radius: 12px; background: var(--ink); color: var(--surface); font-size: var(--t-cap); font-variant-numeric: tabular-nums; line-height: 1.35; pointer-events: none; transform: translateX(-50%); }
+.ch-tip b { font-size: var(--t-sub); font-weight: 650; }
+.ch-tip span { display: flex; align-items: center; gap: 6px; }
+.ch-tip i { flex: none; width: 8px; height: 8px; border-radius: 2px; }
+.ch-x { position: relative; height: 1.4rem; margin-top: -14px; color: var(--muted); font-size: var(--t-cap); font-variant-numeric: tabular-nums; }
+.ch-x span { position: absolute; top: 4px; white-space: nowrap; }
+.ch-spark { display: block; flex: none; overflow: hidden; pointer-events: none; }
+.ch-donut { position: relative; flex: none; }
+.ch-donut > span { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ch-radar { display: grid; justify-items: center; padding: 28px 0; }
+/* Labels inside the drawing cannot grow, so large text gets the same figures as a list. */
+.ch-balance, :root[data-large-text=true] .ch-radar { display: none; }
+:root[data-large-text=true] .ch-balance { display: block; margin: 8px 0; }
+.ch-balance > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; }
+.ch-balance dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ch-radar svg { overflow: visible; }
+.ch-delta, .k-page .ch-delta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0 12px; color: var(--muted); font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
+.ch-delta b { color: var(--ink); font-weight: 650; }
+.ch-range { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+.ch-range > svg { flex: none; }
+.ch-range > .k-seg { flex: 1; min-width: 0; }
+.ch-range > .k-seg:has(> :nth-child(5)) { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.7fr); }
+.ch-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; color: var(--muted); font-size: var(--t-cap); }
+.ch-key span { display: inline-flex; align-items: center; gap: 6px; }
+.ch-key i { width: 10px; height: 10px; border-radius: 2px; background: var(--chart-rest); }
+.ch-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px auto 4px; max-width: 360px; }
+.ch-map svg { display: block; width: 100%; height: auto; }
+.ch-map figure { margin: 0; }
+.ch-map figcaption { color: var(--muted); font-size: var(--t-cap); text-align: center; }
+.ch-scale { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: var(--t-cap); }
+.ch-scale i { width: 20px; height: 8px; border-radius: 2px; }
+.ch-list { margin: 12px 0; }
+.ch-list .k-end { text-align: right; font-variant-numeric: tabular-nums; }
+.ch-list .k-row[aria-pressed="true"] { background: var(--green-light); }
+.ch-split { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 24px; }
+.ch-split dl { flex: 1 1 9.5rem; display: grid; gap: 10px; margin: 0; }
+.ch-split dl > div { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px; font-size: var(--t-sub); }
+.ch-split dt i { display: block; }
+.ch-split i { width: 12px; height: 12px; border-radius: 3px; }
+.ch-split dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.ch-split dd small { display: block; color: var(--muted); font-weight: 400; }
+:root[data-large-text=true] .ch-list .ch-spark { display: none; }

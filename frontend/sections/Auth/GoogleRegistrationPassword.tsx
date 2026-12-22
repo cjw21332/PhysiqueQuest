@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import PasswordStrengthChecker, { validatePassword } from '../../components/PasswordStrengthChecker';
 import PolicyConsent from './PolicyConsent';
-import { EyeIcon } from './AuthForm';
+import { Icon } from '../Home/icons';
 
 type Props = {
   email: string;
@@ -54,34 +54,34 @@ export default function GoogleRegistrationPassword({ email, error, busy = false,
   };
 
   return (
-    <form className="auth-screen screen-enter" onSubmit={event => void submit(event)} aria-busy={working}>
-      <div className="auth-body">
-        <div className="auth-heading">
+    <form className="k-screen au-screen" onSubmit={event => void submit(event)} aria-busy={working}>
+      <div className="k-scroll"><div className="k-page au-page k-enter">
+        <div className="au-heading">
           <h2>Create your account password</h2>
-          <p>Set a password for <strong>{email}</strong>. Next, complete your profile, then verify your email to create your account.</p>
+          <p>Set a password for <strong>{email}</strong>.</p>
         </div>
-        <label className="field">
-          <span>Password</span>
-          <div className="input-wrap">
+        <label className="k-field">
+          <span className="k-label">Password</span>
+          <div className="f-box">
             <input type={showPassword ? 'text' : 'password'} autoComplete="new-password" required disabled={working} value={password} onChange={event => setPassword(event.target.value)} />
-            <button type="button" className="eye" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}><EyeIcon visible={showPassword}/></button>
+            <button type="button" className="k-icon" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}><Icon name={showPassword ? 'eyeOff' : 'eye'} size={20}/></button>
           </div>
         </label>
         <PasswordStrengthChecker password={password} />
-        <label className="field">
-          <span>Confirm password</span>
-          <div className="input-wrap">
+        <label className="k-field">
+          <span className="k-label">Confirm password</span>
+          <div className="f-box">
             <input type={showConfirm ? 'text' : 'password'} autoComplete="new-password" required disabled={working} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} />
-            <button type="button" className="eye" onClick={() => setShowConfirm(value => !value)} aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'} aria-pressed={showConfirm}><EyeIcon visible={showConfirm}/></button>
+            <button type="button" className="k-icon" onClick={() => setShowConfirm(value => !value)} aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'} aria-pressed={showConfirm}><Icon name={showConfirm ? 'eyeOff' : 'eye'} size={20}/></button>
           </div>
         </label>
         <PolicyConsent checked={consent} onChange={setConsent} disabled={working} openInitially/>
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && <p className="k-error" role="alert">{error}</p>}
+      <div className="au-actions">
+        <button type="submit" className="pq-button is-primary" disabled={working}>{working ? 'Please wait…' : 'Continue to profile'}</button>
+        <button type="button" className="pq-button" disabled={working} onClick={onCancel}>Cancel Google registration</button>
       </div>
-      <div className="auth-footer">
-        <button type="submit" className="primary" disabled={working}>{working ? 'Please wait…' : 'Continue to profile'}</button>
-        <button type="button" className="secondary google-auth-cancel" disabled={working} onClick={onCancel}>Cancel Google registration</button>
-      </div>
+      </div></div>
     </form>
   );
 }

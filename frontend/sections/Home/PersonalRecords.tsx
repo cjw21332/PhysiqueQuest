@@ -52,24 +52,23 @@ export default function PersonalRecords({ records, loading, error, retry }: { re
     groups.sort((a, b) => a.name === 'Unclassified' ? 1 : b.name === 'Unclassified' ? -1 : a.name.localeCompare(b.name));
     return { groups, available, count: visible.length };
   }, [plan, records, muscle, sort, catalog]);
-  return <section className="records-page" aria-label="Personal records">
-    <header className="records-intro"><div><h2>Personal records</h2><p>Your best weight for each exercise, updated as you train.</p></div></header>
-    {error ? <div role="alert" className="records-message">{error} <button type="button" onClick={retry}>Try again</button></div> : loading ? <p role="status" className="records-message">Loading your records…</p> : <>
-      <div className="records-controls">
-        <label>Muscle group<select value={muscle} onChange={event => setMuscle(event.target.value)}><option>All muscles</option>{grouped.available.map(name => <option key={name}>{name}</option>)}</select></label>
-        <label>Sort by<select value={sort} onChange={event => setSort(event.target.value as Sort)}><option value="weight">Heaviest</option><option value="volume">Most volume</option><option value="az">Name A to Z</option><option value="za">Name Z to A</option></select></label>
+  return <section aria-label="Personal records">
+    <div className="k-head"><h2>Personal records</h2></div>
+    {error ? <div role="alert" className="k-notice is-danger">{error} <button type="button" className="k-text" onClick={retry}>Try again</button></div> : loading ? <p role="status" className="k-note">Loading your records…</p> : <>
+      <div className="jn-dates">
+        <label className="k-field"><span className="k-label">Muscle group</span><select className="k-input" value={muscle} onChange={event => setMuscle(event.target.value)}><option>All muscles</option>{grouped.available.map(name => <option key={name}>{name}</option>)}</select></label>
+        <label className="k-field"><span className="k-label">Sort by</span><select className="k-input" value={sort} onChange={event => setSort(event.target.value as Sort)}><option value="weight">Heaviest</option><option value="volume">Most volume</option><option value="az">Name A to Z</option><option value="za">Name Z to A</option></select></label>
       </div>
-      <div className="records-caption"><span>{grouped.count} {grouped.count === 1 ? 'exercise' : 'exercises'}</span><span>Grouped by muscle</span></div>
-      {grouped.groups.length ? grouped.groups.map(group => <section className="records-group" key={group.name} aria-label={group.name}>
-        <div className="records-group-head"><h3>{group.name}</h3><span>{group.rows.length}</span></div>
-        <div className="records-list">{group.rows.map(row => {
+      {grouped.groups.length ? grouped.groups.map(group => <section className="jn-record-group k-block" key={group.name} aria-label={group.name}>
+        <div className="k-head"><h3>{group.name}</h3><span>{group.rows.length}</span></div>
+        <div className="k-group">{group.rows.map(row => {
           const unit = row.loadUnit ?? 'kg';
           const value = row.loadValue ?? row.loadKg!;
           const volume = row.volumeKg === undefined ? null : row.volumeKg * (unit === 'lbs' ? 2.2046226218 : 1);
-          return <article className="records-item" key={row.exerciseId}><div className="records-item-top"><div><h4>{titleCase(row.name)}</h4><p>Best set · {date(row.date)}</p></div><strong>{number(value)} <small>{unit}</small></strong></div><div className="records-item-bottom"><span>Best workout volume</span><b>{volume === null ? '—' : `${volumeNumber(volume)} ${unit}`}</b></div></article>;
+          return <article className="k-row jn-record" key={row.exerciseId}><div className="jn-record-top"><div><h4>{titleCase(row.name)}</h4><p>Best set · {date(row.date)}</p></div><strong>{number(value)} <small>{unit}</small></strong></div><p className="jn-record-volume"><span>Best workout volume</span><b>{volume === null ? '—' : `${volumeNumber(volume)} ${unit}`}</b></p></article>;
         })}</div>
-      </section>) : <div className="records-message">{records.length ? 'No records match this muscle group.' : 'Complete a workout with weighted sets to see your records.'}</div>}
-      <p className="records-footnote">Volume is the most weight × reps for this exercise in one workout, excluding warm-up sets. Muscle groups may be estimated from exercise names.</p>
+      </section>) : <p className="k-empty">{records.length ? 'No records match this muscle group.' : 'Complete a workout with weighted sets to see your records.'}</p>}
+      <p className="k-note jn-gap">Volume is the most weight × reps in one workout, excluding warm-ups. Muscle groups may be estimated from exercise names.</p>
     </>}
   </section>;
 }

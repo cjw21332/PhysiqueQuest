@@ -12,14 +12,14 @@ const module = { exports: {} };
 const { outputText } = ts.transpileModule(readFileSync(new URL('../sections/Coach/WorkoutReport.tsx', import.meta.url), 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 });
-new Function('require', 'module', 'exports', outputText)(name => name === './WorkoutFeedback' ? { default: () => null, answerKey: name => name, cachedAnswers: () => ({}) } : name === './SessionFeedback' ? { SessionFeedbackDialog: () => null } : name === '../Home/icons' ? { Icon: () => null } : name.endsWith('/titleCase') ? { titleCase } : name.endsWith('/api') || name.endsWith('.css') ? {} : require(name), module, module.exports);
+new Function('require', 'module', 'exports', outputText)(name => name === './WorkoutFeedback' ? { default: () => null, answerKey: name => name, cachedAnswers: () => ({}) } : name === '../../components/PageBar' ? { default: ({ title, backLabel }) => createElement('header', null, createElement('button', { 'aria-label': backLabel }), title) } : name === './WorkoutKeypad' ? { effortLabel: String, readEffortScale: () => 'rpe' } : name === './SessionFeedback' ? { SessionFeedbackDialog: () => null } : name === '../Home/icons' ? { Icon: () => null } : name.endsWith('/titleCase') ? { titleCase } : name.endsWith('/shareImage') || name.endsWith('/api') || name.endsWith('.css') ? {} : require(name), module, module.exports);
 const Report = module.exports.default;
 const workout = { _id: 'saved', exerciseIds: ['bench', 'press'], startedAt: '2026-10-19T08:00:00Z', status: 'completed', durationSeconds: 2536 };
 
 test('reference report preserves saved duration, exercise count, status and confirmed results', () => {
   const html = renderToStaticMarkup(createElement(Report,{ workout: { ...workout, exerciseResults: [{ exerciseId: 'bench', reps: 37, loadKg: 22 }] } }));
   assert.match(html, /42:16/);
-  assert.match(html, /2 exercises/);
+  assert.equal(html.match(/class="ch-result"/g).length, 2);
   assert.match(html, /Workout complete/);
   assert.match(html, /Confirmed results/);
   assert.match(html, /37 reps/);
@@ -39,12 +39,12 @@ test('report calculates volume from completed sets instead of aggregate peak loa
     sets: [{ exerciseId: 'bench', reps: 10, loadKg: 10, status: 'completed' }, { exerciseId: 'bench', reps: 10, loadKg: 20, status: 'completed' }, { exerciseId: 'press', reps: 100, loadKg: 50, status: 'skipped' }],
     exerciseResults: [{ exerciseId: 'bench', reps: 20, loadKg: 20 }],
   } }));
-  assert.match(html, /Volume<\/span><strong>300<\/strong><small>kg lifted/);
+  assert.match(html, /Volume<\/dt><dd>300<small>kg/);
   assert.doesNotMatch(html, /400 kg|5,300 kg/);
 });
 
 test('report does not invent a volume from aggregate-only records', () => {
   const html = renderToStaticMarkup(createElement(Report,{ workout: { ...workout, exerciseResults: [{ exerciseId: 'bench', reps: 20, loadKg: 20 }] } }));
-  assert.match(html, /Volume<\/span><strong>—<\/strong><small>no load logged/);
+  assert.match(html, /Volume<\/dt><dd>—<\/dd><dd[^>]*>no load logged/);
   assert.doesNotMatch(html, /400 kg/);
 });

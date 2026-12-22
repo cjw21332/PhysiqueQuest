@@ -1,0 +1,151 @@
+/* Daylight kit: the shared page parts. Screens add only what is unique to them. See DESIGN.md. */
+.k-page { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 var(--gutter) 40px; color: var(--ink); font-family: Inter, system-ui, sans-serif; font-size: var(--t-body); line-height: 1.5; }
+.k-page.is-wide { max-width: 1080px; }
+.k-page :is(h1, h2, h3, h4, p, ol, ul, dl, dd, figure) { margin: 0; padding: 0; overflow-wrap: anywhere; }
+.k-page :is(ol, ul) { list-style: none; }
+.k-page :is(button, input, select, textarea) { font-family: inherit; }
+.k-page :is(button, summary, a) { -webkit-tap-highlight-color: transparent; }
+.k-page :is(button, summary, a[href]) { cursor: pointer; }
+.k-page :is(button, input, select, textarea):disabled { cursor: not-allowed; }
+.k-page .k-block { margin-top: 32px; }
+
+/* Screen shell: k-screen > k-scroll > k-page, then BottomNav. One scroller per screen. */
+.k-screen { display: flex; flex: 1; flex-direction: column; width: 100%; height: 100%; min-height: 0; background: var(--bg); color: var(--ink); }
+.k-scroll { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; }
+
+/* Headers. The five tabs get a large title; every sub-page gets the 56px bar. */
+.k-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 16px 0 12px; }
+.k-top :is(h1, h2) { flex: 1 1 8rem; margin: 0; font-size: var(--t-title); font-weight: 700; letter-spacing: -.035em; line-height: 1.1; }
+.k-bar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 4px; min-height: 56px; margin: 0; padding: 4px var(--gutter) 4px calc(var(--gutter) - 14px); background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+.k-bar :is(h1, h2) { flex: 1; min-width: 0; margin: 0; font-size: 1.0625rem; font-weight: 650; letter-spacing: -.01em; line-height: 1.25; overflow-wrap: anywhere; }
+.k-page .k-bar { margin: 0 calc(var(--gutter) * -1) 12px; }
+.k-bar :is(h1, h2):focus { outline: none; }
+.k-back { display: grid; transform: rotate(180deg); }
+.k-icon { position: relative; display: grid; flex: none; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.k-icon.is-danger { color: var(--red-text); }
+.k-text { min-width: 44px; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 6px; border: 0; background: none; color: var(--green); font: 650 var(--t-sub)/1.25 Inter, system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+.k-text.is-danger { color: var(--red-text); }
+
+/* A sub-page inside a tab replaces the tab header. */
+.k-page:has(.k-bar) > :is(.k-top, .k-seg) { display: none; }
+
+/* Section heading, with an optional text action. */
+.k-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 48px; }
+.k-head :is(h2, h3) { font-size: var(--t-section); font-weight: 650; letter-spacing: -.02em; line-height: 1.25; }
+.k-head:has(> .k-seg) { margin-bottom: 8px; }
+.k-head > span, .k-note { color: var(--muted); font-size: var(--t-sub); }
+.k-note { line-height: 1.5; }
+
+/* Group: one white object on the canvas. Rows inside it share hairlines; never nest a group. */
+.k-group { overflow: hidden; border: var(--hairline); border-radius: var(--r-lg); background: var(--raised); }
+.k-group.is-pad { padding: 20px; }
+.k-group + .k-group { margin-top: 12px; }
+.k-row { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 12px 16px; border: 0; background: none; color: var(--ink); font: 400 var(--t-body)/1.35 Inter, system-ui, sans-serif; text-align: left; text-decoration: none; }
+.k-group > .k-row + .k-row::before, .k-group > li + li::before { content: ""; position: absolute; z-index: 1; top: 0; right: 0; left: 16px; border-top: var(--hairline); pointer-events: none; }
+.k-group > li { position: relative; }
+.k-row > svg { flex: none; color: var(--muted); }
+.k-grow { flex: 1; min-width: 0; }
+.k-row strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.k-row small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--t-cap); line-height: 1.4; }
+.k-end { flex: none; max-width: 45%; color: var(--muted); font-size: var(--t-sub); text-align: right; font-variant-numeric: tabular-nums; }
+.k-end strong { color: var(--ink); font-size: var(--t-body); }
+.k-row.is-danger, .k-row.is-danger > svg { color: var(--red-text); }
+
+/* Figures. */
+.k-figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: var(--t-hero); font-weight: 700; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+.k-figure small { color: var(--muted); font-size: 1.125rem; font-weight: 500; letter-spacing: -.01em; }
+.k-track { display: block; height: 8px; overflow: hidden; border-radius: 4px; background: var(--bg-tertiary); }
+.k-track > span { display: block; width: var(--value, 0%); height: 100%; border-radius: inherit; background: var(--tone, var(--green)); transition: width .4s ease-out; }
+
+/* Charcoal panel: Quests level only. Lime is allowed here. */
+.k-dark { padding: 24px; border-radius: var(--r-lg); background: var(--ink); color: #fff; }
+.k-dark .k-track { background: rgb(255 255 255 / .2); }
+.k-dark .k-track > span { background: var(--lime); }
+
+/* Segmented control: views of one screen. */
+.k-seg { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2px; padding: 4px; border-radius: 16px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+.k-seg > button { min-width: 0; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; cursor: pointer; transition: background-color .2s ease-out, color .2s ease-out; }
+.k-seg > button:is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) { background: var(--raised); color: var(--ink); box-shadow: 0 1px 3px rgb(31 36 33 / .16); }
+
+/* Chips: filters and small choices. */
+.k-chips { display: flex; gap: 8px; }
+.k-chips.is-scroll { margin: 0 calc(var(--gutter) * -1); padding: 2px var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.k-chips.is-scroll::-webkit-scrollbar { display: none; }
+.k-chips:not(.is-scroll) { flex-wrap: wrap; }
+.k-chip { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--raised); color: var(--ink); font-size: var(--t-sub); font-weight: 550; cursor: pointer; transition: background-color .15s ease-out, border-color .15s ease-out, scale .1s ease-out; }
+.k-chip:is([aria-pressed="true"], [aria-checked="true"], .is-on) { border-color: var(--green); background: var(--green-light); color: var(--green); font-weight: 650; }
+
+/* Tiles: two or four equal ways to start something. */
+.k-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.k-tile { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 108px; padding: 16px; border: var(--hairline); border-radius: var(--r-lg); background: var(--raised); color: var(--ink); font-size: var(--t-body); font-weight: 600; line-height: 1.25; text-align: left; }
+.k-tile > svg { color: var(--green); }
+.k-tile.is-primary { border-color: var(--green); background: var(--green); color: var(--on-green); }
+.k-tile.is-primary > svg { color: var(--lime); }
+
+/* Fields. */
+.k-field { display: grid; gap: 6px; }
+.k-field > label, .k-label { color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.k-input { box-sizing: border-box; width: 100%; min-height: 52px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--raised); color: var(--ink); font-size: max(16px, var(--t-body)); line-height: 1.35; transition: border-color .15s ease-out; }
+.k-input.k-input::placeholder { color: var(--muted); opacity: 1; }
+.k-input:focus { border-color: var(--green); outline: none; }
+.k-input[aria-invalid="true"] { border-color: var(--red-text); }
+.k-error { display: flex; align-items: flex-start; gap: 6px; color: var(--red-text); font-size: var(--t-sub); font-weight: 550; }
+.k-notice.k-notice.k-notice { padding: 14px 16px; border-radius: var(--r); background: var(--soft); color: var(--ink); font-size: var(--t-sub); line-height: 1.5; }
+.k-notice.is-danger { background: var(--red-light); color: var(--red-text); }
+.k-empty { padding: 28px 20px; color: var(--muted); text-align: center; }
+.k-empty .pq-button { margin-top: 16px; }
+.k-empty :is(strong, h3) { display: block; color: var(--ink); font-size: 1.0625rem; font-weight: 650; }
+
+/* Entry: a titled block with text actions inside a group; pair: two equal buttons. */
+.k-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.k-actions { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: -8px; padding: 0 16px 6px 64px; }
+.k-actions .k-text { min-width: 44px; padding: 0; justify-content: flex-start; }
+.k-actions.is-flush { margin-top: 0; padding: 0; }
+.k-entry { padding: 14px 16px 2px; }
+.k-entry + .k-entry { border-top: var(--hairline); }
+.k-entry h4 { font-size: var(--t-body); font-weight: 600; }
+.k-entry p { color: var(--muted); font-size: var(--t-cap); }
+
+/* Docked actions above the safe area. */
+.k-dock { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 8px; margin: 24px calc(var(--gutter) * -1) 0; padding: 12px var(--gutter) max(12px, var(--sab, 0px)); border-top: var(--hairline); background: var(--bg); }
+.k-dock .pq-button { flex: 1; }
+.k-page:has(> .k-dock) { display: flex; flex-direction: column; min-height: 100%; padding-bottom: 0; }
+.k-page > .k-dock { margin-top: auto; }
+
+.k-skel { display: block; min-height: 60px; border-radius: var(--r-lg); background: var(--soft); }
+
+/* Feedback. Hover exists only where a pointer can hover, so nothing sticks after a tap. */
+.k-row:is(button, a, summary, label), .k-tile, .k-icon, .k-text { transition: background-color .15s ease-out, scale .1s ease-out, opacity .15s ease-out; }
+.k-row:is(button, a, summary, label):active { background: var(--soft); scale: 1; }
+.k-tile:active, .k-chip:active { scale: .98; }
+.k-icon:active { background: var(--bg-tertiary); }
+.k-text:active { opacity: .65; }
+:is(.k-row, .k-tile, .k-icon, .k-text, .k-chip):disabled { opacity: .5; cursor: not-allowed; }
+:is(.k-row, .k-tile, .k-icon, .k-text, .k-chip, .k-seg > button, .pq-button, .pq-action):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.k-group .k-row:focus-visible { outline-offset: -3px; border-radius: var(--r-lg); }
+@media (hover: hover) and (pointer: fine) {
+  .k-row:is(button, a, summary, label):hover:not(:disabled), .k-tile:not(.is-primary):hover:not(:disabled) { background: var(--soft); }
+  .k-icon:hover:not(:disabled) { background: var(--soft); }
+  .k-text:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
+  .k-chip:not([aria-pressed="true"], [aria-checked="true"], .is-on):hover:not(:disabled) { border-color: var(--gray-mid); }
+  .k-seg > button:hover:not(:disabled) { color: var(--ink); }
+  :is(.pq-button.is-primary, .k-tile.is-primary):hover:not(:disabled) { background: color-mix(in srgb, var(--green) 90%, #000); }
+  .pq-button:not(.is-primary, .is-danger):hover:not(:disabled) { background: var(--bg-tertiary); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .k-skel { animation: k-pulse 1.4s ease-in-out infinite; }
+  @keyframes k-pulse { 50% { opacity: .5; } }
+  .k-enter { animation: k-enter .22s ease-out; }
+  @keyframes k-enter { from { opacity: 0; transform: translateY(6px); } }
+}
+@media (prefers-reduced-motion: reduce) { :is(.k-row, .k-tile, .k-icon, .k-text, .k-chip, .k-seg > button, .k-track > span, .k-input, .pq-button) { transition: none; } }
+
+/* Large text stacks instead of squeezing. */
+:root[data-large-text=true] .k-tiles { grid-template-columns: 1fr; }
+:root[data-large-text=true] .k-row { flex-wrap: wrap; }
+:root[data-large-text=true] .k-row .k-end { max-width: 100%; text-align: left; }
+@media (min-width: 760px) { .k-tiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+:root[data-large-text=true] .k-seg > button { padding-inline: 2px; font-size: .72rem; }
+
+/* Smallest phones: the title and two actions stay on one line. */
+@media (max-width: 359px) { .k-top { gap: 4px; } .k-top :is(h1, h2) { flex-basis: 6rem; } .k-top > .k-text { padding: 0 3px; } .k-top > .k-text svg { display: none; } }

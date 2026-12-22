@@ -40,7 +40,7 @@ test('training preferences store canonical weekdays and report failed saves', as
 
 test('coach plan shows the saved weekday schedule with full accessible day names', async () => {
   const coach = await source('sections/Coach/CoachPlan.tsx');
-  assert.match(coach, /day\.name\}, \$\{day\.isWorkoutDay/);
-  assert.match(coach, /new Date\(\)\.getDay\(\)/);
+  assert.match(coach, /aria-label=\{`\$\{day\.name\}/);
+  assert.match(coach, /\.getDay\(\)/);
   assert.match(coach, /currentDay\?\.name/);
 });

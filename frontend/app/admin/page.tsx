@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, type AdminAnalyticsRecord } from '../../lib/api';
-import { Card, Icon, PageHeader, Segmented, Stat, State, formatDate, useAdminData } from './ui';
+import { MultiLine } from '../../components/Charts';
+import { Card, Icon, PageHeader, Segmented, Stat, Stars, State, formatDate, useAdminData } from './ui';
 
 // Old dashboard links used ?view=; send them to the matching page.
 const legacyViews: Record<string, string> = { users: '/admin/users', feedback: '/admin/feedback', exercises: '/admin/exercises', foods: '/admin/food', pose: '/admin/pose-tracker', audit: '/admin/audit' };
@@ -48,7 +49,7 @@ export default function Overview() {
               {feedback.recent.slice(0, 5).map((row, index) => <li key={index}>
                 <span className={`adm-chip cat-${row.category}`}>{row.category}</span>
                 <p>{row.message}</p>
-                <span className="adm-feed-meta"><span aria-label={`${row.rating} out of 5`}>{'★'.repeat(row.rating)}<span className="adm-dim">{'★'.repeat(Math.max(0, 5 - row.rating))}</span></span> · {row.platform ?? 'unknown'} · {formatDate(row.createdAt)}</span>
+                <span className="adm-feed-meta"><Stars value={row.rating}/> · {row.platform ?? 'unknown'} · {formatDate(row.createdAt)}</span>
               </li>)}
             </ul> : <div className="adm-state">No feedback in this period.</div>}
           </Card>
@@ -72,24 +73,8 @@ function ActionItem({ href, icon, label, value }: { href: string; icon: string; 
 }
 
 function TrendChart({ trend }: { trend: NonNullable<AdminAnalyticsRecord['trend']> }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const width = 720, height = 220, pad = 28;
-  const max = Math.max(1, ...trend.flatMap(day => series.map(([key]) => day[key])));
-  const x = (index: number) => pad + (index * (width - pad * 2)) / Math.max(1, trend.length - 1);
-  const y = (value: number) => height - pad - (value / max) * (height - pad * 2);
-  const slot = (width - pad * 2) / trend.length;
-  const point = hover === null ? null : trend[hover];
-  const totals = series.map(([key, label]) => `${trend.reduce((sum, day) => sum + day[key], 0)} ${label.toLowerCase()}`).join(', ');
-  return <div className="adm-chart">
-    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Daily trend from ${trend[0].date} to ${trend[trend.length - 1].date}: ${totals}.`} onPointerLeave={event => { if (event.pointerType === 'mouse') setHover(null); }}>
-      {[0, 0.5, 1].map(step => <g key={step}><line x1={pad} x2={width - pad} y1={y(max * step)} y2={y(max * step)} className="adm-chart-grid" /><text x={pad - 8} y={y(max * step) + 4} className="adm-chart-axis" textAnchor="end">{Math.round(max * step)}</text></g>)}
-      {series.map(([key, , tone]) => <polyline key={key} className={`adm-chart-line tone-${tone}`} points={trend.map((day, index) => `${x(index)},${y(day[key])}`).join(' ')} />)}
-      {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={pad} y2={height - pad} className="adm-chart-cursor" />}
-      {trend.map((day, index) => <rect key={day.date} x={x(index) - slot / 2} y={pad} width={slot} height={height - pad * 2} fill="transparent" onPointerEnter={() => setHover(index)} onPointerDown={() => setHover(index)} />)}
-      {[...new Set([0, Math.floor((trend.length - 1) / 2), trend.length - 1])].map(index => <text key={index} x={x(index)} y={height - 6} className="adm-chart-axis" textAnchor="middle">{trend[index].date.slice(5)}</text>)}
-    </svg>
-    {point && hover !== null && <div className="adm-chart-tip" style={{ left: `${(x(hover) / width) * 100}%` }}><strong>{point.date}</strong>{series.map(([key, label, tone]) => <span key={key}><i className={`tone-${tone}`} />{label}: {point[key]}</span>)}</div>}
-  </div>;
+  const tones = { cyan: 'var(--cyan)', accent: 'var(--accent)', violet: 'var(--violet)' };
+  return <MultiLine ticks={trend.map(day => day.date.slice(5))} series={series.map(([key, label, tone]) => ({ label, color: tones[tone], values: trend.map(day => day[key]) }))}/>;
 }
 
 function Retention({ values }: { values: number[] | null }) {

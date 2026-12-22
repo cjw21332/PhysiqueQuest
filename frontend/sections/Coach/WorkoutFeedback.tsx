@@ -58,7 +58,7 @@ export default function WorkoutFeedback({ source, exercise, sessionRef, saved }:
     }
   }
   if (answer && !editing) return <div className="workout-feedback workout-feedback-answered">
-    <div><strong>{status.state === 'saved' ? `Saved — thanks!` : 'Your feedback'}</strong><p role="status">{answerSummary(answer)}</p>{answer.notes && <p className="workout-feedback-notes">“{answer.notes}”</p>}</div>
+    <div><strong>{status.state === 'saved' ? `Saved` : 'Your feedback'}</strong><p role="status">{answerSummary(answer)}</p>{answer.notes && <p className="workout-feedback-notes">“{answer.notes}”</p>}</div>
     <button type="button" className="workout-feedback-edit" onClick={() => { setEditing(true); setStatus({ state: 'ready' }); }} aria-label={`Edit feedback for ${name}`}>Edit</button>
   </div>;
   const saving = status.state === 'saving';
@@ -69,7 +69,7 @@ export default function WorkoutFeedback({ source, exercise, sessionRef, saved }:
       <label>Enjoyment (optional, 1 to 5)<input type="number" inputMode="numeric" name="enjoyment" min="1" max="5" step="1" defaultValue={answer?.enjoyment}/></label>
       <label>Pain locations (optional, separated by commas)<input name="pain" defaultValue={answer?.painLocations.join(', ')} maxLength={(MAX_PAIN_LENGTH + 2) * MAX_PAIN_LOCATIONS} placeholder="e.g. left knee, lower back"/></label>
       <label>Private notes (optional)<textarea name="notes" maxLength={500} defaultValue={answer?.notes}/></label>
-      <p className="workout-feedback-note">Your feedback keeps this exercise in your plan and adjusts its sets or reps, with a tip for next time. Pain locations and notes are stored privately and never shared with chat. Sharp or lasting pain should be checked by a health professional.</p>
+      <p className="workout-feedback-note">Pain locations and notes are stored privately and never shared with chat. Sharp or lasting pain should be checked by a health professional.</p>
       <button disabled={saving}>{saving ? 'Saving…' : 'Save feedback'}</button>
       {status.state === 'error' && <p role="alert" className="workout-feedback-error">{status.message}</p>}
     </form></details>;

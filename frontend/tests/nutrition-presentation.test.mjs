@@ -1,3 +1,4 @@
+import './icon-require.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -72,8 +73,10 @@ test('review marks unmatched food nutrition incomplete and keeps saving disabled
     return module.exports;
   };
   const icons = await compile('sections/Home/icons.tsx');
-  const outcomeDialog = await compile('components/OutcomeDialog.tsx', name => name.endsWith('/icons') ? icons : require(name));
+  const sheet = await compile('components/Sheet.tsx', name => name.endsWith('/icons') ? icons : name === './sheet.css' ? {} : require(name));
+  const outcomeDialog = await compile('components/OutcomeDialog.tsx', name => name === './Sheet' ? sheet : require(name));
   const types = await compile('sections/Scan/types.ts');
+  const pageBar = await compile('components/PageBar.tsx', name => name.endsWith('/icons') ? icons : require(name));
   const { default: Review } = await compile('sections/Scan/ReviewEstimate.tsx', name => {
     if (name.endsWith('/api')) return { SCAN_TIMEOUT_MS: 60_000 };
     if (name.endsWith('/icons')) return icons;
@@ -82,7 +85,7 @@ test('review marks unmatched food nutrition incomplete and keeps saving disabled
     if (name === './defaultMeal') return { defaultMeal: () => 'Breakfast' };
     if (name === './nutritionPresentation') return helper;
     if (name === './FoodNameSearch') return { default: () => null };
-    if (name === './reviewEstimate.css') return {};
+    if (name.endsWith('/PageBar')) return pageBar;
     if (name.endsWith('/titleCase')) return { titleCase };
     return require(name);
   });

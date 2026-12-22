@@ -43,31 +43,32 @@ function FoodCarbon({ entries, anchor }: { entries: FoodEntry[]; anchor: string 
   const dense = data.buckets.length > 12;
   const unit = period === 'day' ? 'meal' : period === 'week' || period === 'month' ? 'day' : data.buckets[0]?.key.length === 4 ? 'year' : 'month';
   const current = period === 'year' || (period === 'all' && unit === 'month') ? anchor.slice(0, 7) : period === 'all' ? anchor.slice(0, 4) : anchor;
-  return <section className="food-carbon carbon-card" aria-labelledby="carbon-title">
-    <header className="carbon-head">
-      <div><h3 id="carbon-title">Food carbon footprint</h3><p>{carbonRangeLabel(period, data.from, data.to, data.firstLogged)}</p></div>
-    </header>
-    <div className="carbon-periods" role="tablist" aria-label="Footprint period">{CARBON_PERIODS.map(item => <button key={item.key} type="button" role="tab" aria-selected={period === item.key} onClick={() => setPeriod(item.key)}>{item.label}</button>)}</div>
-    <div className="carbon-total" role="tabpanel" aria-label={`${option.label} footprint`}>
-      <p><strong>{kgText(data.totalKg)}</strong><span>kg CO₂e</span></p>
-      {change !== null && change !== 0 && <span className={`carbon-change ${change > 0 ? 'is-up' : 'is-down'}`}>{Math.abs(change)}% {change > 0 ? 'higher' : 'lower'} than {option.previous}</span>}
+  return <section className="k-block sn-carbon" aria-labelledby="carbon-title">
+    <div>
+      <div className="k-head"><h3 id="carbon-title">Food carbon footprint</h3></div>
+      <p className="k-note">{carbonRangeLabel(period, data.from, data.to, data.firstLogged)}</p>
+    </div>
+    <div className="k-seg" role="tablist" aria-label="Footprint period">{CARBON_PERIODS.map(item => <button key={item.key} type="button" role="tab" aria-selected={period === item.key} onClick={() => setPeriod(item.key)}>{item.label}</button>)}</div>
+    <div className="sn-row-split" role="tabpanel" aria-label={`${option.label} footprint`}>
+      <p className="k-figure"><strong>{kgText(data.totalKg)}</strong><small>kg CO₂e</small></p>
+      {change !== null && change !== 0 && <span className="k-note">{Math.abs(change)}% {change > 0 ? 'higher' : 'lower'} than {option.previous}</span>}
     </div>
     {data.foods ? <>
-      <p className="carbon-meta">{data.foods} {data.foods === 1 ? 'food' : 'foods'}{period !== 'day' && <> · {data.daysLogged} {data.daysLogged === 1 ? 'day' : 'days'} logged · {kgText(data.perDayKg)} kg a day</>} · like driving {Math.round(data.drivingKm).toLocaleString('en-US')} km{data.undated > 0 && <> · {data.undated} waiting to sync, counted but not charted</>}</p>
-      <div className={`carbon-chart${dense ? ' is-dense' : ''}`} role="img" aria-label={`Footprint per ${unit}${top ? `; highest: ${top.label}, ${kgText(top.kg)} kg` : ''}`}>
-        {data.buckets.map((bucket, index) => <div key={bucket.key} className={`carbon-col${bucket.key === current ? ' is-current' : ''}`}>
-          <span className="carbon-col-track"><i style={{ height: `${peak ? Math.max(bucket.kg ? 6 : 0, bucket.kg / peak * 100) : 0}%` }}/></span>
+      <p className="sn-small">Like driving {Math.round(data.drivingKm).toLocaleString('en-US')} km{data.undated > 0 && <> · {data.undated} waiting to sync, counted but not charted</>}</p>
+      <div className={`sn-bars${dense ? ' is-dense' : ''}`} role="img" aria-label={`Footprint per ${unit}${top ? `; highest: ${top.label}, ${kgText(top.kg)} kg` : ''}`}>
+        {data.buckets.map((bucket, index) => <div key={bucket.key} className={`sn-bar-col${bucket.key === current ? ' is-current' : ''}`}>
+          <span><i style={{ height: `${peak ? Math.max(bucket.kg ? 6 : 0, bucket.kg / peak * 100) : 0}%` }}/></span>
           <small aria-hidden="true">{!dense || index % 7 === 0 ? bucket.label : ''}</small>
         </div>)}
       </div>
-      <ul className="carbon-sources" aria-label="Biggest sources">{data.bySource.slice(0, 5).map(row => <li key={row.group}>
-        <span className="carbon-source-name">{row.group}</span>
-        <span className="carbon-share" aria-hidden="true"><i style={{ width: `${Math.max(3, row.share * 100)}%` }}/></span>
+      <ul className="sn-sources" aria-label="Biggest sources">{data.bySource.slice(0, 5).map(row => <li key={row.group}>
+        <span>{row.group}</span>
+        <span className="k-track" aria-hidden="true"><span style={{ width: `${Math.max(3, row.share * 100)}%` }}/></span>
         <b>{kgText(row.kg)} kg</b>
       </li>)}</ul>
-      {data.swaps.map(swap => <p className="carbon-swap" key={swap}>{swap}</p>)}
-    </> : <p className="carbon-empty">{period === 'day' ? 'No meals logged on this day yet.' : 'No meals logged in this period yet.'} Log meals to see their footprint.</p>}
-    <p className="carbon-note">Estimates from food type and portion (Poore &amp; Nemecek 2018); foods without a weight count as 150 g. The driving comparison uses {CAR_KG_PER_KM} kg CO₂e per km for an average petrol car.</p>
+      {data.swaps.slice(0, 1).map(swap => <p className="k-notice" key={swap}>{swap}</p>)}
+    </> : <p className="k-note">{period === 'day' ? 'No meals logged on this day.' : 'No meals logged in this period.'}</p>}
+    <p className="sn-small">Estimates from food type and portion (Poore &amp; Nemecek 2018); foods without a weight count as 150 g. The driving comparison uses {CAR_KG_PER_KM} kg CO₂e per km for an average petrol car.</p>
   </section>;
 }
 
@@ -77,6 +78,9 @@ export default function NutritionDashboard({
   historyMeals = meals,
   water,
   onScan,
+  onLabel,
+  onUpload,
+  onSearch,
   onAdd,
   onHistory,
   onEdit,
@@ -90,6 +94,9 @@ export default function NutritionDashboard({
   historyMeals?: FoodEntry[];
   water: number;
   onScan: () => void;
+  onLabel?: () => void;
+  onUpload?: () => void;
+  onSearch?: () => void;
   onAdd: (meal: MealName) => void;
   onHistory: () => void;
   onEdit: (entries: FoodEntry[]) => void;
@@ -114,61 +121,61 @@ export default function NutritionDashboard({
   const knownFats = knownNutrientTotal(meals, item => item.fat);
   const missingFoods = meals.filter(item => [item.calories, item.protein, item.carbs, item.fat].some(value => typeof value !== 'number' || !Number.isFinite(value) || value < 0));
   const historyAverage = summarizeHistory(historyMeals, 7).average;
+  const shownCalories = calories ?? knownCalories.total;
 
   return (
-    <div className="scan-dashboard">
-      <TabHeader as="h1" className="scan-dashboard-header" eyebrow="Track your meals" title="Nutrition">
-        {!readOnly && <button type="button" className="scan-dashboard-manual pq-header-action" onClick={() => onAdd(defaultMeal())}>
+    <div className="k-page k-enter">
+      <TabHeader as="h1" title="Nutrition">
+        {!readOnly && <button type="button" className="k-text" onClick={() => onAdd(defaultMeal())}>
           <Icon name="plus" size={16}/>Manual entry
         </button>}
       </TabHeader>
       {dayPicker}
 
-      <section className="scan-dashboard-summary" aria-label="Today's nutrition">
-        <div className="scan-dashboard-hero">
-          <CalorieProgress calories={calories ?? knownCalories.total} target={calorieTarget} detailed partial={calories === null && knownCalories.total !== null}/>
-          <p className="scan-calories-remaining">{calories === null ? 'Daily total incomplete' : <><strong>{Math.abs(Math.round(calories - calorieTarget)).toLocaleString()}</strong> <span className="scan-calories-unit">kcal</span> {calories > calorieTarget ? 'over target' : 'remaining'}</>}</p>
-        </div>
-        <div className="scan-dashboard-macros">
+      <section className="sn-summary" aria-label="Today's nutrition">
+        {shownCalories === null ? <p className="k-figure">Calories incomplete</p> : <p className="k-figure">{Math.round(shownCalories).toLocaleString()}<small>{calories === null ? 'known kcal' : `/ ${calorieTarget.toLocaleString()} kcal`}</small></p>}
+        <p className="sn-remaining">{calories === null ? 'Daily total incomplete' : <><strong>{Math.abs(Math.round(calories - calorieTarget)).toLocaleString()}</strong> kcal {calories > calorieTarget ? 'over target' : 'remaining'}</>}</p>
+        <CalorieProgress calories={calories ?? knownCalories.total} target={calorieTarget} detailed partial={calories === null && knownCalories.total !== null} line/>
+        <div className="sn-macros">
           <MacroBar label="Protein" current={protein} known={knownProtein.total} target={macroTargets.Protein}/><MacroBar label="Carbs" current={carbs} known={knownCarbs.total} target={macroTargets.Carbs}/><MacroBar label="Fats" current={fats} known={knownFats.total} target={macroTargets.Fats}/>
         </div>
       </section>
-      {missingFoods.length > 0 && <p className="meal-multiple-hint" role="status">Some nutrition is missing for {missingFoods.map(item => item.name).join(', ')}. Totals show known values only; edit these foods to complete your daily summary.</p>}
+      {missingFoods.length > 0 && <p className="k-notice k-block" role="status">Some nutrition is missing for {missingFoods.map(item => item.name).join(', ')}. Totals show known values only.</p>}
 
-      {readOnly && <div className="scan-dashboard-scan is-locked" aria-disabled="true">
-        <Icon name="lock" size={20} />
-        <span className="scan-dashboard-scan-copy"><strong>Meal scanning is paused</strong><small>Available again once you&apos;re connected</small></span>
-      </div>}
-      {!readOnly && <button type="button" className="scan-dashboard-scan" onClick={onScan}>
-        <Icon name="camera" size={22} />
-        <span className="scan-dashboard-scan-copy">
-          <strong>Add food</strong>
-          <small className="visually-hidden">Snap your plate, scan a label or search</small>
-        </span>
-      </button>}
+      <div className="sn-log">
+        {readOnly ? <div className="k-notice sn-locked" aria-disabled="true"><Icon name="lock" size={20}/><strong>Meal scanning is paused</strong></div> : <div className="k-tiles">
+          <button type="button" className="k-tile is-primary sn-photo-tile" onClick={onScan}>
+            <Icon name="camera" size={24}/>
+            <span>Add food<small className="visually-hidden">Snap your plate, scan a label or search</small></span>
+          </button>
+          {onLabel && <button type="button" className="k-tile" onClick={onLabel}><Icon name="nutrition-label" size={22}/>Scan label</button>}
+          {onSearch && <button type="button" className="k-tile" onClick={onSearch}><Icon name="search" size={22}/>Search food</button>}
+          {onUpload && <button type="button" className="k-tile" onClick={onUpload}><Icon name="image" size={22}/>Upload photo</button>}
+        </div>}
+      </div>
 
-      <section className="scan-dashboard-meals" aria-labelledby="scan-today-heading">
-        <div className="diary-heading"><h2 id="scan-today-heading">{mealsHeading}</h2></div>
-        <p className="meal-multiple-hint">{readOnly ? 'Open a meal to view saved foods. Connect to make changes.' : 'Open a meal to see and edit each food.'}</p>
+      <section className="k-block" aria-labelledby="scan-today-heading">
+        <div className="k-head"><h2 id="scan-today-heading">{mealsHeading}</h2></div>
         <MealDiary readOnly={readOnly} meals={meals} onAdd={onAdd} onEdit={onEdit} initialOpen={highlightedMeal}/>
       </section>
 
       <WaterTracker readOnly={readOnly} water={water} onWater={onWater}/>
 
-      {/* Secondary detail sits below logging so the main actions are on the first screen. */}
-      <AdditionalNutrition entries={meals}/>
-      <FoodCarbon entries={historyMeals} anchor={day}/>
-
-      <section className="scan-dashboard-more" aria-labelledby="scan-more-heading">
-        <h2 id="scan-more-heading">More</h2>
-        <button type="button" className="scan-dashboard-link" onClick={onPlan}><span><strong>My dietary plan</strong><small>{readOnly ? 'View saved targets and meal schedule' : 'Manage targets and meal schedule'}</small></span><Icon name="chevron-right" size={18} /></button>
-        <button type="button" className="scan-dashboard-link" onClick={onSupplements}><span><strong>Supplement guide</strong><small>Benefits, doses, side effects and safety marks</small></span><Icon name="chevron-right" size={18} /></button>
-        <button type="button" className="scan-dashboard-link" onClick={onHistory}>
-          
-          <span><strong>Food history</strong><small>{historyAverage ? `7-day average ${historyAverage.toLocaleString()} kcal` : 'Review your saved meals'}</small></span>
-          <Icon name="chevron-right" size={18} />
-        </button>
+      <section className="k-block" aria-labelledby="scan-more-heading">
+        <div className="k-head"><h2 id="scan-more-heading">More</h2></div>
+        <div className="k-group">
+          <button type="button" className="k-row" onClick={onPlan}><span className="k-grow"><strong>My dietary plan</strong></span><Icon name="chevron-right" size={18} /></button>
+          <button type="button" className="k-row" onClick={onSupplements}><span className="k-grow"><strong>Supplement guide</strong></span><Icon name="chevron-right" size={18} /></button>
+          <button type="button" className="k-row" onClick={onHistory}>
+            <span className="k-grow"><strong>Food history</strong>{historyAverage ? <small>{`7-day average ${historyAverage.toLocaleString()} kcal`}</small> : null}</span>
+            <Icon name="chevron-right" size={18} />
+          </button>
+        </div>
       </section>
+
+      {/* Secondary detail sits below logging so the main actions are on the first screen. */}
+      <div className="k-block sn-nutrients"><AdditionalNutrition entries={meals}/></div>
+      <FoodCarbon entries={historyMeals} anchor={day}/>
     </div>
   );
 }
@@ -177,9 +184,9 @@ function MacroBar({ label, current, known, target }: { label: string; current: n
   const shown = current ?? known;
   const progress = shown === null || target <= 0 ? 0 : Math.min(100, Math.max(0, (shown / target) * 100));
   return (
-    <div className="scan-dashboard-macro" data-macro={label.toLowerCase()}>
-      <div><span>{label}</span><small>{current === null ? shown === null ? 'Unavailable' : `${Math.round(shown)} g` : `${Math.round(current)} / ${target} g`}</small></div>
-      <div className="scan-dashboard-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={target} {...(current === null ? { 'aria-valuetext': shown === null ? 'Unavailable' : `${Math.round(shown)} grams known; total incomplete` } : { 'aria-valuenow': Math.min(target, Math.round(current)) })}>
+    <div className="sn-macro" data-macro={label.toLowerCase()}>
+      <span>{label}</span><b>{current === null ? shown === null ? 'Unavailable' : `${Math.round(shown)} g` : `${Math.round(current)} / ${target} g`}</b>
+      <div className="k-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={target} {...(current === null ? { 'aria-valuetext': shown === null ? 'Unavailable' : `${Math.round(shown)} grams known; total incomplete` } : { 'aria-valuenow': Math.min(target, Math.round(current)) })}>
         <span style={{ width: `${progress}%` }} />
       </div>
     </div>

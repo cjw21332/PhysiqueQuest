@@ -1,4 +1,4 @@
-export type ProgressPeriod = 'day' | 'week' | 'month' | 'custom';
+import type { AnalyticsRange } from './api';
 
 export function localDateString(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
@@ -12,19 +12,10 @@ export function localDate(value: string): Date | null {
   return result.getFullYear() === year && result.getMonth() === month - 1 && result.getDate() === day ? result : null;
 }
 
-export function progressRange(period: Exclude<ProgressPeriod, 'custom'>, now: Date): { start: Date; end: Date } {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const start = new Date(today);
-  const end = new Date(today);
-  if (period === 'week') {
-    start.setDate(start.getDate() - start.getDay());
-    end.setDate(start.getDate() + 6);
-  } else if (period === 'month') {
-    start.setDate(1);
-    start.setMonth(start.getMonth() - 1);
-    const lastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
-    start.setDate(Math.min(today.getDate(), lastDay));
-  }
+/** The last 7, 30, 91 or 364 days, today included: the same spans as the analytics endpoints. */
+export function recentRange(range: AnalyticsRange, now: Date): { start: Date; end: Date } {
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate()), start = new Date(end);
+  start.setDate(start.getDate() + 1 - { '7D': 7, '30D': 30, '90D': 91, '1Y': 364 }[range]);
   return { start, end };
 }
 

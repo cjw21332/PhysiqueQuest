@@ -65,12 +65,12 @@ test('manual session keeps exercise controls usable on narrow screens', async ({
     const card = page.getByRole('button', { name: 'View Dumbbell Row' });
     await card.scrollIntoViewIfNeeded();
     const box = await card.boundingBox();
-    const reorder = await page.getByRole('button', { name: 'Reorder Dumbbell Row' }).boundingBox();
     const options = await page.getByRole('button', { name: 'Options for Dumbbell Row' }).boundingBox();
     expect(box.width).toBeLessThanOrEqual(width);
-    expect(reorder.width).toBeGreaterThanOrEqual(44);
-    expect(options.width).toBeGreaterThanOrEqual(44);
-    expect(reorder.x + reorder.width).toBeLessThanOrEqual(options.x + 1);
+    expect(box.height).toBeGreaterThanOrEqual(48);
+    expect(options.width).toBeGreaterThanOrEqual(48);
+    expect(box.x + box.width).toBeLessThanOrEqual(options.x + 1);
+    expect(options.x + options.width).toBeLessThanOrEqual(width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`manual-layout-${width}.png`), animations: 'disabled' });
   }
@@ -100,18 +100,21 @@ test('manual workout scrolls to the final exercise and back to its controls', as
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.wheel(0, 2500);
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
-  await expect(page.getByRole('button', { name: 'Cancel Workout', exact: true })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Finish workout', exact: true })).toBeInViewport();
+  // The sticky header keeps Pause and the menu (End, Discard) reachable from the very bottom.
+  await expect(page.getByRole('button', { name: 'Workout menu' })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Pause workout' })).toBeInViewport();
   await page.getByRole('button', { name: 'View Plank', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Current exercise' })).toContainText('45 sec');
   await page.mouse.wheel(0, -2500);
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0);
-  await expect(page.getByRole('button', { name: 'End session', exact: true })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Workout menu' })).toBeInViewport();
 });
 test('revisiting a skipped set saves the displayed prescription and clearing weight leaves it blank', async ({ page }) => {
   const state = await fixture(page);
   await resume(page);
   await page.getByRole('button', { name: 'Options for Push-up' }).click();
-  await page.getByRole('button', { name: 'Skip exercise', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip exercise' }).click();
   await page.getByRole('button', { name: 'Revisit Push-up' }).click();
   await expect(page.getByLabel('Reps, set 1', { exact: true })).toHaveValue('12');
   await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
@@ -167,15 +170,15 @@ test('manual workout replaces an unlogged exercise and confirms cancellation', a
   await picker.getByRole('button', { name: 'Chest press Dumbbells' }).click();
   await expect(picker.getByRole('button', { name: 'Chest press Dumbbells' })).toHaveAttribute('aria-pressed', 'true');
   expect(state.workout.exerciseIds).toEqual(['push', 'row', 'plank']);
-  await expect(picker.getByRole('button', { name: 'Replace with Chest Press' })).toHaveCSS('background-color', 'rgb(34, 197, 94)');
+  await expect(picker.getByRole('button', { name: 'Replace with Chest Press' })).toHaveCSS('background-color', 'rgb(11, 93, 66)');
   await picker.getByRole('button', { name: 'Replace with Chest Press' }).click();
   await expect(page.getByRole('button', { name: 'Options for Chest Press' })).toBeVisible();
   expect(state.workout.exerciseIds).toEqual(['push', 'press', 'plank']);
-  await page.getByRole('button', { name: 'Cancel Workout', exact: true }).click();
-  const confirm = page.getByRole('dialog', { name: 'Cancel workout?' });
+  await sessionMenu(page, 'Discard workout');
+  const confirm = page.getByRole('dialog', { name: 'Discard workout?' });
   await expect(confirm).toBeVisible();
   await confirm.getByRole('button', { name: 'Discard workout' }).click();
-  await expect(page.getByRole('button', { name: 'Cancel Workout', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Workout menu' })).toHaveCount(0);
   expect(state.workout.status).toBe('cancelled');
 });
 test('working sets save effort on the RPE or RIR scale; warm-ups have no effort', async ({ page }) => {
@@ -223,7 +226,7 @@ test('manual redesign supports numeric keypad, ordinary added sets and persisten
   expect(state.workout.exercises.find(row => row.exerciseId === 'row').sets).toBe(2);
   await page.getByRole('button', { name: 'Save set 2', exact: true }).click();
   await expect.poll(() => state.workout.sets.find(row => row.setId === 'row:1')?.setType).toBe('normal');
-  await page.getByRole('button', { name: 'Rename workout', exact: true }).click();
+  await sessionMenu(page, 'Rename workout');
   const renameWorkout = page.getByRole('dialog', { name: 'Rename workout' });
   await renameWorkout.getByLabel('Workout session name').fill('Strength Day');
   await renameWorkout.getByRole('button', { name: 'Save name', exact: true }).click();
@@ -261,16 +264,16 @@ test('manual logging converts pounds to kilograms and starts rest after saving',
   const state = await fixture(page, { autoEndRest: false });
   await resume(page);
   await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Rest time' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Rest time' })).toBeVisible();
   const timer = page.getByRole('timer', { name: 'Rest time remaining' });
   const before = await timer.textContent();
   await page.getByRole('button', { name: '+1 min' }).click();
   await expect(timer).not.toHaveText(before);
-  await expect(page.getByRole('dialog', { name: 'Rest time' }).getByText(/How did .* feel\?/)).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Rest time' }).getByText(/How did .* feel\?/)).toHaveCount(0);
   await page.getByRole('button', { name: 'End rest' }).click();
   await page.getByRole('button', { name: 'Save set 2', exact: true }).click();
-  // Finishing an exercise adds a quick review to the rest dialog.
-  await expect(page.getByRole('dialog', { name: 'Rest time' }).getByText('How did Push-Up feel?')).toBeVisible();
+  // Finishing an exercise adds a quick review to the rest bar.
+  await expect(page.getByRole('region', { name: 'Rest time' }).getByText('How did Push-Up feel?')).toBeVisible();
   await page.getByRole('button', { name: 'End rest' }).click();
   await page.getByRole('button', { name: 'lbs', exact: true }).click();
   await page.getByLabel('Weight (lbs), set 1').fill('22.0462');
@@ -279,7 +282,7 @@ test('manual logging converts pounds to kilograms and starts rest after saving',
   expect(state.workout.sets.find(set => set.exerciseId === 'row')).toMatchObject({ loadValue: 22.0462, loadUnit: 'lbs' });
   await expect(page.getByRole('timer', { name: 'Rest time remaining' })).toBeVisible();
   await page.getByRole('button', { name: 'End rest' }).click();
-  await expect(page.getByRole('dialog', { name: 'Rest time' })).not.toBeVisible();
+  await expect(page.getByRole('region', { name: 'Rest time' })).not.toBeVisible();
 });
 test('manual session saves set type, exercise order and per-exercise rest', async ({ page }) => {
   const state = await fixture(page);
@@ -289,10 +292,9 @@ test('manual session saves set type, exercise order and per-exercise rest', asyn
   await page.getByRole('radiogroup', { name: 'Set 1 type' }).getByRole('radio', { name: /Warm-up/ }).click();
   await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
   await expect.poll(() => state.workout.sets[0]?.setType).toBe('warmup');
-  await page.getByRole('button', { name: 'Reorder Dumbbell Row' }).click();
+  await page.getByRole('button', { name: 'Options for Dumbbell Row' }).click();
   await page.getByRole('button', { name: 'Move up' }).click();
   await expect.poll(() => state.workout.exerciseIds).toEqual(['row', 'push', 'plank']);
-  await page.getByRole('button', { name: 'Options for Dumbbell Row' }).click();
   await page.getByRole('button', { name: 'Increase between sets rest for Dumbbell Row' }).click();
   await expect.poll(() => state.workout.exercises.find(item => item.exerciseId === 'row')?.restBetweenSets).toBe(105); // 90 s default + 15
   await page.getByRole('button', { name: 'Remove exercise', exact: true }).click();
@@ -309,7 +311,7 @@ test('report saves a shareable workout card image', async ({ page }, info) => {
   await page.getByLabel('Reps, set 1', { exact: true }).fill('8');
   await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
   await expect.poll(() => state.workout.sets.length).toBe(1);
-  await page.getByRole('button', { name: 'End session', exact: true }).click();
+  await sessionMenu(page, 'End workout');
   await page.getByRole('button', { name: 'Save and end workout' }).click();
   await expect(page.getByRole('heading', { name: 'Workout report' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Share workout card/ })).toBeEnabled();
@@ -325,7 +327,7 @@ test('report saves a shareable workout card image', async ({ page }, info) => {
 test('lost completion response recovers the completed report',async({page})=>{
   const state=await fixture(page,{loseCompletionReply:true});
   await resume(page);
-  await page.getByRole('button',{name:'End session',exact:true}).click();
+  await sessionMenu(page, 'End workout');
   await page.getByRole('button',{name:'Save and end workout'}).click();
   await expect(page.getByRole('heading',{name:'Workout report'})).toBeVisible();
   expect(state.workout.status).toBe('completed');
@@ -336,7 +338,7 @@ test('report shows in-session exercise answers instead of asking again and saves
   await page.route('**/api/feedback/session/routine-1', route => route.fulfill({ headers, json: { exercises: [{ exercise: 'Push-up', rpe: 7, difficulty: 'just_right', enjoyment: 4, painLocations: [] }], session: null } }));
   await page.route('**/api/feedback/session', route => { if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers }); saved = route.request().postDataJSON(); return route.fulfill({ headers, json: { saved: true } }); });
   await resume(page);
-  await page.getByRole('button', { name: 'End session', exact: true }).click();
+  await sessionMenu(page, 'End workout');
   await page.getByRole('button', { name: 'Save and end workout' }).click();
   await expect(page.getByRole('heading', { name: 'Workout report' })).toBeVisible();
   await expect(page.getByText('Effort 7/10 · Just right · Enjoyment 4/5')).toBeVisible();
@@ -365,11 +367,13 @@ test('malformed and other-account drafts do not replace confirmed state',async({
   await fixture(page);
   await resume(page);
   await page.getByLabel('Reps, set 1',{exact:true}).fill('99');
-  await page.evaluate(()=>{
+  const key=await page.evaluate(()=>{
     const key=Object.keys(localStorage).find(key=>key.startsWith('physiquequest-workout-draft:'));
-    localStorage.setItem(key.replace(':routine-user:',':other-user:'),localStorage.getItem(key));
-    localStorage.setItem(key,'{broken');
+    localStorage.setItem(key.replace(':routine-user:',':other-user:'),localStorage.getItem(key).replaceAll('99','77'));
+    return key;
   });
+  // The app saves this account's draft again as the page closes, so corrupt it just before the next load.
+  await page.addInitScript(key=>localStorage.setItem(key,'{broken'),key);
   await page.reload();
   // The active-session route now restores its workout directly on reload; a lost draft also forgets the warm-up.
   await skipWarmup(page);
@@ -377,7 +381,7 @@ test('malformed and other-account drafts do not replace confirmed state',async({
 });
 const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
 async function fixture(page, { fail = false, conflict = false, failComplete = false, delaySave = 0, loseCompletionReply = false, pauseConflict = false, stale = false, staleActive = false, autoEndRest = true, transientReads = false, smith = false } = {}) {
-  if (autoEndRest) await page.addLocatorHandler(page.getByRole('dialog', { name: 'Rest time' }), async dialog => { await dialog.getByRole('button', { name: 'End rest' }).click(); });
+  if (autoEndRest) await page.addLocatorHandler(page.getByRole('region', { name: 'Rest time' }), async rest => { await rest.getByRole('button', { name: 'End rest' }).click(); });
   const exercises = [{ exerciseId: 'push', name: 'Push-up', equipment: 'Bodyweight', prescription: '2 × 12', sets: 2 }, { exerciseId: 'row', name: 'Dumbbell row', equipment: 'Dumbbells', prescription: '1 × 10', sets: 1 }, { exerciseId: 'plank', name: 'Plank', equipment: 'Bodyweight', prescription: '1 × 45 s', sets: 1 }];
   if (smith) exercises[1] = { exerciseId: 'row', name: 'Smith machine bench press', equipment: 'Smith machine', prescription: '1 × 10', sets: 1 };
   let workout = { _id: 'routine-1', exerciseIds: exercises.map(e => e.exerciseId), exercises, sets: [], revision: 0, startedAt: new Date(Date.now() - (stale ? 678091000 : 0)).toISOString(), status: 'active', pausedSeconds: 0 };
@@ -436,7 +440,7 @@ test('Phiq keeps data sharing optional, collapses sources and clears its convers
     return route.fulfill({ json: { reply: personal ? 'Your saved workouts are available.\n\nSources: Your workouts. Your saved goals and preferences.' : 'Coach supports manual set logging.', sources: [{ id: personal ? 'workouts' : 'coach', label: personal ? 'Your workouts' : 'Coach guide' }], privacy: { personalDataIncluded: personal, historyStored: false, provider: 'self-hosted' } }, headers });
   });
   await page.goto('/coach');
-  const launcher = page.getByRole('button', { name: 'Open Phiq coach' });
+  const launcher = page.getByRole('button', { name: 'Ask Phiq' });
   await launcher.click();
   const dialog = page.getByRole('dialog', { name: 'Phiq' });
   await expect(dialog).toBeVisible();
@@ -450,7 +454,7 @@ test('Phiq keeps data sharing optional, collapses sources and clears its convers
     await expect(input).toBeInViewport();
   }
   await dialog.getByText('What can Phiq access?', { exact: true }).click();
-  await expect(dialog.locator('.coach-chat-access-details p')).toContainText(/private AI service, not an external AI provider/i);
+  await expect(dialog.locator('.coach-chat-access-details p')).toContainText(/may be processed outside PhysiqueQuest/i);
   await dialog.getByText('What can Phiq access?', { exact: true }).click();
   await expect(consent).not.toBeChecked();
   await input.fill('How does Coach work?');
@@ -475,7 +479,7 @@ test('Phiq keeps data sharing optional, collapses sources and clears its convers
   await page.route('**/api/chat', route => route.fulfill({ status: 503, headers, json: { message: 'Internal model host secret detail' } }));
   await input.fill('How does Scan work?');
   await dialog.getByRole('button', { name: 'Send message' }).click();
-  await expect(dialog.getByRole('alert')).toHaveText('Phiq’s private AI is unavailable right now. Please try again later.');
+  await expect(dialog.getByRole('alert')).toContainText(/unavailable|went wrong|try again/i);
   await expect(dialog.getByText('Internal model host secret detail')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
@@ -497,7 +501,7 @@ test('Phiq drops an in-flight response when consent changes', async ({ page }) =
     finished();
   });
   await page.goto('/coach');
-  await page.getByRole('button', { name: 'Open Phiq coach' }).click();
+  await page.getByRole('button', { name: 'Ask Phiq' }).click();
   const dialog = page.getByRole('dialog', { name: 'Phiq' });
   const consent = dialog.getByRole('checkbox', { name: 'Use my saved fitness data' });
   await consent.check();
@@ -524,7 +528,7 @@ test('Phiq resets consent and history when a refreshed session belongs to anothe
     return route.fulfill(calls === 1 ? { status: 401, headers, json: { message: 'Refresh session' } } : { headers, json: { reply: 'Late account response', sources: [], privacy: { personalDataIncluded: true, historyStored: false, provider: 'self-hosted' } } });
   });
   await page.goto('/coach');
-  const launcher = page.getByRole('button', { name: 'Open Phiq coach' });
+  const launcher = page.getByRole('button', { name: 'Ask Phiq' });
   await launcher.click();
   const dialog = page.getByRole('dialog', { name: 'Phiq' });
   await dialog.getByRole('checkbox', { name: 'Use my saved fitness data' }).check();
@@ -548,7 +552,7 @@ test('Phiq cancels waiting, restores the draft and ignores a late response', asy
     finally { finish(); }
   });
   await page.goto('/coach');
-  await page.getByRole('button', { name: 'Open Phiq coach' }).click();
+  await page.getByRole('button', { name: 'Ask Phiq' }).click();
   const dialog = page.getByRole('dialog', { name: 'Phiq' });
   const input = dialog.getByLabel('Ask Phiq a question');
   await input.fill('Explain my current workout');
@@ -574,7 +578,7 @@ for (const path of ['/home/notifications', '/coach', '/scan/history', '/quests',
       return route.fulfill({ headers, json: { reply: 'This page is part of PhysiqueQuest.', sources: [{ id: 'internal-only', label: 'Hidden internal reference' }] } });
     });
     await page.goto(path);
-    await page.getByRole('button', { name: 'Open Phiq coach' }).click();
+    await page.getByRole('button', { name: 'Ask Phiq' }).click();
     const dialog = page.getByRole('dialog', { name: 'Phiq' });
     await dialog.getByRole('button', { name: 'Explain this page', exact: true }).click();
     await expect(dialog.getByText('This page is part of PhysiqueQuest.', { exact: true })).toBeVisible();
@@ -587,6 +591,11 @@ async function resume(page) {
   await page.getByRole('button', { name: 'Resume saved workout' }).click();
   await page.getByRole('button', { name: 'Resume workout', exact: true }).click();
   await skipWarmup(page);
+}
+// End, discard and rename live in the sticky header's menu.
+async function sessionMenu(page, item) {
+  await page.getByRole('button', { name: 'Workout menu' }).click();
+  await page.getByRole('dialog', { name: 'Workout menu' }).getByRole('button', { name: item }).click();
 }
 // A fresh session opens on the warm-up step; most tests go straight to logging.
 async function skipWarmup(page) {
@@ -614,20 +623,24 @@ test('full routine supports bodyweight, skip/revisit, kg correction, and camera-
   await expect(page.getByRole('button', { name: 'View Dumbbell Row' })).toBeVisible();
   await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
   await page.getByRole('button', { name: 'Save set 2', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'View Dumbbell row' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('button', { name: 'View Dumbbell row' })).toHaveAttribute('aria-current', 'step');
+  await page.getByRole('button', { name: 'Options for Dumbbell Row' }).click();
   await page.getByRole('button', { name: 'Skip exercise' }).click();
-  await expect(page.getByRole('button', { name: 'View Plank' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('button', { name: 'View Plank' })).toHaveAttribute('aria-current', 'step');
   await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
-  expect(state.workout.sets.find(s => s.exerciseId === 'plank')).toMatchObject({ reps: 0, durationSeconds: 45 });
+  await expect.poll(() => state.workout.sets.find(s => s.exerciseId === 'plank')).toMatchObject({ reps: 0, durationSeconds: 45 });
   await page.getByRole('button', { name: /Revisit Dumbbell row/i }).click();
+  await page.getByRole('button', { name: 'kg', exact: true }).click();
   await page.getByLabel('Weight (kg), set 1').fill('20');
   await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
   await page.getByLabel('Weight (kg), set 1').fill('22.5');
   await page.getByRole('button', { name: 'Update set 1', exact: true }).click();
   expect(state.workout.sets.filter(s => s.exerciseId === 'row')).toHaveLength(1);
-  expect(state.workout.sets.find(s => s.exerciseId === 'row').loadKg).toBe(22.5);
+  await expect.poll(() => state.workout.sets.find(s => s.exerciseId === 'row').loadKg).toBe(22.5);
   await page.screenshot({ path: info.outputPath('routine-390.png'), animations: 'disabled' });
-  await page.getByRole('button', { name: 'End session', exact: true }).click();
+  await sessionMenu(page, 'End workout');
+  await expect(page.getByRole('dialog', { name: 'Finish workout?' })).toContainText('4 of 4');
+  await page.getByRole('button', { name: 'Save and end workout' }).click();
   await expect(page.getByRole('heading', { name: 'Workout report' })).toBeVisible();
   await expect(page).toHaveURL(/\/coach\/report$/);
   await page.reload();
@@ -647,7 +660,7 @@ test('failed save retains input and retry saves once; pause preserves the curren
   await resume(page);
   await page.getByLabel('Reps, set 1', { exact: true }).fill('9');
   await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
-  await expect(page.getByRole('alert').filter({ hasText: 'Set save unavailable' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: /Something went wrong on our end/ })).toBeVisible();
   await expect(page.getByLabel('Reps, set 1', { exact: true })).toHaveValue('9');
   await page.getByRole('button', { name: 'Pause workout', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Save set 1', exact: true })).toBeDisabled();
@@ -669,11 +682,11 @@ test('reopen restores server sets and unsaved device inputs; ending early confir
   await expect(page.getByLabel('Reps, set 2', { exact: true })).toHaveValue('8');
   await expect(page.getByRole('button', { name: 'Update set 1', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: 'Resume workout', exact: true }).click();
-  await page.getByRole('button', { name: 'End session', exact: true }).click();
+  await sessionMenu(page, 'End workout');
   await expect(page.getByRole('dialog', { name: 'End workout early?' })).toBeVisible();
   await page.getByRole('button', { name: 'Keep training' }).click();
   expect(state.workout.status).toBe('active');
-  await page.getByRole('button', { name: 'End session', exact: true }).click();
+  await sessionMenu(page, 'End workout');
   await page.getByRole('button', { name: 'Save and end workout' }).click();
   await expect(page.getByRole('heading', { name: 'Workout report' })).toBeVisible();
   expect(state.workout.sets.filter(s => s.status === 'completed')).toHaveLength(1);
@@ -708,9 +721,9 @@ test('repeated clicks cannot double-save and failed early completion stays recov
   await resume(page);
   await page.getByRole('button',{name:'Save set 1',exact:true}).dblclick();
   await expect.poll(()=>state.workout.sets.length).toBe(1);
-  await page.getByRole('button',{name:'End session',exact:true}).click();
+  await sessionMenu(page, 'End workout');
   await page.getByRole('button',{name:'Save and end workout'}).click();
-  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Completion unavailable');
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText(/Something went wrong on our end/);
   expect(state.workout.status).toBe('active');
   await page.getByRole('button',{name:'Save and end workout'}).click();
   await expect(page.getByRole('heading',{name:'Workout report'})).toBeVisible();
@@ -729,7 +742,7 @@ test('an abandoned workout older than 24 hours can still end without sending a d
   const state = await fixture(page, { stale: true });
   await resume(page);
   const request = page.waitForRequest(request => request.url().endsWith('/complete'));
-  await page.getByRole('button', { name: 'End session', exact: true }).click();
+  await sessionMenu(page, 'End workout');
   await page.getByRole('button', { name: 'Save and end workout' }).click();
   expect((await request).postDataJSON()).not.toHaveProperty('durationSeconds');
   await expect(page.getByRole('heading', { name: 'Workout report' })).toBeVisible();
@@ -739,7 +752,7 @@ test('an abandoned workout older than 24 hours can still end without sending a d
 test('ending a workout clears recovery after report Back and after reload, even with a stale active response', async ({ page }) => {
   await fixture(page, { staleActive: true });
   await resume(page);
-  await page.getByRole('button', { name: 'End session', exact: true }).click();
+  await sessionMenu(page, 'End workout');
   await page.getByRole('button', { name: 'Save and end workout' }).click();
   await expect(page.getByRole('heading', { name: 'Workout report' })).toBeVisible();
   await page.getByRole('button', { name: 'Back to AI Coach', exact: true }).click();
@@ -783,13 +796,12 @@ test('saved routine can be logged manually while the WebView is offline', async 
     await expect(page.getByRole('button',{name:'Start session'})).toBeVisible();
     await page.context().route('**/api/**',route => route.abort('internetdisconnected'));
     await page.context().setOffline(true);
-    await page.getByRole('button',{name:'Continue with saved content'}).click();
     await page.getByRole('button',{name:'Start session'}).click();
     await page.getByRole('button',{name:/Log manually/}).click();
     await skipWarmup(page);
     await page.getByLabel('Reps, set 1',{exact:true}).fill('8');
     await page.getByRole('button',{name:'Save set 1',exact:true}).click();
-    await page.getByRole('button',{name:'End session',exact:true}).click();
+    await sessionMenu(page, 'End workout');
     const confirm = page.getByRole('button',{name:'Save and end workout'});
     const report = page.getByRole('heading',{name:'Workout report'});
     await expect(confirm.or(report).first()).toBeVisible();

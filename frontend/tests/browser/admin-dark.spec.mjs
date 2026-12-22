@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectDarkPalette } from './theme-layout-helpers.mjs';
+import { expectPalette } from './theme-layout-helpers.mjs';
 // Signed-in pages show What's New once per release; mark it seen so it never covers the controls under test.
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { sessionStorage.setItem('pq-whats-new-shown', '1'); } catch {} }); });
 
@@ -25,7 +25,7 @@ test('admin dark references retain local controls and responsive layout', async 
   await page.getByPlaceholder('Search content').fill('bench');
   await expect(page.locator('.admin-exercise-row')).toHaveCount(1);
   await page.getByPlaceholder('Search content').clear();
-  await expectDarkPalette(page);
+  await expectPalette(page);
   await page.screenshot({ path: info.outputPath('library.png') });
   await page.getByRole('button', { name: /New$/ }).click();
   await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
@@ -34,7 +34,7 @@ test('admin dark references retain local controls and responsive layout', async 
   await page.getByPlaceholder('e.g. Dumbbells').fill('Dumbbells');
   await page.getByRole('switch', { name: 'Published' }).click();
   await expect(page.getByRole('switch', { name: 'Published' })).toBeChecked();
-  await expectDarkPalette(page);
+  await expectPalette(page);
   await page.screenshot({ path: info.outputPath('new-exercise.png') });
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await page.getByRole('button', { name: 'Back to account settings' }).click();
@@ -46,7 +46,7 @@ test('admin dark references retain local controls and responsive layout', async 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export' }).click();
   expect((await download).suggestedFilename()).toContain('30-days.csv');
-  await expectDarkPalette(page);
+  await expectPalette(page);
   await page.screenshot({ path: info.outputPath('engagement.png') });
   for (const [width, height] of [[320, 568], [390, 667], [768, 1024], [1440, 900]]) {
     await page.setViewportSize({ width, height });

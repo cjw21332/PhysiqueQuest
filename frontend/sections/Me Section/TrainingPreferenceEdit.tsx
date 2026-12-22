@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import type { Profile } from '../Home/types';
 import MeEditLayout from './MeEditLayout';
-import { Icon } from '../Home/icons';
 import { formatTrainingDays, normalizeTrainingDays, TRAINING_DAYS } from '../../lib/trainingDays';
 import { splitFits } from '../../lib/trainingSplits';
 import SplitPicker from '../Auth/SplitPicker';
@@ -62,7 +61,6 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
   return (
     <MeEditLayout
       title="Training preference"
-      description="Your plan is built around what you actually have."
       onBack={onBack}
       onDiscard={onBack}
       onSave={handleSave}
@@ -70,17 +68,17 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
       isSaving={saving}
       error={validationError || error}
     >
-      <div className="choice-group training-equipment">
-        <div className="group-title"><b>Equipment available</b></div>
+      <div className="f-set">
+        <div className="f-title"><b>Equipment available</b></div>
         <EquipmentPicker value={data.equipment} onChange={equipment => setData(curr => ({ ...curr, equipment }))} />
       </div>
 
-      <div className="choice-group">
-        <div className="group-title"><b>Training days</b><small>{data.days.length} selected<span className="visually-hidden">{formatTrainingDays(data.days) || 'None selected'}</span></small></div>
-        <div className="day-grid">
+      <div className="f-set">
+        <div className="f-title"><b>Training days</b><small>{data.days.length} selected<span className="visually-hidden">{formatTrainingDays(data.days) || 'None selected'}</span></small></div>
+        <div className="f-days">
           {TRAINING_DAYS.map(day => {
             const selected = data.days.includes(day.value);
-            return <button type="button" key={day.value} className={`day ${selected ? 'active' : ''}`} aria-label={day.value} aria-pressed={selected} onClick={() => toggleDay(day.value)}>{dayChipLabel(day.label)}</button>;
+            return <button type="button" key={day.value} className="f-day" aria-label={day.value} aria-pressed={selected} onClick={() => toggleDay(day.value)}>{dayChipLabel(day.label)}</button>;
           })}
         </div>
       </div>
@@ -91,10 +89,6 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
 
       <RestPicker value={data.restSeconds} onChange={restSeconds => setData(curr => ({ ...curr, restSeconds }))} />
 
-      <div className="placement-card">
-        <span className="phone-icon"><Icon name="phone-device" size={18} /></span>
-        <div><b>Phone placement for form tracking</b><p>Prop your phone at waist height, 2.5–3.0 m away, so your full body stays in frame.</p></div>
-      </div>
     </MeEditLayout>
   );
 }

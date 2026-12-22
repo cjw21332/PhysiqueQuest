@@ -37,5 +37,15 @@ export default function VerifyEmailPage() {
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Could not verify. Check your connection.'); }
     finally { setBusy(false); }
   }
-  return <main className="scene"><div className="app-shell"><section className="verification-page"><h1>Verify your email</h1><p>Send a verification email, open its link, then select Confirm email.</p><p role="status">{message}</p>{token && <button type="button" className="primary" disabled={busy} onClick={() => void submit(true)}>Confirm email</button>}<form onSubmit={event => { event.preventDefault(); void submit(false); }}><label className="field"><span>Email address</span><div className="input-wrap"><input type="email" required value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" /></div></label><button className="primary" disabled={busy} type="submit">{busy ? 'Please wait…' : 'Send verification email'}</button></form><Link href="/home">Continue to app</Link><Link href="/login">Sign in</Link></section></div></main>;
+  return <main className="scene"><div className="app-shell"><section className="k-screen"><div className="k-scroll"><div className="k-page au-page">
+    <div className="au-brand"><img src="/physiquequest-icon.png" width={32} height={32} alt=""/><span>PhysiqueQuest</span></div>
+    <div className="au-heading"><h1>Verify your email</h1><p>Send a verification email, open its link, then select Confirm email.</p></div>
+    <p className="k-notice" role="status">{message}</p>
+    {token && <button type="button" className="pq-button is-primary" disabled={busy} onClick={() => void submit(true)}>Confirm email</button>}
+    <form className="f-form" onSubmit={event => { event.preventDefault(); void submit(false); }}>
+      <label className="k-field"><span className="k-label">Email address</span><input className="k-input" type="email" required value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" /></label>
+      <button className={`pq-button ${token ? '' : 'is-primary'}`} disabled={busy} type="submit">{busy ? 'Please wait…' : 'Send verification email'}</button>
+    </form>
+    <div className="k-pair"><Link className="k-text" href="/home">Continue to app</Link><Link className="k-text" href="/login">Sign in</Link></div>
+  </div></div></section></div></main>;
 }

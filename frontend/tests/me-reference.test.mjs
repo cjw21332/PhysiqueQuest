@@ -1,3 +1,4 @@
+import './icon-require.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';
@@ -44,7 +45,7 @@ test('all five reference editors render saved profile values with shared header 
   const load = loader();
   for (const editor of editors) {
     const html = renderToStaticMarkup(React.createElement(load(editor).default, { profile, onBack() {}, async onSave() { return true; } }));
-    assert.match(html, /me-reference-edit/);
+    assert.match(html, /class="k-bar"/);
     assert.match(html, /aria-label="Go back"/);
     assert.match(html, /Save changes/);
     assert.match(html, /disabled=""[^>]*>Save changes/);

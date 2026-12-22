@@ -26,18 +26,17 @@ async function mockApi(page, { plan = { goal: 'Maintenance', calories: 2000, pro
 test('home shows a 7-day summary built from logged data', async ({ page }, info) => {
   await mockApi(page);
   await page.goto('/home');
-  const week = page.getByRole('region', { name: 'This week' });
+  const week = page.getByRole('region', { name: 'Last 7 days' });
   await expect(week).toBeVisible();
   // 3 logged days in the window: (1200 + 1000 + 800) / 3 = 1000 kcal, (60 + 50 + 40) / 3 = 50 g protein.
   const values = week.locator('dd');
-  await expect(values.nth(0)).toHaveText('1,000 / 2,000');
-  await expect(values.nth(1)).toHaveText('50 g / 150 g');
-  await expect(values.nth(2)).toHaveText('2 / 7'); // today and 2 days ago; 9 days ago is outside the window
-  await expect(values.nth(3)).toHaveText('1 day (8+ glasses)');
-  for (const value of await values.all()) expect((await value.boundingBox()).width).toBeGreaterThan(80);
+  await expect(values.nth(0)).toHaveText('1,000 of 2,000 kcal');
+  await expect(values.nth(1)).toHaveText('50 of 150 g');
+  await expect(values.nth(2)).toHaveText('2 of 7'); // today and 2 days ago; 9 days ago is outside the window
+  await expect(values.nth(3)).toHaveText('1 of 7 days');
+  for (const value of await values.all()) expect(await value.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   await week.scrollIntoViewIfNeeded();
   await week.screenshot({ path: info.outputPath('weekly-card.png') });
-  await expect(week.getByText(/Protein averaged 50 g of your 150 g target/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -58,8 +57,7 @@ test('photo source offers a nutrition label scan', async ({ page }) => {
   await dialog.getByRole('button', { name: /Scan a nutrition label/ }).click();
   const camera = page.getByRole('dialog', { name: 'Label Scanner' });
   await expect(camera).toBeVisible();
-  await expect(camera.getByText('Capture the Nutrition Facts')).toBeVisible();
-  await expect(camera.getByText('Place the Nutrition Facts inside the frame')).toBeVisible();
+  await expect(camera.getByText('Fit the Nutrition Facts panel inside the frame.')).toBeVisible();
   await expect(camera.getByText(/your meal/i)).toHaveCount(0);
 });
 

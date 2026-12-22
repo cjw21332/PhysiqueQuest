@@ -39,7 +39,6 @@ export default function GoalsEdit({ profile, onBack, onSave, error }: Props) {
   return (
     <MeEditLayout
       title="Goals"
-      description="Pick one primary goal. Your plan and calorie target follow it."
       onBack={onBack}
       onDiscard={onBack}
       onSave={handleSave}
@@ -48,25 +47,25 @@ export default function GoalsEdit({ profile, onBack, onSave, error }: Props) {
       error={error}
     >
       <GoalPicker value={data.goal} onChange={goal => setField('goal', goal)} />
-      {calories !== null && <p className="microcopy goal-calories" role="status">With this goal your estimated daily target is about <b>{calories.toLocaleString()} kcal</b>. Fine-tune it in Scan › Dietary plan.</p>}
+      {calories !== null && <p className="k-note" role="status">Estimated daily target: about <b>{calories.toLocaleString()} kcal</b>.</p>}
 
-      <div className="field-grid target-grid">
-        <label className="field">
-          <span>Target weight</span>
-          <div className="input-wrap">
+      <div className="f-grid">
+        <label className="k-field">
+          <span className="k-label">Target weight</span>
+          <div className="f-box">
             <input type="number" inputMode="decimal" value={data.targetWeight} min={25} max={350} step="0.1" onChange={e => setField('targetWeight', e.target.value)} />
             <small>{profile.weightUnit || 'kg'}</small>
           </div>
         </label>
-        <label className="field">
-          <span>Target date</span>
-          <div className="input-wrap">
+        <label className="k-field">
+          <span className="k-label">Target date</span>
+          <div className="f-box">
             <input type="date" value={data.targetDate} onChange={e => setField('targetDate', e.target.value)} aria-label="Target date" />
           </div>
         </label>
       </div>
 
-      {current > 0 && Number(data.targetWeight) > 0 && <div className="goal-progress-summary" role="status">
+      {current > 0 && Number(data.targetWeight) > 0 && <div className="f-pace" role="status">
         <div><span>Current</span><b>{current} {unit}</b></div>
         <div><span>Target</span><b>{data.targetWeight} {unit}</b></div>
         <div><span>To go</span><b>{pace ? `${Math.round(pace.remaining * 10) / 10} ${unit}` : `${Math.round(Math.abs(Number(data.targetWeight) - current) * 10) / 10} ${unit}`}</b></div>

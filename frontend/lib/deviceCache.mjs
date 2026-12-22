@@ -1,5 +1,5 @@
 export const DEVICE_CACHE_STORAGE_KEY = 'physiquequest-device-cache-v1';
-const RESOURCES = ['profile', 'settings', 'nutrition', 'activity', 'coach', 'notifications', 'progress:weight', 'progress:chest', 'progress:waist', 'progress:arms', 'progress:benchPress', 'workouts', 'workout-summary', 'exercise-library', 'saved-programs'];
+const RESOURCES = ['profile', 'settings', 'nutrition', 'activity', 'coach', 'notifications', 'progress:weight', 'progress:chest', 'progress:waist', 'progress:arms', 'progress:benchPress', 'workouts', 'workout-summary', 'exercise-library', 'saved-programs', 'analytics:strength:7D', 'analytics:strength:30D', 'analytics:strength:90D', 'analytics:strength:1Y', 'analytics:training:7D', 'analytics:training:30D', 'analytics:training:90D', 'analytics:training:1Y', 'analytics:nutrition:7D', 'analytics:nutrition:30D', 'analytics:nutrition:90D', 'analytics:nutrition:1Y'];
 const MAX_BYTES = 512_000;
 
 // One bounded snapshot for the last account. Server responses remain authoritative.

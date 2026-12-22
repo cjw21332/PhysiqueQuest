@@ -5,7 +5,7 @@ export const policyTitles: Record<PolicyKind, string> = {
 };
 
 export function PolicyDocument({ kind }: { kind: PolicyKind }) {
-  if (kind === 'terms') return <article className="policy-document">
+  if (kind === 'terms') return <article className="k-prose">
     <h2>Terms and Conditions</h2><p>Last updated: November 19, 2026</p>
     <p>Welcome to PhysiqueQuest, an AI-assisted fitness application operated by the PhysiqueQuest Development Team. By creating an account or using the service, you agree to these Terms. If you do not agree, do not use the service.</p>
     <h3>1. Eligibility and your account</h3><p>You must be at least 18 years old, or have the permission of a parent or legal guardian who is responsible for your use where applicable law permits. Provide accurate information, keep your credentials secure, and notify us if you suspect unauthorized access. Do not use another person’s account without permission.</p>
@@ -19,14 +19,14 @@ export function PolicyDocument({ kind }: { kind: PolicyKind }) {
     <h3>8. Changes, termination and contact</h3><p>We may update the service or these Terms. We will make updated Terms available and provide any notice or renewed agreement required by law. You may stop using the service and request account deletion through the available settings or by contacting us. Questions: waletcharlesjames3@gmail.com.</p>
     <p>PhysiqueQuest: An AI-Assisted Gamified Mobile Fitness Application for Real-Time Exercise Tracking and Safety Monitoring · Quezon City University (QCU). © 2026 PhysiqueQuest Development Team.</p>
   </article>;
-  if (kind === 'privacy') return <article className="policy-document">
+  if (kind === 'privacy') return <article className="k-prose">
     <h2>Privacy Notice</h2><p>Last updated: November 19, 2026</p>
     <h3>Information used</h3><p>We process account and contact information, profile details you provide, fitness goals and measurements, workout and nutrition records, and information needed for app security and operation. Health-related information you choose to enter may be sensitive. Google sign-in provides identity information when you choose it.</p>
     <h3>How it is used and shared</h3><p>We use information to operate your account, provide workouts, nutrition estimates and safety features, synchronize records, and maintain security. Depending on the feature, information may be processed by service providers for hosting, authentication, food data or AI analysis. Some information is saved on your device; online services may store and process account and fitness data remotely. See the camera notice for image processing.</p>
     <h3>Your choices and rights</h3><p>You can choose whether to provide optional information or use camera features, manage device permissions, review or update available profile information, and request access, correction, deletion or other rights available under applicable data protection law. Contact waletcharlesjames3@gmail.com for privacy requests. A parent or guardian may act for a minor where applicable.</p>
     <h3>Security and retention</h3><p>We use safeguards appropriate to the service, but no system can promise absolute security. Information is kept as needed to operate the service, meet legal obligations and resolve issues, subject to applicable law and deletion requests. Local data may remain on a device until removed through the app or device settings.</p>
   </article>;
-  return <article className="policy-document">
+  return <article className="k-prose">
     <h2>Camera and Health Data Notice</h2><p>Last updated: November 19, 2026</p>
     <h3>Exercise tracking</h3><p>Supported on-device pose tracking processes camera frames on your device to estimate body positions and movement. Other tracking or video-review options may use an online service when identified in that feature. The camera can be stopped by ending the session or changing device permissions.</p>
     <h3>Food photos and video review</h3><p>Food photos submitted for scanning are sent to online services to identify foods and estimate nutrition. If you choose online video review, the recording or selected frames may be sent to the services described before submission. These features require a connection; do not submit an image or video you do not have permission to use.</p>

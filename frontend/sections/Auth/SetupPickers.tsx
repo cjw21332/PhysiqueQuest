@@ -13,11 +13,11 @@ export const GOAL_OPTIONS = [
 ];
 
 export function GoalPicker({ value, onChange }: { value: string; onChange: (goal: string) => void }) {
-  return <div className="goal-list" role="group" aria-label="Training goal">
-    {GOAL_OPTIONS.map(option => <button type="button" key={option.title} className={`goal-card ${value === option.title ? 'chosen' : ''}`} aria-pressed={value === option.title} onClick={() => onChange(option.title)}>
-      <span className={`goal-icon goal-icon-${option.icon}`}><Icon name={option.icon} size={20}/></span>
-      <span className="goal-copy"><b>{option.title}</b><small>{option.detail}</small></span>
-      <span className={`radio ${value === option.title ? 'checked' : ''}`} aria-hidden="true"/>
+  return <div className="k-group" role="group" aria-label="Training goal">
+    {GOAL_OPTIONS.map(option => <button type="button" key={option.title} className="k-row f-pick" aria-pressed={value === option.title} onClick={() => onChange(option.title)}>
+      <Icon name={option.icon} size={22}/>
+      <span className="k-grow"><strong>{option.title}</strong><small>{option.detail}</small></span>
+      <span className="f-mark" aria-hidden="true"><Icon name="check" size={14}/></span>
     </button>)}
   </div>;
 }
@@ -29,22 +29,22 @@ export function EquipmentPicker({ value, onChange }: { value: string[]; onChange
   const option = (choice: EquipmentChoice) => {
     const selected = value.includes(choice.value);
     const included = fullGym && !selected;
-    return <button type="button" key={choice.value} className={`equipment equipment-detailed ${choice.value === FULL_GYM ? 'equipment-preset' : ''} ${selected ? 'on' : ''} ${included ? 'included' : ''}`} aria-pressed={selected} onClick={() => onChange(toggleEquipmentChoice(value, choice.value))}>
-      <span className="checkbox">{(selected || included) && <Icon name="check" size={13}/>}</span>
-      <span className="equipment-icon" aria-hidden="true"><Icon name={choice.icon} size={26}/></span>
-      <span className="equipment-copy"><b>{choice.label}</b><small>{included ? 'Included in Full Gym' : choice.detail}</small></span>
+    return <button type="button" key={choice.value} className={`k-row f-pick ${included ? 'is-included' : ''}`} aria-pressed={selected} onClick={() => onChange(toggleEquipmentChoice(value, choice.value))}>
+      <span className="f-gear" aria-hidden="true"><Icon name={choice.icon} size={28}/></span>
+      <span className="k-grow"><strong>{choice.label}</strong><small>{included ? 'Included in Full Gym' : choice.detail}</small></span>
+      <span className="f-mark is-square" aria-hidden="true"><Icon name="check" size={14}/></span>
     </button>;
   };
   return <>
-    <p className="microcopy equipment-hint">Pick everything you have. Bodyweight exercises are always included.</p>
-    <div className="equipment-grid equipment-grid-detailed">{EQUIPMENT_CHOICES.filter(choice => !choice.category).map(option)}</div>
+    <p className="k-note">Bodyweight exercises are always included.</p>
+    <div className="k-group f-gear-grid">{EQUIPMENT_CHOICES.filter(choice => !choice.category).map(option)}</div>
     {EQUIPMENT_CATEGORIES.map(category => {
       const choices = EQUIPMENT_CHOICES.filter(choice => choice.category === category);
       const picked = choices.filter(choice => fullGym || value.includes(choice.value)).length;
       // Collapsible so long lists can be hidden; selections are kept while closed.
-      return <details className="equipment-category" key={category} aria-label={category} open>
-        <summary className="equipment-category-title"><span className="equipment-category-name">{category}</span><span>{picked}/{choices.length} selected</span></summary>
-        <div className="equipment-grid equipment-grid-detailed">{choices.map(option)}</div>
+      return <details className="k-group f-gear-set" key={category} aria-label={category} open>
+        <summary className="k-row"><span className="k-grow"><strong>{category}</strong></span><span className="k-end">{picked}/{choices.length} selected</span><Icon name="chevron-down" size={20}/></summary>
+        <div className="f-gear-grid">{choices.map(option)}</div>
       </details>;
     })}
   </>;
@@ -55,12 +55,12 @@ export const EXERCISES_PER_DURATION: Record<string, number> = { '20 min': 3, '30
 
 export function DurationPicker({ value, onChange }: { value: string; onChange: (duration: string) => void }) {
   const selected = /^\d+$/.test(value) ? `${value} min` : value;
-  return <div className="choice-group duration-picker">
+  return <div className="f-set">
     <b id="duration-picker-label">Session duration</b>
-    <div className="chips duration-chips" role="group" aria-labelledby="duration-picker-label">
-      {Object.keys(EXERCISES_PER_DURATION).map(option => <button type="button" key={option} className={`chip ${selected === option ? 'active' : ''}`} aria-pressed={selected === option} onClick={() => onChange(option)}>{option}</button>)}
+    <div className="k-chips" role="group" aria-labelledby="duration-picker-label">
+      {Object.keys(EXERCISES_PER_DURATION).map(option => <button type="button" key={option} className="k-chip" aria-pressed={selected === option} onClick={() => onChange(option)}>{option}</button>)}
     </div>
-    <p className="microcopy" role="status">{EXERCISES_PER_DURATION[selected] ? `About ${EXERCISES_PER_DURATION[selected]} exercises per workout.` : 'Choose how long a typical session can be.'}</p>
+    {EXERCISES_PER_DURATION[selected] && <p className="k-note" role="status">{`About ${EXERCISES_PER_DURATION[selected]} exercises per workout.`}</p>}
   </div>;
 }
 
@@ -68,12 +68,12 @@ export function DurationPicker({ value, onChange }: { value: string; onChange: (
 export const REST_OPTIONS = [{ value: 0, label: 'Auto' }, { value: 90, label: '90 s' }, { value: 120, label: '2 min' }, { value: 180, label: '3 min' }];
 
 export function RestPicker({ value, onChange }: { value: number; onChange: (seconds: number) => void }) {
-  return <div className="choice-group duration-picker">
+  return <div className="f-set">
     <b id="rest-picker-label">Rest between sets</b>
-    <div className="chips duration-chips" role="group" aria-labelledby="rest-picker-label">
-      {REST_OPTIONS.map(option => <button type="button" key={option.value} className={`chip ${value === option.value ? 'active' : ''}`} aria-pressed={value === option.value} onClick={() => onChange(option.value)}>{option.label}</button>)}
+    <div className="k-chips" role="group" aria-labelledby="rest-picker-label">
+      {REST_OPTIONS.map(option => <button type="button" key={option.value} className="k-chip" aria-pressed={value === option.value} onClick={() => onChange(option.value)}>{option.label}</button>)}
     </div>
-    <p className="microcopy" role="status">{value ? `At least ${value < 120 ? `${value} s` : `${value / 60} min`} between sets and ${(value + 60) / 60} min before the next exercise.` : 'Rest follows your goal and each exercise.'}</p>
+    {value > 0 && <p className="k-note" role="status">{`At least ${value < 120 ? `${value} s` : `${value / 60} min`} between sets and ${(value + 60) / 60} min before the next exercise.`}</p>}
   </div>;
 }
 

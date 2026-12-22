@@ -27,6 +27,9 @@ export const deviceCache = createDeviceCache({
     if (key === 'workouts' || key.startsWith('progress:')) return Array.isArray(data);
     if (key === 'saved-programs') return Array.isArray(data.items) && data.items.every((item: any) => item && typeof item.id === 'string' && Array.isArray(item.days));
     if (key === 'workout-summary') return Array.isArray(data.trainingDates) && Array.isArray(data.personalRecords);
+    if (key.startsWith('analytics:strength')) return Array.isArray(data.exercises);
+    if (key.startsWith('analytics:training')) return Array.isArray(data.buckets) && Array.isArray(data.muscles) && Array.isArray(data.map) && Array.isArray(data.balance) && !!data.totals && !!data.previous;
+    if (key.startsWith('analytics:nutrition')) return Array.isArray(data.buckets) && Array.isArray(data.split);
     if (key === 'exercise-library') return (typeof data.query === 'string' && Array.isArray(data.result?.items)) || (data.queries && typeof data.queries === 'object' && data.details && typeof data.details === 'object');
     return data.state && typeof data.state === 'object' && Array.isArray(data.dailyMissions);
   },
@@ -99,6 +102,15 @@ export interface ProgressRecord { _id: string; metric: 'weight' | 'chest' | 'wai
 export interface WorkoutExerciseSnapshot { exerciseId: string; name: string; equipment: string; prescription?: string; sets: number; restBetweenSets?: number; restAfterExercise?: number; }
 export interface WorkoutSetResult { setId: string; exerciseId: string; setIndex: number; reps: number; durationSeconds?: number; loadKg?: number; loadValue?: number; loadUnit?: 'kg' | 'lbs'; barWeightKg?: number; status: 'completed' | 'skipped'; source: 'manual' | 'local-video'; setType?: 'normal' | 'warmup' | 'drop' | 'failure'; /** 1–10 in half steps; working sets only. */ rpe?: number; }
 export interface WorkoutSessionRecord { routineName?: string; _id: string; exerciseIds: string[]; exercises?: WorkoutExerciseSnapshot[]; dayIndex?: number; scheduledDate?: string; origin?: 'planned' | 'standalone' | 'recorded-set'; revision?: number; startedAt: string; endedAt?: string; timezone?: string; pausedAt?: string; pausedSeconds?: number; durationSeconds?: number; status: 'active' | 'completed'; exerciseResults?: { exerciseId: string; reps: number; loadKg?: number }[]; sets?: WorkoutSetResult[]; }
+export type AnalyticsRange = '7D' | '30D' | '90D' | '1Y';
+type AnalyticsHeader = { range: AnalyticsRange; timezone: string; bucket: 'day' | 'week'; from: string; to: string };
+export type AnalyticsResult = {
+  strength: AnalyticsHeader & { exercises: { exerciseId: string; name: string; days: number; bestOneRepMaxKg: number | null; previousBestOneRepMaxKg: number | null; points: { date: string; topLoadKg: number | null; estimatedOneRepMaxKg: number | null; maxReps: number; totalReps: number }[] }[] };
+  training: AnalyticsHeader & { totals: { volumeKg: number; sets: number; sessions: number }; previous: { volumeKg: number; sets: number; sessions: number }; buckets: { start: string; volumeKg: number; sets: number; muscles: { muscle: string; volumeKg: number; sets: number }[] }[]; muscles: { muscle: string; volumeKg: number; sets: number; share: number; estimated: boolean }[]; map: { slug: string; side: 'left' | 'right' | null; sets: number; intensity: number }[]; balance: { label: string; value: number; share: number }[] };
+  nutrition: AnalyticsHeader & { loggedDays: number; incompleteMeals: number; averageCalories: number | null; previousAverageCalories: number | null; buckets: { start: string; calories: number; meals: number }[]; split: { label: string; value: number; share: number; previousShare: number | null }[] };
+};
+export type AnalyticsKind = keyof AnalyticsResult;
+const ANALYTICS_RANGES: AnalyticsRange[] = ['7D', '30D', '90D', '1Y'];
 export type WorkoutSummary = { trainingDates: string[]; personalRecords: { exerciseId: string; name: string; loadKg?: number; loadValue?: number; loadUnit?: 'kg' | 'lbs'; volumeKg?: number; volumeDate?: string; date: string }[] };
 export type AlertRecord = {
   _id?: string;
@@ -459,11 +471,12 @@ class ApiClient {
           deviceCache.publish('nutrition', result);
           deviceCache.invalidate('activity');
           changed.push('nutrition', 'activity');
+          for (const range of ANALYTICS_RANGES) { deviceCache.invalidate(`analytics:nutrition:${range}`); changed.push(`analytics:nutrition:${range}`); }
         }
-        if (endpoint.startsWith('/workouts')) { deviceCache.invalidate('activity'); deviceCache.invalidate('workouts'); deviceCache.invalidate('workout-summary'); changed.push('activity', 'workouts', 'workout-summary'); if (endpoint.endsWith('/complete')) { deviceCache.invalidate('notifications'); changed.push('notifications'); } }
+        if (endpoint.startsWith('/workouts')) { deviceCache.invalidate('activity'); deviceCache.invalidate('workouts'); deviceCache.invalidate('workout-summary'); changed.push('activity', 'workouts', 'workout-summary'); for (const range of ANALYTICS_RANGES) for (const kind of ['strength', 'training'] as const) { deviceCache.invalidate(`analytics:${kind}:${range}`); changed.push(`analytics:${kind}:${range}`); } if (endpoint.endsWith('/complete')) { deviceCache.invalidate('notifications'); changed.push('notifications'); } }
         if (endpoint.startsWith('/progress')) for (const metric of ['weight', 'chest', 'waist', 'arms', 'benchPress'] as const) { deviceCache.invalidate(`progress:${metric}`); changed.push(`progress:${metric}`); }
         if (endpoint === '/feedback') { deviceCache.invalidate('coach'); changed.push('coach'); }
-        if (endpoint === '/settings') { deviceCache.invalidate('coach'); changed.push('coach', 'settings'); }
+        if (endpoint === '/settings') { deviceCache.publish('settings', result); deviceCache.invalidate('coach'); changed.push('coach', 'settings'); }
         if (endpoint.startsWith('/admin/exercises')) { deviceCache.invalidate('exercise-library'); changed.push('exercise-library'); }
         if (endpoint.startsWith('/notifications/')) { deviceCache.publish('notifications', result); changed.push('notifications'); }
         if (endpoint === '/profile/photo') changed.push('profile');
@@ -618,7 +631,7 @@ class ApiClient {
   async deleteMeal(id: string) { return this.request<any>(`/nutrition/meals/${encodeURIComponent(id)}`, { method: 'DELETE' }); }
   async setWater(data: { date: string; glasses: number }) { return this.request<any>('/nutrition/water', { method: 'PUT', body: JSON.stringify(data) }); }
   async getSettings(force = false) { return deviceCache.fetch('settings', () => this.request<any>('/settings'), force); }
-  async updateSettings(values: Record<string, unknown>) { const result = await this.request<any>('/settings', { method: 'PUT', body: JSON.stringify({ values }) }); deviceCache.publish('settings', result); return result; }
+  async updateSettings(values: Record<string, unknown>) { return this.request<any>('/settings', { method: 'PUT', body: JSON.stringify({ values }) }); }
   async getActivity(force = false) {
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
     return deviceCache.fetch('activity', () => this.request<any>(`/activity/state?timezone=${encodeURIComponent(timezone)}`, { timeoutMs: 15_000 }), force);
@@ -881,6 +894,7 @@ class ApiClient {
         .sort((a,b) => b.startedAt.localeCompare(a.startedAt));
     }, force);
   }
+  async getAnalytics<K extends AnalyticsKind>(kind: K, range: AnalyticsRange, force = false) { const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; return deviceCache.fetch(`analytics:${kind}:${range}`, () => this.request<AnalyticsResult[K]>(`/analytics/${kind}?range=${range}&timezone=${encodeURIComponent(timezone)}`), force); }
   async getWorkoutSummary(force = false) { const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; return deviceCache.fetch('workout-summary', () => this.request<WorkoutSummary>(`/workouts/summary?timezone=${encodeURIComponent(timezone)}`), force); }
   async getActiveWorkout() { const active = typeof indexedDB !== 'undefined' && (await journals(this.workoutOwner())).find(row => row.workout.status === 'active'); if (active) return active.workout; return this.request<WorkoutSessionRecord | null>('/workouts/active', { cache: 'no-store' }).catch(error => { if (error instanceof ApiNetworkError) return null; throw error; }); }
   async getWorkout(id: string) { if (id.startsWith('local-')) {

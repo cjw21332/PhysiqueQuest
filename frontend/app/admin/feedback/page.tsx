@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../../../lib/api';
-import { Icon, PageHeader, Pagination, SearchBox, Segmented, State, errorText, formatDate, humanize, useAdminData } from '../ui';
+import { Icon, PageHeader, Pagination, SearchBox, Segmented, Stars, State, errorText, formatDate, humanize, useAdminData } from '../ui';
 
 type Row = Awaited<ReturnType<typeof api.getAdminFeedback>>['items'][number];
 type Status = 'new' | 'in_progress' | 'resolved';
@@ -38,7 +38,7 @@ export default function Feedback() {
     <div className="adm-toolbar adm-toolbar-filters">
       <label>Category<select value={category} onChange={e => setCategory(e.target.value)}><option value="">All</option><option value="bug">Bug</option><option value="idea">Idea</option><option value="praise">Praise</option><option value="other">Other</option></select></label>
       <label>Platform<select value={platform} onChange={e => setPlatform(e.target.value)}><option value="">All</option><option value="android">Android</option><option value="ios">iOS</option><option value="web">Web</option></select></label>
-      <label>Rating<select value={rating} onChange={e => setRating(e.target.value)}><option value="">All</option>{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} ★</option>)}</select></label>
+      <label>Rating<select value={rating} onChange={e => setRating(e.target.value)}><option value="">All</option>{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} {n === 1 ? 'star' : 'stars'}</option>)}</select></label>
       <label>App version<input value={version} maxLength={40} onChange={e => setVersion(e.target.value)} placeholder="e.g. 1.6.9" /></label>
       <label>From (UTC)<input type="date" value={from} onChange={e => setFrom(e.target.value)} /></label>
       <label>To (UTC)<input type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
@@ -80,7 +80,7 @@ function Detail({ row, onSaved }: { row: Row; onSaved: () => void }) {
     finally { setBusy(false); }
   }
   return <form onSubmit={save} className="adm-detail">
-    <div className="adm-detail-meta"><span className={`adm-chip cat-${row.category}`}>{row.category}</span><span aria-label={`${row.rating} out of 5`}>{'★'.repeat(row.rating)}<span className="adm-dim">{'★'.repeat(Math.max(0, 5 - row.rating))}</span></span></div>
+    <div className="adm-detail-meta"><span className={`adm-chip cat-${row.category}`}>{row.category}</span><Stars value={row.rating}/></div>
     <blockquote>{row.message}</blockquote>
     <dl className="adm-facts adm-facts-3">
       <div><dt>Received</dt><dd>{formatDate(row.createdAt, true)}</dd></div>

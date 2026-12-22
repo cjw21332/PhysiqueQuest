@@ -40,7 +40,7 @@ export default function EmergencyContactEdit({ profile, onBack, onSave, error }:
   return (
     <MeEditLayout
       title="Emergency contact"
-      description={<span className="me-required-description">Someone to contact in an emergency.<small>Optional</small></span>}
+      description={'Optional'}
       onBack={onBack}
       onDiscard={onBack}
       onSave={handleSave}
@@ -48,30 +48,30 @@ export default function EmergencyContactEdit({ profile, onBack, onSave, error }:
       isSaving={saving}
       error={error}
     >
-      <div className="safety-note emergency-contact-note">
+      <div className="k-notice">
         <p>Saved privately with your profile. Automatic inactivity alerts are not active during manual workouts, so PhysiqueQuest will not contact this person on its own. PhysiqueQuest is not an emergency service.</p>
       </div>
 
-      <label className="field">
-        <span>Name</span>
-        <div className="input-wrap">
+      <label className="k-field">
+        <span className="k-label">Name</span>
+        <div className="f-box">
           <input value={data.contactName} onChange={e => setField('contactName', e.target.value)} autoComplete="name" maxLength={100} />
         </div>
       </label>
 
-      <label className="field">
-        <span>Mobile number</span>
-        <div className="input-wrap">
+      <label className="k-field">
+        <span className="k-label">Mobile number</span>
+        <div className="f-box">
           <input type="tel" value={data.contactPhone} onChange={e => setField('contactPhone', e.target.value)} autoComplete="tel" maxLength={30} />
         </div>
       </label>
 
-      <small className="me-phone-hint">Include the country code, e.g. +63</small>
-      <div className="choice-group">
+      <small className="k-note">Include the country code, e.g. +63</small>
+      <div className="f-set">
         <b>Relationship</b>
-        <div className="chips relationship-chips">
+        <div className="k-chips">
           {relationshipOptions.map(option => (
-            <button type="button" key={option} className={`chip ${data.contactRelationship === option ? 'active' : ''}`} aria-pressed={data.contactRelationship === option} onClick={() => setField('contactRelationship', option)}>{option}</button>
+            <button type="button" key={option} className="k-chip" aria-pressed={data.contactRelationship === option} onClick={() => setField('contactRelationship', option)}>{option}</button>
           ))}
         </div>
       </div>

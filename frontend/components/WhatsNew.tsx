@@ -1,8 +1,8 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
-import './whatsNew.css';
+import Sheet from './Sheet';
 
 export const WHATS_NEW_VERSION = '1.9.6';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
@@ -20,7 +20,6 @@ let showThisLaunch: boolean | null = null;
 /** Shows what changed in this version once per device. Render it only for signed-in users. */
 export default function WhatsNew({ onClose }: { onClose: () => void }) {
   const pathname = usePathname();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -40,20 +39,11 @@ export default function WhatsNew({ onClose }: { onClose: () => void }) {
   // Decide once per mount; later navigation must not reopen it.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { if (open && !dialog.current?.open) dialog.current?.showModal(); }, [open]);
 
   if (!open) return null;
-  const close = () => { showThisLaunch = false; dialog.current?.close(); setOpen(false); onClose(); };
-  return <dialog ref={dialog} className="whats-new" aria-labelledby="whats-new-title" onCancel={event => { event.preventDefault(); close(); }}>
-    <header>
-      <span className="whats-new-badge">Version {WHATS_NEW_VERSION}</span>
-      <h2 id="whats-new-title">What&apos;s new</h2>
-      <button type="button" className="whats-new-x" onClick={close} aria-label="Close what's new"><Icon name="close" size={18}/></button>
-    </header>
-    <ul>{WHATS_NEW.map(item => <li key={item.title}>
-      <span className="whats-new-icon" aria-hidden="true"><Icon name={item.icon} size={18}/></span>
-      <span><strong>{item.title}</strong><small>{item.text}</small></span>
-    </li>)}</ul>
-    <button type="button" className="whats-new-done" onClick={close} autoFocus>Got it</button>
-  </dialog>;
+  const close = () => { showThisLaunch = false; setOpen(false); onClose(); };
+  return <Sheet title="What's new" onClose={close} footer={<button type="button" className="pq-button is-primary" onClick={close}>Got it</button>}>
+    <ul className="wn-list">{WHATS_NEW.map(item => <li key={item.title}><Icon name={item.icon} size={22}/><span><strong>{item.title}</strong><small>{item.text}</small></span></li>)}</ul>
+    <p className="k-note">Version {WHATS_NEW_VERSION}</p>
+  </Sheet>;
 }

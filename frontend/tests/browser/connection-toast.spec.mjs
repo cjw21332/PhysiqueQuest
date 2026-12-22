@@ -102,7 +102,7 @@ test('a request slower than 6 s shows the Slow connection toast, which clears wh
   await page.goto('/progress');
   const toast = page.locator('.pq-toast-connecting');
   await expect(toast).toContainText('Slow connection', { timeout: 12_000 });
-  await expect(toast).toContainText('nothing you entered is lost');
+  await expect(toast).toContainText(/nothing you entered is lost/i);
   await page.screenshot({ path: info.outputPath('slow-375.png'), animations: 'disabled' });
   await expect(toast).toHaveCount(0, { timeout: 20_000 });
 });

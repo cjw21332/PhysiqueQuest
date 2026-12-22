@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Icon } from '../Home/icons';
 import type { Profile } from '../Home/types';
 import { formatPhoneNumber } from '../../lib/phoneFormatter';
 import { normalizeTrainingDays, TRAINING_DAYS } from '../../lib/trainingDays';
@@ -58,7 +57,10 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
 }) {
   const [step, setStep] = useState(1);
   const [data, setData] = useState<CalibrationData>(initialData);
-  const [error, setError] = useState('');
+  const [error, setErrorText] = useState('');
+  const [errorField, setErrorField] = useState('');
+  const setError = (message: string, field = '') => { setErrorText(message); setErrorField(field); };
+  const errorAt = (field: string) => error && errorField === field ? <p className="k-error" role="alert">{error}</p> : null;
   const [ready, setReady] = useState(false);
   const [skipped, setSkipped] = useState<string[]>([]);
   const [draftError, setDraftError] = useState(false);
@@ -83,6 +85,8 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
     } catch { setDraftError(true); }
   }, [data, step, skipped, ready]);
   useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); if (ready) headingRef.current?.focus(); }, [step, ready]);
+  // The message sits beside its field, which may be far from the Next button.
+  useEffect(() => { if (error) scrollRef.current?.querySelector('[role=alert]')?.scrollIntoView({ block: 'center' }); }, [error, errorField]);
   const skip = (section: string, fields: Partial<CalibrationData>) => {
     setData(current => ({ ...current, ...fields })); setSkipped(current => [...current, section]); setError('');
   };
@@ -107,6 +111,7 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
   });
 
   const toggleDay = (index: number) => {
+    setError('');
     const dayId = TRAINING_DAYS[index].legacyId;
     setData((current) => {
       const days = current.days.includes(dayId) ? current.days.filter((day) => day !== dayId) : [...current.days, dayId];
@@ -127,23 +132,23 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
       const heightPartsValid = data.heightUnit === 'cm'
         ? data.height.trim() !== ''
         : data.height.trim() !== '' && Number(data.height) >= 2 && Number(data.height) <= 8 && Number(data.heightInches) >= 0 && Number(data.heightInches) < 12;
-      if (!age || age < 13 || age > 100) { setError('Enter an age between 13 and 100.'); return; }
-      if (!heightPartsValid || !Number.isFinite(heightCm) || heightCm < 80 || heightCm > 250) { setError('Enter a height between 80 and 250 cm (2 ft 7 in. to 8 ft 2 in.).'); return; }
-      if (!Number.isFinite(weightKg) || weightKg < 25 || weightKg > 350) { setError('Enter a weight between 25 and 350 kg (55 to 772 lbs).'); return; }
-      if (!data.gender) { setError('Select your gender.'); return; }
-      if (!data.activity) { setError('Select your activity level.'); return; }
+      if (!age || age < 13 || age > 100) { setError('Enter an age between 13 and 100.', 'basic'); return; }
+      if (!heightPartsValid || !Number.isFinite(heightCm) || heightCm < 80 || heightCm > 250) { setError('Enter a height between 80 and 250 cm (2 ft 7 in. to 8 ft 2 in.).', 'basic'); return; }
+      if (!Number.isFinite(weightKg) || weightKg < 25 || weightKg > 350) { setError('Enter a weight between 25 and 350 kg (55 to 772 lbs).', 'weight'); return; }
+      if (!data.gender) { setError('Select your gender.', 'gender'); return; }
+      if (!data.activity) { setError('Select your activity level.', 'activity'); return; }
       setStep(2);
       return;
     }
     if (step === 2) {
-      if (!data.goal) { setError('Choose a primary training goal.'); return; }
+      if (!data.goal) { setError('Choose a primary training goal.', 'goal'); return; }
       setStep(3);
       return;
     }
     if (step === 3) {
-      if (!data.equipment.length) { setError('Choose at least one available equipment option.'); return; }
-      if (!data.days.length) { setError('Choose at least one training day.'); return; }
-      if (!data.duration) { setError('Choose a session duration.'); return; }
+      if (!data.equipment.length) { setError('Choose at least one available equipment option.', 'equipment'); return; }
+      if (!data.days.length) { setError('Choose at least one training day.', 'days'); return; }
+      if (!data.duration) { setError('Choose a session duration.', 'duration'); return; }
       setStep(4);
       return;
     }
@@ -197,48 +202,42 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
   const continueLabels = ['Next: Goals', 'Next: Training', 'Next: Health info', 'Save profile & continue'];
 
   return (
-    <section className="wizard calibration-wizard" aria-label={`Calibration step ${step} of 4`}>
-      <div className="progress" role="img" aria-label={`Step ${step} of 4`}>
-        {stepTitles.map((title, index) => <i key={title} className={index < step ? 'filled' : ''} />)}
-      </div>
-      <form className="calibration-form" onSubmit={submitStep} aria-busy={saving}>
-        <fieldset className="calibration-fields" disabled={!ready || saving}>
-        <div className="calibration-scroll" ref={scrollRef}>
-      <div className="wizard-heading">
-        <div className="step-header">
-          <small>Step {step} of 4</small>
-          {step > 1 && (
-            <button type="button" className="ghost back-link" onClick={() => { setError(''); setStep(step - 1); }}>
-              <span className="back-link-icon"><Icon name="arrow" size={14} /></span>
-              Back
-            </button>
-          )}
+    <section className="k-screen" aria-label={`Calibration step ${step} of 4`}>
+      <form className="ob-form" onSubmit={submitStep} aria-busy={saving}>
+        <fieldset className="ob-form" disabled={!ready || saving}>
+        <div className="k-scroll" ref={scrollRef}><div className="k-page">
+      <header className="ob-top">
+        <div className="ob-progress" role="img" aria-label={`Step ${step} of 4`}>
+          {stepTitles.map((title, index) => <i key={title} className={index < step ? 'is-on' : ''} />)}
         </div>
-        <h2 ref={headingRef} tabIndex={-1}>{stepTitles[step - 1]}</h2>
-        <p>{step === 1 ? 'Tell us a little about yourself to get started.' : step === 2 ? 'Choose what you want to work toward. You can change it later.' : step === 3 ? 'Build a routine that fits your schedule and equipment.' : 'Share anything helpful and add an emergency contact.'}</p>
-        <p className={`calibration-draft-status ${draftError ? 'has-error' : ''}`} role="status"><Icon name={draftError ? 'warning' : 'check'} size={14}/><span>{!ready ? 'Loading your progress…' : draftError ? 'Progress could not be saved on this device. Keep this page open.' : 'Your progress is saved on this device.'}</span></p>
-      </div>
+        <small>Step {step} of 4</small>
+      </header>
+      <h2 className="ob-title" ref={headingRef} tabIndex={-1}>{stepTitles[step - 1]}</h2>
+      {(!ready || draftError) && <p className={`k-notice ${draftError ? 'is-danger' : ''}`} role="status">{!ready ? 'Loading your progress…' : 'Progress could not be saved on this device. Keep this page open.'}</p>}
 
-        <div className="step-content">
+        <div className="f-form k-enter" key={step}>
           {step === 1 && <>
-            <div className="section-header">
-              <div className="group-title"><b>Basic information</b></div>
-              <button type="button" className="ghost clear-section-btn" onClick={clearBasicInfo}>Clear</button>
+            <div className="f-bar">
+              <div className="f-title"><b>Basic information</b></div>
+              <button type="button" className="k-text" onClick={clearBasicInfo}>Clear</button>
             </div>
-            <div className="field-grid">
+            <div className="f-grid">
               <NumberField label="Age" value={data.age} suffix="yrs" min={13} max={100} onChange={(value) => setField('age', value)} />
-              <label className="field height-field"><span>Height</span><div className="input-wrap height-input-wrap">
-                {data.heightUnit === 'cm' ? <input type="number" inputMode="decimal" value={data.height} min={80} max={250} onChange={(event) => setField('height', event.target.value)} aria-label="Height" /> : <div className="height-imperial-inputs"><input type="number" inputMode="numeric" value={data.height} min={2} max={8} onChange={(event) => setField('height', event.target.value)} aria-label="Height in feet"/><small>ft</small><input type="number" inputMode="decimal" value={data.heightInches} min={0} max={11.9} step="0.1" onChange={(event) => setField('heightInches', event.target.value)} aria-label="Height in inches"/><small>in</small></div>}
-                <select className="unit-suffix-select" aria-label="Height unit" value={data.heightUnit} onChange={(event) => { const unit = event.target.value as CalibrationData['heightUnit']; const totalInches = data.heightUnit === 'cm' ? Number(data.height) / 2.54 : Number(data.height) * 12 + Number(data.heightInches || 0); if (unit === 'cm') { setField('height', data.height ? (totalInches * 2.54).toFixed(1) : ''); setField('heightInches', ''); } else { setField('height', data.height ? String(Math.floor(totalInches / 12)) : ''); setField('heightInches', data.height ? (totalInches % 12).toFixed(1) : ''); } setField('heightUnit', unit); }}><option value="cm">cm</option><option value="ft &amp; in.">ft &amp; in.</option></select>
+              <label className="k-field"><span className="k-label">Height</span><div className="f-box">
+                {data.heightUnit === 'cm' ? <input type="number" inputMode="decimal" value={data.height} min={80} max={250} onChange={(event) => setField('height', event.target.value)} aria-label="Height" /> : <div className="f-imperial"><input type="number" inputMode="numeric" value={data.height} min={2} max={8} onChange={(event) => setField('height', event.target.value)} aria-label="Height in feet"/><small>ft</small><input type="number" inputMode="decimal" value={data.heightInches} min={0} max={11.9} step="0.1" onChange={(event) => setField('heightInches', event.target.value)} aria-label="Height in inches"/><small>in</small></div>}
+                <select className="f-unit" aria-label="Height unit" value={data.heightUnit} onChange={(event) => { const unit = event.target.value as CalibrationData['heightUnit']; const totalInches = data.heightUnit === 'cm' ? Number(data.height) / 2.54 : Number(data.height) * 12 + Number(data.heightInches || 0); if (unit === 'cm') { setField('height', data.height ? (totalInches * 2.54).toFixed(1) : ''); setField('heightInches', ''); } else { setField('height', data.height ? String(Math.floor(totalInches / 12)) : ''); setField('heightInches', data.height ? (totalInches % 12).toFixed(1) : ''); } setField('heightUnit', unit); }}><option value="cm">cm</option><option value="ft &amp; in.">ft &amp; in.</option></select>
               </div></label>
             </div>
+            {errorAt('basic')}
             <UnitNumberField label="Weight" value={data.weight} unit={data.weightUnit} units={['kg', 'lbs']} min={data.weightUnit === 'kg' ? 25 : 55} max={data.weightUnit === 'kg' ? 350 : 772} step="0.1" onChange={(value) => setField('weight', value)} onUnitChange={(unit) => { const convert = (value: string) => value ? (unit === 'lbs' ? Number(value) * 2.2046226218 : Number(value) / 2.2046226218).toFixed(1) : ''; setField('weight', convert(data.weight)); setField('targetWeight', convert(data.targetWeight)); setField('weightUnit', unit as CalibrationData['weightUnit']); }} />
-            <p className="bmi">{bmi ? `BMI ${bmi}` : 'BMI calculated from your height and weight'}</p>
+            {errorAt('weight')}
+            {bmi ? <p className="k-note">BMI {bmi}</p> : null}
             <ChoiceGroup label="Gender" options={['Male', 'Female', 'Other']} value={data.gender} onChange={(value) => setField('gender', value)} />
-            <div className="choice-group">
-              <div className="group-title"><b>Body measurements</b><small>Optional</small></div>
-              <button type="button" className="ghost calibration-skip" onClick={()=>skipped.includes('measurements') ? restore('measurements') : skip('measurements', { chest: '', waist: '', arms: '' })}>{skipped.includes('measurements') ? 'Add body measurements' : 'Skip body measurements'}</button>
-              {!skipped.includes('measurements') && <div className="measure-grid">
+            {errorAt('gender')}
+            <div className="f-set">
+              <div className="f-title"><b>Body measurements</b><small>Optional</small></div>
+              <button type="button" className="k-text f-flush" onClick={()=>skipped.includes('measurements') ? restore('measurements') : skip('measurements', { chest: '', waist: '', arms: '' })}>{skipped.includes('measurements') ? 'Add body measurements' : 'Skip body measurements'}</button>
+              {!skipped.includes('measurements') && <div className="f-grid is-three">
                 {(['Chest', 'Waist', 'Arms'] as const).map((label) => {
                   const key = label.toLowerCase() as 'chest' | 'waist' | 'arms';
                   const unitKey = `${key}Unit` as 'chestUnit' | 'waistUnit' | 'armsUnit';
@@ -262,89 +261,92 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
               </div>}
             </div>
             <ChoiceGroup label="Activity level" options={activityOptions} value={data.activity} onChange={(value) => setField('activity', value)} />
-            <p className="microcopy">{activityDescription(data.activity)}</p>
+            {errorAt('activity')}
+            {data.activity && <p className="k-note">{activityDescription(data.activity)}</p>}
           </>}
 
           {step === 2 && <>
-            <div className="section-header">
-              <div className="group-title"><b>Training goals</b></div>
-              <button type="button" className="ghost clear-section-btn" onClick={clearGoals}>Clear</button>
+            <div className="f-bar">
+              <div className="f-title"><b>Training goals</b></div>
+              <button type="button" className="k-text" onClick={clearGoals}>Clear</button>
             </div>
+            {errorAt('goal')}
             <GoalPicker value={data.goal} onChange={(goal) => setField('goal', goal)} />
-            <div className="group-title"><b>Weight target & date</b><small>Optional</small></div>
-            <button type="button" className="ghost calibration-skip" onClick={()=>skipped.includes('targets') ? restore('targets') : skip('targets', { targetWeight: '', targetDate: '' })}>{skipped.includes('targets') ? 'Add weight target & date' : 'Skip weight target & date'}</button>
-            {!skipped.includes('targets') && <div className="field-grid target-grid">
+            <div className="f-title"><b>Weight target & date</b><small>Optional</small></div>
+            <button type="button" className="k-text f-flush" onClick={()=>skipped.includes('targets') ? restore('targets') : skip('targets', { targetWeight: '', targetDate: '' })}>{skipped.includes('targets') ? 'Add weight target & date' : 'Skip weight target & date'}</button>
+            {!skipped.includes('targets') && <div className="f-grid">
               <UnitNumberField label="Target weight" value={data.targetWeight} unit={data.weightUnit} units={['kg', 'lbs']} min={data.weightUnit === 'kg' ? 25 : 55} max={data.weightUnit === 'kg' ? 350 : 772} step="0.1" onChange={(value) => setField('targetWeight', value)} onUnitChange={(unit) => { const convert = (value: string) => value ? (unit === 'lbs' ? Number(value) * 2.2046226218 : Number(value) / 2.2046226218).toFixed(1) : ''; setField('targetWeight', convert(data.targetWeight)); setField('weight', convert(data.weight)); setField('weightUnit', unit as CalibrationData['weightUnit']); }} />
-              <label className="field"><span>Target date</span><div className="input-wrap"><input type="date" value={data.targetDate} onChange={(event) => setField('targetDate', event.target.value)} aria-label="Target date" /></div></label>
+              <label className="k-field"><span className="k-label">Target date</span><div className="f-box"><input type="date" value={data.targetDate} onChange={(event) => setField('targetDate', event.target.value)} aria-label="Target date" /></div></label>
             </div>}
           </>}
 
           {step === 3 && <>
-            <div className="choice-group training-equipment">
-              <div className="section-header">
-                <div className="group-title"><b>Equipment available</b></div>
-                <button type="button" className="ghost clear-section-btn" onClick={clearEquipment}>Clear</button>
+            <div className="f-set">
+              <div className="f-bar">
+                <div className="f-title"><b>Equipment available</b></div>
+                <button type="button" className="k-text" onClick={clearEquipment}>Clear</button>
               </div>
-              <EquipmentPicker value={data.equipment} onChange={(equipment) => setData((current) => ({ ...current, equipment }))} />
+              {errorAt('equipment')}
+              <EquipmentPicker value={data.equipment} onChange={(equipment) => setField('equipment', equipment)} />
             </div>
-            <div className="choice-group">
-              <div className="section-header">
-                <div className="group-title"><b>Training days</b><small>{data.days.length} selected</small></div>
-                <button type="button" className="ghost clear-section-btn" onClick={clearTrainingDays}>Clear</button>
+            <div className="f-set">
+              <div className="f-bar">
+                <div className="f-title"><b>Training days</b><small>{data.days.length} selected</small></div>
+                <button type="button" className="k-text" onClick={clearTrainingDays}>Clear</button>
               </div>
-              <div className="day-grid">
+              <div className="f-days">
                 {TRAINING_DAYS.map((day, index) => {
                   const selected = data.days.includes(day.legacyId);
-                  return <button type="button" key={day.value} className={`day ${selected ? 'active' : ''}`} aria-label={`${day.value}${selected ? ', selected' : ''}`} aria-pressed={selected} onClick={() => toggleDay(index)}>{dayChipLabel(day.label)}</button>;
+                  return <button type="button" key={day.value} className="f-day" aria-label={`${day.value}${selected ? ', selected' : ''}`} aria-pressed={selected} onClick={() => toggleDay(index)}>{dayChipLabel(day.label)}</button>;
                 })}
               </div>
             </div>
+            {errorAt('days')}
             <SplitPicker dayCount={data.days.length} days={data.days} value={data.split} onChange={(split) => setField('split', split)} />
-            <div className="section-header">
-              <div className="group-title"><b>Session setup</b></div>
-              <button type="button" className="ghost clear-section-btn" onClick={clearSessionInfo}>Clear</button>
+            <div className="f-bar">
+              <div className="f-title"><b>Session setup</b></div>
+              <button type="button" className="k-text" onClick={clearSessionInfo}>Clear</button>
             </div>
             <DurationPicker value={data.duration} onChange={(value) => setField('duration', value)} />
-            <div className="group-title"><b>Camera guidance</b><small>Optional</small></div>
-            <button type="button" className="ghost calibration-skip" onClick={()=>skipped.includes('camera') ? restore('camera') : skip('camera', { placementConfirmed: false })}>{skipped.includes('camera') ? 'Show camera guidance' : 'Skip camera guidance'}</button>
-            {!skipped.includes('camera') && <div className="placement-card">
-              <span className="phone-icon"><Icon name="smartphone" size={18} /></span>
-              <div><b>Camera preview setup</b><p>For a full-body preview, prop your phone at waist height, around 2.5–3.0 m away. Tracking availability varies by exercise.</p></div>
-              <label className="placement-check"><input type="checkbox" checked={data.placementConfirmed} onChange={(event) => setField('placementConfirmed', event.target.checked)} />I understand this camera setup guidance</label>
+            {errorAt('duration')}
+            <div className="f-title"><b>Camera guidance</b><small>Optional</small></div>
+            <button type="button" className="k-text f-flush" onClick={()=>skipped.includes('camera') ? restore('camera') : skip('camera', { placementConfirmed: false })}>{skipped.includes('camera') ? 'Show camera guidance' : 'Skip camera guidance'}</button>
+            {!skipped.includes('camera') && <div className="k-group is-pad ob-camera">
+              <div><b>Camera preview setup</b><p>Prop your phone at waist height, around 2.5–3.0 m away. Tracking availability varies by exercise.</p></div>
+              <label className="f-check"><input type="checkbox" checked={data.placementConfirmed} onChange={(event) => setField('placementConfirmed', event.target.checked)} />I understand this camera setup guidance</label>
             </div>}
           </>}
 
           {step === 4 && <>
-            <div className="section-header">
-              <div className="group-title"><b>Health & safety</b></div>
-              <button type="button" className="ghost clear-section-btn" onClick={clearHealthInfo}>Clear</button>
+            <div className="f-bar">
+              <div className="f-title"><b>Health & safety</b></div>
+              <button type="button" className="k-text" onClick={clearHealthInfo}>Clear</button>
             </div>
-            <button type="button" className="ghost calibration-skip" onClick={()=>skipped.includes('health') ? restore('health') : skip('health', { conditions: [], healthNotes: '' })}>{skipped.includes('health') ? 'Add health notes' : 'Skip health notes'}</button>
-            {!skipped.includes('health') && <><div className="choice-group condition-list">
-              <div className="group-title"><b>Existing conditions</b><small>Optional</small></div>
-              {conditionOptions.map((condition) => <label key={condition}><input type="checkbox" checked={data.conditions.includes(condition)} onChange={() => toggleCondition(condition)} />{condition}</label>)}
-              {data.conditions.some(item => item === 'Heart condition' || item === 'Hypertension') && <div className="safety-note" role="note"><span><Icon name="shield" size={16} /></span><p>Get clearance from your doctor before starting. Your plan skips HIIT, sprints and max-effort work. Stop at once and seek help if you feel chest pain, severe breathlessness, dizziness or an irregular heartbeat.</p></div>}
+            <button type="button" className="k-text f-flush" onClick={()=>skipped.includes('health') ? restore('health') : skip('health', { conditions: [], healthNotes: '' })}>{skipped.includes('health') ? 'Add health notes' : 'Skip health notes'}</button>
+            {!skipped.includes('health') && <><div className="f-set">
+              <div className="f-title"><b>Existing conditions</b><small>Optional</small></div>
+              <div className="k-group">{conditionOptions.map((condition) => <label className="k-row f-check" key={condition}><input type="checkbox" checked={data.conditions.includes(condition)} onChange={() => toggleCondition(condition)} />{condition}</label>)}</div>
+              {data.conditions.some(item => item === 'Heart condition' || item === 'Hypertension') && <div className="k-notice" role="note"><p>Get clearance from your doctor before starting. Your plan skips HIIT, sprints and max-effort work. Stop at once and seek help if you feel chest pain, severe breathlessness, dizziness or an irregular heartbeat.</p></div>}
             </div>
-            <div className="choice-group notes-group">
-              <div className="group-title"><b>Additional information</b><small>Optional</small></div>
-              <textarea value={data.healthNotes} onChange={(event) => setField('healthNotes', event.target.value)} maxLength={500} placeholder="Health notes you want to save with your profile" />
+            <div className="f-set">
+              <div className="f-title"><b>Additional information</b><small>Optional</small></div>
+              <textarea className="k-input" value={data.healthNotes} onChange={(event) => setField('healthNotes', event.target.value)} maxLength={500} placeholder="Health notes you want to save with your profile" />
             </div>
             </>}
-            <div className="choice-group emergency">
-              <div className="group-title"><b>Emergency contact</b><small>Optional</small></div>
-              <div className="safety-note"><span><Icon name="shield" size={16} /></span><p>Saved privately with your profile. PhysiqueQuest does not currently send automatic alerts during manual workouts, and it is not an emergency service. You can add or change this later in Profile.</p></div>
-              <label className="field"><span>Name</span><div className="input-wrap"><input value={data.contactName} onChange={(event) => setField('contactName', event.target.value)} autoComplete="name" maxLength={100} /></div></label>
-              <label className="field"><span>Mobile number</span><div className="input-wrap"><input type="tel" value={data.contactPhone} onChange={(event) => setField('contactPhone', formatPhoneNumber(event.target.value))} autoComplete="tel" placeholder="0999 999 9999" maxLength={13} /></div></label>
+            <div className="f-set">
+              <div className="f-title"><b>Emergency contact</b><small>Optional</small></div>
+              <div className="k-notice"><p>Saved privately with your profile. PhysiqueQuest does not currently send automatic alerts during manual workouts, and it is not an emergency service.</p></div>
+              <label className="k-field"><span className="k-label">Name</span><div className="f-box"><input value={data.contactName} onChange={(event) => setField('contactName', event.target.value)} autoComplete="name" maxLength={100} /></div></label>
+              <label className="k-field"><span className="k-label">Mobile number</span><div className="f-box"><input type="tel" value={data.contactPhone} onChange={(event) => setField('contactPhone', formatPhoneNumber(event.target.value))} autoComplete="tel" placeholder="0999 999 9999" maxLength={13} /></div></label>
             </div>
           </>}
-          {(error || submitError) && <p className="error" role="alert">{error || submitError}</p>}
+          {((error && !errorField) || submitError) && <p className="k-error" role="alert">{error || submitError}</p>}
         </div>
-        </div>
+        </div></div>
 
-        <footer className="wizard-footer calibration-footer">
-          <button className="primary continue-btn" type="submit">
-            {saving ? 'Saving profile…' : continueLabels[step - 1]} <Icon name={step === 4 ? 'check' : 'arrow'} size={16} />
-          </button>
+        <footer className="ob-foot">
+          {step > 1 && <button type="button" className="pq-button" onClick={() => { setError(''); setStep(step - 1); }}>Back</button>}
+          <button className="pq-button is-primary" type="submit">{saving ? 'Saving profile…' : continueLabels[step - 1]}</button>
         </footer>
         </fieldset>
       </form>
@@ -366,7 +368,7 @@ function NumberField({ label, value, suffix, min, max, step = '1', onChange }: {
   step?: string;
   onChange: (value: string) => void;
 }) {
-  return <label className="field"><span>{label}</span><div className="input-wrap"><input type="number" inputMode="decimal" value={value} min={min} max={max} step={step} onChange={(event) => onChange(event.target.value)} aria-label={label} /><small>{suffix}</small></div></label>;
+  return <label className="k-field"><span className="k-label">{label}</span><div className="f-box"><input type="number" inputMode="decimal" value={value} min={min} max={max} step={step} onChange={(event) => onChange(event.target.value)} aria-label={label} /><small>{suffix}</small></div></label>;
 }
 
 function UnitNumberField({ label, value, unit, units, min, max, step = '1', onChange, onUnitChange }: {
@@ -380,11 +382,11 @@ function UnitNumberField({ label, value, unit, units, min, max, step = '1', onCh
   onChange: (value: string) => void;
   onUnitChange: (unit: string) => void;
 }) {
-  return <label className="field"><span>{label}</span><div className="input-wrap"><input type="number" inputMode="decimal" value={value} min={min} max={max} step={step} onChange={(event) => onChange(event.target.value)} aria-label={label} /><select className="unit-suffix-select" aria-label={`${label} unit`} value={unit} onChange={(event) => onUnitChange(event.target.value)}>{units.map((option) => <option key={option} value={option}>{option}</option>)}</select></div></label>;
+  return <label className="k-field"><span className="k-label">{label}</span><div className="f-box"><input type="number" inputMode="decimal" value={value} min={min} max={max} step={step} onChange={(event) => onChange(event.target.value)} aria-label={label} /><select className="f-unit" aria-label={`${label} unit`} value={unit} onChange={(event) => onUnitChange(event.target.value)}>{units.map((option) => <option key={option} value={option}>{option}</option>)}</select></div></label>;
 }
 
 function ChoiceGroup({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (value: string) => void }) {
-  return <div className="choice-group"><b>{label}</b><div className="chips">{options.map((option) => <button type="button" key={option} className={`chip ${value === option ? 'active' : ''}`} aria-pressed={value === option} onClick={() => onChange(option)}>{option}</button>)}</div></div>;
+  return <div className="f-set"><b>{label}</b><div className="k-chips">{options.map((option) => <button type="button" key={option} className="k-chip" aria-pressed={value === option} onClick={() => onChange(option)}>{option}</button>)}</div></div>;
 }
 
 function activityDescription(activity: string) {

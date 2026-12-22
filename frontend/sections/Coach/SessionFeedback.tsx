@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiRequestError } from '../../lib/api';
+import { Icon } from '../Home/icons';
 
 export type SessionAnswer = { rating: number; tags: string[]; notes?: string };
 
@@ -18,7 +19,7 @@ export function SessionFeedbackDialog({ sessionRef, onDone }: { sessionRef: stri
     onCancel={event => { event.preventDefault(); onDone(); }}
     onClick={event => { if (event.target === event.currentTarget) onDone(); }}>
     <span className="session-sheet-handle" aria-hidden="true"/>
-    <button type="button" className="session-sheet-close" aria-label="Close" onClick={onDone}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button type="button" className="session-sheet-close" aria-label="Close" onClick={onDone}><Icon name="close" size={20}/></button>
     <SessionFeedback sessionRef={sessionRef} compact onSaved={() => window.setTimeout(onDone, 900)}/>
     <button type="button" className="session-feedback-skip" onClick={onDone}>Not now</button>
   </dialog>;
@@ -45,14 +46,14 @@ export default function SessionFeedback({ sessionRef, saved, onSaved, compact = 
   }
 
   return <section className="session-feedback" aria-labelledby="session-feedback-title">
-    <div className="manual-report-section-title"><h3 id="session-feedback-title">How was this session overall?</h3></div>
+    <div className="k-head"><h3 id="session-feedback-title">How was this session overall?</h3></div>
     <fieldset className="session-stars" onChange={touch}>
       <legend>Rate this session from 1 to 5 stars</legend>
       {[1, 2, 3, 4, 5].map(value => <label key={value} className={value <= rating ? 'is-on' : ''}>
         <input type="radio" name="session-rating" value={value} checked={rating === value} onChange={() => setRating(value)} aria-label={`${value} ${value === 1 ? 'star' : 'stars'} – ${RATING_WORDS[value]}`}/>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>
+        <Icon name="rating" weight={value <= rating ? 'fill' : 'regular'} size={34}/>
       </label>)}
-      <span className="session-stars-word" aria-hidden="true">{rating ? RATING_WORDS[rating] : 'Tap a star'}</span>
+      <span className="session-stars-word" aria-hidden="true">{rating ? RATING_WORDS[rating] : ''}</span>
     </fieldset>
     {(!compact || rating > 0) && <>
     <fieldset className="session-tags">
@@ -60,12 +61,11 @@ export default function SessionFeedback({ sessionRef, saved, onSaved, compact = 
       <div>{TAGS.map(([id, label]) => <button type="button" key={id} aria-pressed={tags.includes(id)} onClick={() => { touch(); setTags(current => current.includes(id) ? current.filter(tag => tag !== id) : [...current, id]); }}>{label}</button>)}</div>
     </fieldset>
     <label className="session-notes"><span>Comments or ideas to improve <em>optional</em></span>
-      <textarea value={notes} maxLength={1000} rows={3} onChange={event => { touch(); setNotes(event.target.value); }} placeholder="What should change next time? Exercises, pacing, rest, anything."/>
+      <textarea value={notes} maxLength={1000} rows={3} onChange={event => { touch(); setNotes(event.target.value); }} placeholder="What should change next time?"/>
       <small aria-hidden="true">{notes.length}/1000</small>
     </label>
     <button type="button" className="session-feedback-save" onClick={save} disabled={state === 'saving' || state === 'saved'}>{state === 'saving' ? 'Saving…' : state === 'saved' ? 'Feedback saved' : saved ? 'Update feedback' : 'Send feedback'}</button>
     </>}
-    {state === 'saved' && <p role="status" className="session-feedback-note">Thanks — your coach uses this to tune the next sessions.</p>}
     {error && <p role="alert" className="workout-feedback-error">{error}</p>}
   </section>;
 }

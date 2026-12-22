@@ -24,17 +24,17 @@ test('records preserve units and sort and filter one best per exercise', async (
   await page.goto('/progress');
   await page.getByRole('button',{name:'Records',exact:true}).click();
   const list=page.getByRole('region',{name:'Personal records'});
-  await expect(list.locator('.records-item')).toHaveCount(4);
-  await expect(list.locator('.records-group h3')).toHaveText(['Back', 'Biceps', 'Chest']);
-  await expect(list.locator('.records-item').first()).toContainText('88 lbs');
+  await expect(list.locator('.jn-record')).toHaveCount(4);
+  await expect(list.locator('.jn-record-group h3')).toHaveText(['Back', 'Biceps', 'Chest']);
+  await expect(list.locator('.jn-record').first()).toContainText('88 lbs');
   await list.getByLabel('Muscle group').selectOption('Back');
-  await expect(list.locator('.records-item')).toHaveCount(2);
+  await expect(list.locator('.jn-record')).toHaveCount(2);
   await list.getByLabel('Sort by').selectOption('volume');
-  await expect(list.locator('.records-item').first()).toContainText('Lat Pulldown');
+  await expect(list.locator('.jn-record').first()).toContainText('Lat Pulldown');
   await list.getByLabel('Sort by').selectOption('za');
-  await expect(list.locator('.records-item').first()).toContainText('Lat Pulldown');
+  await expect(list.locator('.jn-record').first()).toContainText('Lat Pulldown');
   await list.getByLabel('Sort by').selectOption('az');
-  await expect(list.locator('.records-item').first()).toContainText('Cable Row');
+  await expect(list.locator('.jn-record').first()).toContainText('Cable Row');
   for (const width of [320,390,768,1440]) {
     await page.setViewportSize({width,height:800});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

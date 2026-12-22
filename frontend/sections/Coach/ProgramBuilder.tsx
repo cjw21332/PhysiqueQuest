@@ -7,12 +7,14 @@ import { formatRest, suggestFor, type TrainingContext } from '../../lib/programS
 import { readPersonalExercises } from '../../lib/personalExercises';
 import { titleCase } from '../../lib/titleCase';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
+import PageBar from '../../components/PageBar';
+import Sheet from '../../components/Sheet';
 import { blankExercise, newId, weekdayShort } from './programModel';
 
 type PickedExercise = { exerciseId: string; name: string; targetMuscle: string; equipment: string; source: string };
 
 function Stepper({ label, value, min, max, step, format = String, onChange }: { label: string; value: number; min: number; max: number; step: number; format?: (value: number) => string; onChange: (value: number) => void }) {
-  return <div className="cq-field"><span className="cq-field-label">{label}</span><div className="cq-stepper">
+  return <div className="k-field"><span className="k-label">{label}</span><div className="ch-stepper">
     <button type="button" aria-label={`Decrease ${label.toLowerCase()}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}><Icon name="minus" size={16}/></button>
     <output aria-live="polite">{format(value)}</output>
     <button type="button" aria-label={`Increase ${label.toLowerCase()}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}><Icon name="plus" size={16}/></button>
@@ -85,84 +87,79 @@ export default function ProgramBuilder({ ctx, initial, isNew, initialDay = 0, on
   };
   const allOpen = day.exercises.length > 0 && day.exercises.every(row => open.has(row.exerciseId));
 
-  return <form className="cq-builder" onSubmit={event => { event.preventDefault(); void save(); }} aria-label={isNew ? 'Create program' : 'Edit program'}>
-    <header className="cq-subheader pq-page-heading"><button type="button" className="coach-back" onClick={leave} disabled={busy} aria-label={dirty ? 'Back (asks before discarding changes)' : 'Back'}><Icon name="arrow" size={20}/></button><h2>{title}</h2></header>
+  return <form className="ch-builder" onSubmit={event => { event.preventDefault(); void save(); }} aria-label={isNew ? 'Create program' : 'Edit program'}>
+    <PageBar title={title} onBack={leave} disabled={busy} backLabel={dirty ? 'Back (asks before discarding changes)' : 'Back'}>{null}</PageBar>
 
-    <section className={`cq-builder-card cq-details ${detailsOpen ? 'is-open' : ''}`}>
-      <button type="button" className="cq-details-toggle" aria-expanded={detailsOpen} aria-controls="cq-program-details" onClick={() => setDetailsOpen(value => !value)}>
-        <span className="cq-row-copy"><small>Program</small><strong>{draft.name.trim() || 'Untitled program'}</strong></span>
-        <span className="cq-details-action">{detailsOpen ? 'Done' : 'Rename · notes'}<Icon name={detailsOpen ? 'chevron-down' : 'edit'} size={15}/></span>
-      </button>
-      {detailsOpen && <div id="cq-program-details" className="cq-details-body">
-        <label className="cq-input"><span>Program name</span><input value={draft.name} maxLength={60} onChange={event => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Summer Push / Pull / Legs" disabled={busy}/></label>
-        <label className="cq-input"><span>Notes <em>optional</em></span><textarea value={draft.notes ?? ''} maxLength={500} rows={2} onChange={event => setDraft({ ...draft, notes: event.target.value })} placeholder="Goal, cues or how to progress" disabled={busy}/></label>
-      </div>}
-    </section>
+    <button type="button" className="ch-name" aria-expanded={detailsOpen} aria-controls="ch-program-details" onClick={() => setDetailsOpen(value => !value)}>
+      <strong className="ch-title">{draft.name.trim() || 'Untitled program'}</strong><span className="k-text">{detailsOpen ? 'Done' : 'Rename · notes'}</span>
+    </button>
+    {detailsOpen && <div id="ch-program-details" className="ch-stack k-enter">
+      <label className="k-field"><span className="k-label">Program name</span><input className="k-input" value={draft.name} maxLength={60} onChange={event => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Summer Push / Pull / Legs" disabled={busy}/></label>
+      <label className="k-field"><span className="k-label">Notes <em>optional</em></span><textarea className="k-input" value={draft.notes ?? ''} maxLength={500} rows={2} onChange={event => setDraft({ ...draft, notes: event.target.value })} placeholder="Goal, cues or how to progress" disabled={busy}/></label>
+    </div>}
 
-    <div className="cq-block-head"><h3 className="cq-block-title" id="cq-days-label">Training days</h3><span className="cq-hint">{draft.days.length} of 7 · swipe or use arrow keys</span></div>
-    <div className="cq-daytabs" role="tablist" aria-labelledby="cq-days-label" ref={tabs} onKeyDown={onTabKey}>
-      {draft.days.map((item, index) => <button type="button" role="tab" id={`cq-tab-${item.id}`} aria-controls="cq-day-panel" tabIndex={index === dayIndex ? 0 : -1} key={item.id} aria-selected={index === dayIndex} onClick={() => selectDay(index)}><small>{item.weekday === undefined ? `Day ${index + 1}` : weekdayShort[item.weekday]}</small>{item.title || 'Untitled'}<em aria-label={`${item.exercises.length} exercises`}>{item.exercises.length}</em></button>)}
-      {draft.days.length < 7 && <button type="button" className="cq-add-day" onClick={addDay} disabled={busy}><Icon name="plus" size={16}/>Add day</button>}
+    <div className="k-head k-block"><h3 id="ch-days-label">Training days</h3><span>{draft.days.length} of 7</span></div>
+    <div className="k-chips is-scroll" role="tablist" aria-labelledby="ch-days-label" ref={tabs} onKeyDown={onTabKey}>
+      {draft.days.map((item, index) => <button type="button" role="tab" id={`ch-tab-${item.id}`} aria-controls="ch-day-panel" tabIndex={index === dayIndex ? 0 : -1} key={item.id} aria-selected={index === dayIndex} className={`k-chip ch-tab ${index === dayIndex ? 'is-on' : ''}`} onClick={() => selectDay(index)}>{item.weekday !== undefined && <small>{weekdayShort[item.weekday]}</small>}{item.title || 'Untitled'}<em aria-label={`${item.exercises.length} exercises`}>{item.exercises.length}</em></button>)}
+      {draft.days.length < 7 && <button type="button" className="k-text" onClick={addDay} disabled={busy}><Icon name="plus" size={18}/>Add day</button>}
     </div>
 
-    <div id="cq-day-panel" role="tabpanel" aria-labelledby={`cq-tab-${day.id}`} className="cq-day-panel">
-    <section className="cq-builder-card" aria-label={`${day.title || 'Day'} settings`}>
-      <div className="cq-day-fields">
-        <label className="cq-input"><span>Day name</span><input value={day.title} maxLength={60} onChange={event => setDay(current => ({ ...current, title: event.target.value }))} placeholder="e.g. Push" disabled={busy}/></label>
-        <label className="cq-input"><span>Weekday</span><select value={day.weekday ?? ''} onChange={event => setDay(current => ({ ...current, weekday: event.target.value === '' ? undefined : Number(event.target.value) }))} disabled={busy}>
-          <option value="">Any day</option>
-          {weekdayShort.map((name, index) => <option key={name} value={index} disabled={usedWeekdays.has(index) && day.weekday !== index}>{name}{usedWeekdays.has(index) && day.weekday !== index ? ' (taken)' : ''}</option>)}
-        </select></label>
-      </div>
-      <div className="cq-day-actions">
-        {draft.days.length < 7 && day.exercises.length > 0 && <button type="button" className="cq-text-action" onClick={duplicateDay} disabled={busy}><Icon name="plus" size={15}/>Duplicate day</button>}
-        {draft.days.length > 1 && <button type="button" className="cq-text-danger" onClick={() => setRemovingDay(true)} disabled={busy}><Icon name="trash" size={15}/>Remove this day</button>}
-      </div>
-    </section>
+    <div id="ch-day-panel" role="tabpanel" aria-labelledby={`ch-tab-${day.id}`} className="ch-stack ch-after">
+      <section aria-label={`${day.title || 'Day'} settings`}>
+        <div className="ch-day-fields">
+          <label className="k-field"><span className="k-label">Day name</span><input className="k-input" value={day.title} maxLength={60} onChange={event => setDay(current => ({ ...current, title: event.target.value }))} placeholder="e.g. Push" disabled={busy}/></label>
+          <label className="k-field"><span className="k-label">Weekday</span><select className="k-input" value={day.weekday ?? ''} onChange={event => setDay(current => ({ ...current, weekday: event.target.value === '' ? undefined : Number(event.target.value) }))} disabled={busy}>
+            <option value="">Any day</option>
+            {weekdayShort.map((name, index) => <option key={name} value={index} disabled={usedWeekdays.has(index) && day.weekday !== index}>{name}{usedWeekdays.has(index) && day.weekday !== index ? ' (taken)' : ''}</option>)}
+          </select></label>
+        </div>
+        <div className="k-actions is-flush">
+          {draft.days.length < 7 && day.exercises.length > 0 && <button type="button" className="k-text" onClick={duplicateDay} disabled={busy}>Duplicate day</button>}
+          {draft.days.length > 1 && <button type="button" className="k-text is-danger" onClick={() => setRemovingDay(true)} disabled={busy}>Remove this day</button>}
+        </div>
+      </section>
 
-    {day.exercises.length > 0 && <div className="cq-block-head cq-exercise-head"><h3 className="cq-block-title">Exercises <span className="cq-hint">{day.exercises.length}</span></h3>{day.exercises.length > 1 && <button type="button" className="cq-text-action" onClick={() => setOpen(current => { const next = new Set(current); day.exercises.forEach(row => allOpen ? next.delete(row.exerciseId) : next.add(row.exerciseId)); return next; })}>{allOpen ? 'Collapse all' : 'Expand all'}</button>}</div>}
-    <ol className="cq-build-list">{day.exercises.map((row, index) => {
-      const hint = suggestFor(row, ctx);
-      const label = titleCase(row.name.toLocaleLowerCase());
-      const expanded = open.has(row.exerciseId);
-      const summary = `${row.sets} × ${row.reps?.trim() || hint.reps}${row.weight !== undefined ? ` · ${row.loadBase ? `${row.loadBase} + ` : ''}${row.weight} ${row.unit}` : ''} · rest ${formatRest(row.restSets)}`;
-      return <li key={row.exerciseId} className={`cq-build-item ${expanded ? 'is-open' : ''}`}>
-        <div className="cq-build-head">
-          <span className="cq-ex-num" aria-hidden="true">{index + 1}</span>
-          <button type="button" className="cq-build-toggle" aria-expanded={expanded} aria-controls={`cq-ex-${row.exerciseId}`} onClick={() => toggleOpen(row.exerciseId)}>
-            <span className="cq-row-copy"><strong>{label}</strong><small>{expanded ? [row.targetMuscle, row.equipment].filter(Boolean).map(value => titleCase(value.toLocaleLowerCase())).join(' · ') || 'Tap to collapse' : summary}</small></span>
-            <span className="cq-chevron" aria-hidden="true"><Icon name="chevron-down" size={18}/></span>
-          </button>
-        </div>
-        {expanded && <div id={`cq-ex-${row.exerciseId}`}>
-        {/* Reorder and remove live inside the open card so collapsed cards keep the full width for the name and summary. */}
-        <div className="cq-card-actions" role="group" aria-label={`Arrange ${label}`}>
-          <button type="button" aria-label={`Move ${label} up`} disabled={index === 0 || busy} onClick={() => move(index, -1)}><Icon name="arrow-up" size={16}/>Up</button>
-          <button type="button" aria-label={`Move ${label} down`} disabled={index === day.exercises.length - 1 || busy} onClick={() => move(index, 1)}><Icon name="arrow-down" size={16}/>Down</button>
-          <button type="button" className="danger" aria-label={`Remove ${label}`} disabled={busy} onClick={() => removeExercise(index)}><Icon name="trash" size={16}/>Remove</button>
-        </div>
-        <div className="cq-build-grid">
-          <Stepper label="Sets" value={row.sets} min={1} max={10} step={1} onChange={sets => setExercise(index, { sets })}/>
-          <label className="cq-field"><span className="cq-field-label">Reps <em>optional</em></span><input inputMode="text" value={row.reps ?? ''} maxLength={20} placeholder={hint.reps} aria-label={`Reps for ${label}`} onChange={event => setExercise(index, { reps: event.target.value })}/></label>
-          <div className="cq-field cq-weight"><span className="cq-field-label">Weight <em>optional</em></span><div className="cq-weight-row">
-            <div className="cq-unit cq-bar-toggle" role="group" aria-label={`Bar for ${label}`}><button type="button" aria-pressed={Boolean(row.loadBase)} title="Tap to switch: plates on a bar, plates on an EZ bar, or a total weight" onClick={() => setExercise(index, { loadBase: !row.loadBase ? (/ez/i.test(row.name) ? 'EZ bar' : 'Bar') : row.loadBase === 'Bar' ? 'EZ bar' : undefined })}>{row.loadBase === 'EZ bar' ? 'EZ bar +' : 'Bar +'}</button></div>
-            <input inputMode="decimal" value={row.weight ?? ''} maxLength={7} placeholder={hint.weight === undefined ? 'BW' : String(hint.unit === row.unit ? hint.weight : '')} aria-label={`Weight for ${label} in ${row.unit}`} onChange={event => { const value = event.target.value; if (!/^\d{0,4}(\.\d{0,2})?$/.test(value)) return; setExercise(index, { weight: value === '' ? undefined : Math.min(1000, Number(value)) }); }}/>
-            <div className="cq-unit" role="group" aria-label={`Weight unit for ${label}`}>{(['kg', 'lbs'] as const).map(unit => <button type="button" key={unit} aria-pressed={row.unit === unit} onClick={() => setExercise(index, { unit })}>{unit}</button>)}</div>
-          </div></div>
-          <Stepper label="Rest between sets" value={row.restSets} min={0} max={600} step={15} format={formatRest} onChange={restSets => setExercise(index, { restSets })}/>
-          <Stepper label="Rest after exercise" value={row.restNext} min={0} max={600} step={15} format={formatRest} onChange={restNext => setExercise(index, { restNext })}/>
-        </div>
-        <button type="button" className="cq-suggest-btn" onClick={() => setExercise(index, { sets: hint.sets, reps: hint.reps, unit: hint.unit, weight: hint.weight, restSets: hint.restSets, restNext: hint.restNext })}><Icon name="coach-wand" size={15}/>Use suggestion · {hint.sets} × {hint.reps}{hint.weight !== undefined ? ` @ ${hint.weight} ${hint.unit}${hint.perHand ? ' each' : ''}` : ''}</button>
-        </div>}
-      </li>;
-    })}</ol>
-    {removed && removed.dayId === day.id && <div className="cq-undo" role="status"><span>Removed {titleCase(removed.row.name.toLocaleLowerCase())}</span><button type="button" onClick={undoRemove}>Undo</button></div>}
-    {!day.exercises.length && <p className="cq-empty">No exercises on {day.title || 'this day'} yet. Add as many as you like.</p>}
-    <button type="button" className="cq-add-exercise" onClick={() => setPicking(true)} disabled={busy}><Icon name="plus" size={18}/>Add exercise</button>
+      {day.exercises.length > 0 && <section>
+        <div className="k-head"><h3>Exercises</h3>{day.exercises.length > 1 && <button type="button" className="k-text" onClick={() => setOpen(current => { const next = new Set(current); day.exercises.forEach(row => allOpen ? next.delete(row.exerciseId) : next.add(row.exerciseId)); return next; })}>{allOpen ? 'Collapse all' : 'Expand all'}</button>}</div>
+        <ol className="k-group">{day.exercises.map((row, index) => {
+          const hint = suggestFor(row, ctx);
+          const label = titleCase(row.name.toLocaleLowerCase());
+          const expanded = open.has(row.exerciseId);
+          const summary = `${row.sets} × ${row.reps?.trim() || hint.reps}${row.weight !== undefined ? ` · ${row.loadBase ? `${row.loadBase} + ` : ''}${row.weight} ${row.unit}` : ''} · rest ${formatRest(row.restSets)}`;
+          return <li key={row.exerciseId} className={expanded ? 'is-open' : ''}>
+            <button type="button" className="k-row ch-fold" aria-expanded={expanded} aria-controls={`ch-ex-${row.exerciseId}`} onClick={() => toggleOpen(row.exerciseId)}>
+              <span className="k-grow"><strong>{label}</strong><small>{expanded ? [row.targetMuscle, row.equipment].filter(Boolean).map(value => titleCase(value.toLocaleLowerCase())).join(' · ') || 'Tap to collapse' : summary}</small></span>
+              <Icon name="chevron-down" size={20}/>
+            </button>
+            {expanded && <div id={`ch-ex-${row.exerciseId}`} className="ch-fold-body">
+              <div className="ch-grid">
+                <Stepper label="Sets" value={row.sets} min={1} max={10} step={1} onChange={sets => setExercise(index, { sets })}/>
+                <label className="k-field"><span className="k-label">Reps <em>optional</em></span><input className="k-input" inputMode="text" value={row.reps ?? ''} maxLength={20} placeholder={hint.reps} aria-label={`Reps for ${label}`} onChange={event => setExercise(index, { reps: event.target.value })}/></label>
+                <div className="k-field ch-wide"><span className="k-label">Weight <em>optional</em></span><div className="ch-weight">
+                  <div role="group" aria-label={`Bar for ${label}`}><button type="button" className="k-chip" aria-pressed={Boolean(row.loadBase)} title="Tap to switch: plates on a bar, plates on an EZ bar, or a total weight" onClick={() => setExercise(index, { loadBase: !row.loadBase ? (/ez/i.test(row.name) ? 'EZ bar' : 'Bar') : row.loadBase === 'Bar' ? 'EZ bar' : undefined })}>{row.loadBase === 'EZ bar' ? 'EZ bar +' : 'Bar +'}</button></div>
+                  <input className="k-input" inputMode="decimal" value={row.weight ?? ''} maxLength={7} placeholder={hint.weight === undefined ? 'BW' : String(hint.unit === row.unit ? hint.weight : '')} aria-label={`Weight for ${label} in ${row.unit}`} onChange={event => { const value = event.target.value; if (!/^\d{0,4}(\.\d{0,2})?$/.test(value)) return; setExercise(index, { weight: value === '' ? undefined : Math.min(1000, Number(value)) }); }}/>
+                  <div className="k-seg" role="group" aria-label={`Weight unit for ${label}`}>{(['kg', 'lbs'] as const).map(unit => <button type="button" key={unit} aria-pressed={row.unit === unit} onClick={() => setExercise(index, { unit })}>{unit}</button>)}</div>
+                </div></div>
+                <Stepper label="Rest between sets" value={row.restSets} min={0} max={600} step={15} format={formatRest} onChange={restSets => setExercise(index, { restSets })}/>
+                <Stepper label="Rest after exercise" value={row.restNext} min={0} max={600} step={15} format={formatRest} onChange={restNext => setExercise(index, { restNext })}/>
+              </div>
+              <button type="button" className="k-text ch-flush" onClick={() => setExercise(index, { sets: hint.sets, reps: hint.reps, unit: hint.unit, weight: hint.weight, restSets: hint.restSets, restNext: hint.restNext })}>Use suggestion · {hint.sets} × {hint.reps}{hint.weight !== undefined ? ` @ ${hint.weight} ${hint.unit}${hint.perHand ? ' each' : ''}` : ''}</button>
+              <div className="ch-arrange" role="group" aria-label={`Arrange ${label}`}>
+                <button type="button" className="k-icon" aria-label={`Move ${label} up`} disabled={index === 0 || busy} onClick={() => move(index, -1)}><Icon name="arrow-up" size={20}/></button>
+                <button type="button" className="k-icon" aria-label={`Move ${label} down`} disabled={index === day.exercises.length - 1 || busy} onClick={() => move(index, 1)}><Icon name="arrow-down" size={20}/></button>
+                <button type="button" className="k-text is-danger" aria-label={`Remove ${label}`} disabled={busy} onClick={() => removeExercise(index)}>Remove</button>
+              </div>
+            </div>}
+          </li>;
+        })}</ol>
+      </section>}
+      {removed && removed.dayId === day.id && <p className="k-notice ch-undo" role="status"><span>Removed {titleCase(removed.row.name.toLocaleLowerCase())}</span><button type="button" className="k-text" onClick={undoRemove}>Undo</button></p>}
+      {!day.exercises.length && <p className="k-note">No exercises on {day.title || 'this day'} yet.</p>}
+      <button type="button" className="pq-button" onClick={() => setPicking(true)} disabled={busy}><Icon name="plus" size={18}/>Add exercise</button>
     </div>
 
-    {error && <p className="cq-inline-error" role="alert">{error}</p>}
-    <div className="cq-actions cq-save-bar"><span className={`cq-save-status ${dirty ? 'is-dirty' : ''}`} role="status">{busy ? 'Saving to your account…' : dirty ? 'Unsaved changes' : isNew ? 'Saves to My programs' : 'All changes saved'}</span><button type="submit" className="primary" disabled={busy}>{busy ? 'Saving…' : isNew ? 'Save program' : 'Save changes'}</button></div>
+    {error && <p className="k-error ch-after" role="alert">{error}</p>}
+    <div className="k-dock ch-save"><span className="k-note" role="status">{busy ? 'Saving…' : dirty ? 'Unsaved changes' : isNew ? '' : 'All changes saved'}</span><button type="submit" className="pq-button is-primary" disabled={busy}>{busy ? 'Saving…' : isNew ? 'Save program' : 'Save changes'}</button></div>
 
     {picking && <ExercisePicker taken={new Set(day.exercises.map(item => item.exerciseId))} onClose={() => setPicking(false)} onPick={item => { setDay(current => ({ ...current, exercises: [...current.exercises, blankExercise(item, ctx)] })); setOpen(current => new Set(current).add(item.exerciseId)); setPicking(false); }}/>}
     {removingDay && <DeleteConfirmation title="Remove this day?" description={`${day.title || 'This day'} and its ${day.exercises.length} exercises will be removed when you save.`} confirmLabel="Remove day" onCancel={() => setRemovingDay(false)} onConfirm={() => { setDraft(current => ({ ...current, days: current.days.filter((_, index) => index !== dayIndex) })); setDayIndex(0); setRemovingDay(false); }}/>}
@@ -171,12 +168,10 @@ export default function ProgramBuilder({ ctx, initial, isNew, initialDay = 0, on
 }
 
 function ExercisePicker({ taken, onClose, onPick }: { taken: Set<string>; onClose: () => void; onPick: (item: PickedExercise) => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const [remote, setRemote] = useState<ExerciseRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [remoteError, setRemoteError] = useState('');
-  useEffect(() => { const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null; const element = dialog.current; element?.showModal(); return () => { element?.close(); if (opener?.isConnected) opener.focus(); }; }, []);
   useEffect(() => {
     const term = query.trim();
     if (term.length < 2) { setRemote([]); setRemoteError(''); return; }
@@ -197,17 +192,16 @@ function ExercisePicker({ taken, onClose, onPick }: { taken: Set<string>; onClos
     return [...personal, ...suggested, ...library].filter(item => !term || `${item.name} ${item.targetMuscle} ${item.equipment}`.toLowerCase().includes(term)).filter(item => { const key = item.name.toLowerCase(); if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 60);
   }, [remote, term]);
   const custom = query.trim();
-  return <dialog ref={dialog} className="cq-picker" aria-labelledby="cq-picker-title" onCancel={event => { event.preventDefault(); onClose(); }}>
-    <header><h2 id="cq-picker-title">Add exercise</h2><button type="button" aria-label="Close exercise picker" onClick={onClose}><Icon name="close" size={20}/></button></header>
-    <label className="cq-search"><Icon name="search" size={16}/><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search exercises or muscles" aria-label="Search exercises" autoFocus/></label>
-    {loading && <p className="cq-hint" role="status">Searching the library…</p>}
-    {remoteError && <p className="cq-hint">{remoteError}</p>}
-    <ul className="cq-picker-list">{results.map(item => <li key={item.exerciseId}><button type="button" disabled={taken.has(item.exerciseId)} onClick={() => onPick(item)}>
-      <span className="cq-row-copy"><strong>{item.name}</strong><small>{[item.targetMuscle, item.equipment].filter(Boolean).join(' · ')}</small></span>
-      <span className="cq-pill">{taken.has(item.exerciseId) ? 'Added' : item.source}</span>
+  return <Sheet title="Add exercise" onClose={onClose}>
+    <label className="ch-search"><Icon name="search" size={20}/><input className="k-input" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search exercises or muscles" aria-label="Search exercises" autoFocus/></label>
+    {loading && <p className="k-note" role="status">Searching the library…</p>}
+    {remoteError && <p className="k-note">{remoteError}</p>}
+    <ul className="ch-pick-list">{results.map(item => <li key={item.exerciseId}><button type="button" className="pq-action" disabled={taken.has(item.exerciseId)} onClick={() => onPick(item)}>
+      <span className="k-grow">{item.name}<small>{[item.targetMuscle, item.equipment].filter(Boolean).join(' · ')}</small></span>
+      <span className="k-end">{taken.has(item.exerciseId) ? 'Added' : item.source}</span>
     </button></li>)}</ul>
-    {custom.length >= 2 && <button type="button" className="cq-add-custom" onClick={() => onPick({ exerciseId: newId('custom').slice(0, 80), name: custom.slice(0, 120), targetMuscle: '', equipment: '', source: 'Custom' })}><Icon name="plus" size={16}/>Add “{custom.slice(0, 40)}” as a custom exercise</button>}
-    {!results.length && custom.length < 2 && <p className="cq-empty">Type at least two letters to search.</p>}
-    {!loading && !results.length && custom.length >= 2 && <p className="cq-empty" role="status">No exercises match “{custom.slice(0, 40)}”. Try another name or muscle, or add it as a custom exercise above.</p>}
-  </dialog>;
+    {custom.length >= 2 && <button type="button" className="pq-button" onClick={() => onPick({ exerciseId: newId('custom').slice(0, 80), name: custom.slice(0, 120), targetMuscle: '', equipment: '', source: 'Custom' })}><Icon name="plus" size={18}/>Add “{custom.slice(0, 40)}” as a custom exercise</button>}
+    {!results.length && custom.length < 2 && <p className="k-note">Type at least two letters to search.</p>}
+    {!loading && !results.length && custom.length >= 2 && <p className="k-note" role="status">No exercises match “{custom.slice(0, 40)}”.</p>}
+  </Sheet>;
 }

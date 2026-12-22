@@ -352,8 +352,8 @@ test('readiness UX: upload status is lazy and explicit analysis retains video pa
   await switchCameraMode(page, 'upload');
   await expect.poll(()=>requests.filter(r=>r.path.endsWith('/pose/status')).length).toBeGreaterThanOrEqual(1);
   await page.getByLabel('Choose a recorded exercise video').setInputFiles(fileURLToPath(new URL('../../public/opening-app-animation.mp4', import.meta.url)));
-  await expect.poll(() => page.locator('.video-review video').evaluate(video => video.readyState)).toBeGreaterThan(0);
-  await page.locator('.video-review video').evaluate(video => { window.savedReviewVideo = video; });
+  await expect.poll(() => page.locator('.ch-video video').evaluate(video => video.readyState)).toBeGreaterThan(0);
+  await page.locator('.ch-video video').evaluate(video => { window.savedReviewVideo = video; });
   await expect(page.getByLabel('Exercise in this recording (optional)')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -369,12 +369,12 @@ test('readiness UX: upload status is lazy and explicit analysis retains video pa
   await expect(page.getByRole('region', { name: 'Video analysis' })).toContainText('Keep your feet planted');
   await expect(page.getByRole('region', { name: 'Video analysis' })).toContainText('Your workout has not been changed.');
   await page.getByRole('button', { name: 'Back to video', exact: true }).first().click();
-  await expect(page.locator('.video-review video')).toBeVisible();
-  expect(await page.locator('.video-review video').evaluate(video => video === window.savedReviewVideo)).toBe(true);
-  expect(await page.locator('.video-review video').evaluate(video => video.error)).toBeNull();
+  await expect(page.locator('.ch-video video')).toBeVisible();
+  expect(await page.locator('.ch-video video').evaluate(video => video === window.savedReviewVideo)).toBe(true);
+  expect(await page.locator('.ch-video video').evaluate(video => video.error)).toBeNull();
   await page.getByRole('button', { name: 'Choose a different video' }).click();
   await page.getByLabel('Choose a recorded exercise video').setInputFiles(fileURLToPath(new URL('../../public/opening-app-animation.mp4', import.meta.url)));
-  await expect(page.locator('.video-review video')).toBeVisible();
+  await expect(page.locator('.ch-video video')).toBeVisible();
 });
 
 test('video analysis recovers without losing the selected recording', async ({ page }) => {
@@ -388,7 +388,7 @@ test('video analysis recovers without losing the selected recording', async ({ p
   available = true;
   await page.getByRole('button', { name: 'Try again', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Analyze video' })).toBeVisible();
-  await expect(page.locator('.video-review video')).toBeVisible();
+  await expect(page.locator('.ch-video video')).toBeVisible();
   await expect(page.getByText('opening-app-animation.mp4')).toBeVisible();
 });
 
@@ -401,7 +401,7 @@ test('an unavailable exercise review can be retried and shows the returned guida
   });
   await switchCameraMode(page, 'upload');
   await page.getByLabel('Choose a recorded exercise video').setInputFiles(fileURLToPath(new URL('../../public/opening-app-animation.mp4', import.meta.url)));
-  await expect.poll(() => page.locator('.video-review video').evaluate(video => video.readyState)).toBeGreaterThan(0);
+  await expect.poll(() => page.locator('.ch-video video').evaluate(video => video.readyState)).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Analyze video', exact: true }).click();
   await expect(page.getByText('Exercise review unavailable')).toBeVisible();
   await page.getByRole('button', { name: 'Retry exercise review' }).click();

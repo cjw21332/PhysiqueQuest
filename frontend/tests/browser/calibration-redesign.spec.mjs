@@ -28,7 +28,7 @@ test('registration and all four setup steps work at phone size', async ({ page }
   await page.getByLabel('Weight', { exact:true }).fill('75');
   await page.getByRole('button', { name:'Male', exact:true }).click();
   await page.getByRole('button', { name:'Moderate', exact:true }).click();
-  await page.locator('.calibration-scroll').evaluate(el => { el.scrollTop=0; });
+  await page.locator('.ob-form .k-scroll').evaluate(el => { el.scrollTop=0; });
   await page.screenshot({ path:info.outputPath('step-1.png') });
   await page.getByRole('button', { name:'Next: Goals' }).click();
   await page.screenshot({ path:info.outputPath('step-2.png') });

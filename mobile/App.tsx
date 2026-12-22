@@ -544,7 +544,8 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
 
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="light-content" />
+      {/* The web screens are light; the camera, tracker and connection screens are dark. */}
+      <StatusBar barStyle={error || cameraPreview || providerSession || foodCamera ? 'light-content' : 'dark-content'} />
       {loadedAddress ? <WebView<object>
         ref={webRef}
         onNavigationStateChange={state => { webHistory.current = { canGoBack: state.canGoBack, url: state.url }; }}
@@ -970,7 +971,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <AppContent onAuthenticated={onAuthenticated} />
-      {intro && <BrandIntro onAnimationComplete={finishIntro}/>}
+      {intro && <><StatusBar barStyle="light-content" /><BrandIntro onAnimationComplete={finishIntro}/></>}
       <Modal visible={showUpdate} transparent animationType="fade" onRequestClose={dismissUpdate}>
         <View style={styles.updateBackdrop} accessibilityViewIsModal>
           <View style={styles.updateCard}>

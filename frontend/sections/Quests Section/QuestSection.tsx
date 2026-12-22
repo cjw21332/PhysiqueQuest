@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '../Home/icons';
 import BottomNav from '../Home/BottomNav';
 import TabHeader from '../../components/TabHeader';
+import PageBar from '../../components/PageBar';
+import Sheet from '../../components/Sheet';
 import type { Profile } from '../Home/types';
 import { useActivity, type ActivityBadge, type DailyMission, type QuestLogEntry, type RankerQuestView, type RankerTier } from '../../hooks/useActivity';
 import { useLeaderboard } from '../../hooks/useLeaderboard';
@@ -13,13 +15,11 @@ import { useSettings } from '../../hooks/useSettings';
 import { api, type LeaderboardEntryRecord, type LeaderboardPeriod, type StrengthLeaderboardRecord, type StrengthStanding } from '../../lib/api';
 import { useScreenRoute } from '../../hooks/useScreenRoute';
 import { formatLocalDate } from '../../lib/localDate.mjs';
-import './leaderboard.css';
-import './quests-reference.css';
+import './quests.css';
 import StrengthFilters from './StrengthFilters';
 import { buildBadgeCollection } from './badgeProgress';
 import BadgeCrest from './BadgeCrest';
 import { BADGE_CATEGORIES, TIER_LABEL, TIER_ORDER, badgeMeta } from './badgeCatalog';
-import './badge-collection.css';
 import type { LeaderboardRecord, WorkoutSessionRecord, WorkoutSummary } from '../../lib/api';
 
 type Screen = 'quests' | 'leaderboard' | 'badges' | 'personal';
@@ -28,10 +28,6 @@ const featuredBadgeIds = ['oath-1', 'self-made-3', 'streak-3', 'first-workout', 
 /** Badge art: an original crest whose shape shows the category and whose rim shows the rarity. */
 export function BadgeIcon({ badge, size }: { badge: ActivityBadge; size?: number }) {
   return <BadgeCrest id={badge.id} earned={badge.earned} size={size}/>;
-}
-
-function BadgeMark({ badge }: { badge: ActivityBadge }) {
-  return <><BadgeIcon badge={badge}/>{!badge.earned && <span className={`badge-lock ${badge.available === false ? 'badge-lock-unavailable' : ''}`} aria-hidden="true"><Icon name="lock" size={12}/></span>}</>;
 }
 
 function openBadgeCard(badge: ActivityBadge) {
@@ -61,43 +57,43 @@ function movementLabel(movement: LeaderboardEntryRecord['movement']) {
 }
 
 type RankRow = { id: string; name: string; rank: number; value: string; sub?: string; movement?: LeaderboardEntryRecord['movement']; isYou?: boolean; photo?: string; fallen?: boolean };
-const FallenTag = () => <em className="lb-fallen" title="Lost last week's ranker quest">Fallen</em>;
+const FallenTag = () => <em className="qx-tag is-fallen" title="Lost last week's ranker quest">Fallen</em>;
 
 // Profile photo when the member has one; otherwise initials.
-function Avatar({ name, photo, size = 'md' }: { name: string; photo?: string; size?: 'md' | 'lg' }) {
-  return <span className={`lb-avatar is-${size}${photo ? ' has-photo' : ''}`} aria-hidden="true">{photo ? <img src={photo} alt="" decoding="async"/> : getInitials(name) || '?'}</span>;
+function Avatar({ name, photo }: { name: string; photo?: string }) {
+  return <span className="qx-avatar" aria-hidden="true">{photo ? <img src={photo} alt="" decoding="async"/> : getInitials(name) || '?'}</span>;
 }
 
 function MovementChip({ movement }: { movement: LeaderboardEntryRecord['movement'] }) {
   const kind = movementClass(movement);
-  return <span className={`leaderboard-movement lb-move is-${kind}`} role="img" aria-label={movementLabel(movement)} title={movementLabel(movement)}>
-    {typeof movement === 'number' && movement !== 0 ? <><Icon name={movement > 0 ? 'arrow-up' : 'arrow-down'} size={12}/>{Math.abs(movement)}</> : <Icon name="minus" size={12}/>}
+  return <span className={`qx-move is-${kind}`} role="img" aria-label={movementLabel(movement)} title={movementLabel(movement)}>
+    {typeof movement === 'number' && movement !== 0 ? <><Icon name={movement > 0 ? 'arrow-up' : 'arrow-down'} size={14}/>{Math.abs(movement)}</> : <Icon name="minus" size={14}/>}
   </span>;
 }
 
 function Podium({ label, rows }: { label: string; rows: RankRow[] }) {
   const order = [rows[1], rows[0], rows[2]].filter((row): row is RankRow => Boolean(row));
-  return <section className="leaderboard-podium lb-podium" aria-label={label}>
-    {order.map(row => <div className={`podium-player podium-rank-${row.rank}${row.isYou ? ' is-you' : ''}`} key={row.id}>
-      {row.rank === 1 ? <span className="lb-crown"><Icon name="crown" size={20}/></span> : <span className="lb-crown-space"/>}
-      <span className="lb-podium-avatar"><Avatar name={row.name} photo={row.photo} size="lg"/><span className="lb-medal">{row.rank}</span></span>
+  return <section className="qx-podium k-block" aria-label={label}>
+    {order.map(row => <div className={`qx-place is-rank-${row.rank}${row.isYou ? ' is-you' : ''}`} key={row.id}>
+      {row.rank === 1 && <span className="qx-crown"><Icon name="crown" size={22}/></span>}
+      <Avatar name={row.name} photo={row.photo}/>
       <strong>{row.isYou ? 'You' : row.name}{row.fallen && <FallenTag/>}</strong>
       <small>{row.value}</small>
-      <div className="podium-step" aria-hidden="true"/>
+      <span className="qx-step">{row.rank}</span>
     </div>)}
   </section>;
 }
 
 function RankList({ label, rows, total }: { label: string; rows: RankRow[]; total: number }) {
   if (!rows.length) return null;
-  return <section className="lb-list" aria-label={`${label} list`}>
-    <div className="lb-list-head"><h3>Standings</h3><span>{total} {total === 1 ? 'member' : 'members'}</span></div>
-    <div className="leaderboard-rankings" role="list" aria-label={label}>
-      {rows.map(row => <div className={`lb-row${row.isYou ? ' is-you' : ''}`} role="listitem" key={row.id}>
-        <span className="lb-rank">{row.rank}</span>
+  return <section className="k-block" aria-label={`${label} list`}>
+    <div className="k-head"><h3>Standings</h3><span>{total} {total === 1 ? 'member' : 'members'}</span></div>
+    <div className="k-group" role="list" aria-label={label}>
+      {rows.map(row => <div className={`k-row qx-rank-row${row.isYou ? ' is-you' : ''}`} role="listitem" key={row.id}>
+        <span className="qx-rank">{row.rank}</span>
         <Avatar name={row.name} photo={row.photo}/>
-        <span className="lb-person"><strong><span className="lb-name">{row.name}</span>{row.isYou && <em>You</em>}{row.fallen && <FallenTag/>}</strong>{row.sub && <small>{row.sub}</small>}</span>
-        <span className="lb-value">{row.value}</span>
+        <span className="k-grow"><strong><span className="qx-name">{row.name}</span>{row.isYou && <em className="qx-tag">You</em>}{row.fallen && <FallenTag/>}</strong>{row.sub && <small>{row.sub}</small>}</span>
+        <span className="qx-value">{row.value}</span>
         {row.movement !== undefined && <MovementChip movement={row.movement}/>}
       </div>)}
     </div>
@@ -105,9 +101,8 @@ function RankList({ label, rows, total }: { label: string; rows: RankRow[]; tota
 }
 
 function RankSkeleton() {
-  return <div className="lb-skeleton" role="status" aria-label="Loading rankings…">
-    <div className="lb-skel-podium">{[70, 96, 56].map((h, i) => <span key={i}><i className="lb-skel round"/><i className="lb-skel" style={{ height: h }}/></span>)}</div>
-    {[0, 1, 2, 3].map(i => <i key={i} className="lb-skel row"/>)}
+  return <div className="qx-skeleton k-block" role="status" aria-label="Loading rankings…">
+    {[0, 1, 2, 3].map(i => <i key={i} className="k-skel"/>)}
   </div>;
 }
 
@@ -165,8 +160,8 @@ export default function QuestSection({ profile, onLogoutRequest: _onLogoutReques
   const weekDates = Array.from({ length: 7 }, (_, index) => { const date = new Date(weekStart); date.setDate(date.getDate() + index); return date; });
   const weekLabel = `${weekDates[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} – ${weekDates[6].toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
 
-  if (loading) return <section className="quest-section"><TabHeader className="quest-v2-header" eyebrow="Challenges & rewards" title="Quests"/><div className="profile-load-state" role="status" aria-label="Loading quests" aria-busy="true"><div className="section-placeholder" aria-hidden="true" /></div><BottomNav /></section>;
-  if (error) return <section className="quest-section"><div className="profile-load-state" role="alert"><h2>Could not load quests</h2><p>{error}</p><button type="button" onClick={() => void refresh()}>Try again</button></div><BottomNav /></section>;
+  if (loading) return <section className="k-screen"><div className="k-scroll"><div className="k-page"><TabHeader title="Quests"/><div className="qx-skeleton" role="status" aria-label="Loading quests" aria-busy="true">{[0, 1, 2].map(i => <i key={i} className="k-skel" aria-hidden="true"/>)}</div></div></div><BottomNav /></section>;
+  if (error) return <section className="k-screen"><div className="k-scroll"><div className="k-page"><TabHeader title="Quests"/><div className="k-empty" role="alert"><h2>Could not load quests</h2><p>{error}</p><button type="button" className="pq-button qx-retry" onClick={() => void refresh()}>Try again</button></div></div></div><BottomNav /></section>;
 
   if (screen === 'badges') return <BadgeVault badges={badges} onBack={() => setScreen('quests')}/>;
   if (screen === 'personal') return <PersonalQuestsPage quests={personalQuests} log={personalQuestLog} completed={activity?.personalQuestsCompleted ?? personalQuestLog.length} onBack={() => setScreen('quests')}/>;
@@ -184,94 +179,92 @@ export default function QuestSection({ profile, onLogoutRequest: _onLogoutReques
       ? questSelf && { rank: questSelf.rank, value: `${formatPoints(questSelf.points)} pts`, sub: nobodyScored ? 'New period: no points yet' : `${activity.dayStreak}-day streak`, movement: nobodyScored ? undefined : questSelf.movement }
       : strength?.self && { rank: strength.self.rank, value: strengthValue(strength.self), sub: strength.hidden ? 'Hidden from others' : `${strength.self.loadKg} kg × ${strength.self.reps} reps`, movement: undefined };
     const selfPoints = questSelf?.points ?? 0;
-    return <section className="quest-section leaderboard-screen lb2" aria-label="Leaderboard">
-      <header className="leaderboard-header pq-page-heading">
-        <button className="coach-back" type="button" onClick={() => setScreen('quests')} aria-label="Back to quests"><Icon name="arrow" size={20}/></button>
-        <h2>Leaderboard</h2>
-      </header>
-      <div className="leaderboard-scroll">
-        <div className="lb-tabs" role="group" aria-label="Leaderboard category">
+    return <section className="k-screen" aria-label="Leaderboard">
+      <div className="k-scroll"><div className="k-page">
+        <PageBar title="Leaderboard" onBack={() => setScreen('quests')} backLabel="Back to quests"/>
+        <div><div className="k-seg" role="group" aria-label="Leaderboard category">
           <button type="button" aria-pressed={ranking === 'quests'} onClick={() => setRanking('quests')}>Quests</button>
           <button type="button" aria-pressed={ranking === 'strength'} onClick={() => setRanking('strength')}>Strength</button>
-        </div>
+        </div></div>
 
-        <section className={`lb-you${self ? '' : ' is-empty'}`} aria-label="Your standing">
+        <section className="k-group is-pad qx-you" aria-label="Your standing">
           <Avatar name={profile.name.trim() || 'You'} photo={profile.photo || undefined}/>
-          <div className="lb-you-main">
-            <span className="lb-eyebrow">Your rank · {ranking === 'quests' ? periodLabels.find(item => item.key === period)?.label : 'Strength'}</span>
-            <strong>{self ? `#${self.rank}` : '—'}</strong>
-            <small>{self ? <>{self.value}<span aria-hidden="true"> · </span>{self.sub}</> : ranking === 'quests' ? (settings.showLeaderboard ? 'Rank unavailable' : 'Your ranking is hidden') : 'Log a lift to get ranked'}</small>
+          <div className="k-grow">
+            <span className="qx-muted">Your rank · {ranking === 'quests' ? periodLabels.find(item => item.key === period)?.label : 'Strength'}</span>
+            <strong className="k-figure">{self ? `#${self.rank}` : '—'}</strong>
+            <span className="qx-muted">{self ? <>{self.value}<span aria-hidden="true"> · </span>{self.sub}</> : ranking === 'quests' ? (settings.showLeaderboard ? 'Rank unavailable' : 'Your ranking is hidden') : 'Log a lift to get ranked'}</span>
           </div>
           {self?.movement !== undefined && <MovementChip movement={self.movement}/>}
-          {behind && questSelf && behind.pointsBehind > 0 && <div className="lb-you-next">
-            <div className="lb-you-next-copy"><span><b>{formatPoints(behind.pointsBehind)} pts</b> to pass {behind.previousName}</span></div>
-            <div className="lb-you-track" aria-hidden="true"><i style={{ width: `${Math.max(6, Math.min(100, selfPoints / Math.max(1, selfPoints + behind.pointsBehind) * 100))}%` }}/></div>
+          {behind && questSelf && behind.pointsBehind > 0 && <div className="qx-next">
+            <p><b>{formatPoints(behind.pointsBehind)} pts</b> to pass {behind.previousName}</p>
+            <span className="k-track" aria-hidden="true"><span style={{ width: `${Math.max(6, Math.min(100, selfPoints / Math.max(1, selfPoints + behind.pointsBehind) * 100))}%` }}/></span>
           </div>}
         </section>
 
-        {ranking === 'quests' ? <>
-          <div className="leaderboard-periods lb-periods" role="tablist" aria-label="Leaderboard period">
-            {periodLabels.map(option => <button key={option.key} type="button" role="tab" aria-selected={period === option.key} aria-pressed={period === option.key} className={period === option.key ? 'selected' : ''} onClick={() => setPeriod(option.key)}>{option.label}</button>)}
+        {ranking === 'quests' ? <div className="k-enter" key="quests">
+          <div className="k-chips qx-filters" role="tablist" aria-label="Leaderboard period">
+            {periodLabels.map(option => <button key={option.key} type="button" role="tab" aria-selected={period === option.key} aria-pressed={period === option.key} className="k-chip" onClick={() => setPeriod(option.key)}>{option.label}</button>)}
           </div>
-          {leaderboardLoading ? <RankSkeleton/> : leaderboardError ? <div className="lb-state is-error" role="alert"><h3>Could not load rankings</h3><p>{leaderboardError}</p><button type="button" onClick={() => void refreshLeaderboard()}>Try again</button></div> : entries.length === 0 ? <div className="lb-state" role="status"><h3>No rankings yet</h3><p>No ranked activity in this period yet. Complete a quest to claim the top spot.</p></div> : <>
+          {leaderboardLoading ? <RankSkeleton/> : leaderboardError ? <div className="k-empty" role="alert"><h3>Could not load rankings</h3><p>{leaderboardError}</p><button type="button" className="pq-button qx-retry" onClick={() => void refreshLeaderboard()}>Try again</button></div> : entries.length === 0 ? <div className="k-empty" role="status"><h3>No rankings yet</h3><p>Complete a quest to claim the top spot.</p></div> : <>
             {nobodyScored ? <>
-              <div className="lb-state lb-fresh-period" role="status"><h3>Nobody has points yet</h3><p>Complete a daily mission to earn the first points and take the lead.</p></div>
+              <div className="k-empty" role="status"><h3>Nobody has points yet</h3><p>Complete a daily mission to take the lead.</p></div>
               <RankList label="Leaderboard rankings" rows={questRows} total={entries.length}/>
             </> : <>
               <Podium label="Top three players" rows={questRows}/>
               <RankList label="Leaderboard rankings" rows={questRows.slice(3)} total={entries.length}/>
             </>}
           </>}
-          {!settings.showLeaderboard && <p className="lb-note" role="status">Your ranking is hidden. Turn on leaderboard visibility in privacy settings to show your profile.</p>}
-          <p className="leaderboard-privacy lb-note">Your ranking is hidden if you turn the leaderboard off in privacy settings.</p>
-        </> : <>
+          {settings.showLeaderboard ? <p className="k-note qx-note">Your ranking is hidden if you turn the leaderboard off in privacy settings.</p> : <p className="k-note qx-note" role="status">Your ranking is hidden. Turn on leaderboard visibility in privacy settings to show your profile.</p>}
+        </div> : <div className="k-enter" key="strength">
           <StrengthFilters exercises={strength?.exercises ?? []} selected={lift || strength?.exerciseId || ''} onSelect={setLift} loading={strengthLoading} error={Boolean(strengthError)}/>
-          <div className="lb-tabs lb-measure" role="group" aria-label="Strength ranking method">
-            <button type="button" aria-pressed={measure === 'heaviest'} onClick={() => setMeasure('heaviest')}><span><strong>Heaviest lift</strong><small>Est. one-rep max</small></span></button>
-            <button type="button" aria-pressed={measure === 'relative'} onClick={() => setMeasure('relative')}><span><strong>Pound for pound</strong><small>1RM ÷ bodyweight</small></span></button>
+          <div className="k-seg qx-measure" role="group" aria-label="Strength ranking method">
+            <button type="button" aria-pressed={measure === 'heaviest'} onClick={() => setMeasure('heaviest')}><strong>Heaviest lift</strong><small>Est. one-rep max</small></button>
+            <button type="button" aria-pressed={measure === 'relative'} onClick={() => setMeasure('relative')}><strong>Pound for pound</strong><small>1RM ÷ bodyweight</small></button>
           </div>
-          {strengthLoading ? <RankSkeleton/> : strengthError ? <div className="lb-state is-error" role="alert"><h3>Could not load strength rankings</h3><p>{strengthError}</p><button type="button" className="strength-retry" onClick={() => setStrengthRetry(value => value + 1)}>Try again</button></div> : !strength?.entries.length ? <div className="lb-state leaderboard-strength-empty" role="status"><h3>No rankings yet</h3><p>{measure === 'relative' ? 'A saved bodyweight and a logged lift are needed for this ranking.' : 'Complete a workout with a recorded weight to join the leaderboard.'}</p></div> : <>
+          {strengthLoading ? <RankSkeleton/> : strengthError ? <div className="k-empty" role="alert"><h3>Could not load strength rankings</h3><p>{strengthError}</p><button type="button" className="pq-button qx-retry" onClick={() => setStrengthRetry(value => value + 1)}>Try again</button></div> : !strength?.entries.length ? <div className="k-empty" role="status"><h3>No rankings yet</h3><p>{measure === 'relative' ? 'A saved bodyweight and a logged lift are needed for this ranking.' : 'Complete a workout with a recorded weight to join the leaderboard.'}</p></div> : <>
             <Podium label="Top three lifters" rows={strengthRows}/>
             <RankList label="Strength rankings" rows={strengthRows.slice(3)} total={strengthRows.length}/>
           </>}
-          {!strengthLoading && !strengthError && !!strength?.participants?.length && <section className="lb-list lb-unranked" aria-labelledby="strength-unranked-title">
-            <div className="lb-list-head"><h3 id="strength-unranked-title">Community members</h3><span>Not yet ranked</span></div>
-            <div role="list">{strength.participants.map(person => <div className="lb-row is-muted" role="listitem" key={person.userId}><span className="lb-rank">—</span><Avatar name={person.name} photo={rowPhoto(person.userId, person.isCurrentUser)}/><span className="lb-person"><strong>{person.isCurrentUser ? `You · ${person.name}` : person.name}</strong><small>{measure === 'relative' ? 'No eligible lift or bodyweight' : 'No eligible lift yet'}</small></span></div>)}</div>
+          {!strengthLoading && !strengthError && !!strength?.participants?.length && <section className="k-block" aria-labelledby="strength-unranked-title">
+            <div className="k-head"><h3 id="strength-unranked-title">Community members</h3></div>
+            <div className="k-group" role="list">{strength.participants.map(person => <div className="k-row qx-rank-row" role="listitem" key={person.userId}><span className="qx-rank">—</span><Avatar name={person.name} photo={rowPhoto(person.userId, person.isCurrentUser)}/><span className="k-grow"><strong>{person.isCurrentUser ? `You · ${person.name}` : person.name}</strong><small>{measure === 'relative' ? 'No eligible lift or bodyweight' : 'No eligible lift yet'}</small></span></div>)}</div>
           </section>}
-          <p className="leaderboard-privacy lb-note">Self-reported completed sets, up to 30 reps. Single reps use the logged weight; other sets use an estimated one-rep max. Pound for pound divides that estimate by your current bodyweight.</p>
-        </>}
-      </div>
+          <p className="k-note qx-note">Self-reported sets up to 30 reps. Single reps use the logged weight; other sets use an estimated one-rep max.</p>
+        </div>}
+      </div></div>
       <BottomNav />
     </section>;
   }
 
-  return <section className="quest-section quests-reference" aria-label="Quests">
-    <TabHeader className="quest-v2-header" eyebrow="Challenges & rewards" title="Quests"><button className="quest-v2-leaderboard-link pq-header-action" type="button" onClick={() => setScreen('leaderboard')}>Leaderboard</button></TabHeader>
-    <div className="quest-v2-scroll">
-      <section className="quest-v2-level-card" aria-label={`Level ${level}, ${activity.dayStreak} day streak`}>
-        <div className="quest-v2-level-top"><h3><span>Level</span> {level}</h3><div className="quest-v2-streak"><strong><Icon name="fire" size={20}/>{activity.dayStreak}</strong><small>day streak</small></div></div>
-        <div className="quest-v2-exp-track"><span style={{ width: `${expProgress}%` }} role="progressbar" aria-label="Level progress" aria-valuenow={expProgress} aria-valuemin={0} aria-valuemax={100}/></div>
-        <p className="quest-v2-xp">{currentExp} / {nextLevelExp} XP to level {level + 1}</p>
-        {weekOffset === 0 && <div className="streak-week-current">This week</div>}
-        <div className="streak-week-heading"><button type="button" aria-label="Previous week" disabled={!canPrevious} onClick={() => setWeekOffset(value => value + 1)}><Icon name="chevron-left" size={20}/></button><strong aria-live="polite">{weekLabel}</strong><button type="button" aria-label="Next week" disabled={weekOffset === 0} onClick={() => setWeekOffset(value => Math.max(0, value - 1))}><Icon name="chevron-right" size={20}/></button></div>
-        {accountDay && activity.activityDates ? <div className="quest-v2-streak-days" aria-label="Weekly activity">
-          {weekDates.map((date, index) => { const day = formatLocalDate(date); const available = day >= accountDay && day <= today; const active = available && activeDates.has(day); return <div className="streak-week-day" key={day} aria-label={`${date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}: ${!available ? day > today ? 'future' : 'before account creation' : active ? 'activity recorded' : 'no activity'}`}><small>{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][index]}</small><span className={`${active ? 'active' : ''} ${!available ? 'unavailable' : ''}`}>{active && <Icon name="fire" size={14}/>}</span><small>{date.getDate()}</small></div>; })}
-        </div> : <p role="status">Streak history is unavailable. Refresh to try again.</p>}
-        <p className="streak-legend" aria-hidden="true"><span><i className="active"/>Activity saved</span><span><i/>No activity</span><span><i className="unavailable"/>Not yet</span></p>
-        <p className="quest-v2-note">Your streak tracks consecutive days with saved activity. <b>Points</b> from missions rank you on the leaderboard; <b>XP</b> raises your level.</p>
+  return <section className="k-screen" aria-label="Quests">
+    <div className="k-scroll"><div className="k-page">
+      <TabHeader title="Quests"><button className="k-text" type="button" onClick={() => setScreen('leaderboard')}>Leaderboard</button></TabHeader>
+      <section className="k-dark qx-level" aria-label={`Level ${level}, ${activity.dayStreak} day streak`}>
+        <div className="qx-level-top"><h3 className="k-figure"><small>Level</small> {level}</h3><p className="qx-streak"><Icon name="fire" size={20}/><strong>{activity.dayStreak}</strong> day streak</p></div>
+        <div className="k-track"><span style={{ width: `${expProgress}%` }} role="progressbar" aria-label="Level progress" aria-valuenow={expProgress} aria-valuemin={0} aria-valuemax={100}/></div>
+        <p>{currentExp} / {nextLevelExp} XP to level {level + 1}</p>
       </section>
-      <nav className="quest-jump" aria-label="Jump to a section">
-        {[['quests-missions', 'Today'], ['quests-personal', 'Personal'], ['quests-weekly', 'Weekly'], ['quests-badges', 'Badges']].map(([target, label]) => <button type="button" key={target} onClick={() => document.getElementById(target)?.scrollIntoView({ block: 'start' })}>{label}</button>)}
-      </nav>
+      <div className="qx-week">
+        <div className="qx-week-head"><button type="button" className="k-icon" aria-label="Previous week" disabled={!canPrevious} onClick={() => setWeekOffset(value => value + 1)}><Icon name="chevron-left" size={20}/></button><strong aria-live="polite">{weekLabel}</strong><button type="button" className="k-icon" aria-label="Next week" disabled={weekOffset === 0} onClick={() => setWeekOffset(value => Math.max(0, value - 1))}><Icon name="chevron-right" size={20}/></button></div>
+        {accountDay && activity.activityDates ? <div className="qx-days" aria-label="Weekly activity">
+          {weekDates.map((date, index) => { const day = formatLocalDate(date); const available = day >= accountDay && day <= today; const active = available && activeDates.has(day); return <div className="qx-day" key={day} aria-label={`${date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}: ${!available ? day > today ? 'future' : 'before account creation' : active ? 'activity recorded' : 'no activity'}`}><small>{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][index]}</small><span className={`${active ? 'is-active' : ''} ${!available ? 'is-unavailable' : ''}`}>{active && <Icon name="fire" size={16}/>}</span><small>{date.getDate()}</small></div>; })}
+        </div> : <p className="k-note" role="status">Streak history is unavailable. Refresh to try again.</p>}
+        <p className="qx-legend" aria-hidden="true"><span><i className="is-active"/>Activity saved</span><span><i/>No activity</span><span><i className="is-unavailable"/>Not yet</span></p>
+      </div>
       {rankerQuest && <RankerQuestCard quest={rankerQuest}/>}
-      <QuestList id="missions" title="Daily missions" note="Same for everyone · resets daily" items={dailyMissions} empty="No daily missions are available." onGo={path => router.push(path)}/>
+      <QuestList id="missions" title="Daily missions" note="Resets daily" items={dailyMissions} empty="No daily missions are available." onGo={path => router.push(path)}/>
       <PersonalJournal quests={personalQuests} log={personalQuestLog} onViewAll={() => setScreen('personal')} onTrain={() => router.push('/coach')}/>
-      <QuestList id="weekly" title="Weekly challenges" note="Targets grow with last week · resets Monday" items={weeklyChallenges} empty="No weekly challenges are available." onGo={path => router.push(path)}/>
-      <section id="quests-badges" className="quest-v2-badges" aria-labelledby="quest-v2-badges-title">
-        <div className="quest-v2-section-heading quest-badge-heading"><h3 id="quest-v2-badges-title">Badges</h3><div><span>{badges.filter(badge => badge.earned).length} of {badges.length} earned</span><button type="button" onClick={() => setScreen('badges')}>View all</button></div></div>
-        <div className="quest-v2-badge-grid">{featuredBadgeIds.map(id => badges.find(badge => badge.id === id)).filter((badge): badge is ActivityBadge => Boolean(badge)).map(badge => <button type="button" key={badge.id} className={`quest-v2-badge ${badge.earned ? 'earned' : 'locked'}`} title={badge.description} disabled={!badge.earned || badge.available === false} onClick={() => openBadgeCard(badge)} aria-label={`${badge.title}: ${badge.available === false ? 'unavailable' : badge.earned ? 'earned, view achievement card' : 'locked'}${badge.description ? `. ${badge.description}` : ''}`}><span><BadgeMark badge={badge}/></span><small>{badge.title}{badge.available === false && <><br/>Unavailable</>}{!badge.earned && badge.available !== false && badge.progress && <span className="quest-v2-badge-progress">{Math.min(badge.progress.current, badge.progress.target)} / {badge.progress.target}{badge.progress.unit ? ` ${badge.progress.unit}` : ''}</span>}</small></button>)}</div>
+      <QuestList id="weekly" title="Weekly challenges" note="Resets Monday" items={weeklyChallenges} empty="No weekly challenges are available." onGo={path => router.push(path)}/>
+      <section className="k-block" aria-labelledby="quest-v2-badges-title">
+        <div className="k-head"><h3 id="quest-v2-badges-title">Badges</h3><button type="button" className="k-text" onClick={() => setScreen('badges')}>All badges</button></div>
+        <p className="k-note">{badges.filter(badge => badge.earned).length} of {badges.length} earned</p>
+        <div className="qx-crests">{featuredBadgeIds.map(id => badges.find(badge => badge.id === id)).filter((badge): badge is ActivityBadge => Boolean(badge)).map(badge => <button type="button" key={badge.id} className={`qx-crest ${badge.earned ? 'is-earned' : 'is-locked'}`} title={badge.description} disabled={!badge.earned || badge.available === false} onClick={() => openBadgeCard(badge)} aria-label={`${badge.title}: ${badge.available === false ? 'unavailable' : badge.earned ? 'earned, view achievement card' : 'locked'}${badge.description ? `. ${badge.description}` : ''}`}>
+          <BadgeIcon badge={badge} size={64}/><strong>{badge.title}</strong>
+          <small><Icon name={badge.earned ? 'check' : 'lock'} size={12}/>{badge.available === false ? 'Unavailable' : badge.earned ? 'Earned' : 'Locked'}</small>
+          {!badge.earned && badge.available !== false && badge.progress && <small>{Math.min(badge.progress.current, badge.progress.target)} / {badge.progress.target}{badge.progress.unit ? ` ${badge.progress.unit}` : ''}</small>}
+        </button>)}</div>
       </section>
-    </div>
+    </div></div>
     <BottomNav />
   </section>;
 }
@@ -287,44 +280,50 @@ function RankerQuestCard({ quest }: { quest: RankerQuestView }) {
   const daysLeft = Math.max(0, Math.ceil((Date.parse(quest.endsAt) - Date.now()) / 86_400_000));
   const danger = !!current && !!live && !live.onTrack && daysLeft <= 1;
   const gap = live && live.rivalPoints !== undefined ? live.rivalPoints - live.points : null;
-  return <section className={`ranker-card${danger ? ' is-danger' : ''}${!current && last?.outcome === 'won' ? ' is-won' : ''}`} aria-labelledby="ranker-title">
-    <div className="ranker-head">
-      <div><small>Ranker quest{current ? ` · ${daysLeft === 0 ? 'ends today' : `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`}` : ''}</small><h3 id="ranker-title">{current ? RANKER_TITLE[current.tier] : last?.outcome === 'won' ? 'Crown defended' : 'Ranker quest failed'}</h3></div>
-      {current && live && <span className={`ranker-status ${live.onTrack ? 'is-on' : 'is-off'}`}>{live.onTrack ? 'On track' : 'Behind'}</span>}
+  return <section className="k-group is-pad k-block qx-ranker" aria-labelledby="ranker-title">
+    <div className="k-head">
+      <h3 id="ranker-title">{current ? RANKER_TITLE[current.tier] : last?.outcome === 'won' ? 'Crown defended' : 'Ranker quest failed'}</h3>
+      {current && live && <span className={`qx-status${live.onTrack ? ' is-done' : ' is-behind'}`}><Icon name={live.onTrack ? 'check' : 'warning'} size={14}/>{live.onTrack ? 'On track' : 'Behind'}</span>}
     </div>
-    {current && <p className="ranker-goal">{rankerGoal(current)}</p>}
-    {current && live && <p className="ranker-live">You are <b>#{live.rank}</b> with <b>{formatPoints(live.points)} pts</b>{live.rivalName && gap !== null ? <>. {live.rivalName} (#{live.rivalRank}) is {gap > 0 ? <><b>{formatPoints(gap)} pts ahead</b> of you</> : gap < 0 ? <><b>{formatPoints(-gap)} pts behind</b> you</> : 'level with you'}.</> : '.'}</p>}
-    {!current && last?.outcome === 'won' && <p className="ranker-goal">You completed last week&apos;s quest. Finish near the top again to get a new one.</p>}
-    {penalty && <p className="ranker-penalty" role="note">You lost last week&apos;s quest: −{formatPoints(penalty.points)} pts on this week&apos;s board, and your row shows Fallen until Monday.</p>}
-    {current && <p className="ranker-stakes">If you fail: −15% of this week&apos;s points (max 250) on next week&apos;s board, and your crown streak resets.</p>}
-    <div className="ranker-foot"><span>{quest.completions} completed</span><span>{quest.streak} in a row</span></div>
+    {current && <p className={`qx-muted${danger ? ' is-danger' : ''}`}>{daysLeft === 0 ? 'Ends today' : `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`}</p>}
+    {current && <p>{rankerGoal(current)}</p>}
+    {current && live && <p>You are <b>#{live.rank}</b> with <b>{formatPoints(live.points)} pts</b>{live.rivalName && gap !== null ? <>. {live.rivalName} (#{live.rivalRank}) is {gap > 0 ? <><b>{formatPoints(gap)} pts ahead</b> of you</> : gap < 0 ? <><b>{formatPoints(-gap)} pts behind</b> you</> : 'level with you'}.</> : '.'}</p>}
+    {!current && last?.outcome === 'won' && <p>You completed last week&apos;s quest. Finish near the top again to get a new one.</p>}
+    {penalty && <p className="k-notice is-danger" role="note">You lost last week&apos;s quest: −{formatPoints(penalty.points)} pts on this week&apos;s board, and your row shows Fallen until Monday.</p>}
+    {current && <p className="qx-muted">If you fail: −15% of this week&apos;s points (max 250) on next week&apos;s board, and your crown streak resets.</p>}
+    {(quest.completions > 0 || quest.streak > 0) && <p className="qx-muted">{quest.completions > 0 && <span>{quest.completions} completed</span>}{quest.completions > 0 && quest.streak > 0 && ' · '}{quest.streak > 0 && <span>{quest.streak} in a row</span>}</p>}
   </section>;
 }
 
 /** Where an unfinished mission is done: training and records in Coach, meals and water in Scan. */
 const missionDestination = (key: string): { path: string; label: string } | null => /workout|train|plan|record|best|pr\b/.test(key) ? { path: '/coach', label: 'Coach' } : /meal|protein|water|hydrat/.test(key) ? { path: '/scan', label: 'Scan' } : null;
 
-function QuestList({ id, title, note, items, empty, onGo }: { id: string; title: string; note: string; items: DailyMission[]; empty: string; onGo: (path: string) => void }) {
-  return <section id={`quests-${id}`} className="quest-v2-missions" aria-labelledby={`quest-v2-${id}-title`}>
-    <div className="quest-v2-section-heading quest-v2-heading-stacked"><h3 id={`quest-v2-${id}-title`}>{title}</h3><span>{note}</span></div>
-    {items.length ? <div className="quest-v2-mission-list">{items.map(mission => {
+function QuestList({ id, title, note, items, empty, onGo }: { id: 'missions' | 'weekly'; title: string; note: string; items: DailyMission[]; empty: string; onGo: (path: string) => void }) {
+  const weekly = id === 'weekly';
+  return <section className="k-block" aria-labelledby={`quest-v2-${id}-title`}>
+    <div className="k-head"><h3 id={`quest-v2-${id}-title`}>{title}</h3><span>{note}</span></div>
+    {items.length ? <div className={weekly ? 'qx-weekly' : 'k-group'}>{items.map(mission => {
       const go = mission.complete ? null : missionDestination(mission.key);
       const Row = go ? 'button' : 'div';
-      return <Row key={mission.key} {...(go ? { type: 'button' as const, onClick: () => onGo(go.path) } : {})} className={`quest-v2-mission ${mission.complete ? 'complete' : ''}${mission.bonus ? ' bonus' : ''}${go ? ' is-actionable' : ''}`} aria-label={`${mission.title}, ${mission.progress} of ${mission.target}${mission.bonus ? ', optional' : ''}${mission.points > 0 ? `, ${mission.points} points` : ''}${go ? `. Opens ${go.label}` : ''}`}>
-      <span className="quest-v2-mission-main"><strong>{mission.title}</strong>{mission.reason && <small className="quest-v2-mission-reason">{mission.reason}</small>}<small className="quest-v2-mission-progress">{mission.progress}/{mission.target}</small></span>
-      {mission.points > 0 && <strong className="quest-v2-mission-points">+{mission.points}<small> pts</small></strong>}
-      {go && <Icon name="chevron-right" size={20}/>}
-      <span className="quest-v2-mission-line" aria-hidden="true"><i style={{ width: `${Math.min(mission.progress / mission.target * 100, 100)}%` }}/></span>
-    </Row>; })}</div> : <p className="quest-v2-empty">{empty}</p>}
+      const status = <span className={`qx-status${mission.complete ? ' is-done' : ''}`}><Icon name={mission.complete ? 'check-circle' : 'clock'} size={14}/>{mission.complete ? 'Done' : mission.bonus ? 'Optional' : 'To do'}</span>;
+      const points = mission.points > 0 && <span className="qx-points">+{mission.points} pts</span>;
+      return <Row key={mission.key} {...(go ? { type: 'button' as const, onClick: () => onGo(go.path) } : {})} className={`${weekly ? 'qx-challenge' : 'k-row qx-mission'}${mission.complete ? ' is-complete' : ''}`} aria-label={`${mission.title}, ${mission.progress} of ${mission.target}${mission.bonus ? ', optional' : ''}${mission.points > 0 ? `, ${mission.points} points` : ''}${go ? `. Opens ${go.label}` : ''}`}>
+        <span className="k-grow">
+          <strong>{mission.title}</strong>
+          {mission.reason && <small>{mission.reason}</small>}
+          {weekly && <span className="k-figure qx-count">{mission.progress}<small>/ {mission.target}</small></span>}
+          {weekly && <span className="k-track" aria-hidden="true"><span style={{ width: `${Math.min(mission.progress / mission.target * 100, 100)}%` }}/></span>}
+          <span className="qx-meta">{status}{!weekly && <span>{mission.progress}/{mission.target}</span>}{points}</span>
+        </span>
+        {go && <Icon name="chevron-right" size={20}/>}
+      </Row>; })}</div> : <p className="k-empty">{empty}</p>}
   </section>;
 }
 
-/** The badge vault: a showcase of your rarest crest, rarity totals, filters, and one section per category. */
+/** The badge vault: your rarest crest, rarity totals, filters, and one grid per category. */
 function BadgeVault({ badges, onBack }: { badges: ActivityBadge[]; onBack: () => void }) {
   const [filter, setFilter] = useState<'all' | 'earned' | 'locked'>('all');
   const [open, setOpen] = useState<ActivityBadge | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => { if (open && !dialog.current?.open) dialog.current?.showModal(); }, [open]);
   const earned = badges.filter(badge => badge.earned);
   const rank = (badge: ActivityBadge) => TIER_ORDER.indexOf(badgeMeta(badge.id).tier);
   const showcase = [...earned].sort((a, b) => rank(a) - rank(b))[0];
@@ -332,49 +331,49 @@ function BadgeVault({ badges, onBack }: { badges: ActivityBadge[]; onBack: () =>
   const visible = (badge: ActivityBadge) => filter === 'all' || (filter === 'earned' ? badge.earned : !badge.earned);
   const meta = open ? badgeMeta(open.id) : null;
   const category = meta ? BADGE_CATEGORIES.find(item => item.id === meta.category) : null;
-  return <section className="quest-section badge-collection bc" aria-label="Badge vault">
-    <header className="leaderboard-header pq-page-heading"><button className="coach-back" type="button" onClick={onBack} aria-label="Back to quests"><Icon name="arrow" size={20}/></button><h2>Badge vault</h2></header>
-    <div className="leaderboard-scroll badge-collection-scroll bc-scroll">
-      <section className="bc-hero" aria-label="Collection summary">
-        <div className="bc-hero-crest">{showcase ? <BadgeCrest id={showcase.id} earned size={104}/> : <BadgeCrest id="first-workout" earned={false} size={104}/>}</div>
-        <div className="bc-hero-copy">
-          <small>{showcase ? `Rarest crest · ${TIER_LABEL[badgeMeta(showcase.id).tier]}` : 'Your vault is waiting'}</small>
+  const stateWord = (badge: ActivityBadge) => badge.earned ? 'Earned' : badge.available === false ? 'Unavailable' : 'Locked';
+  return <section className="k-screen" aria-label="Badge vault">
+    <div className="k-scroll"><div className="k-page is-wide">
+      <PageBar title="Badge vault" onBack={onBack} backLabel="Back to quests"/>
+      <section className="qx-hero" aria-label="Collection summary">
+        <BadgeCrest id={showcase?.id ?? 'first-workout'} earned={Boolean(showcase)} size={104}/>
+        <div className="k-grow">
+          {showcase && <p className="qx-muted">{`Rarest crest · ${TIER_LABEL[badgeMeta(showcase.id).tier]}`}</p>}
           <h3>{showcase?.title ?? 'Earn your first crest'}</h3>
-          <div className="bc-hero-bar" role="progressbar" aria-label="Badges earned" aria-valuemin={0} aria-valuemax={badges.length} aria-valuenow={earned.length}><span style={{ width: `${percent}%` }}/></div>
+          <div className="k-track" role="progressbar" aria-label="Badges earned" aria-valuemin={0} aria-valuemax={badges.length} aria-valuenow={earned.length}><span style={{ width: `${percent}%` }}/></div>
           <p><strong>{earned.length}</strong> of {badges.length} crests · {percent}%</p>
         </div>
       </section>
-      <div className="bc-rarity" aria-label="Earned by rarity">{TIER_ORDER.map(tier => <span key={tier}>{earned.filter(badge => badgeMeta(badge.id).tier === tier).length} {TIER_LABEL[tier]}</span>)}</div>
-      <div className="bc-filters" role="group" aria-label="Filter badges">{(['all', 'earned', 'locked'] as const).map(key => <button type="button" key={key} aria-pressed={filter === key} className={filter === key ? 'active' : ''} onClick={() => setFilter(key)}>{key === 'all' ? 'All' : key === 'earned' ? 'Earned' : 'Locked'}</button>)}</div>
+      {earned.length > 0 && <p className="qx-rarity qx-muted" aria-label="Earned by rarity">{TIER_ORDER.map(tier => ({ tier, count: earned.filter(badge => badgeMeta(badge.id).tier === tier).length })).filter(row => row.count > 0).map(row => <span key={row.tier}>{row.count} {TIER_LABEL[row.tier]}</span>)}</p>}
+      <div className="k-chips qx-filters" role="group" aria-label="Filter badges">{(['all', 'earned', 'locked'] as const).map(key => <button type="button" key={key} aria-pressed={filter === key} className="k-chip" onClick={() => setFilter(key)}>{key === 'all' ? 'All' : key === 'earned' ? 'Earned' : 'Locked'}</button>)}</div>
       {BADGE_CATEGORIES.map(group => {
         const all = badges.filter(badge => badgeMeta(badge.id).category === group.id);
         const entries = all.filter(visible);
         if (!entries.length) return null;
         const got = all.filter(badge => badge.earned).length;
-        return <section key={group.id} className={`bc-category bc-category-${group.id}`} aria-labelledby={`bc-${group.id}`}>
-          <header><div><h3 id={`bc-${group.id}`}>{group.name}</h3><p>{group.tagline}</p></div><strong>{got}<small>/{all.length}</small></strong></header>
-          <div className="bc-category-bar" aria-hidden="true"><span style={{ width: `${all.length ? got / all.length * 100 : 0}%` }}/></div>
-          <div className="bc-grid">{entries.map(badge => { const tier = badgeMeta(badge.id).tier; return <button type="button" key={badge.id} className={`bc-tile ${badge.earned ? 'earned' : 'locked'} tier-${tier}`} onClick={() => setOpen(badge)} aria-label={`${badge.title}, ${TIER_LABEL[tier]}, ${badge.earned ? 'earned' : badge.available === false ? 'unavailable' : 'locked'}`}>
-            <span className="bc-tile-crest"><BadgeCrest id={badge.id} earned={badge.earned} size={64}/>{!badge.earned && <span className="bc-lock" aria-hidden="true"><Icon name="lock" size={11}/></span>}</span>
+        return <section key={group.id} className="k-block" aria-labelledby={`bc-${group.id}`}>
+          <div className="k-head"><h3 id={`bc-${group.id}`}>{group.name}</h3><span>{got}/{all.length}</span></div>
+          <div className="qx-crests">{entries.map(badge => { const tier = badgeMeta(badge.id).tier; return <button type="button" key={badge.id} className={`qx-crest ${badge.earned ? 'is-earned' : 'is-locked'}`} onClick={() => setOpen(badge)} aria-label={`${badge.title}, ${TIER_LABEL[tier]}, ${badge.earned ? 'earned' : badge.available === false ? 'unavailable' : 'locked'}`}>
+            <BadgeCrest id={badge.id} earned={badge.earned} size={64}/>
             <strong>{badge.title}</strong>
-            <small className={`bc-tier bc-tier-${tier}`}>{TIER_LABEL[tier]}</small>
-            {!badge.earned && badge.progress && badge.available !== false && <span className="bc-mini-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, badge.progress.current / badge.progress.target * 100)}%` }}/></span>}
+            <small>{TIER_LABEL[tier]}</small>
+            <small><Icon name={badge.earned ? 'check' : 'lock'} size={12}/>{stateWord(badge)}</small>
+            {!badge.earned && badge.progress && badge.available !== false && <span className="k-track" aria-hidden="true"><span style={{ width: `${Math.min(100, badge.progress.current / badge.progress.target * 100)}%` }}/></span>}
           </button>; })}</div>
         </section>;
       })}
-      {!badges.length && <p className="badge-collection-empty">No badges are available right now.</p>}
-    </div>
-    {open && meta && <dialog ref={dialog} className="bc-detail" aria-labelledby="bc-detail-title" onClose={() => setOpen(null)}>
-      <button type="button" className="bc-detail-x" onClick={() => dialog.current?.close()} aria-label="Close badge details"><Icon name="close" size={18}/></button>
-      <div className="bc-detail-crest"><BadgeCrest id={open.id} earned={open.earned} size={148}/></div>
-      <div className="bc-detail-tags"><span>{category?.name}</span><span className={`bc-tier bc-tier-${meta.tier}`}>{TIER_LABEL[meta.tier]}</span></div>
-      <h3 id="bc-detail-title">{open.title}</h3>
-      <p>{open.description || (open.earned ? 'Achievement earned.' : 'Keep going to unlock this crest.')}</p>
-      {open.progress && open.available !== false && !open.earned && <><div className="bc-detail-bar" role="progressbar" aria-label={`${open.title} progress`} aria-valuemin={0} aria-valuemax={open.progress.target} aria-valuenow={Math.min(open.progress.current, open.progress.target)}><span style={{ width: `${Math.min(100, open.progress.current / open.progress.target * 100)}%` }}/></div><small>{open.progress.current.toLocaleString('en-US')} / {open.progress.target.toLocaleString('en-US')} {open.progress.unit}</small></>}
-      {open.progressText && <small>{open.progressText}</small>}
-      <div className="bc-detail-status">{open.earned ? 'Earned' : open.available === false ? 'Not available yet' : 'Locked'}</div>
-      {open.earned && open.available !== false && <button type="button" className="bc-detail-share" onClick={() => { const badge = open; dialog.current?.close(); openBadgeCard(badge); }}>Share this crest</button>}
-    </dialog>}
+      {!badges.length && <p className="k-empty">No badges are available right now.</p>}
+    </div></div>
+    {open && meta && <Sheet title={open.title} onClose={() => setOpen(null)} footer={open.earned && open.available !== false ? <button type="button" className="pq-button is-primary" onClick={() => { const badge = open; setOpen(null); requestAnimationFrame(() => openBadgeCard(badge)); }}>Share this crest</button> : undefined}>
+      <div className="qx-detail">
+        <BadgeCrest id={open.id} earned={open.earned} size={148}/>
+        <p className="qx-muted">{category?.name} · {TIER_LABEL[meta.tier]}</p>
+        {open.description && <p>{open.description}</p>}
+        {open.progress && open.available !== false && !open.earned && <><div className="k-track" role="progressbar" aria-label={`${open.title} progress`} aria-valuemin={0} aria-valuemax={open.progress.target} aria-valuenow={Math.min(open.progress.current, open.progress.target)}><span style={{ width: `${Math.min(100, open.progress.current / open.progress.target * 100)}%` }}/></div><p className="qx-muted">{open.progress.current.toLocaleString('en-US')} / {open.progress.target.toLocaleString('en-US')} {open.progress.unit}</p></>}
+        {open.progressText && <p className="qx-muted">{open.progressText}</p>}
+        <p className={`qx-status${open.earned ? ' is-done' : ''}`}><Icon name={open.earned ? 'check-circle' : 'lock'} size={16}/>{open.earned ? 'Earned' : open.available === false ? 'Not available yet' : 'Locked'}</p>
+      </div>
+    </Sheet>}
     <BottomNav/>
   </section>;
 }
@@ -385,10 +384,12 @@ const questLabel = (slot: string | undefined, index = 0) => `Quest ${slot && QUE
 
 function PersonalQuestCard({ quest, index }: { quest: DailyMission; index: number }) {
   const share = Math.min(1, quest.progress / Math.max(1, quest.target));
-  return <li className={quest.complete ? 'done' : ''} aria-label={`${questLabel(quest.key, index)}: ${quest.title}, ${quest.progress} of ${quest.target}`}>
-    <div><span className="pq-level">{questLabel(quest.key, index)}{(quest.level ?? 1) > 1 ? <i> · Level {quest.level}</i> : null}</span><strong>{quest.title}</strong>{quest.reason && <small>{quest.reason}</small>}<em>{quest.target > 1 ? `${quest.progress.toLocaleString('en-US')} / ${quest.target.toLocaleString('en-US')}` : quest.progress ? 'Done' : 'Not yet'}</em></div>
-    <span className="pq-xp">+{quest.points}<small>XP</small></span>
-    <span className="pq-line" aria-hidden="true"><i style={{ width: `${share * 100}%` }}/></span>
+  return <li className="qx-personal" aria-label={`${questLabel(quest.key, index)}: ${quest.title}, ${quest.progress} of ${quest.target}`}>
+    <p className="qx-meta"><span>{questLabel(quest.key, index)}{(quest.level ?? 1) > 1 ? <> · Level {quest.level}</> : null}</span><span className="qx-points">+{quest.points} XP</span></p>
+    <strong>{quest.title}</strong>
+    {quest.reason && <p className="qx-muted">{quest.reason}</p>}
+    <span className="k-track" aria-hidden="true"><span style={{ width: `${share * 100}%` }}/></span>
+    <p className="qx-meta"><span className={`qx-status${quest.complete ? ' is-done' : ''}`}><Icon name={quest.complete ? 'check-circle' : 'clock'} size={14}/>{quest.complete ? 'Done' : 'In progress'}</span><span>{quest.target > 1 ? `${quest.progress.toLocaleString('en-US')} / ${quest.target.toLocaleString('en-US')}` : quest.progress ? 'Done' : 'Not yet'}</span></p>
   </li>;
 }
 
@@ -396,38 +397,33 @@ function PersonalQuestCard({ quest, index }: { quest: DailyMission; index: numbe
 function PersonalQuestsPage({ quests, log, completed, onBack }: { quests: DailyMission[] | undefined; log: QuestLogEntry[]; completed: number; onBack: () => void }) {
   const list = quests ?? [];
   const earned = log.reduce((sum, entry) => sum + entry.points, 0);
-  return <section className="quest-section badge-collection pq-all" aria-label="All personal quests">
-    <header className="leaderboard-header pq-page-heading"><button className="coach-back" type="button" onClick={onBack} aria-label="Back to quests"><Icon name="arrow" size={20}/></button><h2>Personal quests</h2></header>
-    <div className="leaderboard-scroll badge-collection-scroll">
-      <section className="pq-all-summary" aria-label="Personal quest summary">
+  return <section className="k-screen" aria-label="All personal quests">
+    <div className="k-scroll"><div className="k-page">
+      <PageBar title="Personal quests" onBack={onBack} backLabel="Back to quests"/>
+      <section className="qx-totals" aria-label="Personal quest summary">
         <div><strong>{completed}</strong><small>Finished</small></div><div><strong>{list.length}</strong><small>In progress</small></div><div><strong>+{earned.toLocaleString('en-US')}</strong><small>XP earned</small></div>
       </section>
-      <section className="pq-journal" aria-labelledby="pq-all-current"><header><div><h3 id="pq-all-current">In progress</h3><p>Finish one and the next, a little harder, takes its place</p></div></header>
-        {list.length ? <ul>{list.map((quest, index) => <PersonalQuestCard key={quest.key} quest={quest} index={index}/>)}</ul> : <p className="pq-journal-empty">{quests ? 'Complete your profile to unlock personal quests.' : 'Personal quests appear after your account syncs. Connect to the internet and sign in.'}</p>}
+      <section className="k-block" aria-labelledby="pq-all-current"><div className="k-head"><h3 id="pq-all-current">In progress</h3></div>
+        {list.length ? <ul className="k-group">{list.map((quest, index) => <PersonalQuestCard key={quest.key} quest={quest} index={index}/>)}</ul> : <p className="k-empty">{quests ? 'Complete your profile to unlock personal quests.' : 'Personal quests appear after your account syncs. Connect to the internet and sign in.'}</p>}
       </section>
-      <section className="pq-journal" aria-labelledby="pq-all-finished"><header><div><h3 id="pq-all-finished">Finished</h3><p>{log.length ? `Newest first${completed > log.length ? ` · latest ${log.length} of ${completed}` : ''}` : 'Your finished quests will be listed here'}</p></div></header>
-        {log.length ? <ul className="pq-all-history">{log.map(entry => <li key={entry.completedAt + entry.title}>
-          <div><span className="pq-level">{entry.slot ? questLabel(entry.slot) : 'Personal quest'}{(entry.level ?? 1) > 1 ? <i> · Level {entry.level}</i> : null}</span><strong>{entry.title}</strong><small>Finished {new Date(entry.completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</small></div>
-          <span className="pq-xp">+{entry.points}<small>XP</small></span>
-        </li>)}</ul> : <p className="pq-journal-empty">No finished quests yet. Beat one of your current quests to start your record.</p>}
+      <section className="k-block" aria-labelledby="pq-all-finished"><div className="k-head"><h3 id="pq-all-finished">Finished</h3>{completed > log.length && log.length > 0 && <span>{`Latest ${log.length} of ${completed}`}</span>}</div>
+        {log.length ? <ul className="k-group">{log.map(entry => <li className="k-row" key={entry.completedAt + entry.title}>
+          <span className="k-grow"><small>{entry.slot ? questLabel(entry.slot) : 'Personal quest'}{(entry.level ?? 1) > 1 ? <> · Level {entry.level}</> : null}</small><strong>{entry.title}</strong><small>Finished {new Date(entry.completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</small></span>
+          <span className="qx-points">+{entry.points} XP</span>
+        </li>)}</ul> : <p className="k-empty">No finished quests yet.</p>}
       </section>
-    </div>
+    </div></div>
     <BottomNav/>
   </section>;
 }
 
-/** Personal quests look and read differently from the shared lists: a violet journal with rings and a "why it's yours" line. */
 function PersonalJournal({ quests, log, onViewAll, onTrain }: { quests: DailyMission[] | undefined; log: QuestLogEntry[]; onViewAll: () => void; onTrain: () => void }) {
   const list = quests ?? [];
-  return <section id="quests-personal" className="pq-journal" aria-labelledby="pq-journal-title">
-    <header>
-      
-      <div><h3 id="pq-journal-title">Personal quests</h3><p>Built from your own training · each win unlocks the next</p></div>
-      <button type="button" className="pq-view-all" onClick={onViewAll}>View all</button>
-    </header>
-    {list.length ? <><ul>{list.map((quest, index) => <PersonalQuestCard key={quest.key} quest={quest} index={index}/>)}</ul>
-      {list.some(quest => !quest.complete) && <button type="button" className="pq-train" onClick={onTrain}>Train now to progress these</button>}</> : <p className="pq-journal-empty">{quests ? 'Complete your profile to unlock personal quests.' : 'Personal quests appear after your account syncs. Connect to the internet and sign in.'}</p>}
-    {log.length > 0 && <div className="pq-log" aria-label="Recently completed personal quests"><h4>Recently completed</h4><ul>{log.slice(0, 3).map(entry => <li key={entry.completedAt + entry.title}><span>{entry.title}</span><b>+{entry.points}</b></li>)}</ul></div>}
-    <footer><span>Beat a quest and the next one unlocks, a little harder. Complete 3 to forge your <b>Self-Made</b> crest.</span></footer>
+  return <section className="k-block" aria-labelledby="pq-journal-title">
+    <div className="k-head"><h3 id="pq-journal-title">Personal quests</h3><button type="button" className="k-text" onClick={onViewAll}>View all</button></div>
+    {list.length ? <><ul className="k-group">{list.map((quest, index) => <PersonalQuestCard key={quest.key} quest={quest} index={index}/>)}</ul>
+      {list.some(quest => !quest.complete) && <button type="button" className="pq-button is-primary qx-train" onClick={onTrain}>Train now</button>}</> : <p className="k-empty">{quests ? 'Complete your profile to unlock personal quests.' : 'Personal quests appear after your account syncs. Connect to the internet and sign in.'}</p>}
+    {log.length > 0 && <div className="qx-log" aria-label="Recently completed personal quests"><h4>Recently completed</h4><ul>{log.slice(0, 3).map(entry => <li key={entry.completedAt + entry.title}><span>{entry.title}</span><b>+{entry.points}</b></li>)}</ul></div>}
+    <p className="k-note qx-note">Complete 3 to forge your <b>Self-Made</b> crest.</p>
   </section>;
 }

@@ -31,7 +31,7 @@ function sessionIdentity() {
 export default function CoachChat({ offline = false }: { offline?: boolean }) {
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
-  const opener = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState('');
@@ -89,21 +89,13 @@ export default function CoachChat({ offline = false }: { offline?: boolean }) {
   }, []);
 
   useEffect(() => { bottom.current?.scrollIntoView({ block: 'nearest' }); }, [messages, busy]);
-  // The launcher slides away while the page scrolls down (so it never covers rewards or links) and returns on scroll up.
-  const [launcherTucked, setLauncherTucked] = useState(false);
+  // Every page header has an "Ask Phiq" button that opens this chat and gets focus back.
   useEffect(() => {
-    const last = new WeakMap<EventTarget, number>();
-    const onScroll = (event: Event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLElement) || target.closest('dialog')) return;
-      const previous = last.get(target) ?? 0, top = target.scrollTop;
-      last.set(target, top);
-      if (Math.abs(top - previous) < 6) return;
-      setLauncherTucked(top > previous && top > 40);
-    };
-    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+    const open = () => { if (dialog.current?.open) return; opener.current = document.activeElement as HTMLElement | null; dialog.current?.showModal(); };
+    window.addEventListener('physiquequest:open-phiq', open);
+    return () => window.removeEventListener('physiquequest:open-phiq', open);
   }, []);
+
 
   const ask = async (question: string) => {
     const value = question.trim();
@@ -163,21 +155,18 @@ export default function CoachChat({ offline = false }: { offline?: boolean }) {
   };
 
   return <>
-    <button ref={opener} type="button" className={`coach-chat-launcher${launcherTucked ? ' is-tucked' : ''}`} aria-label={offline ? 'Open Phiq coach (offline)' : 'Open Phiq coach'} onClick={() => { dialog.current?.showModal(); }}>
-      <img src="/phiq-avatar.png" alt="" /><span aria-hidden="true" />
-    </button>
     <dialog ref={dialog} className="coach-chat-dialog" aria-labelledby="coach-chat-title" onClose={() => opener.current?.focus()}>
       <header className="coach-chat-header">
         <span className="coach-chat-avatar"><img src="/phiq-avatar.png" alt="" /></span>
-        <div><span className="coach-chat-eyebrow">Your AI guide</span><h2 id="coach-chat-title">Phiq</h2><p>Training, nutrition &amp; your app</p></div>
+        <div><h2 id="coach-chat-title">Phiq</h2></div>
         <button type="button" className="coach-chat-clear" onClick={() => clearChat()}><Icon name="trash" size={16}/> <span>Clear chat</span></button>
         <button type="button" aria-label="Close Phiq" autoFocus onClick={() => dialog.current?.close()}><Icon name="close" size={20}/></button>
       </header>
       <p className="coach-chat-disclaimer">Guidance only, not medical advice.</p>
       <div className="coach-chat-messages" role="log" aria-live="polite" aria-relevant="additions">
         {!messages.length && <div className="coach-chat-welcome">
-          <div className="coach-chat-welcome-heading"><span className="coach-chat-welcome-icon"><Icon name="coach" size={23}/></span><span>Your fitness companion</span><h3>How can I help today?</h3><p>Ask about training, nutrition, or finding your way around PhysiqueQuest.</p></div>
-          <div className="coach-chat-prompt-label">Try asking</div>
+          <div className="coach-chat-welcome-heading"><h3>How can I help today?</h3></div>
+
           <div className="coach-chat-prompts" role="group" aria-label="Suggested questions">
             <button type="button" disabled={busy || offline} onClick={() => void ask('How do I use this page?')}><Icon name="book-open" size={18}/><span>Explain this page</span><Icon name="chevron-right" size={16}/></button>
             <button type="button" disabled={busy || offline} onClick={() => void ask('What can you do?')}><Icon name="scan" size={18}/><span>Explore app features</span><Icon name="chevron-right" size={16}/></button>

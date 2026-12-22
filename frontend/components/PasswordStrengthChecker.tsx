@@ -1,5 +1,7 @@
 'use client';
 
+import { Icon } from '../sections/Home/icons';
+
 interface PasswordRequirement {
   id: string;
   label: string;
@@ -37,21 +39,15 @@ export default function PasswordStrengthChecker({ password }: PasswordStrengthCh
   if (!password) return null;
 
   return (
-    <div className="password-requirements">
-      <p className="requirements-title">Password must contain:</p>
-      <ul className="requirements-list">
+    <div className="f-rules">
+      <p className="k-note">Password must contain:</p>
+      <ul>
         {requirements.map((req) => {
           const isMet = req.test(password);
           return (
-            <li key={req.id} className={isMet ? 'met' : 'unmet'}>
-              <svg className="check-icon" viewBox="0 0 16 16" aria-hidden="true">
-                {isMet ? (
-                  <path d="M13.5 4L6 11.5L2.5 8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                ) : (
-                  <rect x="4" y="4" width="8" height="8" rx="1" strokeWidth="1.5" fill="none" />
-                )}
-              </svg>
-              <span className="requirement-label">{req.label}</span>
+            <li key={req.id} className={isMet ? 'is-met' : ''}>
+              <Icon name={isMet ? 'check' : 'unchecked'} size={16}/>
+              <span>{req.label}</span>
             </li>
           );
         })}

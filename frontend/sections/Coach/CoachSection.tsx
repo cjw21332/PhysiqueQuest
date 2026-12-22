@@ -2,7 +2,7 @@
 
 import './coach-reference.css';
 import './manual-session.css';
-import './coach-hub.css';
+import './coach.css';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Profile } from '../Home/types';
@@ -112,21 +112,21 @@ export default function CoachSection({ profile }: { profile: Profile }) {
   const hub = view === 'plan' || view === 'programs' || view === 'library';
 
   return (
-    <section className={`coach-section coach-view-${view} ${hub ? 'cq-hub' : ''}`}>
-      <div className="coach-scroll">
-        {hub && <TabHeader className="cq-hub-header coach-plan-header" eyebrow="Your training" title="AI Coach"/>}
-        {hub && <nav className="cq-tabs" aria-label="Coach sections">{TABS.map(tab => <button type="button" key={tab.view} aria-label={tab.name} aria-current={view === tab.view ? 'page' : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>}
+    <section className={view === 'session' ? 'coach-section coach-view-session' : 'k-screen'}>
+      <div className={view === 'session' ? 'coach-scroll' : 'k-scroll'}><div className={view === 'session' ? 'ch-session' : 'k-page'}>
+        {hub && <TabHeader title="AI Coach"/>}
+        {hub && <nav className="k-seg ch-seg" aria-label="Coach sections">{TABS.map(tab => <button type="button" key={tab.view} aria-label={tab.name} aria-current={view === tab.view ? 'page' : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>}
         {view === 'plan' && <>
-          {recoverable && !checking && <section className="routine-recovery"><div><h2>Workout in progress</h2><p>Pick up where you left off. Your saved sets are kept and the workout reopens paused.</p><small>Unsaved inputs come back only on this device. Without a device checkpoint, the timer includes the time the app was closed.</small></div><button type="button" disabled={starting.current} onClick={async()=>{
+          {recoverable && !checking && <section className="k-group is-pad ch-resume"><h2>Workout in progress</h2><p className="k-note">Saved sets are kept. It reopens paused. Unsaved inputs come back only on this device.</p><button type="button" disabled={starting.current} onClick={async()=>{
             if(starting.current)return;starting.current=true;setActionError('');
             try { let saved=await api.getWorkout(recoverable._id);if(saved.status!=='active'){setRecoverable(null);return;}
               if(!saved.pausedAt){const checkpoint=readWorkoutDraft(saved._id).checkpoint;const pauseTime=Math.min(Date.now(),Math.max(Date.parse(saved.startedAt),checkpoint?Date.parse(checkpoint):Date.now()));saved=await api.pauseWorkout(saved._id,{paused:true,occurredAt:new Date(pauseTime).toISOString(),expectedRevision:saved.revision??0});}
               setSessionMode('manual');
               setWorkout(saved);setView('session');setSessionTitle(saved.routineName || 'Workout session');
             }catch(err){setActionError(err instanceof Error?err.message:'Could not restore workout. Try again.');}finally{starting.current=false;}
-          }} className="routine-recovery-resume">Resume saved workout</button></section>}
-          {checkFailed && <p role="alert">Could not check for an existing workout. <button type="button" onClick={()=>void refreshRecovery()}>Retry workout recovery</button></p>}
-          <CoachPlan profile={profile} onStart={openChoice}/>
+          }} className="pq-button is-primary">Resume saved workout</button></section>}
+          {checkFailed && <p className="k-notice is-danger ch-resume" role="alert">Could not check for an existing workout. <button type="button" className="k-text is-danger" onClick={()=>void refreshRecovery()}>Retry workout recovery</button></p>}
+          <CoachPlan profile={profile} checking={checking} resumable={!!recoverable} onStart={openChoice}/>
         </>}
         {view === 'programs' && <ProgramsHub profile={profile} onStart={openChoice} onOpenPlan={() => setView('plan')}/>}
         {view === 'library' && <>
@@ -135,8 +135,8 @@ export default function CoachSection({ profile }: { profile: Profile }) {
         {view === 'review' && <CameraCheck onBack={() => setView('library')} onStart={() => void startSession()}/>}
         {view === 'session' && workout?.status === 'active' && <RoutineSession title={sessionTitle} onCancel={() => { setWorkout(null); setRecoverable(null); setView('plan'); }} mode={sessionMode} workout={workout} thresholdSeconds={settings.threshold} contactName={profile.contactName??''} contactPhone={profile.contactPhone??''} onSaved={setWorkout} onComplete={saved=>{setWorkout(saved);setRecoverable(null);try { sessionStorage.setItem('physiquequest-last-workout-report', saved._id); } catch {} setView('report');}}/>}
         {view === 'report' && workout?.status === 'completed' && <WorkoutReport workout={workout} title={workout.routineName || sessionTitle} exercises={sessionExercises} onBack={() => setView('plan')} onHome={goHome}/>}
-      </div>
-      {hub && <BottomNav coachIcon="coach-wand" />}
+      </div></div>
+      {hub && <BottomNav/>}
       {choiceOpen && <SessionChoice busy={startingSession} error={actionError} onClose={() => { setChoiceOpen(false); setActionError(''); }} onChoose={chooseSession} onReviewVideo={() => { setChoiceOpen(false); setView('review'); }} />}
       {actionError && !choiceOpen && <OutcomeDialog kind="error" title="Workout unavailable" message={actionError} onClose={() => setActionError('')} actionLabel="OK"/>}
       {toast && <OutcomeDialog kind="info" title="Sharing unavailable" message={toast} onClose={() => setToast('')}/>}

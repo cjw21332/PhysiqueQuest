@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '../../lib/api';
 import { Icon } from '../Home/icons';
-import './leaderboard.css';
+import '../../components/sheet.css';
+import './quests.css';
 
 export default function OfflineLeaderboard() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function OfflineLeaderboard() {
   }, []);
   const retry = async () => {
     if (checking) return;
-    if (!navigator.onLine) { setMessage('Still offline. Connect to Wi-Fi or mobile data, then try again.'); return; }
+    if (!navigator.onLine) { setMessage('Still offline. Connect, then try again.'); return; }
     setChecking(true); setMessage('');
     try {
       await api.getLeaderboard('week');
@@ -28,22 +29,22 @@ export default function OfflineLeaderboard() {
       setMessage('Still unable to connect. Check your connection and try again.');
     } finally { setChecking(false); }
   };
-  return <section className="quest-section leaderboard-screen lb2 leaderboard-offline" aria-label="Leaderboard">
-    <div className="leaderboard-offline-preview" aria-hidden="true" inert>
-      <header className="leaderboard-header pq-page-heading"><span className="coach-back"><Icon name="arrow" size={20}/></span><h2>Leaderboard</h2></header>
-      <div className="leaderboard-scroll">
-        <div className="lb-tabs"><button type="button" aria-pressed="true">Quests</button><button type="button" aria-pressed="false">Strength</button></div>
-        <div className="lb-periods"><button type="button" className="selected">This week</button><button type="button">This month</button><button type="button">All time</button></div>
-        <section className="leaderboard-podium lb-podium">{[2, 1, 3].map(rank => <div className={`podium-player podium-rank-${rank}`} key={rank}>{rank === 1 && <span className="lb-crown"><Icon name="crown" size={20}/></span>}<span className="lb-podium-avatar"><span className="lb-avatar is-lg">—</span><span className="lb-medal">{rank}</span></span><strong>—</strong><small>— pts</small><div className="podium-step"/></div>)}</section>
-        <div className="lb-list"><div role="list">{[4, 5, 6].map(rank => <div className="lb-row" role="listitem" key={rank}><span className="lb-rank">{rank}</span><span className="lb-avatar">—</span><span className="lb-person"><strong>—</strong><small>— pts</small></span></div>)}</div></div>
+  return <section className="k-screen qx-offline" aria-label="Leaderboard">
+    <div className="k-scroll" aria-hidden="true" inert><div className="k-page qx-preview">
+      <header className="k-bar"><span className="k-icon"><span className="k-back"><Icon name="arrow" size={20}/></span></span><h2>Leaderboard</h2></header>
+      <div><div className="k-seg"><button type="button" aria-pressed="true">Quests</button><button type="button" aria-pressed="false">Strength</button></div></div>
+      <div className="k-chips qx-filters"><button type="button" className="k-chip" aria-pressed="true">This week</button><button type="button" className="k-chip">This month</button><button type="button" className="k-chip">All time</button></div>
+      <section className="qx-podium k-block">{[2, 1, 3].map(rank => <div className={`qx-place is-rank-${rank}`} key={rank}>{rank === 1 && <span className="qx-crown"><Icon name="crown" size={22}/></span>}<span className="qx-avatar">—</span><strong>—</strong><small>— pts</small><span className="qx-step">{rank}</span></div>)}</section>
+      <div className="k-group k-block" role="list">{[4, 5, 6].map(rank => <div className="k-row qx-rank-row" role="listitem" key={rank}><span className="qx-rank">{rank}</span><span className="qx-avatar">—</span><span className="k-grow"><strong>—</strong><small>— pts</small></span></div>)}</div>
+    </div></div>
+    <dialog ref={dialog} className="pq-sheet" aria-labelledby="leaderboard-offline-title" aria-describedby="leaderboard-offline-description" onCancel={event => { event.preventDefault(); back(); }}>
+      <div className="qx-offline-body">
+        <h2 id="leaderboard-offline-title">Connect to see rankings</h2>
+        <p id="leaderboard-offline-description">Connect to Wi-Fi or mobile data to see the latest rankings.</p>
+        {message && <p className="k-notice" role="status">{message}</p>}
+        <button className="pq-button is-primary" type="button" disabled={checking} onClick={() => void retry()} autoFocus>{checking ? 'Checking connection…' : 'Try again'}</button>
+        <button className="pq-button" type="button" disabled={checking} onClick={back}>Back to quests</button>
       </div>
-    </div>
-    <dialog ref={dialog} className="leaderboard-offline-dialog" aria-labelledby="leaderboard-offline-title" aria-describedby="leaderboard-offline-description" onCancel={event => { event.preventDefault(); back(); }}>
-      <h2 id="leaderboard-offline-title">Connect to see rankings</h2>
-      <p id="leaderboard-offline-description">The leaderboard needs an internet connection to show the latest rankings. Connect to Wi-Fi or mobile data to continue.</p>
-      {message && <p className="leaderboard-offline-message" role="status">{message}</p>}
-      <button className="primary" type="button" disabled={checking} onClick={() => void retry()} autoFocus>{checking ? 'Checking connection…' : 'Try again'}</button>
-      <button className="leaderboard-offline-back" type="button" disabled={checking} onClick={back}>Back to quests</button>
     </dialog>
   </section>;
 }

@@ -27,7 +27,7 @@ test('offline reopen uses the public shell and saved exercise catalog', async ()
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('http://127.0.0.1:14310/coach');
     await page.getByRole('button', { name: /Exercise library/ }).click();
-    await expect(page.locator('.library-item').first()).toBeVisible({ timeout: 30000 });
+    await expect(page.locator('.lib-item').first()).toBeVisible({ timeout: 30000 });
     measurements.firstExerciseMs = Date.now() - started;
     const serverStatus = await page.evaluate(async () => (await fetch('/api/coach-service/exercises/sync-status')).json());
     await page.evaluate(() => navigator.serviceWorker.ready);

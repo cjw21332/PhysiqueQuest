@@ -37,7 +37,7 @@ export default function HealthProfileEdit({ profile, onBack, onSave, error }: Pr
     const next = current.selected.filter(item => item !== NONE);
     return { ...current, selected: next.includes(value) ? next.filter(item => item !== value) : [...next, value] };
   });
-  const option = (label: string) => <label key={label} className="condition-checkbox"><input type="checkbox" checked={selected.includes(label)} onChange={() => toggle(label)} />{label}</label>;
+  const option = (label: string) => <label key={label} className="k-row f-check"><input type="checkbox" checked={selected.includes(label)} onChange={() => toggle(label)} />{label}</label>;
 
   const handleSave = async () => {
     setSaving(true);
@@ -47,7 +47,6 @@ export default function HealthProfileEdit({ profile, onBack, onSave, error }: Pr
   return (
     <MeEditLayout
       title="Health profile"
-      description="Helps tailor exercise guidance to the conditions you select."
       onBack={onBack}
       onDiscard={onBack}
       onSave={handleSave}
@@ -55,24 +54,24 @@ export default function HealthProfileEdit({ profile, onBack, onSave, error }: Pr
       isSaving={saving}
       error={error}
     >
-      <div className="choice-group condition-list">
-        <div className="group-title"><b>Injuries</b></div>
-        {INJURY_OPTIONS.map(option)}
-        <div className="group-title"><b>Health conditions</b></div>
-        {RISK_OPTIONS.map(option)}
-        {others.length > 0 && <><div className="group-title"><b>Other</b></div>{others.map(option)}</>}
-        {option(NONE)}
+      <div className="f-set">
+        <div className="f-title"><b>Injuries</b></div>
+        <div className="k-group">{INJURY_OPTIONS.map(option)}</div>
+        <div className="f-title"><b>Health conditions</b></div>
+        <div className="k-group">{RISK_OPTIONS.map(option)}</div>
+        {others.length > 0 && <><div className="f-title"><b>Other</b></div><div className="k-group">{others.map(option)}</div></>}
+        <div className="k-group">{option(NONE)}</div>
       </div>
-      {selected.some(item => item === 'Heart condition' || item === 'Hypertension') && <div className="safety-note" role="note"><p>Get clearance from your doctor before starting. Stop at once and seek help if you feel chest pain, severe breathlessness, dizziness or an irregular heartbeat.</p></div>}
+      {selected.some(item => item === 'Heart condition' || item === 'Hypertension') && <div className="k-notice" role="note"><p>Get clearance from your doctor before starting. Stop at once and seek help if you feel chest pain, severe breathlessness, dizziness or an irregular heartbeat.</p></div>}
 
-      <fieldset className="health-consent"><legend>Health-based coaching</legend>
+      <fieldset className="f-consent"><legend>Health-based coaching</legend>
         <p>When on, your Coach plan leaves out exercises that load the areas you selected. This does not guarantee an exercise is safe for you. Turning it off and saving removes these entries from coaching.</p>
-        <label className="health-consent-toggle"><input type="checkbox" checked={Boolean(healthConsentAt)} onChange={({ target: { checked } }) => setData(current => ({ ...current, healthConsentAt: checked ? new Date().toISOString() : null }))}/> Allow health-based coaching</label>
+        <label className="f-check"><input type="checkbox" checked={Boolean(healthConsentAt)} onChange={({ target: { checked } }) => setData(current => ({ ...current, healthConsentAt: checked ? new Date().toISOString() : null }))}/> Allow health-based coaching</label>
       </fieldset>
 
-      <div className="choice-group notes-group">
-        <div className="group-title"><b>Additional information</b><small>Optional</small></div>
-        <textarea value={healthNotes} onChange={e => setData(current => ({ ...current, healthNotes: e.target.value }))} maxLength={500} placeholder="Recent surgery, medication, anything your coach should know" />
+      <div className="f-set">
+        <div className="f-title"><b>Additional information</b><small>Optional</small></div>
+        <textarea className="k-input" value={healthNotes} onChange={e => setData(current => ({ ...current, healthNotes: e.target.value }))} maxLength={500} placeholder="Recent surgery, medication, anything your coach should know" />
       </div>
     </MeEditLayout>
   );

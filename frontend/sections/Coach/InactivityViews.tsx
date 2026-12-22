@@ -185,7 +185,7 @@ export function EmergencyAlarm({
           <span className="alarm-hold-label">{stopping ? 'Stopping alarm…' : 'Hold to stop alarm'}</span>
         </button>
       )}
-      {!resolved && <p id="alarm-hold-help" className="alarm-hint">Hold for 3 seconds — prevents accidental dismissal</p>}
+      {!resolved && <p id="alarm-hold-help" className="alarm-hint">Hold for 3 seconds. This prevents accidental dismissal.</p>}
       {resolved && (
         <button type="button" className="alarm-finish" disabled={finishing} onClick={() => void onFinishSession()}>
           {finishing ? 'Saving workout…' : 'Finish workout'}
@@ -214,7 +214,7 @@ export function EmergencyAlarm({
           )}
         </section>
       )}
-      <p className="sr-only" aria-live="polite">{holdProgress > 0 && holdProgress < 1 ? 'Keep holding to stop the alarm' : ''}</p>
+      <p className="visually-hidden" aria-live="polite">{holdProgress > 0 && holdProgress < 1 ? 'Keep holding to stop the alarm' : ''}</p>
     </section>
   );
 }

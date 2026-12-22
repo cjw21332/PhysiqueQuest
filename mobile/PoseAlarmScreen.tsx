@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import BellRing from 'lucide-react-native/icons/bell-ring';
+import Check from 'lucide-react-native/icons/check';
+import CircleExclamationPoint from 'lucide-react-native/icons/circle-exclamation-point';
+import Clock from 'lucide-react-native/icons/clock';
 
 type Delivery = 'idle' | 'pending' | 'delivered' | 'failed';
 const HOLD_MS = 3000;
 
+const ALARM_ICONS = { bell: BellRing, check: Check, clock: Clock, warning: CircleExclamationPoint };
 function AlarmIcon({ type, size = 20, color = '#fff' }: { type: 'bell' | 'check' | 'clock' | 'warning'; size?: number; color?: string }) {
-  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" accessible={false}>
-    {type === 'bell' ? <><Path d="M18 8a6 6 0 0 0-12 0c0 7-2 7-2 9h16c0-2-2-2-2-9M10 20a2 2 0 0 0 4 0"/><Path d="M3 9a9 9 0 0 1 2-5M21 9a9 9 0 0 0-2-5"/></> : type === 'check' ? <Path d="m5 12 4 4L19 6"/> : type === 'clock' ? <><Circle cx="12" cy="12" r="9"/><Path d="M12 7v5l3 2"/></> : <><Circle cx="12" cy="12" r="9"/><Path d="M12 7v6M12 17h.01"/></>}
-  </Svg>;
+  const Lucide = ALARM_ICONS[type];
+  return <Lucide size={size} color={color} strokeWidth={2} accessible={false}/>;
 }
 
 export default function PoseAlarmScreen({ exercise, contactName, deliveryStatus, alarmSound, onStop }: { exercise: string; contactName?: string; deliveryStatus: Delivery; alarmSound: boolean; onStop: () => void }) {

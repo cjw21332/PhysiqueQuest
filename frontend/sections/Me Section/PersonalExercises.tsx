@@ -1,11 +1,12 @@
 'use client';
+import PageBar from '../../components/PageBar';
+import Sheet from '../../components/Sheet';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api } from '../../lib/api';
 import { equipmentLabel } from '../../lib/equipment';
 import { muscleGroups, primaryEquipment, readPersonalExercises, savePersonalExercises, syncPersonalExercises, type PersonalExercise } from '../../lib/personalExercises';
 import { Icon } from '../Home/icons';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
-import styles from './PersonalExercises.module.css';
 import { titleCase } from '../../lib/titleCase';
 
 export default function PersonalExercises({ onBack, readOnly = false }: { onBack: () => void; readOnly?: boolean }) {
@@ -60,20 +61,21 @@ export default function PersonalExercises({ onBack, readOnly = false }: { onBack
     try { const next = items.filter(item => item._id !== id); savePersonalExercises(next); setItems(next); setError(''); }
     catch { setError('Could not remove the exercise from this device.'); }
   }
-  return <section className={`me-section admin-tools-screen admin-reference ${styles.screen}`} aria-label="Personal exercises">
-    <header className="admin-tools-header pq-page-heading"><button type="button" className="coach-back" aria-label="Back to account settings" onClick={onBack}><Icon name="arrow" size={20}/></button><h2>My Exercises</h2><button type="button" className="admin-new-button" disabled={readOnly} onClick={() => openForm()}>New</button></header>
-    <div className="admin-tools-scroll"><div className={styles.intro}><div><h3>Your exercise library</h3><p>Exercises you create are saved on this device right away, even offline, and sync to your account when you are online, so they come back after you sign in on another device.</p></div></div>
-      {error && !showForm && <p className="error" role="alert">{error}</p>}
-      <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-      <div className="admin-exercise-list">{items.length ? <><div className={styles.listHeading}><h3>Saved Exercises</h3><span>{items.length}</span></div>{items.map(item => <article key={item._id} className={`personal-exercise-row ${styles.row}`}><div className={styles.exerciseInfo}><b>{titleCase(item.name)}</b><small>{titleCase(item.targetMuscle)} · {titleCase(equipmentLabel(item.equipment))}</small></div><div className={styles.rowActions}><button type="button" className={`secondary ${styles.actionButton}`} aria-label={`Edit ${titleCase(item.name)}`} onClick={() => openForm(item)}><span>Edit</span></button><button type="button" className={`secondary ${styles.actionButton}`} aria-label={`Delete ${titleCase(item.name)}`} onClick={() => setDeleting(item)}><span>Delete</span></button></div></article>)}</> : <div className={styles.empty}><h3>No Exercises Yet</h3><p>Add your own exercise to use it in the exercise library.</p><button type="button" className="primary" onClick={() => openForm()}>Add Exercise</button></div>}</div>
-      </fieldset>
-      {showForm && <dialog ref={dialog} className={styles.dialog} aria-labelledby="personal-exercise-form-title" onCancel={event => { event.preventDefault(); setShowForm(false); setError(''); }}>
-        <form className={styles.form} onSubmit={save}><header className={styles.modalHeader}><div><h2 id="personal-exercise-form-title">{editing ? 'Edit Exercise' : 'New Exercise'}</h2><p>{editing ? 'Update this exercise on every device you use.' : 'Add an exercise to your personal library.'}</p></div><button type="button" className={styles.close} aria-label="Close" onClick={() => { setShowForm(false); setError(''); }}><Icon name="close" size={20}/></button></header>
-          <label>Exercise Name<input required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Bulgarian Split Squat" autoFocus/></label>
-          <label>Target Muscle Group<select value={muscle} onChange={e => setMuscle(e.target.value)}>{[...new Set([...muscleGroups, muscle])].map(value => <option key={value} value={value}>{titleCase(equipmentLabel(value))}</option>)}</select></label>
-          <label>Equipment Needed<select value={equipment} onChange={e => setEquipment(e.target.value)}>{[...new Set([...options, equipment])].map(value => <option key={value} value={value}>{titleCase(value)}</option>)}</select></label>
-          <p className={styles.note}>Manual tracking only. Existing workout records are not changed.</p>{error && <p className="error" role="alert">{error}</p>}<div className={styles.modalActions}><button type="button" className="secondary" onClick={() => { setShowForm(false); setError(''); }}>Cancel</button><button className="primary" type="submit">{editing ? 'Save Changes' : 'Save Exercise'}</button></div>
-        </form></dialog>}
-      {deleting && <DeleteConfirmation title="Delete this exercise?" description={`${deleting.name} will be removed from this device and your account.`} confirmLabel="Delete exercise" onCancel={() => setDeleting(null)} onConfirm={() => { remove(deleting._id); setDeleting(null); }}/>}
-    </div></section>;
+  return <section className="k-screen" aria-label="Personal exercises">
+    <div className="k-scroll"><div className="k-page">
+      <PageBar title="My Exercises" backLabel="Back to account settings" onBack={onBack}><button type="button" className="k-text" disabled={readOnly} onClick={() => openForm()}><Icon name="plus" size={18}/>New</button></PageBar>
+      {error && !showForm && <p className="k-error" role="alert">{error}</p>}
+      {items.length ? <div className="k-group k-enter">{items.map(item => <article key={item._id} className="k-entry"><h3>{titleCase(item.name)}</h3><p>{titleCase(item.targetMuscle)} · {titleCase(equipmentLabel(item.equipment))}</p><div className="k-actions is-flush"><button type="button" className="k-text" disabled={readOnly} aria-label={`Edit ${titleCase(item.name)}`} onClick={() => openForm(item)}>Edit</button><button type="button" className="k-text is-danger" disabled={readOnly} aria-label={`Delete ${titleCase(item.name)}`} onClick={() => setDeleting(item)}>Delete</button></div></article>)}</div>
+        : <div className="k-empty"><h3>No Exercises Yet</h3><button type="button" className="pq-button is-primary" disabled={readOnly} onClick={() => openForm()}>Add Exercise</button></div>}
+    </div></div>
+    {showForm && <Sheet title={editing ? 'Edit Exercise' : 'New Exercise'} onClose={() => { setShowForm(false); setError(''); }} footer={<div className="k-pair"><button type="button" className="pq-button" onClick={() => { setShowForm(false); setError(''); }}>Cancel</button><button className="pq-button is-primary" type="submit" form="personal-exercise-form">{editing ? 'Save Changes' : 'Save Exercise'}</button></div>}>
+      <form id="personal-exercise-form" className="f-form" onSubmit={save}>
+        <label className="k-field"><span className="k-label">Exercise Name</span><input className="k-input" required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Bulgarian Split Squat" autoFocus/></label>
+        <label className="k-field"><span className="k-label">Target Muscle Group</span><select className="k-input" value={muscle} onChange={e => setMuscle(e.target.value)}>{[...new Set([...muscleGroups, muscle])].map(value => <option key={value} value={value}>{titleCase(equipmentLabel(value))}</option>)}</select></label>
+        <label className="k-field"><span className="k-label">Equipment Needed</span><select className="k-input" value={equipment} onChange={e => setEquipment(e.target.value)}>{[...new Set([...options, equipment])].map(value => <option key={value} value={value}>{titleCase(value)}</option>)}</select></label>
+        {error && <p className="k-error" role="alert">{error}</p>}
+      </form>
+    </Sheet>}
+    {deleting && <DeleteConfirmation title="Delete this exercise?" description={`${deleting.name} will be removed from this device and your account.`} confirmLabel="Delete exercise" onCancel={() => setDeleting(null)} onConfirm={() => { remove(deleting._id); setDeleting(null); }}/>}
+  </section>;
 }

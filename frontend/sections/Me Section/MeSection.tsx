@@ -22,19 +22,18 @@ import { useScreenRoute } from '../../hooks/useScreenRoute';
 import ProfilePhoto from './ProfilePhoto';
 import { updateNutritionForProfile } from '../../lib/weightUpdate';
 import { useRouter } from 'next/navigation';
-import styles from './MeSection.module.css';
 
 type MeView = 'settings' | 'personal-exercises' | 'edit-personal' | 'edit-goals' | 'edit-training' | 'edit-health' | 'edit-emergency' | 'app-feedback';
 
-function Switch({ label, checked, onChange, disabled = false, tone = 'green' }: { label: string; checked: boolean; onChange: () => void; disabled?: boolean; tone?: 'green' | 'red' }) {
-  return <button className={`me-switch ${tone} ${checked ? 'on' : ''}`} type="button" role="switch" aria-label={label} aria-checked={checked} disabled={disabled} onClick={onChange}><i/></button>;
+function Switch({ label, checked, onChange, disabled = false }: { label: string; checked: boolean; onChange: () => void; disabled?: boolean }) {
+  return <button className="pf-switch" type="button" role="switch" aria-label={label} aria-checked={checked} disabled={disabled} onClick={onChange}><i/></button>;
 }
 
-function SettingRow({ icon, title, detail, onClick, danger = false, disabled = false }: { icon: string; title: string; detail: string; onClick: () => void; danger?: boolean; disabled?: boolean }) {
-  return <button className={`me-row ${danger ? 'danger' : ''}`} data-icon={icon} type="button" disabled={disabled} onClick={onClick}>
-    <span className="me-row-icon"><Icon name={icon} size={14}/></span>
-    <span className="me-row-copy"><b>{title}</b><small>{detail}</small></span>
-    <Icon name="arrow" size={18}/>
+function SettingRow({ icon, title, detail, onClick, disabled = false }: { icon: string; title: string; detail?: string; onClick: () => void; disabled?: boolean }) {
+  return <button className="k-row" type="button" disabled={disabled} onClick={onClick}>
+    <Icon name={icon} size={22}/>
+    <span className="k-grow"><strong>{title}</strong>{detail && <small>{detail}</small>}</span>
+    <Icon name="chevron-right" size={18}/>
   </button>;
 }
 
@@ -104,47 +103,49 @@ export default function MeSection({ profile, onLogoutRequest }: { profile: Profi
   if (view === 'app-feedback') return <AppFeedbackForm onBack={() => setView('settings')} onSent={() => { setView('settings'); setNotice('Thanks! Your feedback was sent to the team.'); }} />;
   if (view === 'personal-exercises') return <PersonalExercises onBack={() => setView('settings')} />;
 
-  return <section className={`me-section me-reference ${styles.settings}`} aria-label="Account and settings">
-    <TabHeader className="me-header" eyebrow="Profile & preferences" title="Account & settings"/>
-    <div className="me-scroll">
-      <div className="me-profile-summary">
-        <span className="me-avatar me-reference-avatar" aria-hidden="true">{currentProfile.photo ? <img src={currentProfile.photo} alt=""/> : <Icon name="user" size={28}/>}</span>
-        <div className="me-profile-name"><b>{currentProfile.name || '—'}</b><small>{level !== null && <span className="me-level">Level {level}</span>}<span>Member since {memberSince}</span></small><button type="button" className="me-photo-link" disabled={!connected} onClick={() => setPhotoOpen(true)}>Change photo</button></div>
-        <button type="button" className="me-edit" onClick={() => setView('edit-personal')}>Edit</button>
+  return <section className="k-screen" aria-label="Account and settings">
+    <div className="k-scroll"><div className="k-page">
+      <TabHeader title="Account & settings"/>
+      <div className="pf-person">
+        <span className="pf-avatar" aria-hidden="true">{currentProfile.photo ? <img src={currentProfile.photo} alt=""/> : <Icon name="user" size={32}/>}</span>
+        <div><b>{currentProfile.name || '—'}</b><small>{[level !== null ? `Level ${level}` : '', memberSince !== '—' ? `Member since ${memberSince}` : ''].filter(Boolean).join(' · ')}</small><button type="button" className="k-text f-flush" disabled={!connected} onClick={() => setPhotoOpen(true)}>Change photo</button></div>
       </div>
+      {connected && (settingsError || saveError) && <p className="k-notice is-danger" role="alert">{settingsError || saveError}</p>}
 
-      <h3 className="me-group-title">Profile</h3>
-      <div className="me-list">
-        <SettingRow icon="clipboard" title="My exercises" detail="Works offline · syncs to your account" onClick={() => setView('personal-exercises')}/>
-        <SettingRow icon="user" title="Personal data" detail="Age, height, weight, measurements" onClick={() => setView('edit-personal')}/>
-        <SettingRow icon="flag" title="Goals" detail={goalDetail} onClick={() => setView('edit-goals')}/>
-        <SettingRow icon="library-dumbbells" title="Training preference" detail={`${equipment} · ${daysPerWeek} day${daysPerWeek === 1 ? '' : 's'} · ${currentProfile.duration || '—'}`} onClick={() => { setSaveError(''); setView('edit-training'); }}/>
-        <SettingRow icon="health" title="Health profile" detail={`${conditionCount} condition${conditionCount === 1 ? '' : 's'} logged`} onClick={() => setView('edit-health')}/>
-      </div>
+      <div className="pf-cols">
+        <section><div className="k-head"><h3>Profile</h3></div><div className="k-group">
+          <SettingRow icon="user" title="Personal data" onClick={() => setView('edit-personal')}/>
+          <SettingRow icon="flag" title="Goals" detail={goalDetail} onClick={() => setView('edit-goals')}/>
+          <SettingRow icon="health" title="Health profile" detail={conditionCount ? `${conditionCount} condition${conditionCount === 1 ? '' : 's'} logged` : ''} onClick={() => setView('edit-health')}/>
+        </div></section>
 
-      <h3 className="me-group-title safety">Safety</h3>
-      <div className="me-list">
-        <SettingRow icon="phone" title="Emergency contact" detail={currentProfile.contactName || '—'} onClick={() => setView('edit-emergency')} danger/>
-      </div>
-      {connected && (settingsError || saveError) && <p className="error" role="alert">{settingsError || saveError}</p>}
-      {settingsLoading ? <p className="hint" role="status">Loading saved settings…</p> : settingsError ? (connected ? <button type="button" className="secondary" onClick={() => void retrySettings()}>Retry settings</button> : <p role="status">Settings are not saved on this device yet.</p>) : <><div className="me-setting-row"><span><b>Inactivity monitoring</b><small>Armed during every session</small></span><Switch label="Inactivity monitoring" checked={settings.inactivity} disabled={!connected} onChange={() => void toggle('inactivity')}/></div>
+        <section><div className="k-head"><h3>Training</h3></div><div className="k-group">
+          <SettingRow icon="library-dumbbells" title="Training preference" detail={`${equipment} · ${daysPerWeek} day${daysPerWeek === 1 ? '' : 's'} · ${currentProfile.duration || '—'}`} onClick={() => { setSaveError(''); setView('edit-training'); }}/>
+          <SettingRow icon="clipboard" title="My exercises" onClick={() => setView('personal-exercises')}/>
+        </div></section>
 
-      <section className="me-setting-block">
-        <h3 className="me-group-title">Inactivity threshold</h3>
-        <p>Time without movement before we check on you</p>
-        <div className="me-threshold" role="group" aria-label="Inactivity threshold">
-          {([30, 45, 60] as const).map(value => <button type="button" key={value} disabled={!connected} aria-pressed={settings.threshold === value} className={settings.threshold === value ? 'selected' : ''} onClick={() => { setSaveError(''); void updateSettings({ threshold: value }).catch(error => setSaveError(error instanceof Error ? error.message : 'Could not save threshold.')); }}>{value} s</button>)}
+        <section><div className="k-head"><h3>Safety</h3></div><div className="k-group">
+          <SettingRow icon="phone" title="Emergency contact" detail={currentProfile.contactName || '—'} onClick={() => setView('edit-emergency')}/>
+          {settingsLoading ? <p className="k-row" role="status">Loading saved settings…</p> : settingsError ? (connected ? <button type="button" className="k-row" onClick={() => void retrySettings()}>Retry settings</button> : <p className="k-row" role="status">Settings are not saved on this device yet.</p>) : <>
+            <div className="k-row"><span className="k-grow"><strong>Inactivity monitoring</strong><small>Armed during every session</small></span><Switch label="Inactivity monitoring" checked={settings.inactivity} disabled={!connected} onChange={() => void toggle('inactivity')}/></div>
+            <div className="k-row pf-threshold"><span className="k-grow"><strong>Inactivity threshold</strong><small>Time without movement before we check on you</small></span>
+              <div className="k-seg" role="group" aria-label="Inactivity threshold">
+                {([30, 45, 60] as const).map(value => <button type="button" key={value} disabled={!connected} aria-pressed={settings.threshold === value} onClick={() => { setSaveError(''); void updateSettings({ threshold: value }).catch(error => setSaveError(error instanceof Error ? error.message : 'Could not save threshold.')); }}>{value} s</button>)}
+              </div>
+            </div>
+          </>}
         </div>
-      </section>
-      <div className="me-setting-row"><span><b>Emergency alarm volume</b><small>Android uses maximum available volume. On other devices, your volume settings apply; system restrictions may limit sound.</small></span></div>
+        <p className="k-note pf-note"><b>Emergency alarm volume</b> Android uses maximum available volume. On other devices, your volume settings apply; system restrictions may limit sound.</p></section>
 
-      <h3 className="me-group-title me-privacy-title">Privacy</h3>
-      <div className="me-setting-row"><span><b>Show me on leaderboard</b><small>Friends can see your rank and points</small></span><Switch label="Show me on leaderboard" checked={settings.showLeaderboard} disabled={!connected} onChange={() => void toggle('showLeaderboard')}/></div></>}
-
-      <h3 className="me-group-title">Support</h3><div className="me-list"><SettingRow icon="star" title="Send feedback" detail="Rate the app, report a problem or suggest a feature" disabled={!connected} onClick={() => setView('app-feedback')}/></div>
-      <h3 className="me-group-title">Security</h3><div className="me-list"><SettingRow icon="key" title="Change password" detail={accountEmail ? `Verified with a code sent to ${accountEmail}` : 'Verified with a code sent to your account email'} disabled={!connected} onClick={() => setPasswordOpen(true)}/></div>
-      <button type="button" className="me-logout" onClick={() => onLogoutRequest?.()}>Log out</button>
-    </div>
+        <section><div className="k-head"><h3>Privacy &amp; account</h3></div><div className="k-group">
+          {!settingsLoading && !settingsError && <div className="k-row"><span className="k-grow"><strong>Show me on leaderboard</strong><small>Friends can see your rank and points</small></span><Switch label="Show me on leaderboard" checked={settings.showLeaderboard} disabled={!connected} onChange={() => void toggle('showLeaderboard')}/></div>}
+          <SettingRow icon="bell" title="Notifications" onClick={() => router.push('/home/notifications')}/>
+          <SettingRow icon="key" title="Change password" disabled={!connected} onClick={() => setPasswordOpen(true)}/>
+          <SettingRow icon="star" title="Send feedback" disabled={!connected} onClick={() => setView('app-feedback')}/>
+          <button type="button" className="k-row is-danger" onClick={() => onLogoutRequest?.()}><Icon name="logout" size={22}/><span className="k-grow"><strong>Log out</strong></span></button>
+        </div></section>
+      </div>
+    </div></div>
     <BottomNav />
     {photoOpen && <ProfilePhoto photo={currentProfile.photo} onClose={() => setPhotoOpen(false)} onSaved={saved => { setCurrentProfile(current => ({ ...current, ...saved })); setNotice('Profile photo saved'); }}/>}
     {passwordOpen && <ForgotPasswordFlow mode="change" accountEmail={accountEmail} onClose={() => setPasswordOpen(false)} onSuccess={() => { setPasswordOpen(false); setNotice('Password updated. Sign in again with your new password.'); onLogoutRequest?.(); }}/>}

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectDarkPalette } from './theme-layout-helpers.mjs';
+import { expectPalette } from './theme-layout-helpers.mjs';
 
 // The session check returns 401 so the logged-out forms render without the backend.
 async function mockLoggedOut(page) {
@@ -22,7 +22,7 @@ test('log in shows one linked message per invalid field and focuses the first', 
   await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('#auth-password-error')).toHaveText('Enter your password.');
   await expect(email).toBeFocused();
-  await expectDarkPalette(page);
+  await expectPalette(page);
   await page.screenshot({ path: 'test-results/auth-login-errors.png', fullPage: true });
 });
 
@@ -80,7 +80,7 @@ test('forgot password links each step message to its field and ends in success',
   await again.fill('Testing123');
   await dialog.getByRole('button', { name: 'Update password' }).click();
   await expect(dialog.getByRole('heading', { name: 'Password updated' })).toBeVisible();
-  await expectDarkPalette(page);
+  await expectPalette(page);
 });
 
 test('register names every field that fails and keeps the others', async ({ page }) => {
@@ -97,5 +97,5 @@ test('register names every field that fails and keeps the others', async ({ page
   await expect(page.locator('#auth-confirm-error')).toHaveText('Your passwords do not match.');
   await expect(page.getByLabel('Email address')).not.toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByLabel('Full name')).toBeFocused();
-  await expectDarkPalette(page);
+  await expectPalette(page);
 });

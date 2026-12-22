@@ -9,7 +9,7 @@ const windowsBrowser = [
 
 export default defineConfig({
   testDir: './tests/browser',
-  testMatch: 'onboarding-dark.spec.mjs',
+  testMatch: ['onboarding-dark.spec.mjs', 'welcome-tour.spec.mjs'],
   workers: 1,
   timeout: 90_000,
   use: {

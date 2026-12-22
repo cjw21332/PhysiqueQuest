@@ -223,18 +223,18 @@ function AppSessionBoundary({ children }: { children: React.ReactNode }) {
   const inSession = Boolean(pathname?.startsWith('/coach/session'));
   // One toast at a time, in the same priority the separate notices used.
   const connectionToast = () => {
-    if (connectedPopup) return <ConnectionToast key="connected" tone="online" title="Connected" message="Synced with PhysiqueQuest. Everything is up to date." autoHideMs={3000} dismissLabel="Dismiss connected message" onDismiss={() => setConnectedPopup(false)}/>;
+    if (connectedPopup) return <ConnectionToast key="connected" tone="online" title="Connected" message="Everything is up to date." autoHideMs={3000} dismissLabel="Dismiss connected message" onDismiss={() => setConnectedPopup(false)}/>;
     if (onlinePopup) return <ConnectionToast key="online" tone="online" title="You’re back online" autoHideMs={5500} dismissLabel="Dismiss online message" onDismiss={() => setOnlinePopup(false)}
-      message={sessionExpired ? 'Your session expired. Log in again to sync; saved data stays on this device.' : serviceReconnecting ? 'PhysiqueQuest is reconnecting. Your saved data stays available.' : 'Saved workouts can sync and online features are available.'}/>;
+      message={sessionExpired ? 'Your session expired. Log in again to sync; saved data stays on this device.' : serviceReconnecting ? 'PhysiqueQuest is reconnecting. Your saved data stays available.' : 'Your saved workouts will sync.'}/>;
     // Without internet a session cannot be confirmed, so it can look expired; telling the user
     // to sign in would be wrong. The device's own connection state decides which notice applies.
     const deviceOffline = typeof navigator !== 'undefined' && !navigator.onLine;
     // Only shown after the server really rejected the login; on-device workouts stay and sync after signing back in.
     if (sessionExpired && nativeApp && !hidden.sync && !deviceOffline) return <ConnectionToast key="sync" tone="sync" title="Sign in to sync" message="Your saved content and on-device workouts are available." action={{ label: 'Sign in', onClick: () => { clearAuthSession(); window.location.assign('/login'); } }} dismissLabel="Dismiss sign-in message" onDismiss={() => setHidden(current => ({ ...current, sync: true }))}/>;
     if ((connectionLost || (deviceOffline && !dismissedOffline.current)) && (!sessionExpired || deviceOffline) && !inSession) return <ConnectionToast key="offline" tone="offline" title="You’re offline"
-      message={nativeApp ? 'Saved data may be out of date.' : `${retryFailed ? 'Still unable to connect. ' : ''}Saved content and manual workouts still work; they sync when you reconnect. Food logging needs a connection.`}
+      message={nativeApp ? 'Saved data may be out of date.' : `${retryFailed ? 'Still unable to connect. ' : ''}Workouts still save and sync later. Food logging needs a connection.`}
       action={{ label: 'Try again', onClick: () => { void retryConnection(); }, busy: retrying }} dismissLabel="Continue offline" onDismiss={continueOffline}/>;
-    if (slowNetwork && !hidden.slow && !deviceOffline) return <ConnectionToast key="slow" tone="connecting" title="Slow connection" message="Still working on it. Keep the app open; nothing you entered is lost." dismissLabel="Dismiss slow connection message" onDismiss={() => setHidden(current => ({ ...current, slow: true }))}/>;
+    if (slowNetwork && !hidden.slow && !deviceOffline) return <ConnectionToast key="slow" tone="connecting" title="Slow connection" message="Keep the app open. Nothing you entered is lost." dismissLabel="Dismiss slow connection message" onDismiss={() => setHidden(current => ({ ...current, slow: true }))}/>;
     if (serviceReconnecting && nativeApp && !sessionExpired && !hidden.connecting) return <ConnectionToast key="connecting" tone="connecting" title="Connecting to PhysiqueQuest" message="You can keep using your saved content." dismissLabel="Dismiss connecting message" onDismiss={() => setHidden(current => ({ ...current, connecting: true }))}/>;
     return null;
   };

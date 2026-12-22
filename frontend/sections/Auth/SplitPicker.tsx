@@ -1,6 +1,6 @@
 'use client';
-import type React from 'react';
-import { splitMark, splitSequence, splitsForDays, splitWeekPreview } from '../../lib/trainingSplits';
+import { Icon } from '../Home/icons';
+import { splitSequence, splitsForDays, splitWeekPreview } from '../../lib/trainingSplits';
 import { normalizeTrainingDays, TRAINING_DAYS } from '../../lib/trainingDays';
 
 /** Optional split choice. Only splits that fit the selected day count are offered; no choice lets the coach build the plan. */
@@ -9,25 +9,19 @@ export default function SplitPicker({ dayCount, value, onChange, days: dayValues
   const chosen = normalizeTrainingDays(dayValues);
   const weekdays = TRAINING_DAYS.map(day => day.value).filter(day => chosen.includes(day));
   const days = `${dayCount} training ${dayCount === 1 ? 'day' : 'days'}`;
-  const hint = !dayCount ? 'Choose your training days first to see the splits that fit your week.'
-    : !options.length ? `No preset split is built for ${days} a week, so we'll build a custom program from your goal, schedule and equipment.`
-    : `These splits fit ${days} a week. Skip this and we'll build a program from your goal, schedule and equipment.`;
-  // Custom split badge: the split's code over one dot per weekly session, so structures read at a glance.
-  const mark = (code: string, sessions: number, kind: string) => <span className={`goal-icon split-mark split-mark-${kind}`} aria-hidden="true"><b>{code}</b><i>{Array.from({ length: Math.min(sessions, 7) }, (_, index) => <span key={index}/>)}</i></span>;
-  const card = (id: string, title: string, detail: string, badge: React.ReactNode) => {
-    const chosen = value === id;
-    return <button type="button" key={id || 'auto'} className={`goal-card split-card ${chosen ? 'chosen' : ''}`} aria-pressed={chosen} onClick={() => onChange(id)}>
-      {badge}
-      <span className="goal-copy"><b>{title}</b><small>{detail}</small></span>
-      <span className={`radio ${chosen ? 'checked' : ''}`} aria-hidden="true"/>
-    </button>;
-  };
-  return <div className="choice-group split-picker">
-    <div className="group-title"><b>Training split</b><small>Optional</small></div>
-    <p className="microcopy split-hint" role="status">{hint}</p>
-    {options.length > 0 && <div className="goal-list" role="group" aria-label="Training split">
-      {card('', 'Let PhysiqueQuest decide', 'Recommended · built from your goal and data', mark('AI', dayCount, 'auto'))}
-      {options.map(template => card(template.id, template.name, [template.athlete ?? template.tag, weekdays.length === dayCount ? splitWeekPreview(template, weekdays) : splitSequence(template)].filter(Boolean).join(' · '), mark(splitMark(template), template.daysPerWeek.includes('-') ? dayCount : template.days.length, template.athlete ? 'athlete' : template.forConditions ? 'care' : 'split')))}
+  const hint = !dayCount ? 'Choose your training days first.'
+    : !options.length ? `No preset split fits ${days} a week; we'll build a custom program.`
+    : `Splits that fit ${days} a week.`;
+  const card = (id: string, title: string, detail: string) => <button type="button" key={id || 'auto'} className="k-row f-pick" aria-pressed={value === id} onClick={() => onChange(id)}>
+    <span className="k-grow"><strong>{title}</strong><small>{detail}</small></span>
+    <span className="f-mark" aria-hidden="true"><Icon name="check" size={14}/></span>
+  </button>;
+  return <div className="f-set">
+    <div className="f-title"><b>Training split</b><small>Optional</small></div>
+    <p className="k-note" role="status">{hint}</p>
+    {options.length > 0 && <div className="k-group" role="group" aria-label="Training split">
+      {card('', 'Let PhysiqueQuest decide', 'Recommended · built from your goal and data')}
+      {options.map(template => card(template.id, template.name, [template.athlete ?? template.tag, weekdays.length === dayCount ? splitWeekPreview(template, weekdays) : splitSequence(template)].filter(Boolean).join(' · ')))}
     </div>}
   </div>;
 }

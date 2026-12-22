@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../sections/Home/icons';
 import { deviceOsStatus } from '../../lib/deviceReadiness.mjs';
 import { session } from '../../lib/session';
 import { getApiBaseUrl, wakeApi } from '../../lib/api';
 import { useRouter } from 'next/navigation';
+import './launch.css';
 
 type CameraPermission = 'granted' | 'denied' | 'prompt' | 'unavailable';
 type DeviceReadiness = {
@@ -110,20 +111,19 @@ export default function LaunchPage() {
   return (
     <main className="scene">
       <div className="app-shell">
-        <section className="launch screen-enter">
-          <div className="launch-brand"><span className="launch-logo"><img src="/phiq-logo-768.png" alt="PhysiqueQuest logo" width={768} height={768} className="brand-logo" /></span><h1>PhysiqueQuest</h1><p className="subtitle">Workout plans, exercise guides, food logs and quests.</p></div>
-          <div className="launch-spacer" />
-          <div className="readiness">
-            <div className="readiness-head"><b>Device checks</b><span>{readyCount} of 3 confirmed</span></div>
-            <ReadinessRow ready={osStatus.ready} title={osStatus.title} detail={deviceLabel} />
-            <ReadinessRow ready={readiness.wifiConnected} title="Network connection" detail={networkLabel} />
-            <div className="ready-row">
-              <b className={readiness.cameraPermission === 'granted' ? 'ready-icon' : 'camera-icon'}>{readiness.cameraPermission === 'granted' ? <Icon name="check" size={17}/> : <Icon name="camera" size={16}/>}</b>
-              <p>Camera permission<small>{cameraLabel}</small></p>
-              {readiness.cameraPermission !== 'granted' && <button type="button" className="allow" disabled={cameraRequesting} onClick={requestCameraPermission}>{cameraRequesting ? 'Waiting…' : 'Allow'}</button>}
-            </div>
-          </div>
-          <div className="launch-actions"><Link className="primary" href="/register">Get started</Link><Link className="secondary" href="/login">I already have an account</Link></div>
+        <section className="welcome">
+          <div className="welcome-brand"><img src="/phiq-logo-768.png" alt="PhysiqueQuest logo" width={768} height={768} className="brand-logo" />PhysiqueQuest</div>
+          <WelcomeTour/>
+          <div className="welcome-copy"><h1>Your next workout, already planned.</h1></div>
+          <div className="welcome-actions"><Link className="primary" href="/register">Get started</Link><Link className="secondary" href="/login">Log in</Link></div>
+          <details className="welcome-device">
+            <summary>Device checks, {readyCount} of 3 confirmed<Icon name="chevron-down" size={18}/></summary>
+            <ReadinessRow ready={osStatus.ready} icon="smartphone" title={osStatus.title} detail={deviceLabel} />
+            <ReadinessRow ready={readiness.wifiConnected} icon="pulse" title="Network connection" detail={networkLabel} />
+            <ReadinessRow ready={readiness.cameraPermission === 'granted'} icon="camera" title="Camera permission" detail={cameraLabel}>
+              {readiness.cameraPermission !== 'granted' && <button type="button" disabled={cameraRequesting} onClick={requestCameraPermission}>{cameraRequesting ? 'Waiting…' : 'Allow'}</button>}
+            </ReadinessRow>
+          </details>
         </section>
         {notice && <div className="toast" role="status">{notice}<button type="button" onClick={() => setNotice('')} aria-label="Dismiss"><Icon name="close" size={20}/></button></div>}
       </div>
@@ -131,6 +131,62 @@ export default function LaunchPage() {
   );
 }
 
-function ReadinessRow({ ready, title, detail }: { ready: boolean; title: string; detail: string }) {
-  return <div className="ready-row"><b className={ready ? 'ready-icon' : 'camera-icon'}>{ready ? <Icon name="check" size={17}/> : '!'}</b><p>{title}<small>{detail}</small></p></div>;
+function ReadinessRow({ ready, icon, title, detail, children }: { ready: boolean; icon: string; title: string; detail: string; children?: ReactNode }) {
+  return <div className={`welcome-check${ready ? ' is-ready' : ''}`}><Icon name={ready ? 'check' : icon} size={20}/><p>{title}<small>{detail}</small></p>{children}</div>;
+}
+
+const FEATURES = [
+  { icon: 'dumbbell', title: 'Log every set', detail: 'Weight, reps and effort' },
+  { icon: 'scan', title: 'Scan meals', detail: 'Estimated calories' },
+  { icon: 'trophy', title: 'Earn badges', detail: 'Quests and streaks' },
+  { icon: 'chat', title: 'Ask Phiq', detail: 'Your AI coach' },
+];
+
+/** One food photo, then real screens on made-up data; recapture when those screens change (DESIGN.md). */
+const SCREENS = [
+  { file: 'food', title: 'Scan your food', detail: 'Snap a plate or label, then check the estimate.', alt: 'Fried chicken, rice and a fried egg on a hot plate' },
+  { file: 'workout', title: 'Log every set', detail: 'Suggested weights are ready to tap.', alt: 'Workout with two of four bench press sets done' },
+  { file: 'phiq', title: 'Ask Phiq', detail: 'Answers on training and food.', alt: 'Phiq answering a question about a stalled bench press' },
+  { file: 'badges', title: 'Earn badges', detail: 'Finish quests and keep your streak.', alt: 'Badge vault with earned streak badges' },
+];
+const SLIDES = ['What PhysiqueQuest does', ...SCREENS.map(screen => screen.title)];
+
+const SLIDE_MS = 4000;
+
+/** Two photos and three real screens, each filling the frame. Moves on every 4 seconds, on a tap and on mouse hover, and loops 1 to 5 to 1. */
+function WelcomeTour() {
+  const strip = useRef<HTMLDivElement>(null);
+  const timer = useRef(0);
+  const [slide, setSlide] = useState(0);
+  const show = (index: number) => strip.current?.scrollTo({ left: index * strip.current.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  const next = () => { if (strip.current) show(Math.round(strip.current.scrollLeft / strip.current.clientWidth) + 1); };
+  const hold = () => window.clearTimeout(timer.current);
+  // Counts from the moment a slide comes to rest, so each one stays for the same time however it was reached.
+  const wait = () => { hold(); timer.current = window.setTimeout(() => { next(); wait(); }, SLIDE_MS); };
+  useEffect(() => { wait(); return hold; }, []);
+  const onScroll = () => {
+    const node = strip.current!;
+    // The strip ends with a copy of slide 1. Once it is in place, jump back to the real one unseen.
+    if (node.scrollLeft >= SLIDES.length * node.clientWidth - 1) node.scrollTo({ left: 0, behavior: 'instant' });
+    setSlide(Math.round(node.scrollLeft / node.clientWidth) % SLIDES.length);
+    wait();
+  };
+  const photo = <>
+    <img src="/welcome/gym.webp" alt="Lifter in a rack with a loaded barbell across the back" width={900} height={1147} fetchPriority="high"/>
+    <ul className="welcome-caption" aria-label={SLIDES[0]}>{FEATURES.map(({ icon, title, detail }) => <li key={title}><Icon name={icon} size={18}/><span>{title}<small>{detail}</small></span></li>)}</ul>
+  </>;
+  return <div className="welcome-tour" role="group" aria-label="Feature tour">
+    <div className="welcome-strip" ref={strip} tabIndex={0} role="group" aria-label="Swipe or tap to see features" onScroll={onScroll} onClick={next}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') next(); }} onTouchStart={hold} onTouchEnd={wait} onTouchCancel={wait}>
+      <div className="welcome-art">{photo}</div>
+      {SCREENS.map(({ file, title, detail, alt }) => <div className={file === 'food' ? 'welcome-art' : 'welcome-screen'} key={file}>
+        <img src={`/welcome/${file}.webp`} alt={alt}/>
+        <div className="welcome-caption"><h2>{title}</h2><p>{detail}</p></div>
+      </div>)}
+      <div className="welcome-art" aria-hidden="true">{photo}</div>
+    </div>
+    <div className="welcome-dots">
+      {SLIDES.map((title, index) => <button type="button" key={title} aria-label={`Show ${title}`} aria-current={slide === index || undefined} onClick={() => show(index)}/>)}
+    </div>
+  </div>;
 }

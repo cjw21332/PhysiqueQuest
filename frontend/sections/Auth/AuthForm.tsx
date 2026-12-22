@@ -3,6 +3,7 @@
 import { useRef, useState, type Ref, type FormEvent } from 'react';
 import PasswordStrengthChecker, { validatePassword } from '../../components/PasswordStrengthChecker';
 import PolicyConsent from './PolicyConsent';
+import { Icon } from '../Home/icons';
 
 type Props = {
   mode: 'register' | 'login';
@@ -27,13 +28,9 @@ type FieldErrors = Partial<Record<FieldKey, string>>;
 const FIELD_ORDER: FieldKey[] = ['name', 'email', 'password', 'confirm'];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function EyeIcon({ visible }: { visible: boolean }) {
-  return <svg viewBox="0 0 24 24" aria-hidden="true">{visible ? <><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0112 5c5.5 0 9 7 9 7a15.6 15.6 0 01-3.1 3.8M6.2 6.2C4.1 7.5 3 12 3 12s3.5 7 9 7a9 9 0 003-.5"/></> : <><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></>}</svg>;
-}
-
 /** Message under one field; the input points at it with aria-describedby. */
 function FieldError({ id, message }: { id: string; message?: string }) {
-  return message ? <small id={id} className="auth-field-error">{message}</small> : null;
+  return message ? <small id={id} className="k-error">{message}</small> : null;
 }
 
 export default function AuthForm({ mode, onModeChange, name, email, onNameChange, onEmailChange, onContinue, error, onErrorChange, consent, onConsentChange, onForgotPassword, onGoogleAuth, busy = false, emailInputRef }: Props) {
@@ -69,9 +66,9 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
     const confirm = key === 'confirm';
     return (
       <>
-        <label className="field">
-          <span>{label}</span>
-          <div className="input-wrap">
+        <label className="k-field">
+          <span className="k-label">{label}</span>
+          <div className="f-box">
             <input
               id={`auth-${key}`}
               type={visible ? 'text' : 'password'}
@@ -88,18 +85,18 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
             />
             <button
               type="button"
-              className="eye"
+              className="k-icon"
               onClick={toggle}
               aria-label={visible ? `Hide ${confirm ? 'confirm password' : 'password'}` : `Show ${confirm ? 'confirm password' : 'password'}`}
               aria-pressed={visible}
             >
-              <EyeIcon visible={visible}/>
+              <Icon name={visible ? 'eyeOff' : 'eye'} size={20}/>
             </button>
           </div>
         </label>
         <FieldError id={`auth-${key}-error`} message={fieldErrors[key]}/>
-        {capsLock && !confirm && <small className="auth-field-hint" role="status">Caps Lock is on.</small>}
-        {confirm && value && !fieldErrors.confirm && <small className={`auth-field-hint ${value === password ? 'is-ok' : ''}`} role="status">{value === password ? 'Passwords match.' : 'Passwords don’t match yet.'}</small>}
+        {capsLock && !confirm && <small className="k-note" role="status">Caps Lock is on.</small>}
+        {confirm && value && !fieldErrors.confirm && <small className={`k-note ${value === password ? 'is-ok' : ''}`} role="status">{value === password ? 'Passwords match.' : 'Passwords don’t match yet.'}</small>}
         {register && !confirm && <PasswordStrengthChecker password={value} />}
       </>
     );
@@ -145,56 +142,53 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
   };
 
   return (
-    <form className={`auth-screen screen-enter ${register ? 'registration-screen' : ''}`} onSubmit={event => void handleContinue(event)} aria-busy={working} noValidate>
-      <div className="auth-body">
-        <div className="auth-brand"><img src="/physiquequest-icon.png" width={32} height={32} alt=""/><span>PhysiqueQuest</span></div>
-        <div className="auth-heading">
-          {register && <span className="registration-eyebrow">Your journey starts here</span>}
+    <form className="k-screen au-screen" onSubmit={event => void handleContinue(event)} aria-busy={working} noValidate>
+      <div className="k-scroll"><div className="k-page au-page k-enter">
+        <div className="au-brand"><img src="/physiquequest-icon.png" width={32} height={32} alt=""/><span>PhysiqueQuest</span></div>
+        <div className="au-heading">
           <h2>{register ? 'Create your account' : 'Welcome back'}</h2>
-          <p>{register ? 'A few details now. A plan built around you next.' : 'Log in to pick up your plan, streaks and progress.'}</p>
         </div>
-        <div className="segmented">
-          <button type="button" disabled={working} aria-pressed={register} className={register ? 'selected' : ''} onClick={() => { onModeChange('register'); onErrorChange(''); setFieldErrors({}); }}>
+        <div className="k-seg">
+          <button type="button" disabled={working} aria-pressed={register} onClick={() => { onModeChange('register'); onErrorChange(''); setFieldErrors({}); }}>
             Register
           </button>
-          <button type="button" disabled={working} aria-pressed={!register} className={!register ? 'selected' : ''} onClick={() => { onModeChange('login'); onErrorChange(''); setFieldErrors({}); }}>
+          <button type="button" disabled={working} aria-pressed={!register} onClick={() => { onModeChange('login'); onErrorChange(''); setFieldErrors({}); }}>
             Log in
           </button>
         </div>
         {register && (
-          <label className="field">
-            <span>Full name</span>
-            <div className="input-wrap">
+          <label className="k-field">
+            <span className="k-label">Full name</span>
+            <div className="f-box">
               <input id="auth-name" autoComplete="name" required disabled={working} placeholder="Juan Dela Cruz" value={name} onChange={e => { onNameChange(e.target.value); clearField('name'); }} {...fieldAttrs('name')}/>
             </div>
           </label>
         )}
         {register && <FieldError id="auth-name-error" message={fieldErrors.name}/>}
-        <label className="field">
-          <span>Email address</span>
-          <div className="input-wrap">
+        <label className="k-field">
+          <span className="k-label">Email address</span>
+          <div className="f-box">
             <input id="auth-email" ref={emailInputRef} type="email" inputMode="email" autoCapitalize="none" spellCheck={false} autoComplete="email" required disabled={working} placeholder="you@email.com" value={email} onChange={e => { onEmailChange(e.target.value); clearField('email'); }} {...fieldAttrs('email')}/>
           </div>
         </label>
         <FieldError id="auth-email-error" message={fieldErrors.email}/>
         {passwordField('password', 'Password', password, setPassword, showPassword, () => setShowPassword(v => !v))}
-        {!register && <button type="button" className="forgot-password-link" disabled={working} onClick={onForgotPassword}>Forgot password?</button>}
+        {!register && <button type="button" className="k-text au-forgot" disabled={working} onClick={onForgotPassword}>Forgot password?</button>}
         {register && (
           <>
             {passwordField('confirm', 'Confirm password', confirmPassword, setConfirmPassword, showConfirmPassword, () => setShowConfirmPassword(v => !v))}
             <PolicyConsent checked={consent} onChange={onConsentChange} disabled={working}/>
           </>
         )}
-        {error && <p className="error" role="alert">{error}</p>}
-      </div>
-      <div className="auth-footer">
-        <button type="submit" className="primary" disabled={working}>
+        {error && <p className="k-error" role="alert">{error}</p>}
+      <div className="au-actions">
+        <button type="submit" className="pq-button is-primary" disabled={working}>
           {working ? register ? 'Creating account…' : 'Logging in…' : register ? 'Create account' : 'Log in'}
         </button>
         {onGoogleAuth && (
-          <div className="google-auth-action">
-            <div className="google-auth-divider"><span>or</span></div>
-            <button type="button" className="google-auth-button" disabled={working} onClick={() => void handleGoogleAuth()}>
+          <>
+            <div className="au-or"><span>or</span></div>
+            <button type="button" className="pq-button au-google" disabled={working} onClick={() => void handleGoogleAuth()}>
               <svg className="google-auth-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.44c-.29 1.46-1.12 2.7-2.36 3.53v2.94h3.81c2.23-2.05 3.6-5.07 3.6-8.71Z"/>
                 <path fill="#34A853" d="M12 24c3.24 0 5.96-1.08 7.95-2.92l-3.81-2.94c-1.08.72-2.46 1.15-4.14 1.15-3.18 0-5.88-2.14-6.84-5.02H1.22v3.04A12 12 0 0 0 12 24Z"/>
@@ -203,10 +197,11 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
               </svg>
               {googlePending ? 'Connecting to Google…' : `${register ? 'Register' : 'Log in'} with Google`}
             </button>
-          </div>
+          </>
         )}
-        <p className="auth-switch">{register ? 'Already have an account?' : 'New to PhysiqueQuest?'} <button type="button" disabled={working} onClick={() => { onModeChange(register ? 'login' : 'register'); onErrorChange(''); setFieldErrors({}); }}>{register ? 'Log in' : 'Create an account'}</button></p>
+        <p className="k-note au-switch">{register ? 'Already have an account?' : 'New to PhysiqueQuest?'} <button type="button" className="k-text" disabled={working} onClick={() => { onModeChange(register ? 'login' : 'register'); onErrorChange(''); setFieldErrors({}); }}>{register ? 'Log in' : 'Create an account'}</button></p>
       </div>
+      </div></div>
     </form>
   );
 }

@@ -7,6 +7,14 @@ import * as Haptics from 'expo-haptics';
 import { Accelerometer } from 'expo-sensors';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Heart from 'lucide-react-native/icons/heart';
+import Pause from 'lucide-react-native/icons/pause';
+import Play from 'lucide-react-native/icons/play';
+import Square from 'lucide-react-native/icons/square';
+import SwitchCamera from 'lucide-react-native/icons/switch-camera';
+import Volume2 from 'lucide-react-native/icons/volume-2';
+import VolumeX from 'lucide-react-native/icons/volume-x';
+import Wrench from 'lucide-react-native/icons/wrench';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { cancelAnimation, useAnimatedProps, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import NativeTrackingCamera, { type NativeTrackingOptions } from './NativeTrackingCamera';
@@ -39,16 +47,11 @@ const supportLabel = (support?: string) => {
   if (support === 'FULLY_SUPPORTED') return 'Camera tracking available';
   return 'Estimated tracking · review your results';
 };
-type IconName = 'switch' | 'pause' | 'play' | 'stop' | 'sound' | 'mute' | 'wrench' | 'heart';
-const ICONS: Record<IconName, string> = {
-  switch: 'M4 9V5h4M4 5l4 4M20 15v4h-4m4 0-4-4M7 5a8 8 0 0 1 13 5M17 19A8 8 0 0 1 4 14',
-  pause: 'M8 5v14M16 5v14', play: 'M8 5l11 7-11 7z', stop: 'M7 7h10v10H7z',
-  sound: 'M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6', mute: 'M4 10v4h4l5 4V6L8 10zM17 10l4 4m0-4-4 4',
-  wrench: 'M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7 7.3 20l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
-  heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
-};
+const ICONS = { switch: SwitchCamera, pause: Pause, play: Play, stop: Square, sound: Volume2, mute: VolumeX, wrench: Wrench, heart: Heart };
+type IconName = keyof typeof ICONS;
 function ActionIcon({ name, color = '#0b0f15' }: { name: IconName; color?: string }) {
-  return <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" accessible={false}><Path d={ICONS[name]}/></Svg>;
+  const Lucide = ICONS[name];
+  return <Lucide size={20} color={color} strokeWidth={2} accessible={false}/>;
 }
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);

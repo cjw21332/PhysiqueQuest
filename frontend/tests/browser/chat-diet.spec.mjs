@@ -87,7 +87,7 @@ async function fixture(page, { plan = { goal: 'Maintenance', calories: 2000, pro
     return route.fulfill({ headers, json });
   });
   await page.goto(pathname);
-  await page.getByRole('button', { name: 'Open Phiq coach' }).click();
+  await page.getByRole('button', { name: 'Ask Phiq' }).click();
   return { state, dialog: page.getByRole('dialog', { name: 'Phiq' }) };
 }
 
@@ -103,9 +103,12 @@ async function ask(dialog, question) {
   return reply;
 }
 
+// Turning saved data on asks for consent through window.confirm.
+test.beforeEach(({ page }) => { page.on('dialog', dialog => dialog.accept()); });
+
 test('every suggested question receives a direct answer with personal data off or on', async ({ page }) => {
   const { dialog, state } = await fixture(page);
-  for (const [button, expected] of [['Explain this page', /scan|nutrition|meal/i], ['Explore app features', /Home.*Coach.*Scan/i], ['My data access', /account.*personal data/i]]) {
+  for (const [button, expected] of [['Explain this page', /scan|nutrition|meal/i], ['Explore app features', /Home.*Coach.*Scan/i], ['My data access', /saved fitness data access is off.*signed-in account/i]]) {
     await dialog.getByRole('button', { name: button }).click();
     const reply = dialog.locator('.coach-chat-message.assistant p').last();
     await expect(reply).toContainText(expected);
@@ -114,7 +117,7 @@ test('every suggested question receives a direct answer with personal data off o
   }
   await dialog.getByRole('checkbox', { name: 'Use my saved fitness data' }).check();
   await dialog.getByRole('button', { name: 'My data access' }).click();
-  await expect(dialog.locator('.coach-chat-message.assistant p').last()).toContainText(/account.*personal data/i);
+  await expect(dialog.locator('.coach-chat-message.assistant p').last()).toContainText(/saved fitness data access is on.*signed-in account/i);
   expect(state.generations).toBe(0);
 });
 
@@ -224,6 +227,7 @@ for (const pathname of ['/scan', '/scan/plan']) {
 }
 
 test('keeps consent and chat controls usable on narrow mobile and desktop layouts', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // measure the settled sheet, not its entrance
   const { dialog } = await fixture(page);
   const consent = dialog.getByRole('checkbox', { name: 'Use my saved fitness data' });
   const dock = dialog.locator('.coach-chat-dock');

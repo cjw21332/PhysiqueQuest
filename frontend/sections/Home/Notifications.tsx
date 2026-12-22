@@ -5,6 +5,16 @@ import { api } from '../../lib/api';
 import { useNotifications } from '../../hooks/useNotifications';
 import { Icon } from './icons';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
+import PageBar from '../../components/PageBar';
+
+const dayLabel = (createdAt?: string) => {
+  const date = new Date(createdAt ?? '');
+  if (Number.isNaN(date.getTime())) return 'Earlier';
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+  if (date.toDateString() === new Date().toDateString()) return 'Today';
+  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+};
 
 export default function Notifications({ onBack }: { onBack: () => void }) {
   const { items, reminder, loading, error, refresh, markRead, markAllRead, clearNotifications } = useNotifications();
@@ -65,6 +75,12 @@ export default function Notifications({ onBack }: { onBack: () => void }) {
   const sorted = [...items].reverse();
   const safety = sorted.find(item => item.icon === 'shield' || /(safety|emergency alert)/i.test(item.title));
   const remaining = sorted.filter(item => item.id !== safety?.id);
+  const days: { label: string; rows: typeof remaining }[] = [];
+  for (const item of remaining) {
+    const label = dayLabel(item.createdAt);
+    const day = days.find(entry => entry.label === label);
+    if (day) day.rows.push(item); else days.push({ label, rows: [item] });
+  }
   const clearRecent = async () => {
     if (!clearSelection || clearing) return;
     setClearing(true); setClearMessage(''); setClearFailed(false);
@@ -76,42 +92,38 @@ export default function Notifications({ onBack }: { onBack: () => void }) {
     }
     finally { setClearing(false); }
   };
-  return <div className="hm-page hm-notifications">
-    <header className="hm-pagehead pq-page-heading">
-      <button type="button" className="coach-back" onClick={onBack} aria-label="Back to Home"><Icon name="arrow" size={20}/></button>
-      <h2>Notifications</h2>
-      {items.length > 0 && <span className={`hm-pill${unread ? ' hm-tone-green' : ''}`}>{unread ? `${unread} unread` : 'All caught up'}</span>}
-    </header>
-    <p className="hm-lede">Your activity updates and safety notices, in one place.</p>
-    {(unread > 0 || remaining.length > 0) && <div className="hm-toolbar" aria-label="Notification actions">
-      {unread > 0 && <button type="button" className="hm-link" disabled={clearing} onClick={() => void markAllRead()}>Mark all read</button>}
-      {remaining.length > 0 && <button type="button" className="hm-link hm-link-danger" disabled={clearing} onClick={() => { setClearFailed(false); setClearSelection({ ids: remaining.slice(0, 1000).map(item => item.id), hasMore: remaining.length > 1000, pinned: Boolean(safety) }); }}>Clear notifications</button>}
+  return <div className="k-page">
+    <PageBar title="Notifications" onBack={onBack} backLabel="Back to Home"/>
+    {items.length > 0 && <div className="jn-toolbar" aria-label="Notification actions">
+      <span className="jn-muted">{unread ? `${unread} unread` : 'All caught up'}</span>
+      {unread > 0 && <button type="button" className="k-text" disabled={clearing} onClick={() => void markAllRead()}>Mark all read</button>}
+      {remaining.length > 0 && <button type="button" className="k-text is-danger" disabled={clearing} onClick={() => { setClearFailed(false); setClearSelection({ ids: remaining.slice(0, 1000).map(item => item.id), hasMore: remaining.length > 1000, pinned: Boolean(safety) }); }}>Clear notifications</button>}
     </div>}
-    {clearMessage && <p role="status" className="hm-state">{clearMessage}</p>}
+    {clearMessage && <p role="status" className="k-notice">{clearMessage}</p>}
     {clearSelection && <DeleteConfirmation title="Clear notifications?" description={`Remove ${clearSelection.ids.length} notification${clearSelection.ids.length === 1 ? '' : 's'}?${clearSelection.pinned ? ' Your pinned safety notice will stay.' : ''}`} confirmLabel="Clear notifications" busyLabel="Clearing…" busy={clearing} error={clearFailed ? 'Could not clear notifications. Please try again.' : undefined} onCancel={() => setClearSelection(null)} onConfirm={() => void clearRecent()}/>}
-    {error && !clearFailed && <div role="alert" className="hm-state hm-state-error"><p>{error}</p><button type="button" onClick={() => void refresh()}>Try again</button></div>}
-    {clearFailed && !clearSelection && <p role="alert" className="hm-state hm-state-error">Could not clear notifications. Please try again.</p>}
-    {loading && !items.length ? <p role="status" className="hm-state">Loading notifications…</p> : !items.length && !error ? <div className="hm-empty"><span className="hm-empty-icon"><Icon name="bell" size={26}/></span><strong>You’re all caught up</strong><p>New notifications will appear here.</p></div> : <>
-      {safety && <section className="hm-safety" aria-label="Pinned safety notice">
-        <span className="hm-safety-icon"><Icon name="shield" size={20}/></span>
-        <div><span className="hm-eyebrow">Safety notice · pinned</span><b>{safety.title}</b><p>{safety.body}</p><span className="hm-meta">{safety.createdAt ? new Date(safety.createdAt).toLocaleDateString() : safety.time}</span>{safety.unread && <button type="button" className="hm-btn hm-btn-soft hm-btn-sm" onClick={() => void markRead(safety.id)}>Mark as read</button>}</div>
+    {error && !clearFailed && <div role="alert" className="k-notice is-danger"><p>{error}</p><button type="button" className="k-text" onClick={() => void refresh()}>Try again</button></div>}
+    {clearFailed && !clearSelection && <p role="alert" className="k-notice is-danger">Could not clear notifications. Please try again.</p>}
+    {loading && !items.length ? <p role="status" className="k-note">Loading notifications…</p> : !items.length && !error ? <p className="k-empty"><strong>You’re all caught up</strong></p> : <>
+      {safety && <section className="k-group is-pad jn-safety" aria-label="Pinned safety notice">
+        <Icon name="shield" size={22}/>
+        <div className="jn-grow"><span className="jn-safety-label">Safety notice · pinned</span><strong>{safety.title}</strong><p>{safety.body}</p><span className="jn-muted">{safety.createdAt ? new Date(safety.createdAt).toLocaleDateString() : safety.time}</span>{safety.unread && <button type="button" className="k-text" onClick={() => void markRead(safety.id)}>Mark as read</button>}</div>
       </section>}
-      {remaining.length > 0 && <section className="hm-block" aria-label="Your notifications"><div className="hm-block-head"><h3>Recent activity</h3></div><div className="hm-card hm-list">{remaining.map(item => <button type="button" className={`hm-note-row${item.unread ? ' is-unread' : ''}`} key={item.id} onClick={() => { if (item.unread) void markRead(item.id); }} aria-label={`${item.title}, ${item.body}${item.unread ? ', unread, mark as read' : ''}`}><span className={`hm-note-icon hm-kind-${item.icon}`}><Icon name={item.icon} size={18}/></span><span className="hm-note-copy"><span className="hm-note-title"><b>{item.title}</b>{item.unread && <span className="notification-unread-label hm-pill hm-tone-green">Unread</span>}</span><small>{item.body}</small><span className="hm-meta">{item.createdAt ? new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : item.time}</span></span></button>)}</div></section>}
+      {remaining.length > 0 && <section className="k-block" aria-label="Your notifications"><div className="k-head"><h3>Recent activity</h3></div>{days.map(day => <div key={day.label} className="jn-note-day"><h4 className="jn-muted">{day.label}</h4><div className="k-group">{day.rows.map(item => <button type="button" className={`k-row jn-note${item.unread ? ' is-unread' : ''}`} key={item.id} onClick={() => { if (item.unread) void markRead(item.id); }} aria-label={`${item.title}, ${item.body}${item.unread ? ', unread, mark as read' : ''}`}><Icon name={item.icon} size={20}/><span className="k-grow"><strong>{item.title}</strong><small>{item.body}</small><small>{item.createdAt ? new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : item.time}</small></span>{item.unread && <span className="notification-unread-label jn-new">New</span>}</button>)}</div></div>)}</section>}
     </>}
-    <section className="hm-block" aria-labelledby="notification-settings-title">
-      <div className="hm-block-head"><h3 id="notification-settings-title">Daily check-in</h3><span className={`hm-pill${reminder?.enabled ? ' hm-tone-green' : ''}`}>{reminder?.enabled ? 'On' : 'Off'}</span></div>
-      <div className="hm-card hm-setting">
-        <div className="hm-setting-head"><p>Choose when you’d like a reminder.</p></div>
-        <label htmlFor="reminder-time" className="hm-field-label">Reminder time</label>
-        <div className="hm-inline-form"><input id="reminder-time" className="hm-input" type="time" value={reminderTime} onChange={event => setReminderTime(event.target.value)} disabled={reminderBusy}/><button type="button" className="hm-btn hm-btn-primary" disabled={reminderBusy} onClick={() => void saveReminder(true)}>{reminderBusy ? 'Saving…' : reminder?.enabled ? 'Update reminder' : 'Save reminder'}</button></div>
-        <small className="hm-meta">Times use your device’s time zone{reminder?.enabled && reminder.timezone ? ` · ${reminder.timezone}` : ''}.</small>
-        {reminder?.enabled && <button type="button" className="hm-btn hm-btn-ghost hm-btn-sm" disabled={reminderBusy} onClick={() => void saveReminder(false)}>Turn off</button>}
-        {reminderMessage && <p role="status" className="hm-feedback">{reminderMessage}</p>}
+    <section className="k-block" aria-labelledby="notification-settings-title">
+      <div className="k-head"><h3 id="notification-settings-title">Daily check-in</h3><span>{reminder?.enabled ? 'On' : 'Off'}</span></div>
+      <div className="k-group is-pad jn-form">
+        <label htmlFor="reminder-time" className="k-label">Reminder time</label>
+        <input id="reminder-time" className="k-input" type="time" value={reminderTime} onChange={event => setReminderTime(event.target.value)} disabled={reminderBusy}/>
+        <button type="button" className="pq-button is-primary" disabled={reminderBusy} onClick={() => void saveReminder(true)}>{reminderBusy ? 'Saving…' : reminder?.enabled ? 'Update reminder' : 'Save reminder'}</button>
+        <p className="k-note">Times use your device’s time zone{reminder?.enabled && reminder.timezone ? ` · ${reminder.timezone}` : ''}.</p>
+        {reminder?.enabled && <button type="button" className="pq-button" disabled={reminderBusy} onClick={() => void saveReminder(false)}>Turn off</button>}
+        {reminderMessage && <p role="status" className="k-notice">{reminderMessage}</p>}
       </div>
-      <div className="hm-card hm-setting hm-push">
-        <div className="hm-setting-head"><div><strong>Phone notifications</strong><p>{native ? 'Enable alerts on this phone to receive reminders when the app is closed.' : 'Open the PhysiqueQuest phone app to enable alerts on your device.'}</p></div></div>
-        {pushMessage && <p role="status" className="hm-feedback">{pushMessage}</p>}
-        {native && <button type="button" className="hm-btn hm-btn-soft" disabled={busy} onClick={enablePush}>{busy ? 'Enabling…' : 'Enable alerts'}</button>}
+      <div className="k-group is-pad jn-form">
+        <div><strong>Phone notifications</strong>{!native && <p className="jn-muted">Open the PhysiqueQuest phone app to enable alerts on your device.</p>}</div>
+        {pushMessage && <p role="status" className="k-notice">{pushMessage}</p>}
+        {native && <button type="button" className="pq-button" disabled={busy} onClick={enablePush}>{busy ? 'Enabling…' : 'Enable alerts'}</button>}
       </div>
     </section>
   </div>;

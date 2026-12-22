@@ -1,153 +1,11 @@
-/* Workout session (manual log), its sheets and pickers: the Training log system, see DESIGN.md.
-   The repeated scope outranks the older session rules in globals.css. */
-.coach-section .routine-session { display: flex; flex-direction: column; width: 100%; max-width: 640px; height: 100%; min-height: 0; margin-inline: auto; }
-.coach-section .routine-session .manual-session { display: flex; flex: 1 1 0; flex-direction: column; gap: 0; height: 100%; min-height: 0; margin: 0; padding: 12px var(--gutter) max(24px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; background: var(--surface); color: var(--ink); }
-body:has(.manual-session) .coach-chat-launcher { display: none; }
-.routine-session.routine-session.routine-session button { font-family: inherit; cursor: pointer; }
-.routine-session.routine-session.routine-session button:disabled { opacity: .45; cursor: not-allowed; }
-.routine-session.routine-session.routine-session :is(button, input):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-
-/* Header: name, then the clock as the screen's one large number */
-.coach-dark-theme.coach-dark-theme .routine-session.routine-session .session-controls { position: static; display: flex; justify-content: space-between; gap: 16px; margin: 0 0 16px; padding: 0; background: none; }
-.coach-dark-theme.coach-dark-theme .routine-session.routine-session .session-controls button { display: inline-flex; flex: none; align-items: center; gap: 8px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-size: var(--t-body); font-weight: 600; }
-.coach-dark-theme.coach-dark-theme .routine-session.routine-session .session-controls .end-button { color: var(--green); }
-.coach-dark-theme.coach-dark-theme .routine-session.routine-session .live-session-head { display: grid; flex: none; gap: 4px; height: auto; margin: 0 0 20px; padding: 0; }
-.routine-session.routine-session.routine-session .live-session-head .session-meta { overflow: visible; white-space: normal; }
-.routine-session.routine-session.routine-session .manual-title-edit { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.routine-session.routine-session.routine-session .manual-title-edit h1 { flex: 1; min-width: 0; margin: 0; padding-top: 10px; color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
-.routine-session.routine-session.routine-session .manual-title-edit button { flex: none; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; text-align: right; }
-.coach-dark-theme.coach-dark-theme .routine-session.routine-session .live-session-head .session-time { display: block; color: var(--ink); font-size: clamp(56px, 20vw, 80px); font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
-.routine-session.routine-session.routine-session .live-session-head .session-time small { display: block; margin: 6px 0 0; color: var(--muted); font-size: var(--t-sub); font-weight: 400; letter-spacing: 0; line-height: 1.4; }
-.routine-session.routine-session.routine-session .manual-session .manual-cancel { width: 100%; min-height: 52px; margin-top: 16px; border: 0; border-radius: 0; background: none; color: var(--red-line); font-size: var(--t-body); font-weight: 600; }
-.routine-session.routine-session.routine-session .manual-session .paused-banner { position: static; order: -1; margin: 0 0 12px; padding: 12px 0 0; transform: none; border: 0; border-top: 2px solid var(--amber); border-radius: 0; background: none; color: var(--ink); font-size: var(--t-body); font-weight: 600; text-align: left; }
-
-/* Progress: one segment per exercise */
-.routine-session.routine-session.routine-session .ml { display: grid; gap: 0; }
-.routine-session.routine-session.routine-session .ml button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
-.routine-session.routine-session.routine-session .ml-hero { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0 0 28px; }
-.routine-session.routine-session.routine-session .ml-hero .routine-progress { padding: 0; color: var(--ink); font-size: var(--t-body); font-weight: 600; }
-.routine-session.routine-session.routine-session .ml-hero small { color: var(--muted); font-size: var(--t-cap); }
-.routine-session.routine-session.routine-session .ml-segments { display: flex; flex-basis: 100%; gap: 4px; margin-bottom: 6px; }
-.routine-session.routine-session.routine-session .ml-seg { flex: 1; height: 3px; background: var(--line); }
-.routine-session.routine-session.routine-session .ml-seg.is-current { background: var(--muted); }
-.routine-session.routine-session.routine-session .ml-seg i { display: block; height: 100%; background: var(--green); transition: width .3s ease; }
-
-/* Exercise rows */
-.routine-session.routine-session.routine-session .ml-list { display: grid; margin: 0; border-top: var(--hairline); }
-.routine-session.routine-session.routine-session .ml-ex { border-bottom: var(--hairline); }
-.routine-session.routine-session.routine-session .ml-ex-head { display: flex; align-items: flex-start; }
-.routine-session.routine-session.routine-session .ml .ml-ex-toggle { flex: 1; align-items: flex-start; justify-content: flex-start; gap: 14px; min-width: 0; padding: 16px 0; text-align: left; }
-.routine-session.routine-session.routine-session .ml-ex-num { display: grid; flex: 0 0 18px; place-items: center start; height: 22px; color: var(--muted); font-size: var(--t-body); font-weight: 500; font-variant-numeric: tabular-nums; }
-.routine-session.routine-session.routine-session .ml-ex.is-completed .ml-ex-num { color: var(--green); }
-.routine-session.routine-session.routine-session .ml-ex-label { display: grid; flex: 1; gap: 3px; min-width: 0; }
-.routine-session.routine-session.routine-session .ml-ex-label strong { color: var(--ink); font-size: var(--t-body); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
-.routine-session.routine-session.routine-session .ml-ex.is-open .ml-ex-label strong { font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
-.routine-session.routine-session.routine-session .ml-ex-label > small { color: var(--muted); font-size: var(--t-cap); font-weight: 400; }
-.routine-session.routine-session.routine-session .ml-ex-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.routine-session.routine-session.routine-session .ml-badge { color: var(--muted); font-size: var(--t-cap); font-weight: 400; }
-.routine-session.routine-session.routine-session .ml-badge:is(.is-in-progress, .is-upcoming) { color: var(--ink); font-weight: 600; }
-.routine-session.routine-session.routine-session .ml-badge.is-completed { color: var(--green); }
-.routine-session.routine-session.routine-session .ml-dots { display: inline-flex; gap: 3px; }
-.routine-session.routine-session.routine-session .ml-dots i { width: 12px; height: 3px; background: var(--line); }
-.routine-session.routine-session.routine-session .ml-dots i.on { background: var(--green); }
-.routine-session.routine-session.routine-session .ml-ex-chevron { display: none; }
-.routine-session.routine-session.routine-session .ml-ex-actions { display: flex; flex: none; margin: 5px -12px 0 0; }
-.routine-session.routine-session.routine-session .ml .ml-ex-actions button { width: 44px; color: var(--muted); }
-.routine-session.routine-session.routine-session .ml .ml-ex-actions button[aria-expanded="true"] { color: var(--green); }
-
-/* Row options */
-.routine-session.routine-session.routine-session .ml-panel { display: grid; padding: 0 0 16px 32px; }
-.routine-session.routine-session.routine-session .ml-reorder { grid-template-columns: auto auto; justify-content: start; gap: 24px; padding-bottom: 8px; }
-.routine-session.routine-session.routine-session .ml-menu-actions { display: grid; }
-.routine-session.routine-session.routine-session .ml .ml-panel:not(.ml-reorder) > button, .routine-session.routine-session.routine-session .ml .ml-menu-actions button { justify-content: flex-start; gap: 12px; width: 100%; min-height: 48px; border-bottom: var(--hairline); font-size: var(--t-body); font-weight: 500; }
-.routine-session.routine-session.routine-session .ml-menu-title { display: block; margin: 20px 0 0; color: var(--muted); font-size: var(--t-cap); font-weight: 500; }
-.routine-session.routine-session.routine-session .ml-menu-title svg { display: none; }
-.routine-session.routine-session.routine-session .ml-rest { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: var(--hairline); color: var(--ink); font-size: var(--t-sub); }
-.routine-session.routine-session.routine-session .ml-stepper { display: flex; align-items: center; }
-.routine-session.routine-session.routine-session .ml-stepper b { min-width: 44px; color: var(--ink); font-size: var(--t-body); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-.routine-session.routine-session.routine-session .ml .ml-panel > .ml-danger { margin-top: 0; color: var(--red-line); }
-.routine-session.routine-session.routine-session .ml-panel > small { margin-top: 10px; color: var(--muted); font-size: var(--t-cap); line-height: 1.45; }
-
-/* Current exercise: a log table */
-.routine-session.routine-session.routine-session .ml-current { display: grid; gap: 16px; padding: 0 0 24px; border: 0; }
-.routine-session.routine-session.routine-session .ml-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: var(--hairline); }
-.routine-session.routine-session.routine-session .ml-toolbar-label, .routine-session.routine-session.routine-session .ml-bar { color: var(--muted); font-size: var(--t-sub); font-weight: 400; }
-.routine-session.routine-session.routine-session .ml-segmented { display: flex; gap: 8px; }
-.routine-session.routine-session.routine-session .ml .ml-segmented button { min-width: 48px; min-height: 48px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--muted); }
-.routine-session.routine-session.routine-session .ml .ml-segmented button[aria-pressed="true"] { border-bottom-color: var(--green); color: var(--ink); }
-.routine-session.routine-session.routine-session .ml-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.routine-session.routine-session.routine-session .ml-bar input { width: 104px; min-height: 48px; padding: 0 12px; border: var(--hairline); border-radius: var(--r); background: var(--soft); color: var(--ink); font: inherit; font-size: var(--t-body); font-weight: 700; text-align: right; }
-.routine-session.routine-session.routine-session .ml-tip-icon { display: none; }
-.routine-session.routine-session.routine-session .ml-tip strong { color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
-.routine-session.routine-session.routine-session .ml-tip p { margin: 2px 0 0; color: var(--ink); font-size: var(--t-sub); line-height: 1.5; }
-.routine-session.routine-session.routine-session :is(.ml-tip small, .ml-help) { display: block; margin: 2px 0 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
-.routine-session.routine-session.routine-session .ml-warmup-sets { display: grid; padding: 16px 0 0; border-top: var(--hairline); }
-.routine-session.routine-session.routine-session .ml-warmup-sets > strong { color: var(--ink); font-size: var(--t-body); font-weight: 600; }
-.routine-session.routine-session.routine-session .ml-warmup-sets > strong svg { display: none; }
-.routine-session.routine-session.routine-session .ml-warmup-sets > small { margin: 2px 0 4px; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
-.routine-session.routine-session.routine-session .ml .ml-wu-set { display: grid; grid-template-columns: 44px 1fr 1fr 44px; gap: 8px; width: 100%; min-height: 48px; border-bottom: var(--hairline); font-size: var(--t-body); font-weight: 500; text-align: left; font-variant-numeric: tabular-nums; }
-.routine-session.routine-session.routine-session .ml-wu-tag { color: var(--muted); }
-.routine-session.routine-session.routine-session .ml-wu-tick { display: grid; place-items: center; justify-self: end; width: 28px; height: 28px; border: 1px solid var(--muted); border-radius: var(--r-sm); color: transparent; }
-.routine-session.routine-session.routine-session .ml .ml-wu-set.is-done { color: var(--muted); }
-.routine-session.routine-session.routine-session .ml-wu-set.is-done .ml-wu-tick { border-color: var(--green); background: var(--green); color: var(--surface); }
-.routine-session.routine-session.routine-session .ml-sets { display: grid; border-top: var(--hairline); }
-.routine-session.routine-session.routine-session .ml-set { --t: var(--muted); display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 52px; align-items: center; gap: 0 8px; padding: 10px 0 0; border-bottom: var(--hairline); }
-.routine-session.routine-session.routine-session .ml-set.is-warmup { --t: var(--amber); }
-.routine-session.routine-session.routine-session .ml-set.is-drop { --t: var(--violet); }
-.routine-session.routine-session.routine-session .ml-set.is-failure { --t: var(--red-line); }
-.routine-session.routine-session.routine-session .ml-set.is-skipped { opacity: .6; }
-.routine-session.routine-session.routine-session .ml .ml-set-type { justify-content: flex-start; width: 44px; min-height: 60px; color: var(--t); font-size: var(--t-section); font-weight: 700; font-variant-numeric: tabular-nums; }
-/* A small caret says the set number opens a choice. */
-.routine-session.routine-session.routine-session .ml .ml-set-type::after { content: ""; margin: 4px 0 0 -2px; border: 4px solid transparent; border-top-color: currentColor; }
-.routine-session.routine-session.routine-session .ml-field { position: relative; display: grid; min-width: 0; margin: 0; }
-.routine-session.routine-session.routine-session .ml-field-label { position: absolute; inset: 7px 0 auto; z-index: 1; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1; text-align: center; pointer-events: none; }
-.routine-session.routine-session.routine-session .ml .ml-field input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 60px; padding: 18px 4px 2px; border: 1px solid transparent; border-radius: var(--r); background: var(--soft); color: var(--ink); font: inherit; font-size: 28px; font-weight: 700; letter-spacing: -.03em; text-align: center; font-variant-numeric: tabular-nums; }
-.routine-session.routine-session.routine-session .ml .ml-field input:focus { border-color: var(--green); }
-.routine-session.routine-session.routine-session .ml-field input::placeholder { color: var(--muted); }
-.routine-session.routine-session.routine-session .ml-set.is-done .ml-field input { background: none; }
-.routine-session.routine-session.routine-session .ml-static { place-content: end center; min-height: 60px; padding-bottom: 12px; color: var(--ink); font-size: var(--t-sub); font-weight: 600; text-align: center; }
-.routine-session.routine-session.routine-session .ml .ml-set-save { width: 52px; min-height: 60px; border: 1px solid var(--muted); border-radius: var(--r); color: var(--ink); }
-.routine-session.routine-session.routine-session .ml .ml-set-save.is-saved { border-color: var(--green); background: var(--green); color: var(--surface); }
-.routine-session.routine-session.routine-session .ml-set-meta { display: flex; grid-column: 2 / 4; grid-row: 2; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 44px; }
-.routine-session.routine-session.routine-session .ml-set:not(:has(.ml-set-meta)) { padding-bottom: 10px; }
-.routine-session.routine-session.routine-session .ml-effort-pill { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: var(--t-cap); font-weight: 500; white-space: nowrap; }
-.routine-session.routine-session.routine-session .ml-effort.is-set .ml-effort-pill { color: var(--ink); font-weight: 600; }
-.routine-session.routine-session.routine-session .ml-intensity { color: var(--muted); font-size: var(--t-cap); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.routine-session.routine-session.routine-session .ml .ml-add-set { justify-content: flex-start; min-height: 48px; color: var(--green); font-size: var(--t-body); }
-.routine-session.routine-session.routine-session .ml-pager { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; }
-.routine-session.routine-session.routine-session .ml .ml-pager button { min-height: 52px; border: var(--hairline); border-radius: var(--r); font-size: var(--t-body); }
-.routine-session.routine-session.routine-session .ml .ml-pager .is-next { border-color: var(--muted); }
-.routine-session.routine-session.routine-session .ml-alert { display: flex; gap: 10px; margin: 16px 0 0; padding: 12px 0 0; border-top: 2px solid var(--amber); color: var(--ink); font-size: var(--t-sub); line-height: 1.5; }
-.routine-session.routine-session.routine-session .ml-alert svg { flex: none; margin-top: 2px; }
-.routine-session.routine-session.routine-session .ml-alert.is-ok { padding: 0; border: 0; color: var(--green); }
-.routine-session.routine-session.routine-session .ml-alert.is-error { border-top-color: var(--red-line); }
-
-/* Warm-up step before the first set */
-.routine-session.routine-session.routine-session .ml-warmup { display: grid; gap: 0; }
-.routine-session.routine-session.routine-session .ml-warmup .ml-chip { color: var(--muted); font-size: var(--t-sub); }
-.routine-session.routine-session.routine-session .ml-warmup h2 { margin: 4px 0 8px; color: var(--ink); font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
-.routine-session.routine-session.routine-session .ml-warmup-intro { margin: 0 0 16px; color: var(--muted); font-size: var(--t-body); line-height: 1.5; }
-.routine-session.routine-session.routine-session .ml-warmup-list { display: grid; margin: 0; padding: 0; border-top: var(--hairline); list-style: none; }
-.routine-session.routine-session.routine-session .ml .ml-warmup-list button { align-items: flex-start; justify-content: flex-start; gap: 14px; width: 100%; min-height: 64px; padding: 16px 0; border-bottom: var(--hairline); text-align: left; }
-.routine-session.routine-session.routine-session .ml-warmup-check { display: grid; flex: 0 0 18px; place-items: center start; height: 22px; color: var(--muted); font-size: var(--t-body); font-weight: 500; }
-.routine-session.routine-session.routine-session .is-done .ml-warmup-check { color: var(--green); }
-.routine-session.routine-session.routine-session .ml-warmup-text { display: grid; gap: 4px; min-width: 0; }
-.routine-session.routine-session.routine-session .ml-warmup-text strong { font-size: var(--t-body); font-weight: 600; line-height: 1.35; }
-.routine-session.routine-session.routine-session .is-done .ml-warmup-text strong { color: var(--muted); }
-.routine-session.routine-session.routine-session .ml-warmup-text em { margin-left: 4px; color: var(--muted); font-size: var(--t-sub); font-style: normal; font-weight: 400; }
-.routine-session.routine-session.routine-session .ml-warmup-text small { color: var(--muted); font-size: var(--t-sub); font-weight: 400; line-height: 1.45; }
-.routine-session.routine-session.routine-session .ml-warmup-actions { display: grid; gap: 4px; margin-top: 24px; }
-.routine-session.routine-session.routine-session .ml .ml-warmup-start { min-height: 52px; border-radius: var(--r); background: var(--green); color: var(--surface); font-size: var(--t-body); font-weight: 700; }
-.routine-session.routine-session.routine-session .ml .ml-warmup-skip { min-height: 48px; color: var(--muted); font-size: var(--t-body); }
-
-/* Bottom sheets: keypad, effort, set type, rename, rest and exercise picker */
-.keypad-backdrop { position: fixed; inset: 0; z-index: 99; background: rgb(0 0 0 / 70%); animation: keypad-fade .18s ease-out; }
+/* Sheets for the workout log: keypad, effort, set type, rename and exercise picker. The log itself is workout.css. */
+.keypad-backdrop { position: fixed; inset: 0; z-index: 99; background: rgb(31 36 33 / .48); animation: keypad-fade .18s ease-out; }
 @keyframes keypad-rise { from { transform: translateY(24px); opacity: .4; } }
 @keyframes keypad-fade { from { opacity: 0; } }
-.routine-session.routine-session.routine-session :is(.workout-keypad, .workout-editor[open], .routine-rest-dialog[open], .exercise-picker[open]) { position: fixed; inset: auto 0 0; z-index: 100; box-sizing: border-box; width: min(100%, 560px); max-width: 100%; max-height: calc(100dvh - 24px); margin: auto auto 0; padding: 20px var(--gutter) calc(20px + var(--sab, 0px)); overflow-y: auto; border: 0; border-top: var(--hairline); border-radius: var(--r-sheet) var(--r-sheet) 0 0; outline: none; background: var(--bg-secondary); box-shadow: none; color: var(--ink); text-align: left; animation: keypad-rise .22s cubic-bezier(.2, .8, .2, 1); }
-.routine-session.routine-session.routine-session :is(.workout-editor, .routine-rest-dialog, .exercise-picker)::backdrop { background: rgb(0 0 0 / 70%); }
+.routine-session.routine-session.routine-session :is(.workout-keypad, .workout-editor[open], .exercise-picker[open]) { position: fixed; inset: auto 0 0; z-index: 100; box-sizing: border-box; width: min(100%, 560px); max-width: 100%; max-height: calc(100dvh - 24px); margin: auto auto 0; padding: 20px var(--gutter) calc(20px + var(--sab, 0px)); overflow-y: auto; border: 0; border-top: var(--hairline); border-radius: var(--r-sheet) var(--r-sheet) 0 0; outline: none; background: var(--raised); box-shadow: none; color: var(--ink); text-align: left; animation: keypad-rise .22s cubic-bezier(.2, .8, .2, 1); }
+.routine-session.routine-session.routine-session :is(.workout-editor, .exercise-picker)::backdrop { background: rgb(31 36 33 / .48); }
 .routine-session.routine-session.routine-session :is(.keypad-grip, .xp-grip) { display: none; }
-.routine-session.routine-session.routine-session :is(.workout-keypad h2, .workout-editor h2, .routine-rest-dialog h2, .xp-head h2) { margin: 0; color: var(--ink); font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; text-transform: none; }
+.routine-session.routine-session.routine-session :is(.workout-keypad h2, .workout-editor h2, .xp-head h2) { margin: 0; color: var(--ink); font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; text-transform: none; }
 .routine-session.routine-session.routine-session :is(.workout-keypad header, .workout-editor header) { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0; }
 .routine-session.routine-session.routine-session .workout-keypad header { align-items: center; }
 .routine-session.routine-session.routine-session :is(.workout-editor header p, .xp-head p) { margin: 8px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
@@ -174,7 +32,7 @@ body:has(.manual-session) .coach-chat-launcher { display: none; }
 .routine-session.routine-session.routine-session .keypad-picks.is-rir { grid-template-columns: repeat(3, 1fr); }
 .routine-session.routine-session.routine-session .workout-keypad .keypad-picks button { min-height: 56px; border: var(--hairline); font-size: var(--t-section); font-variant-numeric: tabular-nums; }
 .routine-session.routine-session.routine-session .workout-keypad .keypad-picks button[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
-.routine-session.routine-session.routine-session .workout-keypad .keypad-done { width: 100%; min-height: 52px; margin-top: 12px; background: var(--green); color: var(--surface); font-size: var(--t-body); font-weight: 700; }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-done { position: sticky; bottom: 0; width: 100%; min-height: 52px; margin-top: 12px; background: var(--green); color: var(--surface); font-size: var(--t-body); font-weight: 700; }
 .routine-session.routine-session.routine-session .set-type-options { display: grid; margin-top: 8px; }
 .routine-session.routine-session.routine-session .workout-keypad .set-type-option { --t: var(--ink); display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 0; border-bottom: var(--hairline); border-radius: 0; text-align: left; }
 .routine-session.routine-session.routine-session .set-type-option.is-warmup { --t: var(--amber); }
@@ -195,11 +53,9 @@ body:has(.manual-session) .coach-chat-launcher { display: none; }
 .routine-session.routine-session.routine-session .workout-editor .workout-editor-clear { position: absolute; right: 4px; color: var(--muted); }
 .routine-session.routine-session.routine-session .workout-editor-count { justify-self: end; color: var(--muted); font-size: var(--t-cap); }
 .routine-session.routine-session.routine-session .workout-editor-error { margin: 0; color: var(--red-line); font-size: var(--t-sub); }
-.routine-session.routine-session.routine-session :is(.workout-editor-actions, .routine-rest-actions) { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 12px; }
-.routine-session.routine-session.routine-session :is(.workout-editor-actions, .routine-rest-actions) button { min-height: 52px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--ink); font-size: var(--t-body); font-weight: 600; }
-.routine-session.routine-session.routine-session :is(.workout-editor-save, .routine-rest-actions button:last-child):is(button) { border-color: var(--green); background: var(--green); color: var(--surface); font-weight: 700; }
-.routine-session.routine-session.routine-session .routine-rest-dialog p { margin: 8px 0 0; color: var(--muted); font-size: var(--t-body); line-height: 1.5; }
-.routine-session.routine-session.routine-session .routine-rest-dialog > strong { display: block; margin: 16px 0; color: var(--ink); font-size: clamp(88px, 30vw, 128px); font-weight: 800; letter-spacing: -.06em; line-height: .95; font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .workout-editor-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 12px; }
+.routine-session.routine-session.routine-session .workout-editor-actions button { min-height: 52px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--ink); font-size: var(--t-body); font-weight: 600; }
+.routine-session.routine-session.routine-session .workout-editor-actions .workout-editor-save { border-color: var(--green); background: var(--green); color: var(--surface); font-weight: 700; }
 
 /* Exercise picker: search, chips and a list; the footer button confirms */
 .routine-session.routine-session.routine-session .exercise-picker[open] { height: 92dvh; max-height: none; padding: 0; overflow: hidden; }
@@ -217,7 +73,7 @@ body:has(.manual-session) .coach-chat-launcher { display: none; }
 .routine-session.routine-session.routine-session .xp-chips button { flex: none; min-height: 44px; padding: 0 14px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; }
 .routine-session.routine-session.routine-session .xp-chips button[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); color: var(--ink); }
 .routine-session.routine-session.routine-session .xp-scroll { flex: 1; min-height: 0; padding: 0 var(--gutter) 16px; overflow-y: auto; overscroll-behavior: contain; }
-.routine-session.routine-session.routine-session .xp-group { position: sticky; top: 0; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; margin: 0; padding: 20px 0 8px; background: var(--bg-secondary); color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; }
+.routine-session.routine-session.routine-session .xp-group { position: sticky; top: 0; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; margin: 0; padding: 20px 0 8px; background: var(--raised); color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; }
 .routine-session.routine-session.routine-session .xp-group span { color: var(--muted); font-size: var(--t-sub); font-weight: 400; letter-spacing: 0; }
 .routine-session.routine-session.routine-session .xp-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .routine-session.routine-session.routine-session .xp-list li { border-bottom: var(--hairline); }
@@ -240,13 +96,7 @@ body:has(.manual-session) .coach-chat-launcher { display: none; }
 
 /* Tablets: the picker is a centred dialog, not a sheet */
 @media (min-width: 768px) and (min-height: 521px) {
-  .routine-session.routine-session.routine-session .exercise-picker[open] { inset: 0; width: min(600px, 92vw); height: min(82dvh, 760px); margin: auto; border: var(--hairline); border-radius: var(--r-sheet); }
-}
-@media (max-width: 340px) {
-  .routine-session.routine-session.routine-session .ml-set { grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr) 48px; gap: 0 6px; }
-  .routine-session.routine-session.routine-session .ml .ml-set-type { width: 34px; min-width: 34px; }
-  .routine-session.routine-session.routine-session .ml .ml-set-save { width: 48px; }
-  .routine-session.routine-session.routine-session .ml .ml-field input { font-size: 24px; }
+  .routine-session.routine-session.routine-session .exercise-picker[open] { --w: min(600px, 92vw); inset: 0 auto 0 calc(50vw - var(--w) / 2); width: var(--w); height: min(82dvh, 760px); margin: auto 0; border: var(--hairline); border-radius: var(--r-sheet); }
 }
 @media (max-height: 640px) {
   .routine-session.routine-session.routine-session .workout-keypad .keypad-digits button { min-height: 46px; font-size: 24px; }
@@ -258,6 +108,12 @@ body:has(.manual-session) .coach-chat-launcher { display: none; }
   .routine-session.routine-session.routine-session .xp-head p { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .keypad-backdrop, .routine-session.routine-session.routine-session :is(.workout-keypad, .workout-editor[open], .routine-rest-dialog[open], .exercise-picker[open]) { animation: none; }
-  .routine-session.routine-session.routine-session .ml * { transition: none; }
+  .keypad-backdrop, .routine-session.routine-session.routine-session :is(.workout-keypad, .workout-editor[open], .exercise-picker[open]) { animation: none; }
+}
+/* Phone on its side: value and Done on the left, digits on the right, nothing to scroll. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .routine-session.routine-session.routine-session .workout-keypad:has(.keypad-digits) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto) 1fr; gap: 0 32px; width: min(100%, 720px); }
+  .routine-session.routine-session.routine-session .workout-keypad:has(.keypad-digits) > * { grid-column: 1; }
+  .routine-session.routine-session.routine-session .workout-keypad .keypad-digits { grid-row: 1 / span 6; grid-column: 2; align-self: center; }
+  .routine-session.routine-session.routine-session .workout-keypad:has(.keypad-digits) .keypad-done { align-self: end; }
 }

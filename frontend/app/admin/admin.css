@@ -16,7 +16,8 @@
 .adm-root :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .adm-root ::selection { background: rgba(196, 242, 106, .3); }
 .adm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.adm-icon { flex: none; }
+.adm-stars { display: inline-flex; gap: 1px; vertical-align: -2px; }
+.adm-icon { display: inline-grid; flex: none; place-items: center; }
 .adm-dim { color: var(--faint); }
 .adm-mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 12px; color: var(--sub); }
 .adm-capitalize { text-transform: capitalize; }
@@ -190,15 +191,8 @@
 
 /* Legend, charts, bars */
 .adm-legend { list-style: none; margin: 0; padding: 0; display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--sub); }
-.adm-legend li, .adm-chart-tip span { display: inline-flex; align-items: center; gap: 6px; }
-.adm-legend i, .adm-chart-tip i { width: 10px; height: 10px; border-radius: 3px; background: var(--tone); }
-.adm-chart { position: relative; }
-.adm-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
-.adm-chart-grid { stroke: var(--line); stroke-dasharray: 3 4; }
-.adm-chart-axis { fill: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
-.adm-chart-line { fill: none; stroke: var(--tone); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
-.adm-chart-cursor { stroke: var(--line-2); }
-.adm-chart-tip { position: absolute; top: 0; transform: translateX(-50%); display: grid; gap: 3px; padding: 8px 10px; background: var(--raise); border: 1px solid var(--line-2); border-radius: 9px; font-size: 12px; pointer-events: none; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+.adm-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.adm-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--tone); }
 .adm-retention { display: flex; align-items: flex-end; gap: 8px; height: 200px; padding-top: 8px; }
 .adm-retention-col { flex: 1; display: grid; grid-template-rows: auto 1fr auto; gap: 6px; height: 100%; text-align: center; min-width: 0; }
 .adm-retention-value { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }

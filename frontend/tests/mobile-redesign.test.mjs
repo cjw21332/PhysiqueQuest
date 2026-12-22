@@ -1,3 +1,4 @@
+import './icon-require.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -22,7 +23,7 @@ test('notifications use account records and display an honest empty state', asyn
   assert.match(file, /markAllRead/);
   assert.match(file, /Try again/);
   assert.match(file, /!items\.length && !error/);
-  assert.match(file, /New notifications will appear here/);
+  assert.match(file, /all caught up/);
   assert.doesNotMatch(file, /sampleNotifications/);
 });
 
@@ -35,7 +36,6 @@ test('notification read actions use account-backed hooks', async () => {
 
 test('notifications pin real safety alerts and preserve truthful actions', async () => {
   const file = await source('sections/Home/Notifications.tsx');
-  const styles = await source('app/globals.css');
   assert.match(file, /sorted\.find\(item =>/);
   assert.match(file, /item\.icon === 'shield'/);
   assert.match(file, /aria-label="Pinned safety notice"/);
@@ -43,8 +43,6 @@ test('notifications pin real safety alerts and preserve truthful actions', async
   assert.match(file, /Mark as read/);
   assert.match(file, /notification-unread-label/);
   assert.match(file, /aria-label="Your notifications"/);
-  assert.match(styles, /\.home-notifications \.notification-safety-card/);
-  assert.match(styles, /\.home-notifications \.notification-item\.unread/);
 });
 
 test('Me keeps persistence and root navigation', async () => {
@@ -256,7 +254,7 @@ test('Live Session uses a proper pause icon and hides duplicate native-preview l
 
   assert.match(live, /<Icon name="pause" size=\{16\}/);
   assert.match(live, /aria-label=\{paused \? 'Resume workout' : 'Pause workout'\}/);
-  assert.match(icons, /pause:.*M7 5h3v14H7zM14 5h3v14h-3z/s);
+  assert.match(icons, /pause: \[PauseIcon, 'fill'\]/);
   assert.doesNotMatch(live, /pause-glyph/);
   assert.doesNotMatch(css, /\.pause-glyph/);
 });

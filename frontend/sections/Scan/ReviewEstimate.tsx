@@ -8,7 +8,7 @@ import { mealNames, type MealName } from './types';
 import { defaultMeal } from './defaultMeal';
 import { scaleScannedItems } from './nutritionPresentation';
 import FoodNameSearch from './FoodNameSearch';
-import './reviewEstimate.css';
+import PageBar from '../../components/PageBar';
 
 const WAITING_HINTS = [
   { after: 10, text: 'Identifying your food…' },
@@ -124,51 +124,47 @@ export default function ReviewEstimate({ imageUrl, status, analysis, error, onBa
     catch (err) { setSaveError(err instanceof Error ? err.message : 'Could not save the entry. Try again.'); }
     finally { setSaving(false); }
   };
-  return <div className="review-estimate-screen">
-    <header className="scan-header review-estimate-header">
-      <div className="section-back-title pq-page-heading"><button type="button" className="coach-back" onClick={onBack} aria-label="Back to Nutrition"><Icon name="arrow" size={20}/></button><h2>{label ? 'Review label values' : 'Review your meal'}</h2></div>
-      <button type="button" onClick={onRetake}><Icon name="retake" size={15}/> Retake</button>
-    </header>
-    <div className="review-estimate-content">
-      <div className="detected-foods">
-        <div className={`meal-photo ${preview ? 'meal-photo-reference' : ''}`}>
+  return <div className="k-page sn-has-dock k-enter">
+    <PageBar title={label ? 'Review label values' : 'Review your meal'} onBack={onBack} backLabel="Back to Nutrition"><button type="button" className="k-text" onClick={onRetake}><Icon name="retake" size={15}/> Retake</button></PageBar>
+    <div className="sn-stack">
+        <div className="sn-photo">
           {imageUrl ? <img src={imageUrl} alt="Meal photo for review"/> : <Icon name="image" size={24}/>}
-          
         </div>
-        {status === 'loading' && <div className="detected-list review-loading" role="status"><span className="review-status-icon" aria-hidden="true"><Icon name="scan" size={22}/></span><div><h3>{label ? 'Reading the label' : 'Analysing your meal'}</h3><p>{label ? 'Reading the Nutrition Facts panel…' : 'Identifying foods and matching nutrition records…'}</p><p className="scan-waiting" aria-hidden="true"><span className="scan-spinner"/><span>Waiting for the result · {elapsed}s</span></p>{hint && <p className="scan-hint">{hint}</p>}<div className="scan-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, elapsed / (SCAN_TIMEOUT_MS / 1000) * 100)}%` }}/></div></div></div>}
-        {status === 'error' && <div className="detected-list" role="alert"><b>{label ? 'Could not read this label' : 'Could not analyse this photo'}</b><p>{error}</p><button type="button" className="scan-retry" onClick={onRetry}>Try again</button></div>}
-        {status === 'ready' && !items.length && <div className="detected-list"><b>No food recognised</b><p>Try a clearer shot, or enter the meal manually.</p></div>}
-        {status === 'ready' && !!items.length && <div className="detected-list"><div className="review-items-heading"><div><h3>Foods in your meal</h3><p>{label ? 'Check these values against the package.' : 'Check the foods and adjust their amounts.'}</p></div><span>{included.length} included</span></div><ul className="detected-items">
+        {status === 'loading' && <div className="k-group is-pad" role="status"><h3>{label ? 'Reading the label' : 'Analysing your meal'}</h3><p className="sn-wait" aria-hidden="true"><span className="sn-spinner"/><span>Waiting for the result · {elapsed}s</span></p>{hint && <p className="k-note">{hint}</p>}<span className="k-track sn-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, elapsed / (SCAN_TIMEOUT_MS / 1000) * 100)}%` }}/></span></div>}
+        {status === 'error' && <div className="k-notice is-danger sn-stack" role="alert"><b>{label ? 'Could not read this label' : 'Could not analyse this photo'}</b><p>{error}</p><button type="button" className="pq-button" onClick={onRetry}>Try again</button></div>}
+        {status === 'ready' && !items.length && <div className="k-empty"><strong>No food recognised</strong><p>Try a clearer shot, or enter the meal manually.</p></div>}
+        {status === 'ready' && !!items.length && <div><div className="k-head"><h3>Foods in your meal</h3><span>{included.length} included</span></div><ul className="k-group sn-items">
           {items.map((item, index) => <li key={index} className={`${item.found ? '' : 'unmatched'} ${excluded.includes(index) ? 'excluded' : ''}`}>
-            <div className="review-item-heading"><span className="detected-item-body"><b>{titleCase(item.food_name)}</b><small>{item.found ? (item.description || item.food_name) : 'Nutrition unavailable'}</small>{!label && item.identification_method !== 'manual' && item.identification_method !== 'corrected' && item.confidence > 0 && <small className="review-estimate-chip">Estimate · {item.confidence >= .8 ? 'high' : item.confidence >= .5 ? 'medium' : 'low'} confidence</small>}</span></div>
-            <div className="review-item-actions"><button type="button" onClick={() => openEditor(index)}><Icon name="edit" size={15}/> Change food</button><button type="button" onClick={() => toggle(index)}><Icon name={excluded.includes(index) ? 'plus' : 'minus-circle'} size={15}/> {excluded.includes(index) ? 'Restore' : 'Exclude'}</button></div>
-            <label className="review-item-weight">{label ? 'Serving size (g)' : 'Estimated weight (g)'} <input type="number" min="1" max="5000" step="any" inputMode="decimal" value={weights[index] ?? item.est_weight_g} onChange={event => setWeights(current => ({ ...current, [index]: event.target.value }))} aria-label={`${label ? 'Serving size' : 'Estimated weight'} for ${item.food_name} in grams`}/></label>
-            {item.found && <details className="review-source"><summary>Nutrition details</summary><p>{(() => { const corrected = scaleScannedItems([item], (Number(weights[index] ?? item.est_weight_g) || item.est_weight_g) / item.est_weight_g * portion)[0]; return `${corrected.kcal == null ? '—' : Math.round(corrected.kcal)} kcal · ${corrected.protein_g == null ? '—' : corrected.protein_g.toFixed(1)} g protein · ${corrected.carbs_g == null ? '—' : corrected.carbs_g.toFixed(1)} g carbs · ${corrected.fat_g == null ? '—' : corrected.fat_g.toFixed(1)} g fat`; })()}</p></details>}
-          </li>)}</ul>{analysis?.degraded && <p className="detected-degraded">Some nutrition lookups failed. These values may be incomplete.</p>}</div>}
-        {status === 'ready' && <button type="button" className="review-add-food" onClick={() => openEditor('new')}><Icon name="plus" size={17}/> Add missing food</button>}
-        {editing !== null && <section className="meal-edit" aria-label={editing === 'new' ? 'Add missing food' : 'Change food'}>
+            <span className="sn-item-name"><b>{titleCase(item.food_name)}</b><small>{item.found ? (item.description || item.food_name) : 'Nutrition unavailable'}</small>{!label && item.identification_method !== 'manual' && item.identification_method !== 'corrected' && item.confidence > 0 && <small className={item.confidence < .8 ? 'sn-warn-text' : undefined}>Estimate · {item.confidence >= .8 ? 'high' : item.confidence >= .5 ? 'medium' : 'low'} confidence</small>}</span>
+            <label className="k-field"><span className="k-label">{label ? 'Serving size (g)' : 'Estimated weight (g)'}</span><input className="k-input" type="number" min="1" max="5000" step="any" inputMode="decimal" value={weights[index] ?? item.est_weight_g} onChange={event => setWeights(current => ({ ...current, [index]: event.target.value }))} aria-label={`${label ? 'Serving size' : 'Estimated weight'} for ${item.food_name} in grams`}/></label>
+            <div className="sn-item-actions"><button type="button" className="k-text" onClick={() => openEditor(index)}><Icon name="edit" size={15}/> Change food</button><button type="button" className="k-text" onClick={() => toggle(index)}><Icon name={excluded.includes(index) ? 'plus' : 'minus-circle'} size={15}/> {excluded.includes(index) ? 'Restore' : 'Exclude'}</button></div>
+            {item.found && <details><summary>Nutrition details</summary><p className="sn-small">{(() => { const corrected = scaleScannedItems([item], (Number(weights[index] ?? item.est_weight_g) || item.est_weight_g) / item.est_weight_g * portion)[0]; return `${corrected.kcal == null ? '—' : Math.round(corrected.kcal)} kcal · ${corrected.protein_g == null ? '—' : corrected.protein_g.toFixed(1)} g protein · ${corrected.carbs_g == null ? '—' : corrected.carbs_g.toFixed(1)} g carbs · ${corrected.fat_g == null ? '—' : corrected.fat_g.toFixed(1)} g fat`; })()}</p></details>}
+          </li>)}</ul>{analysis?.degraded && <p className="k-notice">Some nutrition lookups failed. These values may be incomplete.</p>}</div>}
+        {status === 'ready' && <button type="button" className="pq-button" onClick={() => openEditor('new')}><Icon name="plus" size={17}/> Add missing food</button>}
+        {editing !== null && <section className="k-group is-pad sn-editor" aria-label={editing === 'new' ? 'Add missing food' : 'Change food'}>
           <h3>{editing === 'new' ? 'Add missing food' : 'Change food'}</h3>
-          <FoodNameSearch value={draftName} disabled={detailLoading} hint="Search and select a food to use its nutrition record." onChange={value => { detailRequest.current++; setDraftName(value); setDraftDetail(null); setDetailError(''); setDetailLoading(false); }} onSelect={food => void selectFood(food)}/>
-          {detailLoading && <p role="status">Loading nutrition…</p>}
-          {detailError && <p role="alert">{detailError}</p>}
-          <p>{draftDetail ? `Selected: ${draftDetail.description}` : 'Choose a matching record, or keep this name with nutrition unavailable.'}</p>
-          <label className="meal-edit-field">Quantity<input type="number" min="0.000001" step="any" value={draftWeight} onChange={event => setDraftWeight(event.target.value)} /></label>
-          <label className="meal-edit-field">Mass unit<select value={draftUnit} onChange={event => { const next = event.target.value as MassUnit; const grams = Number(draftWeight) * massUnits[draftUnit]; setDraftUnit(next); if (Number.isFinite(grams) && grams > 0) setDraftWeight(String(Number((grams / massUnits[next]).toFixed(6)))); }}>{Object.keys(massUnits).map(unit => <option key={unit} value={unit}>{unit}</option>)}</select></label>
-          <p>Equivalent weight: {Number.isFinite(Number(draftWeight) * massUnits[draftUnit]) ? (Number(draftWeight) * massUnits[draftUnit]).toFixed(1) : '—'} g. Household measures require a food-specific serving weight.</p>
-          <label className="meal-edit-field">Preparation (optional)<input type="text" maxLength={120} value={draftPreparation} onChange={event => setDraftPreparation(event.target.value)} placeholder="For example, grilled" /></label>
-          <label className="meal-edit-field">Added oil or cooking fat (optional)<input type="text" maxLength={200} value={draftOil} onChange={event => setDraftOil(event.target.value)} placeholder="For example, 1 tsp olive oil or no added oil" /></label>
-          <p>These notes do not change nutrition automatically. Choose a matching food or add oil as a separate item if needed.</p>
-          <button type="button" onClick={() => { detailRequest.current++; setEditing(null); }}>Cancel</button>
-          <button type="button" disabled={detailLoading || !draftName.trim() || !draftWeight || !Number.isFinite(Number(draftWeight)) || Number(draftWeight) * massUnits[draftUnit] < 1 || Number(draftWeight) * massUnits[draftUnit] > 5000} onClick={applyEdit}>Use food</button>
+          <FoodNameSearch value={draftName} disabled={detailLoading} onChange={value => { detailRequest.current++; setDraftName(value); setDraftDetail(null); setDetailError(''); setDetailLoading(false); }} onSelect={food => void selectFood(food)}/>
+          {detailLoading && <p className="k-note" role="status">Loading nutrition…</p>}
+          {detailError && <p className="k-error" role="alert">{detailError}</p>}
+          <p className="sn-small">{draftDetail ? `Selected: ${draftDetail.description}` : 'Choose a matching record, or keep this name with nutrition unavailable.'}</p>
+          <div className="sn-grid">
+          <label className="k-field">Quantity<input className="k-input" type="number" min="0.000001" step="any" value={draftWeight} onChange={event => setDraftWeight(event.target.value)} /></label>
+          <label className="k-field">Mass unit<select className="k-input" value={draftUnit} onChange={event => { const next = event.target.value as MassUnit; const grams = Number(draftWeight) * massUnits[draftUnit]; setDraftUnit(next); if (Number.isFinite(grams) && grams > 0) setDraftWeight(String(Number((grams / massUnits[next]).toFixed(6)))); }}>{Object.keys(massUnits).map(unit => <option key={unit} value={unit}>{unit}</option>)}</select></label>
+          </div>
+          <p className="sn-small">Equivalent weight: {Number.isFinite(Number(draftWeight) * massUnits[draftUnit]) ? (Number(draftWeight) * massUnits[draftUnit]).toFixed(1) : '—'} g.</p>
+          <label className="k-field">Preparation (optional)<input className="k-input" type="text" maxLength={120} value={draftPreparation} onChange={event => setDraftPreparation(event.target.value)} placeholder="For example, grilled" /></label>
+          <label className="k-field">Added oil or cooking fat (optional)<input className="k-input" type="text" maxLength={200} value={draftOil} onChange={event => setDraftOil(event.target.value)} placeholder="For example, 1 tsp olive oil or no added oil" /></label>
+          <p className="sn-small">These notes do not change nutrition automatically. Choose a matching food or add oil as a separate item if needed.</p>
+          <div className="sn-dock-row"><button type="button" className="pq-button" onClick={() => { detailRequest.current++; setEditing(null); }}>Cancel</button>
+          <button type="button" className="pq-button" disabled={detailLoading || !draftName.trim() || !draftWeight || !Number.isFinite(Number(draftWeight)) || Number(draftWeight) * massUnits[draftUnit] < 1 || Number(draftWeight) * massUnits[draftUnit] > 5000} onClick={applyEdit}>Use food</button></div>
         </section>}
-      </div>
-      {status === 'ready' && items.length > 0 && <p className="review-estimate-note">{label ? 'Values are read from the label for one serving. Check them against the package before saving.' : 'Food and portion sizes are estimates. Check them before saving.'}</p>}
-      <section className="scan-choice"><h3>Meal</h3><div className="scan-chips">{mealNames.map(option => <button type="button" key={option} aria-pressed={meal === option} className={meal === option ? 'active' : ''} onClick={() => setMeal(option)}>{option}</button>)}</div></section>
-      <section className="scan-choice"><h3>Portion size</h3><p className="review-portion-note">Applies to all included foods</p><div className="scan-chips portions">{portions.map(value => <button type="button" key={value} aria-pressed={portion === value} className={portion === value ? 'active' : ''} onClick={() => setPortion(value)}>{value}×</button>)}</div></section>
-      {status === 'ready' && <section className="review-macros"><h3>Meal nutrition</h3>{included.length > 0 && incomplete && <p>Some foods have no nutrition match. Totals show known values only.</p>}<div className="estimated-macros">{([['Calories', totals.kcal, 'kcal', 'kcal'], ['Protein', totals.protein, 'g', 'protein_g'], ['Carbohydrates', totals.carbs, 'g', 'carbs_g'], ['Fat', totals.fat, 'g', 'fat_g']] as const).map(([label, value, unit, key]) => { const known = value === null ? knownTotal(key) : null; return <div key={label} data-macro={key}><span>{label}</span><span><b>{value !== null ? `${Math.round(value)} ${unit}` : known !== null ? `${Math.round(known)} ${unit} known` : 'Unavailable'}</b>{value === null && known !== null && <small> · Incomplete</small>}</span></div>; })}</div></section>}
-      {saveError && <p className="error" role="alert">{saveError}</p>}
-      {invalidWeight && <p className="error" role="alert">Enter a weight between 1 and 5000 g for each included food.</p>}
+      {status === 'ready' && items.length > 0 && <p className="k-notice">{label ? 'Values are read from the label for one serving. Check them against the package before saving.' : 'Food and portion sizes are estimates. Check them before saving.'}</p>}
+      <section className="sn-choice"><h3>Meal</h3><div className="k-chips">{mealNames.map(option => <button type="button" key={option} aria-pressed={meal === option} className="k-chip" onClick={() => setMeal(option)}>{option}</button>)}</div></section>
+      <section className="sn-choice"><h3>Portion size (all foods)</h3><div className="k-chips">{portions.map(value => <button type="button" key={value} aria-pressed={portion === value} className="k-chip" onClick={() => setPortion(value)}>{value}×</button>)}</div></section>
+      {status === 'ready' && <section><div className="k-head"><h3>Meal nutrition</h3></div>{included.length > 0 && incomplete && <p className="sn-small sn-warn-text">Some foods have no nutrition match. Totals show known values only.</p>}<div className="k-group sn-values sn-totals">{([['Calories', totals.kcal, 'kcal', 'kcal'], ['Protein', totals.protein, 'g', 'protein_g'], ['Carbohydrates', totals.carbs, 'g', 'carbs_g'], ['Fat', totals.fat, 'g', 'fat_g']] as const).map(([label, value, unit, key]) => { const known = value === null ? knownTotal(key) : null; return <div key={label} data-macro={key} className={value === null ? 'is-missing' : undefined}><span>{label}</span><span><b>{value !== null ? `${Math.round(value)} ${unit}` : known !== null ? `${Math.round(known)} ${unit} known` : 'Unavailable'}</b>{value === null && known !== null && <small> · Incomplete</small>}</span></div>; })}</div></section>}
+      {saveError && <p className="k-error" role="alert">{saveError}</p>}
+      {invalidWeight && <p className="k-error" role="alert">Enter a weight between 1 and 5000 g for each included food.</p>}
     </div>
-    <footer className="scan-footer split-footer review-estimate-footer"><button type="button" className="secondary" onClick={() => onAddManual(meal)}>Add manually</button><button type="button" className="primary" disabled={saving || editing !== null || status !== 'ready' || !included.length || invalidWeight} onClick={()=>void save()}>{saving ? 'Saving…' : 'Save meal'}</button></footer>
+    <footer className="k-dock"><button type="button" className="pq-button" onClick={() => onAddManual(meal)}>Add manually</button><button type="button" className="pq-button is-primary" disabled={saving || editing !== null || status !== 'ready' || !included.length || invalidWeight} onClick={()=>void save()}>{saving ? 'Saving…' : 'Save meal'}</button></footer>
   </div>;
 }

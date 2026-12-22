@@ -49,7 +49,7 @@ test('browser review saves through the authenticated backend to isolated MongoDB
     await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
     await page.getByLabel('Upload a meal photo').setInputFiles({ name: 'synthetic.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aP8AAAAASUVORK5CYII=', 'base64') });
     await expect(page.getByRole('heading', { name: 'Review your meal' })).toBeVisible();
-    await page.locator('.detected-items li').first().getByRole('button', { name: 'Change food' }).click();
+    await page.locator('.sn-items li').first().getByRole('button', { name: 'Change food' }).click();
     await page.getByRole('searchbox', { name: 'Food name' }).fill('roasted chicken');
     await page.getByRole('button', { name: /Roasted Chicken/ }).click();
     await expect(page.getByText(/Selected: Roasted chicken/)).toBeVisible();
@@ -61,9 +61,9 @@ test('browser review saves through the authenticated backend to isolated MongoDB
     await expect(page.getByText(/Selected: Fried egg/)).toBeVisible();
     await page.getByLabel('Weight (g)', { exact: true }).fill('50');
     await page.getByRole('button', { name: 'Use food' }).click();
-    const egg = page.locator('.detected-items li').filter({ hasText: 'Fried Egg' });
+    const egg = page.locator('.sn-items li').filter({ hasText: 'Fried Egg' });
     await egg.getByRole('button', { name: 'Exclude' }).click(); await egg.getByRole('button', { name: 'Restore' }).click();
-    await page.locator('.detected-items li').filter({ hasText: 'Unwanted Food' }).getByRole('button', { name: 'Exclude' }).click();
+    await page.locator('.sn-items li').filter({ hasText: 'Unwanted Food' }).getByRole('button', { name: 'Exclude' }).click();
     await page.getByRole('button', { name: 'Save meal' }).click();
     await expect.poll(async () => (await connection.db.collection('nutrition').findOne({ userId: user }))?.meals?.length ?? 0).toBe(2);
     await page.reload();

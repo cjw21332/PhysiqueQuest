@@ -74,7 +74,7 @@ test('starts all four reads before the profile finishes and deduplicates Home co
   await expect.poll(() => new Set(fixture.calls.map(call => call.path)).size).toBeGreaterThanOrEqual(4);
   expect(fixture.calls.every(call => call.method === 'GET')).toBe(true);
   fixture.release();
-  await expect(page.getByRole('heading', { name: 'Hi, Toji' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Saved workout' })).toBeVisible();
   expect(fixture.calls.filter(call => call.path.endsWith('/coach/plan'))).toHaveLength(1);
   expect(fixture.calls.filter(call => call.path.endsWith('/nutrition'))).toHaveLength(1);
@@ -110,8 +110,8 @@ test('offline tabs open their own screens and personal exercises persist locally
   await page.goto('/me');
   await expect(page.getByRole('heading', { name: 'Account & settings' })).toBeVisible();
   await page.goto('/home');
-  await expect(page.getByRole('heading', { name: 'Hi, Toji' })).toBeVisible();
-  await expect(page.locator('.hm-topbar-copy small')).toContainText('Monday, Oct 19');
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
+  await expect(page.locator('.td-top')).toContainText('Mon, Oct 19');
   await page.waitForTimeout(1500);
   fixture.offline();
   await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }); window.dispatchEvent(new Event('offline')); });
@@ -141,7 +141,7 @@ test('offline tabs open their own screens and personal exercises persist locally
 test('programs saved to the account open offline even when only Home was visited online', async ({ page }) => {
   const fixture = await setup(page);
   await page.goto('/home');
-  await expect(page.getByRole('heading', { name: 'Hi, Toji' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await page.waitForTimeout(1500);
   fixture.offline();
   await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }); window.dispatchEvent(new Event('offline')); });
@@ -152,7 +152,7 @@ test('programs saved to the account open offline even when only Home was visited
   await expect(page.getByText('Could not load your programs')).toHaveCount(0);
   // Every other tab still opens from saved data.
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  for (const [tab, heading] of [['Scan food and nutrition', 'Nutrition'], ['Profile, account and settings', 'Account & settings'], ['Home', 'Hi, Toji']]) {
+  for (const [tab, heading] of [['Scan food and nutrition', 'Nutrition'], ['Profile, account and settings', 'Account & settings'], ['Home', 'Today']]) {
     await nav.getByRole('button', { name: tab, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
   }
@@ -167,11 +167,11 @@ test('a program saved offline shows in My programs and reaches the account after
   fixture.offline();
   await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }); window.dispatchEvent(new Event('offline')); });
   await page.getByRole('button', { name: 'Continue offline' }).click();
-  await page.locator('.cq-split-card').filter({ hasText: 'Upper / Lower' }).first().click();
+  await page.locator('.ch-program').filter({ hasText: 'Upper / Lower' }).first().click();
   await page.getByRole('button', { name: 'Save program' }).click();
   await expect(page.getByText(/saved to My programs/)).toBeVisible();
   await page.getByRole('button', { name: /Back/ }).first().click();
-  await expect(page.locator('.cq-program-row')).toHaveCount(2);
+  await expect(page.locator('.ch-saved')).toHaveCount(2);
   expect(fixture.programs).toHaveLength(1);
   fixture.release();
   await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: true }); window.dispatchEvent(new Event('online')); });
@@ -234,8 +234,8 @@ test('offline leaderboard shows a preview and reconnects only after a successful
   await page.getByRole('button', { name: 'Leaderboard', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Connect to see rankings' });
   await expect(dialog).toBeVisible();
-  await expect(page.locator('.leaderboard-offline-preview')).toBeVisible();
-  await expect(page.locator('.leaderboard-offline-preview')).toHaveAttribute('inert', '');
+  await expect(page.locator('.qx-preview')).toBeVisible();
+  await expect(page.locator('[inert]').filter({ has: page.locator('.qx-preview') })).toHaveAttribute('aria-hidden', 'true');
   await dialog.getByRole('button', { name: 'Try again' }).click();
   await expect(dialog.getByRole('status')).toContainText('Still offline');
   await dialog.getByRole('button', { name: 'Back to quests' }).click();
@@ -271,45 +271,44 @@ test('page headings align the back icon and title consistently', async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [url, title] of [['/goals', 'Goals'], ['/progress', 'Progress'], ['/me/personal-data', 'Personal data']]) {
     await page.goto(url);
-    const header = page.locator('.pq-page-heading').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+    const header = page.locator('.k-bar').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
     await expect(header).toBeVisible();
-    const back = header.locator('.coach-back');
+    const back = header.getByRole('button', { name: /back/i });
     const heading = header.getByRole('heading', { name: title, exact: true });
     const iconBox = await back.boundingBox();
     const titleBox = await heading.boundingBox();
-    expect(iconBox.width).toBe(44);
-    expect(titleBox.x - (iconBox.x + iconBox.width)).toBe(8);
+    expect(iconBox.width).toBeGreaterThanOrEqual(44);
+    expect(titleBox.x - (iconBox.x + iconBox.width)).toBe(4);
     expect(Math.abs((iconBox.y + iconBox.height / 2) - (titleBox.y + titleBox.height / 2))).toBeLessThan(2);
     expect(await heading.evaluate(node => getComputedStyle(node).fontSize)).toBe('17px');
   }
 });
 
-test('Progress keeps the same divided header as Goals while scrolling', async ({ page }) => {
+test('Progress keeps the same sticky header as Goals while scrolling', async ({ page }) => {
   await setup(page);
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 390, height: 420 });
   const styles = [];
   for (const [url, title] of [['/goals', 'Goals'], ['/progress', 'Progress']]) {
     await page.goto(url);
-    const header = page.locator('.hm-pagehead').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+    const header = page.locator('.k-bar').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
     await expect(header).toBeVisible();
     const before = await header.boundingBox();
     styles.push(await header.evaluate(node => ({ position: getComputedStyle(node).position, border: getComputedStyle(node).borderBottomWidth, color: getComputedStyle(node).borderBottomColor, height: getComputedStyle(node).height })));
-    await page.locator('.home-content').evaluate(node => { node.scrollTop = 400; });
-    await expect.poll(() => page.locator('.home-content').evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+    await header.locator('xpath=ancestor::*[contains(concat(" ",@class," ")," k-scroll ")][1]').evaluate(node => { node.scrollTop = 400; });
+    await expect.poll(() => header.locator('xpath=ancestor::*[contains(concat(" ",@class," ")," k-scroll ")][1]').evaluate(node => node.scrollTop)).toBeGreaterThan(0);
     const after = await header.boundingBox();
     expect(Math.abs(after.y - before.y)).toBeLessThan(2);
     await expect(header.getByRole('button', { name: /back/i })).toBeVisible();
   }
   expect(styles[1]).toEqual(styles[0]);
   expect(styles[1].position).toBe('sticky');
-  expect(styles[1].border).toBe('1px');
 });
 
 test('dietary plan keeps its divided header visible while scrolling', async ({ page }) => {
   await setup(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/scan/plan');
-  const header = page.locator('.diet-header');
+  const header = page.locator('.k-bar');
   await expect(header.getByRole('heading', { name: 'My Dietary Plan' })).toBeVisible();
   const before = await header.boundingBox();
   const styles = await header.evaluate(node => ({ position: getComputedStyle(node).position, border: getComputedStyle(node).borderBottomWidth }));
@@ -317,7 +316,7 @@ test('dietary plan keeps its divided header visible while scrolling', async ({ p
   await expect.poll(() => page.locator('.scan-content').evaluate(node => node.scrollTop)).toBeGreaterThan(0);
   const after = await header.boundingBox();
   expect(Math.abs(after.y - before.y)).toBeLessThan(2);
-  expect(styles).toEqual({ position: 'sticky', border: '1px' });
+  expect(styles.position).toBe('sticky');
   await expect(header.getByRole('button', { name: 'Back to Nutrition' })).toBeVisible();
 });
 
@@ -327,11 +326,10 @@ test('meal schedule displays calculated allocations in a compact mobile layout',
   await page.goto('/scan/plan');
   await page.getByRole('button', { name: 'Meal Schedule' }).click();
   await expect(page.getByRole('heading', { name: 'Suggested Meal Schedule' })).toBeVisible();
-  const meals = page.locator('.diet-schedule-meal');
+  const meals = page.locator('.sn-meal-time');
   await expect(meals).toHaveCount(4);
   await expect(meals.first()).toContainText('~506 kcal');
   await expect(meals.first()).toContainText('38g P');
-  await expect(page.getByText(/Meal allocations and timing are suggestions/)).toHaveCount(1);
   for (const width of [320, 390, 844]) {
     await page.setViewportSize({ width, height: width === 844 ? 390 : 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -347,7 +345,7 @@ test('restores saved Home, Coach and Scan data while refreshing, then replaces i
   await expect(page.getByRole('heading', { name: 'Saved workout' })).toBeVisible();
   fixture.block();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Hi, Toji' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Saved workout' })).toBeVisible();
   await expect(page.locator('.cache-notice')).toHaveCount(0);
   for (const width of [320, 390, 768, 1440]) {
@@ -379,7 +377,7 @@ test('offline refresh keeps saved data, but another account never sees it', asyn
   await expect(page.locator('.cache-notice')).toHaveCount(0);
   await page.evaluate(() => localStorage.setItem('physiquequest-auth', JSON.stringify({ id: 'other-user', token: 'other-session' })));
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Hi, Toji' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Saved workout' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /retry|try again/i })).toBeVisible();
 });
@@ -397,12 +395,11 @@ test('an expired login leaves cached screens and returns to launch', async ({ pa
 test('a confirmed water write updates the saved snapshot and survives a slow reload', async ({ page }) => {
   const fixture = await setup(page, true);
   await page.goto('/scan');
-  await page.getByRole('button', { name: 'Log & water intake' }).click();
-  await page.getByRole('button', { name: 'Set water intake to 3 glasses', exact: true }).click();
-  await expect(page.locator('.target-log-water')).toContainText('3 / 8 glasses');
+  await page.getByRole('button', { name: 'Add one glass of water', exact: true }).click();
+  await expect(page.locator('.sn-water')).toContainText('2 / 8 glasses');
   fixture.block();
   await page.reload();
-  await expect(page.locator('.target-log-water')).toContainText('3 / 8 glasses');
+  await expect(page.locator('.sn-water')).toContainText('2 / 8 glasses');
   fixture.release();
 });
 

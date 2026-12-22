@@ -2,7 +2,7 @@
 
 import WorkoutFeedback, { answerKey, cachedAnswers, type ExerciseAnswer } from './WorkoutFeedback';
 import { SessionFeedbackDialog, type SessionAnswer } from './SessionFeedback';
-import './workout-report.css';
+import PageBar from '../../components/PageBar';
 import { Icon } from '../Home/icons';
 import type { CoachExercise, WorkoutSessionRecord } from '../../lib/api';
 import { titleCase } from '../../lib/titleCase';
@@ -69,12 +69,12 @@ export default function WorkoutReport({ workout, title = 'Workout session', exer
   const makeCard = async () => {
     const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
     const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Could not create the image.');
-    const gradient = ctx.createLinearGradient(0, 0, 1080, 1350); gradient.addColorStop(0, '#092419'); gradient.addColorStop(.5, '#0b1519'); gradient.addColorStop(1, '#111b27'); ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1080, 1350);
-    ctx.fillStyle = '#1bdd7c'; ctx.fillRect(84, 90, 8, 50);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#ecfff3'; ctx.font = 'bold 32px sans-serif'; ctx.fillText('PHYSIQUEQUEST', 112, 126);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#a9cfb9'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(finished.toUpperCase(), 996, 126);
-    ctx.strokeStyle = '#326249'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(84, 175); ctx.lineTo(996, 175); ctx.stroke();
-    ctx.textAlign = 'left'; ctx.fillStyle = '#73e8a6'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(dateLabel.toUpperCase(), 84, 240);
+    ctx.fillStyle = '#0b5d42'; ctx.fillRect(0, 0, 1080, 1350);
+    ctx.fillStyle = '#c4e84b'; ctx.fillRect(84, 90, 8, 50);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = 'bold 32px sans-serif'; ctx.fillText('PHYSIQUEQUEST', 112, 126);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#e3eee5'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(finished.toUpperCase(), 996, 126);
+    ctx.strokeStyle = '#3d7d68'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(84, 175); ctx.lineTo(996, 175); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#c4e84b'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(dateLabel.toUpperCase(), 84, 240);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 72px sans-serif';
     let line = '', y = 330;
     for (const word of title.split(/\s+/)) { const next = line ? `${line} ${word}` : word; if (ctx.measureText(next).width > 900 && line) { ctx.fillText(line, 84, y); y += 84; line = word; } else line = next; }
@@ -82,26 +82,26 @@ export default function WorkoutReport({ workout, title = 'Workout session', exer
     const stats: [string, string, string][] = [['DURATION', elapsed, 'min'], ['SETS', String(completed.length), 'logged'], ['VOLUME', hasVolume ? Math.round(volume).toLocaleString() : '—', hasVolume ? 'kg' : 'no load']];
     stats.forEach(([label, value, unit], index) => {
       const x = 84 + index * 312, top = y + 70;
-      ctx.fillStyle = '#12261e'; ctx.fillRect(x, top, 288, 170);
-      ctx.fillStyle = '#83eeb0'; ctx.font = 'bold 22px sans-serif'; ctx.fillText(label, x + 24, top + 46);
+      ctx.fillStyle = '#094b35'; ctx.fillRect(x, top, 288, 170);
+      ctx.fillStyle = '#c4e84b'; ctx.font = 'bold 22px sans-serif'; ctx.fillText(label, x + 24, top + 46);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 56px sans-serif'; ctx.fillText(value, x + 24, top + 112);
-      ctx.fillStyle = '#a2bcb0'; ctx.font = '22px sans-serif'; ctx.fillText(unit, x + 24, top + 148);
+      ctx.fillStyle = '#e3eee5'; ctx.font = '22px sans-serif'; ctx.fillText(unit, x + 24, top + 148);
     });
     let rowY = y + 320;
-    ctx.fillStyle = '#83eeb0'; ctx.font = 'bold 24px sans-serif'; ctx.fillText('BEST SETS', 84, rowY); rowY += 56;
+    ctx.fillStyle = '#c4e84b'; ctx.font = 'bold 24px sans-serif'; ctx.fillText('BEST SETS', 84, rowY); rowY += 56;
     for (const row of rows.filter(item => item.sets.some(set => set.status === 'completed')).slice(0, 6)) {
       if (rowY > 1150) break;
       const best = row.sets.filter(set => set.status === 'completed').sort((a, b) => (b.loadKg ?? 0) * b.reps - (a.loadKg ?? 0) * a.reps)[0];
       const detail = best.durationSeconds ? `${best.durationSeconds} sec` : best.loadKg === undefined ? `${best.reps} reps` : `${best.reps} × ${best.loadValue ?? Math.round(best.loadKg * 100) / 100} ${best.loadUnit ?? 'kg'}`;
-      ctx.textAlign = 'left'; ctx.fillStyle = '#ecfff3'; ctx.font = '32px sans-serif';
+      ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = '32px sans-serif';
       let name = titleCase(row.name); while (ctx.measureText(name).width > 560 && name.length > 4) name = `${name.slice(0, -2)}…`;
       ctx.fillText(name, 84, rowY);
       ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = 'bold 32px sans-serif'; ctx.fillText(detail, 996, rowY);
       rowY += 54;
     }
-    ctx.textAlign = 'left'; ctx.strokeStyle = '#326249'; ctx.beginPath(); ctx.moveTo(84, 1190); ctx.lineTo(996, 1190); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.strokeStyle = '#3d7d68'; ctx.beginPath(); ctx.moveTo(84, 1190); ctx.lineTo(996, 1190); ctx.stroke();
     const logo = await loadImage('/physiquequest-icon.png'); ctx.save(); ctx.beginPath(); ctx.arc(126, 1262, 40, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(logo, 86, 1222, 80, 80); ctx.restore();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('PHYSIQUEQUEST', 184, 1257); ctx.fillStyle = '#a2bcb0'; ctx.font = '24px sans-serif'; ctx.fillText('BUILD YOUR LEGACY', 184, 1292);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('PHYSIQUEQUEST', 184, 1257); ctx.fillStyle = '#e3eee5'; ctx.font = '24px sans-serif'; ctx.fillText('BUILD YOUR LEGACY', 184, 1292);
     return canvasToPng(canvas);
   };
   const shareCard = async (action: 'share' | 'save') => {
@@ -113,18 +113,37 @@ export default function WorkoutReport({ workout, title = 'Workout session', exer
     finally { setShareBusy(false); }
   };
 
-  return <div className="manual-report">
-    <header className="manual-report-header pq-page-heading"><button type="button" className="coach-back" onClick={() => close(onBack)} aria-label="Back to AI Coach"><Icon name="arrow" size={20}/></button><h2>Workout report</h2></header>
-    <div className="manual-report-content">
-      <section className="manual-report-hero"><span className="manual-report-badge"><Icon name="check" size={16}/> {finished}</span><p className="manual-report-date">{startedAt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} · {startedAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</p><h1>{title}</h1><p role="status">{local ? (sync?.pending === 0 ? 'Synchronized with your account.' : sync?.error ? 'Saved on this device. Sync failed: ' + sync.error : 'Saved on this device. Awaiting synchronization.') : 'Your workout is saved. Here’s what you logged.'}</p></section>
-      <section className="manual-report-overview" aria-label="Workout summary"><div><span>Duration</span><strong>{elapsed}</strong><small>minutes</small></div><div><span>Sets logged</span><strong>{completed.length}{expected > 0 && <small> / {expected}</small>}</strong><small>{skipped ? `${skipped} skipped` : 'completed'}</small></div><div><span>Volume</span><strong>{hasVolume ? Math.round(volume).toLocaleString() : '—'}</strong><small>{hasVolume ? 'kg lifted' : 'no load logged'}</small></div></section>
-      <section className="manual-report-insight" aria-label="AI workout insight"><h3>AI workout insight</h3><p>Requesting an insight sends this workout's exercises and sets to an external AI service.</p>{insight ? <><p>{insight.summary}</p><p>{insight.suggestion}</p></> : <button type="button" disabled={busy || Boolean(local && sync?.pending !== 0)} onClick={async () => { setBusy(true); setError(''); try { setInsight(await api.getWorkoutAiSummary(workout._id)); } catch { setError('AI insight is unavailable. Please try again.'); } finally { setBusy(false); } }}>{busy ? 'Preparing insight…' : 'Get workout insight'}</button>}{error && <p role="alert">{error}</p>}</section>
-      <section className="manual-report-exercises" aria-label="Confirmed results"><div className="manual-report-section-title"><h3>Exercise breakdown</h3><small>{rows.length} {rows.length === 1 ? 'exercise' : 'exercises'}</small></div>
-        {rows.map((row, index) => <article className="manual-report-exercise" key={row.id}><div className="manual-report-exercise-head"><span className="manual-report-number">{index + 1}</span><div><h4>{titleCase(row.name)}</h4><p>{row.sets.filter(set => set.status === 'completed').length} {row.sets.filter(set => set.status === 'completed').length === 1 ? 'set' : 'sets'} logged</p></div></div>{row.sets.length > 0 ? <ul>{row.sets.map(set => <li key={set.setId}><span>{set.setType === 'warmup' ? 'Warm-up' : set.setType === 'drop' ? 'Drop' : set.setType === 'failure' ? 'Failure' : 'Set ' + (set.setIndex + 1)}</span><strong>{set.status === 'skipped' ? 'Skipped' : <>{set.durationSeconds ? `${set.durationSeconds} sec` : `${set.reps} reps`} <span>·</span> {set.loadKg === undefined ? 'Bodyweight / no load' : `${set.loadValue ?? Math.round(set.loadKg * 100) / 100} ${set.loadUnit ?? 'kg'}`}{set.rpe !== undefined && <> <span>·</span> {effortLabel(set.rpe, readEffortScale())}</>}</>}</strong></li>)}</ul> : <p className="manual-report-empty">{row.result ? `${row.result.reps} reps recorded${row.result.loadKg === undefined ? '' : ` · ${row.result.loadKg} kg`}` : 'No sets logged'}</p>}<WorkoutFeedback source="manual" exercise={row.name} sessionRef={workout._id} saved={answers[answerKey(row.name)]}/></article>)}
-      </section>
-      <section className="manual-report-share" aria-label="Share workout"><button type="button" disabled={shareBusy || completed.length === 0} onClick={() => void shareCard('share')}><Icon name="share" size={18}/> {shareBusy ? 'Preparing card…' : 'Share workout card'}</button><button type="button" disabled={shareBusy || completed.length === 0} onClick={() => void shareCard('save')}>Save image</button>{shareStatus && <p role={shareStatus.error ? 'alert' : 'status'}>{shareStatus.text}</p>}</section>
-      <button type="button" className="manual-report-home" onClick={() => close(onHome)}>Back to home</button>
-    </div>
+  return <>
+    <PageBar title="Workout report" backLabel="Back to AI Coach" onBack={() => close(onBack)}/>
+    <section className="ch-report-lead">
+      <p className="ch-done"><Icon name="check" size={18}/> {finished}</p>
+      <h1 className="ch-title">{title}</h1>
+      <p className="k-note">{dateLabel} · {startedAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</p>
+      {local && <p className="k-note" role="status">{sync?.pending === 0 ? 'Synchronized with your account.' : sync?.error ? 'Saved on this device. Sync failed: ' + sync.error : 'Saved on this device. Awaiting synchronization.'}</p>}
+    </section>
+    <section aria-label="Workout summary"><dl className="ch-stats is-large">
+      <div><dt>Duration</dt><dd>{elapsed}<small>min</small></dd></div>
+      <div><dt>Sets logged</dt><dd>{completed.length}{expected > 0 && <small>/ {expected}</small>}</dd>{skipped > 0 && <dd className="ch-skipped">{skipped} skipped</dd>}</div>
+      <div><dt>Volume</dt><dd>{hasVolume ? Math.round(volume).toLocaleString() : '—'}{hasVolume && <small>kg</small>}</dd>{!hasVolume && <dd className="ch-skipped">no load logged</dd>}</div>
+    </dl></section>
+    <section className="k-block" aria-label="Confirmed results">
+      <div className="k-head"><h3>Exercise breakdown</h3></div>
+      <div className="k-group">{rows.map(row => <article className="ch-result" key={row.id}>
+        <h4>{titleCase(row.name)}</h4>
+        {row.sets.length > 0 ? <ul>{row.sets.map(set => <li key={set.setId}><span>{set.setType === 'warmup' ? 'Warm-up' : set.setType === 'drop' ? 'Drop' : set.setType === 'failure' ? 'Failure' : 'Set ' + (set.setIndex + 1)}</span>{set.status === 'skipped' ? <span>Skipped</span> : <strong>{set.durationSeconds ? `${set.durationSeconds} sec` : `${set.reps} reps`} · {set.loadKg === undefined ? 'Bodyweight / no load' : `${set.loadValue ?? Math.round(set.loadKg * 100) / 100} ${set.loadUnit ?? 'kg'}`}{set.rpe !== undefined && ` · ${effortLabel(set.rpe, readEffortScale())}`}</strong>}</li>)}</ul> : <p className="k-note">{row.result ? `${row.result.reps} reps recorded${row.result.loadKg === undefined ? '' : ` · ${row.result.loadKg} kg`}` : 'No sets logged'}</p>}
+        <WorkoutFeedback source="manual" exercise={row.name} sessionRef={workout._id} saved={answers[answerKey(row.name)]}/>
+      </article>)}</div>
+    </section>
+    <section className="k-block" aria-label="AI workout insight">
+      <div className="k-head"><h3>AI workout insight</h3></div>
+      {insight ? <><p>{insight.summary}</p><p>{insight.suggestion}</p></> : <><p className="k-note">Requesting an insight sends this workout&apos;s exercises and sets to an external AI service.</p><button type="button" className="k-text ch-flush" disabled={busy || Boolean(local && sync?.pending !== 0)} onClick={async () => { setBusy(true); setError(''); try { setInsight(await api.getWorkoutAiSummary(workout._id)); } catch { setError('AI insight is unavailable. Please try again.'); } finally { setBusy(false); } }}>{busy ? 'Preparing insight…' : 'Get workout insight'}</button></>}
+      {error && <p className="k-error" role="alert">{error}</p>}
+    </section>
+    <section className="k-block" aria-label="Share workout">
+      <div className="k-pair"><button type="button" className="pq-button" disabled={shareBusy || completed.length === 0} onClick={() => void shareCard('share')}><Icon name="share" size={18}/> {shareBusy ? 'Preparing card…' : 'Share workout card'}</button><button type="button" className="pq-button" disabled={shareBusy || completed.length === 0} onClick={() => void shareCard('save')}>Save image</button></div>
+      {shareStatus && <p className={shareStatus.error ? 'k-error' : 'k-note'} role={shareStatus.error ? 'alert' : 'status'}>{shareStatus.text}</p>}
+    </section>
+    <div className="k-dock"><button type="button" className="pq-button is-primary" onClick={() => close(onHome)}>Back to home</button></div>
     {leaving && workout._id && <SessionFeedbackDialog sessionRef={workout._id} onDone={finishClose}/>}
-  </div>;
+  </>;
 }
