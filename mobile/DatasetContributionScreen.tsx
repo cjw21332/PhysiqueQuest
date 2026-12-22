@@ -63,7 +63,7 @@ export default function DatasetContributionScreen({
               </Pressable>
             ) : (
               <Pressable style={styles.button} onPress={onAcceptConsent} disabled={busy} accessibilityRole="button">
-                <Text style={styles.buttonText}>I agree — contribute keypoints only</Text>
+                <Text style={[styles.buttonText, styles.onGreen]}>I agree — contribute keypoints only</Text>
               </Pressable>
             )}
           </>
@@ -124,7 +124,7 @@ export default function DatasetContributionScreen({
           onPress={() => { setRecording(true); if (exercise) onStart({ exercise, placement, facing }); }}
           accessibilityRole="button"
         >
-          <Text style={styles.buttonText}>Start recording</Text>
+          <Text style={[styles.buttonText, styles.onGreen]}>Start recording</Text>
         </Pressable>
         {recording && (
           <Pressable style={[styles.button, styles.secondary]} onPress={() => { setRecording(false); onStop(); }} accessibilityRole="button">
@@ -157,7 +157,7 @@ export default function DatasetContributionScreen({
           onPress={() => onSubmit(reps ? Number(reps) : null)}
           accessibilityRole="button"
         >
-          <Text style={styles.buttonText}>Contribute this recording</Text>
+          <Text style={[styles.buttonText, styles.onGreen]}>Contribute this recording</Text>
         </Pressable>
       </ScrollView>
 
@@ -169,22 +169,23 @@ export default function DatasetContributionScreen({
 }
 
 const styles = StyleSheet.create({
-  root: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, zIndex: 60, elevation: 60, backgroundColor: '#0b0f15', padding: 16, gap: 8 },
-  title: { color: '#fff', fontSize: 20, fontWeight: '700' },
-  section: { color: '#65dcbc', fontSize: 15, fontWeight: '700', marginTop: 14 },
+  root: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, zIndex: 60, elevation: 60, backgroundColor: '#0b0f15', padding: 20, gap: 8 },
+  title: { color: '#f8fafc', fontSize: 26, letterSpacing: -0.8, fontWeight: '800' },
+  section: { color: '#f8fafc', fontSize: 20, letterSpacing: -0.4, fontWeight: '700', marginTop: 24 },
   body: { flex: 1 },
   bodyContent: { paddingBottom: 24, gap: 6 },
-  muted: { color: '#c6e5dc', fontSize: 12 },
+  muted: { color: '#94a3b8', fontSize: 14, lineHeight: 20 },
   warning: { color: '#ffd84c' },
-  consent: { color: '#e6f4f0', fontSize: 12, lineHeight: 18 },
+  consent: { color: '#cbd5e1', fontSize: 14, lineHeight: 21 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
-  chip: { borderWidth: 1, borderColor: '#3b4a52', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
-  chipSelected: { borderColor: '#65dcbc', backgroundColor: '#11312a' },
-  chipText: { color: '#fff', fontSize: 12 },
-  button: { backgroundColor: '#22c55e', borderRadius: 12, padding: 14, alignItems: 'center', marginTop: 10 },
-  secondary: { backgroundColor: '#31424b' },
+  chip: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: '#273444', borderRadius: 10, paddingHorizontal: 14 },
+  chipSelected: { borderColor: '#22c55e', borderWidth: 2, paddingHorizontal: 13 },
+  chipText: { color: '#f8fafc', fontSize: 14, fontWeight: '600' },
+  button: { minHeight: 52, justifyContent: 'center', backgroundColor: '#22c55e', borderRadius: 10, paddingHorizontal: 16, alignItems: 'center', marginTop: 10 },
+  secondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#273444' },
   disabled: { opacity: 0.4 },
-  buttonText: { color: '#fff', fontWeight: '700' },
-  close: { backgroundColor: '#31424b', borderRadius: 12, padding: 12, alignItems: 'center' },
-  input: { color: '#fff', fontSize: 13, marginTop: 6 },
+  buttonText: { color: '#f8fafc', fontSize: 16, fontWeight: '700' },
+  onGreen: { color: '#0b0f15' },
+  close: { minHeight: 52, justifyContent: 'center', borderWidth: 1, borderColor: '#273444', borderRadius: 10, alignItems: 'center' },
+  input: { color: '#f8fafc', fontSize: 16, marginTop: 6 },
 });

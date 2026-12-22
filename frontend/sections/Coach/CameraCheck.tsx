@@ -73,7 +73,7 @@ export default function CameraCheck({ onBack, onStart }: { onBack: () => void; o
             {fileUrl ? (
               <>
                 <div className="video-review-frame"><video ref={recordingRef} src={fileUrl} controls playsInline aria-label="Selected exercise recording" onLoadedMetadata={event => { setDuration(event.currentTarget.videoWidth > 0 ? event.currentTarget.duration : null); setPreviewError(false); }} onError={() => setPreviewError(true)}/></div>
-                <div className="video-review-file"><span className="video-review-file-icon" aria-hidden="true"><Icon name="play" size={18}/></span><div><span>YOUR RECORDING</span><strong>{fileName}</strong><small>{duration && Number.isFinite(duration) ? `${Math.floor(duration / 60)}:${String(Math.floor(duration % 60)).padStart(2, '0')} · ` : ''}{previewError ? 'Preview unavailable on this device' : 'Preview ready'}</small></div></div>
+                <div className="video-review-file"><div><strong>{fileName}</strong><small>{duration && Number.isFinite(duration) ? `${Math.floor(duration / 60)}:${String(Math.floor(duration % 60)).padStart(2, '0')} · ` : ''}{previewError ? 'Preview unavailable on this device' : 'Preview ready'}</small></div></div>
                 <div className="video-review-actions">
                   {poseAvailable === true && <button type="button" className="primary" disabled={analysisBusy} onClick={() => void analyzeVideo()}>{analysisBusy ? 'Analyzing video…' : 'Analyze video'}</button>}
                   {Boolean(analysis) && <button type="button" className="secondary" onClick={() => { recordingRef.current?.pause(); setReportOpen(true); }}>View recording report</button>}
@@ -82,9 +82,9 @@ export default function CameraCheck({ onBack, onStart }: { onBack: () => void; o
                 {analysisBusy && <p className="video-review-status" role="status">Analyzing your recording…</p>}
               </>
             ) : (
-              <div className="video-review-empty"><span className="video-review-upload-icon" aria-hidden="true"><Icon name="upload" size={26}/></span><h3>Review your movement</h3><p>Choose a recording to preview and analyze your set.</p><button type="button" className="primary" onClick={() => videoInputRef.current?.click()}>Choose a video</button><small>MP4 or MOV · up to 2 minutes · 20 MB max</small></div>
+              <div className="video-review-empty"><h3>Review your movement</h3><p>Choose a recording to preview and analyze your set.</p><button type="button" className="primary" onClick={() => videoInputRef.current?.click()}>Choose a video</button><small>MP4 or MOV · up to 2 minutes · 20 MB max</small></div>
             )}
-            <aside className="video-review-guidance"><span aria-hidden="true"><Icon name="camera" size={18}/></span><div><strong>For a clearer review</strong><p>Film in good light and keep the movement in frame.</p></div></aside>
+            <aside className="video-review-guidance"><div><strong>For a clearer review</strong><p>Film in good light and keep the movement in frame.</p></div></aside>
             <p className="video-review-privacy" role="status">{cameraMessage}</p>
             {poseAvailable === false && <button type="button" className="secondary video-review-retry" onClick={retryAvailability}>Try again</button>}
             {fileUrl && <button type="button" className="video-review-manual" disabled={analysisBusy} onClick={continueWithoutCamera}>Continue with a manual session</button>}

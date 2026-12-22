@@ -169,15 +169,15 @@ export default function CoachChat({ offline = false }: { offline?: boolean }) {
     <dialog ref={dialog} className="coach-chat-dialog" aria-labelledby="coach-chat-title" onClose={() => opener.current?.focus()}>
       <header className="coach-chat-header">
         <span className="coach-chat-avatar"><img src="/phiq-avatar.png" alt="" /></span>
-        <div><span className="coach-chat-eyebrow">YOUR AI GUIDE</span><h2 id="coach-chat-title">Phiq</h2><p>Training, nutrition &amp; your app</p></div>
+        <div><span className="coach-chat-eyebrow">Your AI guide</span><h2 id="coach-chat-title">Phiq</h2><p>Training, nutrition &amp; your app</p></div>
         <button type="button" className="coach-chat-clear" onClick={() => clearChat()}><Icon name="trash" size={16}/> <span>Clear chat</span></button>
         <button type="button" aria-label="Close Phiq" autoFocus onClick={() => dialog.current?.close()}><Icon name="close" size={20}/></button>
       </header>
       <p className="coach-chat-disclaimer">Guidance only, not medical advice.</p>
       <div className="coach-chat-messages" role="log" aria-live="polite" aria-relevant="additions">
         {!messages.length && <div className="coach-chat-welcome">
-          <div className="coach-chat-welcome-heading"><span className="coach-chat-welcome-icon"><Icon name="coach" size={23}/></span><span>YOUR FITNESS COMPANION</span><h3>How can I help today?</h3><p>Ask about training, nutrition, or finding your way around PhysiqueQuest.</p></div>
-          <div className="coach-chat-prompt-label">TRY ASKING</div>
+          <div className="coach-chat-welcome-heading"><span className="coach-chat-welcome-icon"><Icon name="coach" size={23}/></span><span>Your fitness companion</span><h3>How can I help today?</h3><p>Ask about training, nutrition, or finding your way around PhysiqueQuest.</p></div>
+          <div className="coach-chat-prompt-label">Try asking</div>
           <div className="coach-chat-prompts" role="group" aria-label="Suggested questions">
             <button type="button" disabled={busy || offline} onClick={() => void ask('How do I use this page?')}><Icon name="book-open" size={18}/><span>Explain this page</span><Icon name="chevron-right" size={16}/></button>
             <button type="button" disabled={busy || offline} onClick={() => void ask('What can you do?')}><Icon name="scan" size={18}/><span>Explore app features</span><Icon name="chevron-right" size={16}/></button>

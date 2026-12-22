@@ -22,11 +22,10 @@ import { useScreenRoute } from '../../hooks/useScreenRoute';
 import SessionChoice from './SessionChoice';
 import OutcomeDialog from '../../components/OutcomeDialog';
 import ProgramsHub from './ProgramsHub';
-import { Icon } from '../Home/icons';
 import TabHeader from '../../components/TabHeader';
 
 type View = 'plan' | 'programs' | 'library' | 'review' | 'session' | 'report';
-const TABS: { view: View; label: string; icon: string; name?: string }[] = [{ view: 'plan', label: 'Today', icon: 'calendar' }, { view: 'programs', label: 'Programs', icon: 'clipboard' }, { view: 'library', label: 'Library', icon: 'book-open', name: 'Exercise library' }];
+const TABS: { view: View; label: string; name?: string }[] = [{ view: 'plan', label: 'Today' }, { view: 'programs', label: 'Programs' }, { view: 'library', label: 'Library', name: 'Exercise library' }];
 
 export default function CoachSection({ profile }: { profile: Profile }) {
   const { push: navigate } = useRouter();
@@ -116,9 +115,9 @@ export default function CoachSection({ profile }: { profile: Profile }) {
     <section className={`coach-section coach-view-${view} ${hub ? 'cq-hub' : ''}`}>
       <div className="coach-scroll">
         {hub && <TabHeader className="cq-hub-header coach-plan-header" eyebrow="Your training" title="AI Coach"/>}
-        {hub && <nav className="cq-tabs" aria-label="Coach sections">{TABS.map(tab => <button type="button" key={tab.view} aria-label={tab.name} aria-current={view === tab.view ? 'page' : undefined} onClick={() => setView(tab.view)}><Icon name={tab.icon} size={16}/>{tab.label}</button>)}</nav>}
+        {hub && <nav className="cq-tabs" aria-label="Coach sections">{TABS.map(tab => <button type="button" key={tab.view} aria-label={tab.name} aria-current={view === tab.view ? 'page' : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>}
         {view === 'plan' && <>
-          {recoverable && !checking && <section className="routine-recovery"><span className="routine-recovery-icon" aria-hidden="true"><Icon name="play" size={16}/></span><div><h2>Workout in progress</h2><p>Pick up where you left off. Your saved sets are kept and the workout reopens paused.</p><small>Unsaved inputs come back only on this device. Without a device checkpoint, the timer includes the time the app was closed.</small></div><button type="button" disabled={starting.current} onClick={async()=>{
+          {recoverable && !checking && <section className="routine-recovery"><div><h2>Workout in progress</h2><p>Pick up where you left off. Your saved sets are kept and the workout reopens paused.</p><small>Unsaved inputs come back only on this device. Without a device checkpoint, the timer includes the time the app was closed.</small></div><button type="button" disabled={starting.current} onClick={async()=>{
             if(starting.current)return;starting.current=true;setActionError('');
             try { let saved=await api.getWorkout(recoverable._id);if(saved.status!=='active'){setRecoverable(null);return;}
               if(!saved.pausedAt){const checkpoint=readWorkoutDraft(saved._id).checkpoint;const pauseTime=Math.min(Date.now(),Math.max(Date.parse(saved.startedAt),checkpoint?Date.parse(checkpoint):Date.now()));saved=await api.pauseWorkout(saved._id,{paused:true,occurredAt:new Date(pauseTime).toISOString(),expectedRevision:saved.revision??0});}

@@ -30,7 +30,7 @@ export default function PolicyConsent({ checked, onChange, disabled = false, ope
       <div className="policy-consent-copy"><label htmlFor="policy-agreement">I agree to the Terms and Conditions and acknowledge the Privacy and Camera notices.</label><button type="button" className="policy-inline-link" onClick={show}>Read the agreements</button></div>
     </div>
     <dialog ref={dialog} className="policy-dialog" aria-labelledby="policy-dialog-title" onCancel={event => { event.preventDefault(); setOpen(false); }} onClose={() => setOpen(false)}>
-      <header className="policy-dialog-header"><div><p>BEFORE YOU CONTINUE</p><h2 id="policy-dialog-title">Review your agreement</h2></div><button type="button" className="policy-dialog-close" aria-label="Close agreement" onClick={() => setOpen(false)}>×</button></header>
+      <header className="policy-dialog-header"><div><p>Before you continue</p><h2 id="policy-dialog-title">Review your agreement</h2></div><button type="button" className="policy-dialog-close" aria-label="Close agreement" onClick={() => setOpen(false)}>×</button></header>
       <div ref={content} className="policy-dialog-content" tabIndex={0} role="region" aria-label="Terms and privacy notices" onScroll={onScroll}>
         <p>Please review all three documents. Scroll to the end to continue.</p>
         <PolicyDocument kind="terms"/><PolicyDocument kind="privacy"/><PolicyDocument kind="camera"/>

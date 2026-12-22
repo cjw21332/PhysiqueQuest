@@ -182,7 +182,7 @@ export default function AddFood({
         <label className="food-search">
           <Icon name="search" size={16} />
           <input aria-label="Search food" placeholder="Search food" value={query} onChange={event => setQuery(event.target.value)} />
-          {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search">×</button>}
+          {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search"><Icon name="close" size={16} /></button>}
         </label>
 
         <section className="recent-foods" aria-label="Recent and frequent foods">

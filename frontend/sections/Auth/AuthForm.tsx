@@ -149,7 +149,7 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
       <div className="auth-body">
         <div className="auth-brand"><img src="/physiquequest-icon.png" width={32} height={32} alt=""/><span>PhysiqueQuest</span></div>
         <div className="auth-heading">
-          {register && <span className="registration-eyebrow">YOUR JOURNEY STARTS HERE</span>}
+          {register && <span className="registration-eyebrow">Your journey starts here</span>}
           <h2>{register ? 'Create your account' : 'Welcome back'}</h2>
           <p>{register ? 'A few details now. A plan built around you next.' : 'Log in to pick up your plan, streaks and progress.'}</p>
         </div>

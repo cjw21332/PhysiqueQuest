@@ -1,402 +1,482 @@
-/* Shared interaction and spacing rules for the nutrition experience. */
-.scan-reference { --scan-radius: 16px; }
-.scan-reference :is(button, input, select, a):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-.scan-reference button { cursor: pointer; }
-.scan-reference button:disabled { cursor: not-allowed; }
-.scan-reference :is(.scan-dashboard, .diet-plan, .add-food-screen, .food-history-screen, .review-estimate-screen, .meal-edit) { min-width: 0; }
-.scan-reference :is(h1, h2, h3, p, small, strong, b) { overflow-wrap: anywhere; }
-.scan-reference :is(.scan-header, .diet-header) { min-height: 56px; }
-.scan-reference :is(.coach-back, .diet-header button) { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 12px; }
-.scan-reference :is(.scan-chips, .history-tabs) { gap: 8px; }
-.scan-reference :is(.scan-chips, .history-tabs) button { min-height: 44px; padding-inline: 14px; }
-.scan-reference :is(.food-search input, .meal-edit input, .meal-edit select, .diet-plan input, .diet-plan select) { font-size: 16px; }
+/* Scan: the Training log system (see DESIGN.md). Hairline lists instead of cards, one oversized figure per screen,
+   green only for actions and progress, data colours only on dots and thin bars.
+   Every rule is scoped with .scan-section.scan-section.scan-section.scan-reference so it outranks the older Scan layers in globals.css. */
 
-/* Dashboard and hydration */
-.scan-reference .scan-dashboard-meals { margin-block: 22px; }
-.scan-reference .meal-diary-list { display: grid; gap: 10px; }
-.scan-reference .meal-diary-card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--scan-radius); }
-.scan-reference .meal-diary-toggle { min-height: 72px; }
-.scan-reference .meal-diary-add { min-height: 44px; min-width: 64px; }
-.scan-reference .meal-diary-food { min-height: 56px; }
-.scan-reference .water-tracker { margin-block: 20px; }
-.scan-reference .food-carbon { margin-block: 18px; padding: 6px 16px 14px; border: 1px solid var(--line); border-radius: var(--scan-radius); }
-.scan-reference .food-carbon summary { display: flex; align-items: center; gap: 8px; min-height: 48px; color: var(--ink); font-weight: 600; line-height: 1.4; cursor: pointer; }
-.scan-reference .food-carbon .food-value { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); }
-.scan-reference .food-carbon p { margin: 10px 0 0; }
-.scan-reference .water-tracker-actions button { min-height: 44px; }
-.scan-reference .scan-dashboard-link { min-height: 68px; }
+.scan-section.scan-section.scan-section.scan-reference { font-family: 'Inter', system-ui, sans-serif; color: var(--ink); }
+.scan-section.scan-section.scan-section.scan-reference :is(h1, h2, h3, h4, p, dl, dd, figure) { margin: 0; }
+.scan-section.scan-section.scan-section.scan-reference :is(h1, h2, h3, h4, p, small, strong, b, span) { overflow-wrap: anywhere; }
+.scan-section.scan-section.scan-section.scan-reference :is(strong, b, dd, small) { font-variant-numeric: tabular-nums; }
+.scan-section.scan-section.scan-section.scan-reference button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.scan-section.scan-section.scan-section.scan-reference button:disabled { cursor: not-allowed; opacity: .55; }
+.scan-section.scan-section.scan-section.scan-reference :is(button, a, summary, [tabindex]):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.scan-section.scan-section.scan-section.scan-reference :is(input, select, textarea) { font-family: inherit; }
+.scan-section.scan-section.scan-section.scan-reference :is(input, select, textarea):focus-visible { outline: none; }
+.scan-section.scan-section.scan-section.scan-reference .scan-content { padding-inline: var(--gutter); }
+.scan-section.scan-section.scan-section.scan-reference :is(.scan-dashboard, .diet-plan, .add-food-screen, .food-history-screen, .review-estimate-screen, .meal-edit) { min-width: 0; }
 
-/* Search, portions, and editing */
-.scan-reference .food-search { min-height: 52px; border: 1px solid var(--line); }
-.scan-reference .food-search button { min-width: 44px; min-height: 44px; }
-.scan-reference .recent-foods > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.scan-reference .recent-foods button { min-height: 40px; padding-inline: 12px; }
-.scan-reference .food-result-list { border: 1px solid var(--line); border-radius: 14px; }
-.scan-reference .food-result-list > button { min-height: 64px; gap: 10px; padding: 12px; }
-.scan-reference .food-result-list > button > span { min-width: 0; }
-.scan-reference .food-result-list > button strong { white-space: normal; text-align: right; }
-.scan-reference .food-results-status, .scan-reference .empty-food-results { margin: 0; padding: 16px; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
-.scan-reference .quantity-row { align-items: end; flex-wrap: wrap; gap: 12px; }
-.scan-reference .quantity-row input { min-height: 48px; }
-.scan-reference .food-value { min-height: 48px; gap: 12px; }
-.scan-reference .scan-save-hint { margin: 0 0 8px; color: var(--text-secondary); font-size: 12px; line-height: 1.4; }
-.scan-reference .meal-edit { min-width: 0; }
-.scan-reference .meal-edit-field { min-width: 0; }
-.scan-reference .meal-edit-field :is(input, select) { min-height: 48px; max-width: 100%; }
-.scan-reference .meal-edit-grid { gap: 12px; }
-.scan-reference .meal-delete-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--red-line); border-radius: 10px; background: transparent; color: var(--red-dark); }
-.scan-reference .meal-editor { gap: 16px; padding-bottom: 24px; }
-.scan-reference .meal-editor .scan-header { margin-bottom: 0; }
-.scan-reference .meal-editor-intro { padding: 8px 2px 4px; }
-.scan-reference .meal-editor-intro > span, .scan-reference .meal-editor-heading > div > span { color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .12em; }
-.scan-reference .meal-editor-intro h1 { margin: 8px 0 4px; color: var(--ink); font-size: 28px; line-height: 1.15; letter-spacing: -.03em; }
-.scan-reference .meal-editor-intro p, .scan-reference .meal-editor-hint { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
-.scan-reference .meal-editor-card { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); }
-.scan-reference .meal-editor-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
-.scan-reference .meal-editor-heading h3 { margin: 5px 0 0; color: var(--ink); font-size: 17px; }
-.scan-reference .meal-editor-source { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-secondary); font-size: 12px; }
-.scan-reference .meal-editor-card .meal-edit-field { margin-bottom: 14px; }
-.scan-reference .meal-editor-card .meal-edit-field :is(input, select) { background: var(--bg-tertiary, var(--soft)); }
-.scan-reference .meal-editor-card .meal-edit-category { margin: 20px 0; }
-.scan-reference .meal-editor-quantity { margin-bottom: 7px !important; }
-.scan-reference .meal-unit-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; }
-.scan-reference .meal-unit-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-tertiary, var(--soft)); }
-.scan-reference .meal-unit-switch button { min-height: 38px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 600; }
-.scan-reference .meal-unit-switch button[aria-pressed="true"] { background: var(--green); color: var(--night, #0b0f15); }
-.scan-reference .meal-serving-size { margin-top: 14px; }
-.scan-reference .serving-weight-field { display: grid; gap: 8px; margin-top: 14px; color: var(--text-secondary); font-size: 13px; }
-.scan-reference .serving-weight-field input { box-sizing: border-box; min-height: 48px; width: 100%; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); color: var(--ink); font: inherit; font-size: 16px; }
-.scan-reference .meal-editor-input { display: flex; align-items: center; position: relative; }
-.scan-reference .meal-editor-input input { padding-right: 50px !important; }
-.scan-reference .meal-editor-input > span { position: absolute; right: 15px; color: var(--text-secondary); font-weight: 700; }
-.scan-reference .meal-editor-card > .meal-editor-hint + .meal-edit-grid { margin-top: 16px; }
-.scan-reference .meal-editor .meal-delete-button { align-self: center; }
-.scan-reference .meal-editor .scan-footer { margin-top: 0; }
+/* Shared pieces ------------------------------------------------------- */
+.scan-section.scan-section.scan-section.scan-reference :is(.scan-header, .diet-header) { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 8px; min-height: 60px; margin: 0 calc(var(--gutter) * -1) 8px; padding: 8px var(--gutter) 8px 8px; border-bottom: var(--hairline); background: var(--surface); }
+.scan-section.scan-section.scan-section.scan-reference .scan-header.review-estimate-header { justify-content: space-between; }
+.scan-section.scan-section.scan-section.scan-reference .review-estimate-header .section-back-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .scan-header > button:not(.coach-back), .scan-section.scan-section.scan-section.scan-reference .review-estimate-header > button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference :is(.scan-header, .diet-header) .coach-back { display: inline-grid; place-items: center; flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: var(--r); background: none; color: var(--ink); }
 
-/* Dietary plan */
-.scan-reference .diet-header { justify-content: flex-start; padding-left: 52px; }
-.scan-reference .diet-header h1 { margin: 0; font-size: 20px; }
-.scan-reference .diet-tabs { gap: 3px; border: 1px solid var(--line); }
-.scan-reference .diet-tabs button { min-width: 0; padding: 6px; line-height: 1.25; }
-.scan-reference .diet-card { padding: 18px; border-radius: 18px; }
-.scan-reference .diet-card h2 { font-size: 17px; line-height: 1.3; }
-.scan-reference .diet-card p, .scan-reference .diet-card small { line-height: 1.5; }
-.scan-reference .diet-title-row { min-width: 0; align-items: center; }
-.scan-reference .diet-title-row > :first-child { min-width: 0; }
-.scan-reference .diet-summary-row > span { flex: 1; min-width: 0; }
-.scan-reference .diet-macro-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.scan-reference .diet-macro-grid > div { min-width: 0; padding: 10px; }
-.scan-reference .diet-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.scan-reference .diet-actions button, .scan-reference .diet-plan > .diet-primary, .scan-reference .diet-reset { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 10px 12px; line-height: 1.3; text-align: center; }
-.scan-reference .diet-actions svg, .scan-reference .diet-reset svg { flex: none; }
-.scan-reference .diet-goals button { min-height: 68px; gap: 8px; }
-.scan-reference .diet-presets button { min-height: 44px; }
-.scan-reference .diet-macro-row input { box-sizing: border-box; min-height: 44px; text-align: center; }
-.scan-reference .diet-meal > div { min-width: 0; }
-.scan-reference .diet-ai-disclosure { line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference :is(.error, .diet-message.error, .water-tracker-error) { margin: 0; padding: 12px 0; border: 0; background: none; color: var(--red-line); font-size: var(--t-sub); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .scan-retry, .scan-section.scan-section.scan-section.scan-reference .scan-preview-toggle, .scan-section.scan-section.scan-section.scan-reference .scan-preview-label button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .scan-preview-label { margin: 0; padding: 8px 0 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .scan-preview-label button { margin-inline-start: 8px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-warning { display: grid; gap: 4px; margin: 8px 0 16px; padding: 16px 0 0; border: 0; border-top: 2px solid var(--red-line); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .scan-warning p { color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .scan-warning strong { color: var(--ink); font-size: var(--t-body); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .meal-multiple-hint { padding: 0 0 12px; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
 
-/* Meal schedule: a compact, readable sequence of suggested allocations. */
-.scan-reference .diet-schedule { margin-top: 14px; }
-.scan-reference .diet-schedule-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 2px 12px; }
-.scan-reference .diet-schedule-heading > div { min-width: 0; }
-.scan-reference .diet-schedule-heading h2 { margin: 0; color: var(--ink); font-size: 17px; line-height: 1.3; }
-.scan-reference .diet-schedule-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
-.scan-reference .diet-schedule-heading > span { flex: none; padding-top: 3px; color: var(--green); font-size: 12px; font-weight: 600; }
-.scan-reference .diet-schedule-list { display: grid; gap: 8px; }
-.scan-reference .diet-schedule-meal { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
-.scan-reference .diet-schedule-meal-heading { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: start; gap: 10px; }
-.scan-reference .diet-schedule-number { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--green-light); color: var(--green); font-size: 12px; font-weight: 700; }
-.scan-reference .diet-schedule-identity { min-width: 0; }
-.scan-reference .diet-schedule-identity h3 { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ink); font-size: 14px; line-height: 1.3; }
-.scan-reference .diet-schedule-identity h3 svg { flex: none; color: var(--green); }
-.scan-reference .diet-schedule-identity p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
-.scan-reference .diet-schedule-values { display: grid; gap: 4px; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
-.scan-reference .diet-schedule-values strong { color: var(--ink); font-size: 13px; }
-.scan-reference .diet-schedule-values span { color: var(--green); font-size: 12px; font-weight: 600; line-height: 1.4; }
-.scan-reference .diet-schedule-description { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.scan-reference .diet-schedule-coach { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; padding: 14px; border: 1px solid var(--green-light); border-radius: 12px; background: var(--soft); }
-.scan-reference .diet-schedule-coach-icon { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 50%; color: var(--surface); background: var(--green); }
-.scan-reference .diet-schedule-coach h3 { margin: 0; color: var(--green); font-size: 13px; }
-.scan-reference .diet-schedule-coach p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-@media (max-width: 340px) { .scan-reference .diet-schedule-meal-heading { grid-template-columns: 30px minmax(0, 1fr); } .scan-reference .diet-schedule-values { grid-column: 2; text-align: left; } }
+/* Primary and secondary buttons live in a sticky footer. */
+.scan-section.scan-section.scan-section.scan-reference .scan-footer { box-sizing: border-box; width: calc(100% + var(--gutter) * 2); position: sticky; bottom: 0; z-index: 5; display: grid; gap: 8px; margin: 16px calc(var(--gutter) * -1) 0; padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom)); border-top: var(--hairline); background: var(--surface); }
+.scan-section.scan-section.scan-section.scan-reference .scan-footer.split-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.scan-section.scan-section.scan-section.scan-reference .scan-footer :is(.primary, .secondary), .scan-section.scan-section.scan-section.scan-reference .diet-primary, .scan-section.scan-section.scan-section.scan-reference .diet-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 52px; padding: 0 16px; border: 1px solid transparent; border-radius: var(--r); font-size: var(--t-body); font-weight: 700; line-height: 1.2; text-align: center; }
+.scan-section.scan-section.scan-section.scan-reference .scan-footer .primary, .scan-section.scan-section.scan-section.scan-reference .diet-primary, .scan-section.scan-section.scan-section.scan-reference .diet-actions .diet-primary { background: var(--green); color: var(--surface); }
+.scan-section.scan-section.scan-section.scan-reference .scan-footer .secondary, .scan-section.scan-section.scan-section.scan-reference .diet-actions .diet-secondary { border-color: var(--line); background: none; color: var(--ink); }
+.scan-section.scan-section.scan-section.scan-reference .scan-footer .primary:disabled { background: var(--green); color: var(--surface); opacity: .45; }
+.scan-section.scan-section.scan-section.scan-reference .scan-footer p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .scan-footer p.error { color: var(--red-line); }
 
-/* History and consistent empty/error states */
-.scan-reference .history-entry { min-height: 60px; height: auto; gap: 10px; }
-.scan-reference .history-entry > span { min-width: 0; }
-.scan-reference .history-record-details li { gap: 10px; }
-.scan-reference .history-records > p { padding: 16px; border: 1px solid var(--line); border-radius: 14px; color: var(--text-secondary); line-height: 1.5; }
-.scan-reference .food-history-screen { padding-bottom: 24px; }
-.scan-reference .history-summary { margin: 18px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); }
-.scan-reference .history-summary-head { display: flex; align-items: center; gap: 10px; }
-.scan-reference .history-summary-icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--green-light); color: var(--green); }
-.scan-reference .history-summary-head h3 { margin: 0; font-size: 14px; line-height: 1.3; }
-.scan-reference .history-summary-head p { margin: 3px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.4; }
-.scan-reference .history-summary .history-total { margin: 15px 0 2px; }
-.scan-reference .history-summary .history-total b { color: var(--ink); font-size: 32px; }
-.scan-reference .history-comparison { margin: 4px 0 0; color: var(--ink); font-size: 13px; line-height: 1.45; }
-.scan-reference .history-summary-note, .scan-reference .history-chart-note { margin: 8px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
-.scan-reference .history-chart-section, .scan-reference .history-macros, .scan-reference .history-records { margin: 20px 0; }
-.scan-reference .history-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.scan-reference .history-section-heading h3 { margin: 0; color: var(--ink); font-size: 15px; }
-.scan-reference .history-section-heading > span { color: var(--text-secondary); font-size: 12px; text-align: right; }
-.scan-reference .history-chart-scroll { overflow-x: auto; overflow-y: hidden; padding: 4px 2px 12px; scrollbar-width: thin; overscroll-behavior-inline: contain; }
-.scan-reference .history-chart-key { display: flex; flex-wrap: wrap; gap: 7px 14px; margin-top: 12px; color: var(--text-secondary); font-size: 12px; line-height: 1.4; }
-.scan-reference .history-chart-key span { display: inline-flex; align-items: center; gap: 5px; }
-.scan-reference .history-chart-key i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; background: var(--gray-mid); }
-.scan-reference .history-chart-key .history-key-logged { height: 9px; background: var(--green); }
-.scan-reference .history-chart-key .history-key-previous { height: 0; border-top: 1px dashed var(--text-secondary); background: transparent; }
-.scan-reference .history-chart-layout { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
-.scan-reference .history-y-axis { box-sizing: border-box; flex: none; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; height: 150px; margin-top: 24px; color: var(--text-secondary); font-size: 12px; line-height: 1; font-variant-numeric: tabular-nums; }
-.scan-reference .history-chart-layout .history-chart-scroll { flex: 1; min-width: 0; }
-.scan-reference .history-previous-target-line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--text-secondary); z-index: 1; pointer-events: none; }
-.scan-reference .history-chart-scroll:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 8px; }
-.scan-reference .history-chart-scroll .history-chart { width: 100%; height: 150px; margin: 20px 0 26px; gap: 4px; }
-.scan-reference .history-chart-scroll .history-chart-column { min-width: 6px; }
-.scan-reference .history-chart-scroll .history-chart-column i { min-width: 4px; }
-.scan-reference .history-chart-scroll .history-chart-column:nth-child(2) small { left: 0; transform: none; }
-.scan-reference .history-chart-scroll .history-chart-column:last-child small { left: auto; right: 0; transform: none; }
-.scan-reference .history-record-group { margin-top: 8px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--soft); }
-.scan-reference .history-record-group .history-entry { width: 100%; padding: 12px 14px; border: 0; background: transparent; text-align: left; }
-.scan-reference .history-record-group .history-record-details { padding: 0 14px 8px; background: transparent; }
-.scan-reference .history-record-details li { padding: 12px 0; border-top: 1px solid var(--line); }
-.scan-reference .history-record-details li > span { min-width: 0; color: var(--ink); font-size: 13px; }
-.scan-reference .history-record-details li > span small { line-height: 1.55; }
-.scan-reference .history-record-details li > b { flex: none; white-space: nowrap; }
-.scan-reference .diet-card p, .scan-reference .diet-card small { font-size: 13px; }
-.scan-reference .diet-goals button { font-size: 13px; }
-.scan-reference .diet-meal-note { line-height: 1.5; }
-.scan-reference :is(.error, .diet-message, .water-tracker-error) { overflow-wrap: anywhere; line-height: 1.5; }
-@media (max-width: 360px) {
-  .scan-reference .diet-card { padding: 14px; }
-  .scan-reference .diet-actions { grid-template-columns: 1fr; }
-  .scan-reference .diet-macro-grid > div { padding: 8px; }
-  .scan-reference .diet-macro-grid strong { font-size: 16px; }
-  .scan-reference .diet-meal { flex-wrap: wrap; }
-  .scan-reference .history-entry strong { white-space: normal; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .scan-reference .scan-spinner { animation-duration: 2s; }
-}
-.scan-description-dialog { position: fixed; inset: 0; margin: auto; width: min(400px, calc(100% - 32px)); max-width: calc(100% - 32px); max-height: min(680px, calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 24px; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: var(--soft); box-shadow: 0 24px 70px rgb(0 0 0 / 35%); }
-.scan-description-dialog::backdrop { background: rgb(0 0 0 / 70%); }
-.scan-description-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.scan-description-heading h2 { margin: 0; font-size: 20px; }
-.scan-description-heading button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--bg-tertiary); font-size: 24px; }
-.scan-description-dialog p { color: var(--muted); line-height: 1.5; font-size: 14px; }
-.scan-description-heading + p { margin-top: 8px; }
-.scan-description-dialog label { display: block; margin: 20px 0 8px; font-weight: 600; }
-.scan-description-dialog textarea { box-sizing: border-box; width: 100%; min-height: 130px; padding: 12px; resize: vertical; color: var(--ink); background: var(--bg-tertiary); border: 1px solid var(--line); border-radius: 12px; font: inherit; }
-.scan-description-dialog textarea + p { margin-top: 8px; }
-.scan-description-actions { display: grid; gap: 8px; margin-top: 18px; }
-.scan-description-actions button { min-height: 48px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--bg-tertiary); font-weight: 600; }
-.scan-description-actions .primary { color: var(--night, #0b0f15); background: var(--green); border-color: var(--green); }
-.scan-description-dialog button { cursor: pointer; }
-.scan-description-dialog :is(button, textarea):focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-@media (max-height: 560px) { .scan-description-dialog { padding: 16px; } .scan-description-dialog label { margin-top: 12px; } .scan-description-dialog textarea { min-height: 84px; } .scan-description-actions { margin-top: 12px; } }
+/* Selection: chips for choices, underlined tabs for views. */
+.scan-section.scan-section.scan-section.scan-reference .scan-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-chips button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--r); background: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .scan-chips button:is(.active, [aria-pressed="true"]) { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); color: var(--ink); }
+.scan-section.scan-section.scan-section.scan-reference :is(.history-tabs, .diet-tabs, .scan-chips.meal-select, .meal-edit-category .scan-chips, .scan-choice:first-of-type .scan-chips) { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 0; margin: 0; padding: 0; overflow: visible; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference :is(.history-tabs, .diet-tabs, .scan-chips.meal-select, .meal-edit-category .scan-chips, .scan-choice:first-of-type .scan-chips) button { min-width: 0; min-height: 48px; margin-bottom: -1px; padding: 0 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; line-height: 1.25; }
+.scan-section.scan-section.scan-section.scan-reference :is(.history-tabs, .diet-tabs, .scan-chips.meal-select, .meal-edit-category .scan-chips, .scan-choice:first-of-type .scan-chips) button:is(.active, [aria-pressed="true"]) { border-bottom-color: var(--green); box-shadow: none; color: var(--ink); }
 
-/* Connection banner, skeleton and empty state for offline / still-syncing Scan. */
-.scan-conn-banner { --conn: #f5b544; display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 12px 12px 14px; border: 1px solid color-mix(in srgb, var(--conn) 35%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--conn) 9%, var(--soft)); }
-.scan-conn-banner.is-offline { --conn: #ff8a7a; }
-.scan-conn-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px; background: color-mix(in srgb, var(--conn) 18%, transparent); color: var(--conn); }
-.scan-conn-spinner { width: 16px; height: 16px; border: 2px solid color-mix(in srgb, var(--conn) 30%, transparent); border-top-color: var(--conn); border-radius: 50%; animation: scan-spin .8s linear infinite; }
-.scan-conn-copy { display: grid; gap: 3px; flex: 1; min-width: 0; }
-.scan-conn-copy strong { color: var(--ink); font-size: 14px; font-weight: 650; line-height: 1.3; }
-.scan-conn-copy small { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
-.scan-conn-retry { flex: none; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--green); font-size: 13px; font-weight: 650; cursor: pointer; }
-.scan-conn-retry.wide { min-height: 46px; padding: 0 24px; margin-top: 6px; }
-.scan-conn-retry:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* Fields */
+.scan-section.scan-section.scan-section.scan-reference :is(.food-search, .meal-edit-field :is(input, select), .serving-weight-field input, .quantity-row input, .diet-plan :is(input, select), .scan-description-dialog textarea) { box-sizing: border-box; min-height: 52px; border: var(--hairline); border-radius: var(--r); background: var(--bg-secondary); color: var(--ink); font-size: var(--t-body); font-weight: 400; color-scheme: dark; }
+.scan-section.scan-section.scan-section.scan-reference :is(.meal-edit-field :is(input, select), .serving-weight-field input, .quantity-row input, .diet-plan :is(input, select), .scan-description-dialog textarea) { width: 100%; max-width: 100%; padding: 0 14px; }
+.scan-section.scan-section.scan-section.scan-reference :is(.meal-edit-field :is(input, select), .serving-weight-field input, .quantity-row input, .diet-plan :is(input, select), .scan-description-dialog textarea, .review-item-weight input):focus { border-color: var(--green); outline: none; box-shadow: none; }
+.scan-section.scan-section.scan-section.scan-reference :is(.meal-edit-field, .serving-weight-field, .quantity-row label) { display: grid; gap: 8px; min-width: 0; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference :is(.food-search input, .food-search button) { min-height: 44px; }
+.scan-section.scan-section.scan-section.scan-reference .food-search { display: flex; align-items: center; gap: 10px; padding: 0 4px 0 14px; }
+.scan-section.scan-section.scan-section.scan-reference .food-search > svg { flex: none; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .food-search:focus-within { border-color: var(--green); }
+.scan-section.scan-section.scan-section.scan-reference .food-search input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); font-size: var(--t-body); outline: none; box-shadow: none; }
+.scan-section.scan-section.scan-section.scan-reference .food-search button { display: grid; place-items: center; flex: none; width: 44px; border: 0; background: none; color: var(--muted); }
 
-.scan-dashboard-scan.is-locked { background: var(--soft); border: 1px dashed var(--line); color: var(--ink); cursor: default; }
-.scan-dashboard-scan.is-locked .scan-dashboard-scan-icon { background: var(--surface); color: var(--muted); }
-.scan-dashboard-scan.is-locked .scan-dashboard-scan-copy small { color: var(--muted); }
+/* Section headings share one scale. */
+.scan-section.scan-section.scan-section.scan-reference :is(.diary-heading h2, .scan-dashboard-more > h2, .food-results .section-head h3, .portion-entry > h3, .recent-foods > b, .history-section-heading h3, .history-macros > h3, .diet-card h2, .diet-schedule-heading h2, .diet-local h3, .meal-editor-heading h3, .review-items-heading h3, .scan-choice h3, .review-macros h3, .carbon-head h3, .water-tracker-head h3, .supp-hero h2) { display: block; color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+.scan-section.scan-section.scan-section.scan-reference :is(.section-head, .history-section-heading, .diet-title-row, .calculated-head) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 44px; }
+.scan-section.scan-section.scan-section.scan-reference :is(.section-head, .history-section-heading) > :is(small, span) { color: var(--muted); font-size: var(--t-cap); text-align: right; }
+.scan-section.scan-section.scan-section.scan-reference :is(.diet-title-row, .calculated-head) { align-items: center; }
+.scan-section.scan-section.scan-section.scan-reference :is(.diet-title-row button, .diet-activity button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
 
-.scan-skeleton { display: grid; gap: 14px; padding-top: 4px; }
-.scan-skel { display: block; border-radius: 10px; background: linear-gradient(90deg, var(--soft) 0%, color-mix(in srgb, var(--green) 10%, var(--soft)) 50%, var(--soft) 100%); background-size: 200% 100%; animation: scan-shimmer 1.4s ease-in-out infinite; }
-.scan-skel-row { display: flex; justify-content: space-between; align-items: center; }
-.scan-skel-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.scan-skel.day { height: 52px; border-radius: 12px; }
-.scan-skel-card { display: flex; align-items: center; gap: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; }
-.scan-skel.ring { flex: none; width: 112px; height: 112px; border-radius: 50%; }
-.scan-skel-bars { display: grid; flex: 1; gap: 14px; }
-.scan-skel-bars > span { display: grid; gap: 6px; }
-.scan-skel.w30 { width: 30%; } .scan-skel.w40 { width: 40%; }
-.scan-skel.h8 { height: 8px; } .scan-skel.h10 { height: 10px; } .scan-skel.h28 { height: 28px; } .scan-skel.h36 { height: 36px; }
-.scan-skel.h56 { height: 56px; } .scan-skel.h64 { height: 64px; }
-.scan-skel.pill { border-radius: 99px; } .scan-skel.card { border-radius: 14px; }
-.scan-skel-label { margin: 2px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+/* Dashboard ----------------------------------------------------------- */
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard { padding-bottom: 32px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-manual { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; white-space: nowrap; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px 0 28px; border-top: var(--hairline); }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-hero { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .scan-calories-remaining { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.4; }
+.scan-section.scan-section.scan-section.scan-reference .scan-calories-remaining strong { color: var(--ink); font-size: var(--t-hero); font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+.scan-section.scan-section.scan-section.scan-reference .scan-calories-remaining .scan-calories-unit { color: var(--muted); font-size: var(--t-section); font-weight: 500; }
+.scan-section.scan-section.scan-section.scan-reference .home-calorie-progress.calorie-circle { position: relative; display: grid; flex: none; place-items: center; width: 110px; height: 110px; margin: 0; padding: 0; border: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .calorie-circle .circle-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.scan-section.scan-section.scan-section.scan-reference .calorie-circle circle { fill: none; stroke-width: 7; }
+.scan-section.scan-section.scan-section.scan-reference .calorie-circle .circle-bg { stroke: var(--line); }
+.scan-section.scan-section.scan-section.scan-reference .calorie-circle .circle-progress { stroke: var(--green); stroke-linecap: butt; transition: stroke-dashoffset .6s ease; }
+.scan-section.scan-section.scan-section.scan-reference .calorie-circle .circle-content { position: relative; display: grid; justify-items: center; line-height: 1; }
+.scan-section.scan-section.scan-section.scan-reference .calorie-circle .calorie-amount { color: var(--ink); font-size: 18px; font-weight: 700; }
+.scan-section.scan-section.scan-section.scan-reference .calorie-circle .calorie-goal { margin-top: 3px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-macro { --tone: var(--green); display: grid; align-content: start; gap: 8px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-macro[data-macro="protein"] { --tone: var(--teal); }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-macro[data-macro="carbs"] { --tone: var(--amber); }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-macro[data-macro="fats"] { --tone: var(--violet); }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-macro > div:first-child { display: grid; gap: 2px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-macro > div:first-child span { color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-macro > div:first-child small { color: var(--ink); font-size: var(--t-sub); font-weight: 600; white-space: nowrap; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-track { height: 3px; overflow: hidden; border-radius: 0; background: var(--line); }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-track span { display: block; height: 100%; border-radius: 0; background: var(--tone); transition: width .5s ease; }
 
-.scan-empty-state { display: grid; justify-items: center; gap: 8px; margin: 12px auto; padding: 32px 22px; max-width: 420px; border: 1px solid var(--line); border-radius: 20px; background: var(--soft); text-align: center; }
-.scan-empty-icon { display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: 6px; border-radius: 18px; background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
-.scan-empty-state h2 { margin: 0; color: var(--ink); font-size: 18px; font-weight: 700; }
-.scan-empty-state p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-scan { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; margin: 0 0 28px; padding: 0 20px; border: 0; border-radius: var(--r); background: var(--green); box-shadow: none; color: var(--surface); text-align: center; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-scan svg { flex: none; color: inherit; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-scan-copy { display: grid; flex: none; min-width: 0; text-align: center; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-scan-copy strong { color: var(--surface); font-size: var(--t-body); font-weight: 700; line-height: 1.2; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-scan-copy small { color: var(--surface); font-size: 12px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-scan.is-locked { justify-content: flex-start; margin: 0 0 24px; padding: 16px 0 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; color: var(--muted); text-align: left; cursor: default; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-scan.is-locked svg { color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-scan.is-locked .scan-dashboard-scan-copy { gap: 2px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-scan.is-locked strong { color: var(--ink); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-scan.is-locked small { color: var(--muted); font-size: var(--t-cap); }
 
-@keyframes scan-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+/* Meals: hairline rows, naked icons, a green text Add. */
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-meals { display: grid; gap: 4px; padding: 24px 0 8px; border-top: var(--hairline); }
+.scan-section.scan-section.scan-section.scan-reference .diary-heading { min-height: 44px; display: flex; align-items: center; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-list { display: grid; gap: 0; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-card:last-child { border-bottom: 0; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-card { overflow: visible; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-header { display: flex; align-items: center; gap: 8px; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-toggle { display: flex; align-items: center; flex: 1; gap: 14px; min-width: 0; min-height: 72px; padding: 12px 0; border: 0; background: none; color: var(--ink); text-align: left; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-icon { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 0; background: none; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-copy { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-copy strong { font-size: var(--t-body); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-copy :is(span, small) { color: var(--muted); font-size: var(--t-cap); line-height: 1.4; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-chevron { display: grid; flex: none; color: var(--muted); transition: transform .2s ease; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-chevron.open { transform: rotate(180deg); }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-add { display: inline-flex; align-items: center; flex: none; gap: 4px; min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; border-radius: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-add svg { color: inherit; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-items { padding: 0 0 8px 38px; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-items > p { padding: 4px 0 12px; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-food { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; width: 100%; min-height: 56px; padding: 8px 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; color: var(--ink); text-align: left; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-food > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-food strong { font-size: var(--t-body); font-weight: 500; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-food small { color: var(--muted); font-size: var(--t-cap); line-height: 1.4; }
+.scan-section.scan-section.scan-section.scan-reference .meal-diary-food > span:last-child { display: inline-flex; flex: none; align-items: center; gap: 8px; color: var(--muted); font-size: var(--t-sub); white-space: nowrap; }
+
+/* Water and food carbon are plain sections with a hairline progress. */
+.scan-section.scan-section.scan-section.scan-reference .water-tracker { display: grid; gap: 12px; margin: 0; padding: 24px 0 28px; border: 0; border-top: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .water-tracker-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.scan-section.scan-section.scan-section.scan-reference .water-tracker-head > div { display: grid; gap: 2px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .water-tracker-head p { color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .water-tracker-head strong { flex: none; color: var(--ink); font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+.scan-section.scan-section.scan-section.scan-reference .water-tracker-head strong small { color: var(--muted); font-size: var(--t-sub); font-weight: 400; letter-spacing: 0; }
+.scan-section.scan-section.scan-section.scan-reference .water-tracker-progress { height: 3px; border-radius: 0; background: var(--line); }
+.scan-section.scan-section.scan-section.scan-reference .water-tracker-progress span { display: block; height: 100%; border-radius: 0; background: var(--sky); transition: width .5s ease; }
+.scan-section.scan-section.scan-section.scan-reference .water-tracker-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.scan-section.scan-section.scan-section.scan-reference .water-tracker-actions > span { flex: 1; color: var(--muted); font-size: var(--t-cap); text-align: center; }
+.scan-section.scan-section.scan-section.scan-reference .water-tracker-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: var(--r); }
+.scan-section.scan-section.scan-section.scan-reference .water-tracker-actions button:first-child { width: 44px; padding: 0; border: var(--hairline); background: none; color: var(--ink); }
+.scan-section.scan-section.scan-section.scan-reference .water-tracker-actions button:last-child { padding: 0 4px; border: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
+
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard > details, .scan-section.scan-section.scan-section.scan-reference .food-history-screen > details { padding: 0 0 8px; border-top: var(--hairline); }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard > details summary, .scan-section.scan-section.scan-section.scan-reference .food-history-screen > details summary { display: flex; align-items: center; min-height: 52px; color: var(--green); font-size: var(--t-sub); font-weight: 600; cursor: pointer; }
+.scan-section.scan-section.scan-section.scan-reference :is(.scan-dashboard, .food-history-screen) > details .food-value { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 12px 0; border-top: var(--hairline); color: var(--muted); font-size: var(--t-sub); }
+.scan-section.scan-section.scan-section.scan-reference :is(.scan-dashboard, .food-history-screen) > details .food-value b { color: var(--ink); }
+
+.scan-section.scan-section.scan-section.scan-reference .food-carbon { display: grid; gap: 14px; margin: 0; padding: 24px 0 28px; border: 0; border-top: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-head { display: grid; gap: 2px; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-head p { color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .carbon-periods { display: flex; justify-content: space-between; gap: 4px; padding: 0; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-periods button { flex: none; min-height: 44px; margin-bottom: -1px; padding: 0 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); font-size: var(--t-cap); font-weight: 600; white-space: nowrap; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-periods button[aria-selected="true"] { border-bottom-color: var(--green); color: var(--ink); }
+.scan-section.scan-section.scan-section.scan-reference .carbon-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-total p { display: flex; align-items: baseline; gap: 6px; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-total strong { color: var(--ink); font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-total p span { color: var(--muted); font-size: var(--t-sub); font-weight: 400; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-change { padding: 0; border-radius: 0; background: none; color: var(--muted); font-size: var(--t-cap); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-change.is-down { color: var(--green); }
+.scan-section.scan-section.scan-section.scan-reference .carbon-meta { margin: 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-chart { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 6px; align-items: end; height: 120px; padding-top: 4px; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-chart.is-dense { gap: 2px; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-col { display: grid; grid-template-rows: 1fr auto; gap: 6px; height: 100%; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-col-track { position: relative; display: block; border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-col-track i { position: absolute; inset: auto 32% 0; display: block; border-radius: 0; background: var(--line); }
+.scan-section.scan-section.scan-section.scan-reference .carbon-col.is-current .carbon-col-track i { background: var(--green); }
+.scan-section.scan-section.scan-section.scan-reference .carbon-col small { overflow: hidden; color: var(--muted); font-size: 12px; text-align: center; white-space: nowrap; text-overflow: clip; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-col.is-current small { color: var(--ink); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-chart.is-dense .carbon-col small { overflow: visible; margin-inline: -8px; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-sources { display: grid; gap: 0; margin: 0; padding: 0; border: 0; list-style: none; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-sources li { display: grid; grid-template-columns: minmax(84px, 38%) 1fr auto; align-items: center; gap: 12px; min-height: 48px; border-top: var(--hairline); }
+.scan-section.scan-section.scan-section.scan-reference .carbon-source-name { overflow: hidden; color: var(--ink); font-size: var(--t-sub); text-overflow: ellipsis; white-space: nowrap; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-share { display: block; height: 3px; border-radius: 0; background: var(--line); }
+.scan-section.scan-section.scan-section.scan-reference .carbon-share i { display: block; height: 100%; border-radius: 0; background: var(--green); }
+.scan-section.scan-section.scan-section.scan-reference .carbon-sources b { color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-swap, .scan-section.scan-section.scan-section.scan-reference .carbon-empty, .scan-section.scan-section.scan-section.scan-reference .carbon-note { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; text-align: left; }
+.scan-section.scan-section.scan-section.scan-reference .carbon-swap { color: var(--ink); }
+
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-more { padding: 24px 0 0; border-top: var(--hairline); }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-link { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 64px; padding: 12px 0; border: 0; border-top: var(--hairline); background: none; color: var(--ink); text-align: left; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-link > span:first-child { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-link strong { color: var(--ink); font-size: var(--t-body); font-weight: 600; line-height: 1.3; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-link small { color: var(--muted); font-size: var(--t-cap); line-height: 1.4; }
+.scan-section.scan-section.scan-section.scan-reference .scan-dashboard-link > svg { flex: none; color: var(--muted); transform: none; }
+
+/* Photo source sheet and description sheet rise from the bottom edge. */
+.scan-section.scan-section.scan-section.scan-reference .scan-source-overlay { position: fixed; inset: 0; box-sizing: border-box; margin: 0; padding: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; background: rgb(0 0 0 / 70%); }
+.scan-section.scan-section.scan-section.scan-reference .scan-source-dialog { box-sizing: border-box; display: grid; gap: 0; width: min(100%, 480px); max-height: 92dvh; overflow-y: auto; padding: 24px var(--gutter) max(20px, env(safe-area-inset-bottom)); border: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--bg-secondary); color: var(--ink); box-shadow: none; animation: scan-sheet .24s ease-out; }
+.scan-section.scan-section.scan-section.scan-reference .scan-source-dialog h2 { color: var(--ink); font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.scan-section.scan-section.scan-section.scan-reference .scan-source-dialog > p { margin: 8px 0 12px; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .scan-source-option { display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 64px; padding: 12px 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; color: var(--ink); text-align: left; }
+.scan-section.scan-section.scan-section.scan-reference .scan-source-icon { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 0; background: none; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .scan-source-option > span:nth-child(2) { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .scan-source-option strong { color: var(--ink); font-size: var(--t-body); font-weight: 600; line-height: 1.3; }
+.scan-section.scan-section.scan-section.scan-reference .scan-source-option small { color: var(--muted); font-size: var(--t-cap); line-height: 1.4; }
+.scan-section.scan-section.scan-section.scan-reference .scan-source-option > svg:last-child { flex: none; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .scan-source-cancel { min-height: 52px; margin-top: 12px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--ink); font-size: var(--t-body); font-weight: 700; }
+@keyframes scan-sheet { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.scan-section.scan-section.scan-section.scan-reference .scan-description-dialog { position: fixed; inset: auto 0 0 0; margin: 0 auto; width: min(100%, 480px); max-width: 100%; max-height: 92dvh; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 24px var(--gutter) max(20px, env(safe-area-inset-bottom)); border: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--bg-secondary); color: var(--ink); box-shadow: none; }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-dialog::backdrop { background: rgb(0 0 0 / 70%); }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-dialog[open] { animation: scan-sheet .24s ease-out; }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-heading h2 { margin: 0; color: var(--ink); font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-heading button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; background: none; color: var(--ink); }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-dialog p { margin: 8px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-dialog label { display: block; margin: 20px 0 8px; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-dialog textarea { display: block; min-height: 130px; padding: 14px; resize: vertical; font: inherit; font-size: var(--t-body); }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-actions { display: grid; gap: 8px; margin-top: 20px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-actions button { min-height: 52px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--ink); font-size: var(--t-body); font-weight: 700; cursor: pointer; }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-actions .primary { border-color: var(--green); background: var(--green); color: var(--surface); }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-dialog :is(button, textarea):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-description-dialog textarea:focus-visible { outline: none; border-color: var(--green); }
+@media (max-height: 560px) { .scan-description-dialog { padding-top: 16px; } .scan-description-dialog label { margin-top: 12px; } .scan-description-dialog textarea { min-height: 84px; } .scan-description-actions { margin-top: 12px; } }
+
+/* Add food ------------------------------------------------------------ */
+.scan-section.scan-section.scan-section.scan-reference .add-food-screen { display: flex; flex-direction: column; min-height: 100%; }
+.scan-section.scan-section.scan-section.scan-reference .add-food-content { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 0 auto; align-content: start; gap: 24px; padding: 16px 0 24px; }
+.scan-section.scan-section.scan-section.scan-reference .recent-foods { display: grid; gap: 12px; }
+.scan-section.scan-section.scan-section.scan-reference .recent-foods > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.scan-section.scan-section.scan-section.scan-reference .recent-foods button { min-height: 44px; padding: 0 14px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--muted); font-size: var(--t-cap); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .food-results { display: grid; gap: 4px; }
+.scan-section.scan-section.scan-section.scan-reference .food-result-list { display: grid; overflow: visible; border: 0; border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .food-result-list > button { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 64px; padding: 12px 0; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; color: var(--ink); text-align: left; }
+.scan-section.scan-section.scan-section.scan-reference .food-result-list > button > i { order: 3; flex: none; box-sizing: border-box; width: 24px; height: 24px; border: 2px solid var(--muted); border-radius: 50%; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .food-result-list > button > i::after { content: none; }
+.scan-section.scan-section.scan-section.scan-reference .food-result-list > button:is(.selected, [aria-pressed="true"]) > i { border-color: var(--green); background: radial-gradient(circle, var(--green) 0 42%, transparent 46%); }
+.scan-section.scan-section.scan-section.scan-reference .food-result-list > button > span { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .food-result-list > button b { color: var(--ink); font-size: var(--t-body); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .food-result-list > button small { color: var(--muted); font-size: var(--t-cap); line-height: 1.4; }
+.scan-section.scan-section.scan-section.scan-reference .food-result-list > button strong { flex: none; color: var(--ink); font-size: var(--t-sub); font-weight: 600; text-align: right; white-space: normal; }
+.scan-section.scan-section.scan-section.scan-reference :is(.food-results-status, .empty-food-results, .food-detail-loading) { margin: 0; padding: 12px 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .portion-entry { display: grid; gap: 12px; }
+.scan-section.scan-section.scan-section.scan-reference .quantity-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
+.scan-section.scan-section.scan-section.scan-reference .quantity-row label { width: 140px; }
+.scan-section.scan-section.scan-section.scan-reference .quantity-row label small { color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .serving-weight-field { margin: 0; }
+.scan-section.scan-section.scan-section.scan-reference .calculated-head { margin-top: 12px; }
+.scan-section.scan-section.scan-section.scan-reference .calculated-head h3 { color: var(--ink); font-size: var(--t-body); font-weight: 700; }
+.scan-section.scan-section.scan-section.scan-reference .calculated-head small { color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .food-value { box-sizing: border-box; margin: 0; padding: 0; border: 0; border-bottom: var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: var(--hairline); }
+.scan-section.scan-section.scan-section.scan-reference .food-value span { color: var(--muted); font-size: var(--t-body); }
+.scan-section.scan-section.scan-section.scan-reference .food-value b { color: var(--ink); font-size: var(--t-body); font-weight: 700; }
+.scan-section.scan-section.scan-section.scan-reference .serving-basis { color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .add-food-footer { margin-top: auto; }
+.scan-section.scan-section.scan-section.scan-reference .scan-save-hint { margin: 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+
+/* Edit meal ----------------------------------------------------------- */
+.scan-section.scan-section.scan-section.scan-reference .meal-editor { display: grid; gap: 4px; padding-bottom: 0; }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor-intro { display: grid; gap: 4px; padding: 20px 0 16px; }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor-intro > span { color: var(--muted); font-size: var(--t-sub); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor-intro h1 { margin: 0; color: var(--ink); font-size: var(--t-title); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
+.scan-section.scan-section.scan-section.scan-reference :is(.meal-editor-intro p, .meal-editor-hint) { color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor-card { display: grid; gap: 14px; padding: 24px 0 28px; border: 0; border-top: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor-heading > div { display: grid; gap: 2px; }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor-heading > div > span { color: var(--muted); font-size: var(--t-cap); letter-spacing: 0; text-transform: none; }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor-source { padding: 0; border: 0; border-radius: 0; color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor-card .meal-edit-field { margin: 0; }
+.scan-section.scan-section.scan-section.scan-reference .meal-edit-category { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.scan-section.scan-section.scan-section.scan-reference .meal-edit-category legend { padding: 0; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .meal-unit-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .meal-unit-switch { display: inline-flex; gap: 8px; padding: 0; border: 0; border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .meal-unit-switch button { min-height: 44px; padding: 0 14px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .meal-unit-switch button[aria-pressed="true"] { border-color: var(--green); background: none; box-shadow: inset 0 0 0 1px var(--green); color: var(--ink); }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor-input { position: relative; display: flex; align-items: center; }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor-input input { padding-right: 76px; }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor-input > span { position: absolute; right: 14px; color: var(--muted); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .meal-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.scan-section.scan-section.scan-section.scan-reference .meal-name-search { display: grid; gap: 8px; }
+.scan-section.scan-section.scan-section.scan-reference .meal-food-search-hint { color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .meal-food-suggestions { display: grid; gap: 4px; }
+.scan-section.scan-section.scan-section.scan-reference .meal-food-suggestions > p { padding: 8px 0; color: var(--muted); font-size: var(--t-sub); }
+.scan-section.scan-section.scan-section.scan-reference .meal-delete-button { display: inline-flex; align-items: center; justify-self: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 0; background: none; color: var(--red-line); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .meal-editor .scan-footer { margin-top: 8px; }
+
+/* Dietary plan -------------------------------------------------------- */
+.scan-section.scan-section.scan-section.scan-reference .diet-plan { display: grid; align-content: start; gap: 0; padding-bottom: 32px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-header { justify-content: flex-start; padding-left: 8px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-message { padding: 12px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .diet-card { display: grid; gap: 12px; padding: 24px 0 28px; border: 0; border-top: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .diet-tabs button { font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .diet-tabs + .diet-card, .scan-section.scan-section.scan-section.scan-reference .diet-message + .diet-card { border-top: 0; }
+.scan-section.scan-section.scan-section.scan-reference .diet-card :is(p, small) { color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .diet-card a { color: var(--green); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .diet-badge { padding: 0; border-radius: 0; background: none; color: var(--muted); font-size: var(--t-cap); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .diet-energy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; color: var(--ink); font-size: var(--t-hero); font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+.scan-section.scan-section.scan-section.scan-reference .diet-energy span { color: var(--muted); font-size: var(--t-section); font-weight: 500; letter-spacing: 0; }
+.scan-section.scan-section.scan-section.scan-reference .diet-summary-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-summary-row > span { display: grid; align-content: start; gap: 2px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .diet-summary-row small { color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .diet-summary-row strong { color: var(--ink); font-size: var(--t-body); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .diet-divider { height: 0; border-top: var(--hairline); }
+.scan-section.scan-section.scan-section.scan-reference .diet-track { display: flex; gap: 2px; height: 3px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-track i { display: block; height: 3px; border-radius: 0; }
+.scan-section.scan-section.scan-section.scan-reference .diet-track i:nth-child(1) { background: var(--teal); }
+.scan-section.scan-section.scan-section.scan-reference .diet-track i:nth-child(2) { background: var(--amber); }
+.scan-section.scan-section.scan-section.scan-reference .diet-track i:nth-child(3) { background: var(--violet); }
+.scan-section.scan-section.scan-section.scan-reference .diet-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .diet-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-legend span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+.scan-section.scan-section.scan-section.scan-reference .diet-legend span:nth-child(2)::before { background: var(--amber); }
+.scan-section.scan-section.scan-section.scan-reference .diet-legend span:nth-child(3)::before { background: var(--violet); }
+.scan-section.scan-section.scan-section.scan-reference .diet-macro-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-macro-grid > div { display: grid; gap: 2px; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .diet-macro-grid strong { color: var(--ink); font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+.scan-section.scan-section.scan-section.scan-reference .diet-macro-grid small { color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .diet-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-plan > .diet-primary { margin-top: 16px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-reset { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 4px; border: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .diet-ai-disclosure { margin-top: 16px; color: var(--muted); font-size: var(--t-cap); line-height: 1.55; }
+.scan-section.scan-section.scan-section.scan-reference .diet-card .diet-ai-disclosure { margin-top: 0; }
+.scan-section.scan-section.scan-section.scan-reference .diet-goals { display: grid; grid-template-columns: minmax(0, 1fr); }
+.scan-section.scan-section.scan-section.scan-reference .diet-goals button { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; width: 100%; min-height: 64px; padding: 12px 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; color: var(--ink); text-align: left; }
+.scan-section.scan-section.scan-section.scan-reference .diet-goals button > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .diet-goals button strong { font-size: var(--t-body); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .diet-goals button small { color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .diet-goals button > span:last-child { display: grid; flex: none; place-items: center; width: 24px; height: 24px; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .diet-goals button:is(.selected, [aria-pressed="true"]) > span:last-child { color: var(--green); }
+.scan-section.scan-section.scan-section.scan-reference .diet-activity { display: grid; gap: 4px; padding: 12px 0 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .diet-activity strong { font-size: var(--t-body); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .diet-activity label { display: grid; gap: 8px; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .diet-stepper { box-sizing: border-box; width: 100%; margin: 0; padding: 0; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 8px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-stepper .diet-energy { justify-content: center; text-align: center; }
+.scan-section.scan-section.scan-section.scan-reference :is(.diet-stepper, .diet-macro-row) :is(button, input) { box-sizing: border-box; }
+.scan-section.scan-section.scan-section.scan-reference :is(.diet-stepper, .diet-macro-row) button { display: grid; place-items: center; width: 48px; min-width: 48px; height: 48px; min-height: 48px; padding: 0; border: var(--hairline); border-radius: var(--r); background: none; color: var(--ink); }
+.scan-section.scan-section.scan-section.scan-reference .diet-note { margin: 0; padding: 16px 0 0; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .diet-note strong { color: var(--ink); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .diet-macro-row { box-sizing: border-box; width: 100%; margin: 0; padding: 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; display: grid; grid-template-columns: minmax(0, 1fr) 48px 52px 48px; align-items: center; gap: 8px; min-height: 60px; border-top: var(--hairline); }
+.scan-section.scan-section.scan-section.scan-reference .diet-macro-row > span { display: grid; gap: 2px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .diet-macro-row strong { font-size: var(--t-body); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .diet-macro-row small { color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .diet-macro-row input { width: 52px; padding: 0; text-align: center; }
+.scan-section.scan-section.scan-section.scan-reference .diet-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-presets button { min-height: 44px; padding: 0 14px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .diet-local-goal { margin: 0; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .diet-local-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.scan-section.scan-section.scan-section.scan-reference .diet-local-list li { display: grid; gap: 2px; padding: 12px 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .diet-local-list b { color: var(--ink); font-size: var(--t-sub); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.scan-section.scan-section.scan-section.scan-reference .diet-local-list span { color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .diet-local-supplements { margin: 0; padding: 16px 0 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .diet-local-supplements b { display: inline; margin: 0 4px 0 0; color: var(--ink); font-size: var(--t-sub); letter-spacing: 0; text-transform: none; }
+
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule { display: grid; gap: 4px; padding-top: 24px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-heading > div { display: grid; gap: 4px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-heading p { color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-heading > span { flex: none; padding-top: 4px; color: var(--muted); font-size: var(--t-cap); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-list { display: grid; gap: 0; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-meal { min-width: 0; padding: 16px 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-meal-heading { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-number { display: block; width: auto; height: auto; border-radius: 0; background: none; color: var(--muted); font-size: var(--t-cap); font-weight: 600; font-variant-numeric: tabular-nums; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-identity { min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-identity h3 { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--t-body); font-weight: 600; line-height: 1.3; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-identity h3 svg { flex: none; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-identity p { margin-top: 2px; color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-values { display: grid; gap: 2px; min-width: 0; text-align: right; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-values strong { color: var(--ink); font-size: var(--t-body); font-weight: 700; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-values span { color: var(--muted); font-size: var(--t-cap); font-weight: 400; line-height: 1.4; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-description { margin: 8px 0 0 36px; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-coach { display: block; margin-top: 8px; padding: 16px 0 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-coach h3 { color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .diet-schedule-coach p { margin-top: 4px; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+@media (max-width: 340px) { .scan-section.scan-section.scan-section.scan-reference .diet-schedule-meal-heading { grid-template-columns: 28px minmax(0, 1fr); } .scan-section.scan-section.scan-section.scan-reference .diet-schedule-values { grid-column: 2; text-align: left; } .scan-section.scan-section.scan-section.scan-reference .diet-macro-grid { gap: 12px; } }
+
+/* History ------------------------------------------------------------- */
+.scan-section.scan-section.scan-section.scan-reference .food-history-screen { padding-bottom: 32px; }
+.scan-section.scan-section.scan-section.scan-reference .history-tabs { margin-bottom: 8px; }
+.scan-section.scan-section.scan-section.scan-reference .history-summary { display: grid; gap: 4px; margin: 0; padding: 24px 0 28px; border: 0; border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .history-summary-head h3 { color: var(--ink); font-size: var(--t-body); font-weight: 600; line-height: 1.3; }
+.scan-section.scan-section.scan-section.scan-reference .history-summary-head p { margin-top: 2px; color: var(--muted); font-size: var(--t-cap); line-height: 1.4; }
+.scan-section.scan-section.scan-section.scan-reference .history-summary .history-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 12px 0 4px; }
+.scan-section.scan-section.scan-section.scan-reference .history-summary .history-total b { color: var(--ink); font-size: var(--t-hero); font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+.scan-section.scan-section.scan-section.scan-reference .history-summary .history-total span { color: var(--muted); font-size: var(--t-section); font-weight: 500; }
+.scan-section.scan-section.scan-section.scan-reference .history-comparison { margin: 4px 0 0; color: var(--ink); font-size: var(--t-sub); line-height: 1.45; }
+.scan-section.scan-section.scan-section.scan-reference :is(.history-summary-note, .history-chart-note) { margin: 8px 0 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference :is(.history-chart-section, .history-macros, .history-records) { margin: 0; padding: 24px 0 28px; border-top: var(--hairline); }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; color: var(--muted); font-size: var(--t-cap); line-height: 1.4; }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-key span { display: inline-flex; align-items: center; gap: 6px; }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-key i { display: inline-block; width: 12px; height: 3px; border-radius: 0; background: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-key .history-key-logged { height: 9px; background: var(--green); }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-key .history-key-previous { height: 0; border-top: 1px dashed var(--muted); background: none; }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-layout { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .history-y-axis { box-sizing: border-box; flex: none; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; height: 164px; margin-top: 32px; color: var(--muted); font-size: 12px; line-height: 1; font-variant-numeric: tabular-nums; }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-scroll { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 4px 2px 12px; scrollbar-width: thin; overscroll-behavior-inline: contain; }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-scroll:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: var(--r-sm); }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-scroll .history-chart { width: 100%; height: 164px; margin: 32px 0 26px; gap: 4px; }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-scroll .history-chart-column { min-width: 6px; }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-scroll .history-chart-column i { min-width: 4px; border-radius: 0; background: color-mix(in srgb, var(--green) 45%, var(--surface)); }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-scroll .history-chart-column i.latest { background: #4ade80; }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-scroll .history-chart-column i.over { background: var(--amber); }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-scroll .history-chart-column small { color: var(--muted); font-size: 12px; }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-scroll .history-chart-column:nth-child(2) small { left: 0; transform: none; }
+.scan-section.scan-section.scan-section.scan-reference .history-chart-scroll .history-chart-column:last-child small { left: auto; right: 0; transform: none; }
+.scan-section.scan-section.scan-section.scan-reference .history-previous-target-line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--muted); z-index: 1; pointer-events: none; }
+.scan-section.scan-section.scan-section.scan-reference .history-macro { display: grid; gap: 8px; padding: 12px 0 4px; }
+.scan-section.scan-section.scan-section.scan-reference .history-macro > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.scan-section.scan-section.scan-section.scan-reference .history-macro span { color: var(--ink); font-size: var(--t-body); }
+.scan-section.scan-section.scan-section.scan-reference .history-macro b { color: var(--ink); font-size: var(--t-body); font-weight: 700; }
+.scan-section.scan-section.scan-section.scan-reference .history-macro-track { height: 3px; overflow: hidden; border-radius: 0; background: var(--line); }
+.scan-section.scan-section.scan-section.scan-reference .history-macro-track span { display: block; height: 100%; border-radius: 0; background: var(--teal); }
+.scan-section.scan-section.scan-section.scan-reference .history-macro:nth-of-type(2) .history-macro-track span { background: var(--amber); }
+.scan-section.scan-section.scan-section.scan-reference .history-macro:nth-of-type(3) .history-macro-track span { background: var(--violet); }
+.scan-section.scan-section.scan-section.scan-reference .history-records > p { padding: 8px 0 0; border: 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .history-records > h3 { padding-bottom: 4px; }
+.scan-section.scan-section.scan-section.scan-reference .history-record-group { margin: 0; overflow: visible; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .history-entry { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 64px; height: auto; padding: 12px 0; border: 0; background: none; color: var(--ink); text-align: left; }
+.scan-section.scan-section.scan-section.scan-reference .history-entry > span { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .history-entry b { font-size: var(--t-body); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .history-entry small { color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .history-entry strong { color: var(--ink); flex: none; font-size: var(--t-body); font-weight: 700; }
+.scan-section.scan-section.scan-section.scan-reference .history-entry > svg { flex: none; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .history-record-details { margin: 0; padding: 0 0 8px; border-radius: 0; background: none; list-style: none; }
+.scan-section.scan-section.scan-section.scan-reference .history-record-details li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: var(--hairline); }
+.scan-section.scan-section.scan-section.scan-reference .history-record-details li > span { min-width: 0; color: var(--ink); font-size: var(--t-sub); }
+.scan-section.scan-section.scan-section.scan-reference .history-record-details li > span small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--t-cap); line-height: 1.55; }
+.scan-section.scan-section.scan-section.scan-reference .history-record-details li > b { flex: none; font-size: var(--t-sub); font-weight: 600; white-space: nowrap; }
+
+/* Offline banner, loading lines and empty state ----------------------- */
+.scan-section.scan-section.scan-section.scan-reference .scan-conn-banner { --conn: var(--orange-mid); display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 14px 0 0; border: 0; border-top: 2px solid var(--conn); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .scan-conn-banner.is-offline { --conn: var(--red-line); }
+.scan-section.scan-section.scan-section.scan-reference .scan-conn-icon { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 0; background: none; color: var(--conn); }
+.scan-section.scan-section.scan-section.scan-reference .scan-conn-spinner { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--conn); border-radius: 50%; animation: scan-spin .8s linear infinite; }
+.scan-section.scan-section.scan-section.scan-reference .scan-conn-copy { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.scan-section.scan-section.scan-section.scan-reference .scan-conn-copy strong { color: var(--ink); font-size: var(--t-body); font-weight: 600; line-height: 1.3; }
+.scan-section.scan-section.scan-section.scan-reference .scan-conn-copy small { color: var(--muted); font-size: var(--t-cap); line-height: 1.45; }
+.scan-section.scan-section.scan-section.scan-reference .scan-conn-retry { flex: none; min-height: 44px; padding: 0 4px; border: 0; border-radius: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; cursor: pointer; }
+.scan-section.scan-section.scan-section.scan-reference .scan-conn-retry.wide { margin-top: 4px; padding: 0; }
+.scan-section.scan-section.scan-section.scan-reference .scan-conn-retry:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.scan-section.scan-section.scan-section.scan-reference .scan-skeleton { display: grid; gap: 16px; padding-top: 8px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel { display: block; border-radius: var(--r-sm); background: var(--line); animation: scan-pulse 1.4s ease-in-out infinite; }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel-row { display: flex; justify-content: space-between; align-items: center; }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel.day { height: 52px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel-card { display: flex; align-items: center; gap: 20px; padding: 8px 0; }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel.ring { flex: none; width: 110px; height: 110px; border-radius: 50%; }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel-bars { display: grid; flex: 1; gap: 14px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel-bars > span { display: grid; gap: 6px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel.w30 { width: 30%; } .scan-section.scan-section.scan-section.scan-reference .scan-skel.w40 { width: 40%; }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel.h8 { height: 3px; } .scan-section.scan-section.scan-section.scan-reference .scan-skel.h10 { height: 10px; } .scan-section.scan-section.scan-section.scan-reference .scan-skel.h28 { height: 28px; } .scan-section.scan-section.scan-section.scan-reference .scan-skel.h36 { height: 36px; }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel.h56 { height: 56px; } .scan-section.scan-section.scan-section.scan-reference .scan-skel.h64 { height: 52px; border-radius: var(--r); }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel.pill { border-radius: var(--r); } .scan-section.scan-section.scan-section.scan-reference .scan-skel.card { border-radius: var(--r-sm); }
+.scan-section.scan-section.scan-section.scan-reference .scan-skel-label { margin: 2px 0 0; color: var(--muted); font-size: var(--t-cap); }
+
+.scan-section.scan-section.scan-section.scan-reference .scan-empty-state { display: grid; justify-items: start; gap: 8px; margin: 0; padding: 40px 0; border: 0; border-radius: 0; background: none; text-align: left; }
+.scan-section.scan-section.scan-section.scan-reference .scan-empty-icon { display: grid; place-items: center; width: auto; height: auto; margin-bottom: 4px; border-radius: 0; background: none; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .scan-empty-state h2 { margin: 0; color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; }
+.scan-section.scan-section.scan-section.scan-reference .scan-empty-state p { margin: 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+
+@keyframes scan-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
 @keyframes scan-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .scan-skel { animation: none; } .scan-conn-spinner { animation-duration: 2.4s; } }
-
-/* ===== Lively Scan (v1.6.3) =====
-   Accent mapping: calories and actions green, protein teal, carbs amber, fats violet, water sky.
-   Meals: breakfast amber, lunch teal, dinner violet, snack sky. The repeated .scan-section class
-   outranks the older .scan-dark-theme layers in globals.css without !important. */
-.scan-section.scan-section.scan-reference {
-  --accent: var(--green); --accent-tint: var(--green-light);
-  --scan-card: linear-gradient(165deg, color-mix(in srgb, var(--accent) 9%, var(--soft)) 0%, var(--soft) 55%);
-}
-.scan-section.scan-section.scan-reference :is([data-macro="protein"], [data-macro="protein_g"], [data-meal="lunch"], [data-group="protein"]) { --accent: var(--teal); --accent-tint: var(--teal-tint); }
-.scan-section.scan-section.scan-reference :is([data-macro="carbs"], [data-macro="carbs_g"], [data-macro="carbohydrates"], [data-meal="breakfast"], [data-group="carbs"]) { --accent: var(--amber); --accent-tint: var(--amber-tint); }
-.scan-section.scan-section.scan-reference :is([data-macro="fats"], [data-macro="fat_g"], [data-meal="dinner"], [data-group="fruit"]) { --accent: var(--violet); --accent-tint: var(--violet-tint); }
-.scan-section.scan-section.scan-reference :is([data-meal="snack"], .water-tracker) { --accent: var(--sky); --accent-tint: var(--sky-tint); }
-.scan-section.scan-section.scan-reference :is([data-macro="kcal"], [data-group="vegetables"]) { --accent: var(--green); --accent-tint: var(--green-light); }
-
-/* Today summary: a soft green-lit card with colour-coded macros. */
-.scan-section.scan-section.scan-reference .scan-dashboard-summary { padding: 18px 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--scan-card); }
-.scan-section.scan-section.scan-reference .scan-dashboard-macro > div:first-child span { display: inline-flex; align-items: center; gap: 7px; }
-.scan-section.scan-section.scan-reference .scan-dashboard-macro > div:first-child span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-.scan-section.scan-section.scan-reference .scan-dashboard-track { height: 6px; background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.scan-section.scan-section.scan-reference .scan-dashboard-track span { background: var(--accent); }
-
-/* Scan call to action: green to mint, with a night icon tile. */
-.scan-section.scan-section.scan-reference .scan-dashboard-scan:not(.is-locked) { border: 0; background: linear-gradient(120deg, var(--green) 0%, #4ade80 100%); color: var(--surface); }
-.scan-section.scan-section.scan-reference .scan-dashboard-scan:not(.is-locked) .scan-dashboard-scan-icon { background: var(--surface); color: #4ade80; }
-.scan-section.scan-section.scan-reference .scan-dashboard-scan:not(.is-locked) .scan-dashboard-scan-copy small { color: color-mix(in srgb, var(--surface) 78%, transparent); }
-.scan-section.scan-section.scan-reference .scan-dashboard-scan:active:not(.is-locked) { transform: scale(.985); }
-
-/* Meal diary: each meal carries its own colour on the icon tile, add button and open state. */
-.scan-section.scan-section.scan-reference .meal-diary-card { border-color: var(--line); border-radius: 18px; background: var(--soft); transition: border-color .2s ease; }
-.scan-section.scan-section.scan-reference .meal-diary-card:has(.meal-diary-toggle[aria-expanded="true"]) { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-.scan-section.scan-section.scan-reference .meal-diary-icon { background: var(--accent-tint); color: var(--accent); border-radius: 14px; }
-.scan-section.scan-section.scan-reference .meal-diary-add { border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 14px; background: var(--accent-tint); color: var(--accent); font-weight: 650; }
-.scan-section.scan-section.scan-reference .meal-diary-add svg { color: var(--accent); }
-.scan-section.scan-section.scan-reference .meal-diary-chevron { color: var(--accent); }
-.scan-section.scan-section.scan-reference .meal-diary-copy small { color: var(--muted); }
-
-/* Water: sky blue throughout. */
-.scan-section.scan-section.scan-reference .water-tracker { border: 1px solid color-mix(in srgb, var(--sky) 30%, transparent); border-radius: 22px; background: linear-gradient(165deg, color-mix(in srgb, var(--sky) 10%, var(--soft)) 0%, var(--soft) 55%); }
-.scan-section.scan-section.scan-reference .water-tracker-icon { background: var(--sky-tint); color: var(--sky); }
-.scan-section.scan-section.scan-reference .water-tracker-head strong { color: var(--ink); }
-.scan-section.scan-section.scan-reference .water-tracker-progress { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--sky) 14%, transparent); }
-.scan-section.scan-section.scan-reference .water-tracker-progress span { border-radius: inherit; background: var(--sky); }
-.scan-section.scan-section.scan-reference .water-tracker-actions button:last-child { border: 0; background: var(--sky); color: var(--surface); }
-.scan-section.scan-section.scan-reference .water-tracker-actions button:last-child:disabled { background: var(--line); color: var(--muted); }
-.scan-section.scan-section.scan-reference .water-tracker-actions button:first-child { border: 1px solid var(--line); background: var(--surface); color: var(--sky); }
-
-/* Food carbon footprint: a green leaf card. */
-.scan-section.scan-section.scan-reference .food-carbon { border-color: color-mix(in srgb, var(--green) 30%, transparent); border-radius: 22px; background: var(--scan-card); }
-.scan-section.scan-section.scan-reference .food-carbon summary { list-style: none; }
-.scan-section.scan-section.scan-reference .food-carbon summary::-webkit-details-marker { display: none; }
-.scan-section.scan-section.scan-reference .food-carbon summary::before { content: "\1F331"; display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; background: var(--green-light); font-size: 17px; }
-.scan-section.scan-section.scan-reference .food-carbon summary::after { content: "\203A"; margin-left: auto; color: var(--green); font-size: 22px; transition: transform .2s ease; }
-.scan-section.scan-section.scan-reference .food-carbon[open] summary::after { transform: rotate(90deg); }
-.scan-section.scan-section.scan-reference .food-carbon .food-value b { color: var(--green); font-variant-numeric: tabular-nums; }
-
-/* More: one colour per destination. */
-.scan-section.scan-section.scan-reference .scan-dashboard-link-icon { border-radius: 12px; }
-.scan-section.scan-section.scan-reference .scan-dashboard-link-icon.plan { background: var(--amber-tint); color: var(--amber); }
-.scan-section.scan-section.scan-reference .scan-dashboard-link-icon.supplements { background: var(--violet-tint); color: var(--violet); }
-.scan-section.scan-section.scan-reference .scan-dashboard-link-icon.history { background: var(--sky-tint); color: var(--sky); }
-
-/* Add food and editors: tinted chips, a single-border search field. */
-.scan-section.scan-section.scan-reference .food-search { border-radius: 16px; background: var(--soft); }
-.scan-section.scan-section.scan-reference .food-search:focus-within { border-color: var(--green); }
-.scan-section.scan-section.scan-reference .recent-foods button { border: 1px solid color-mix(in srgb, var(--teal) 30%, transparent); background: var(--teal-tint); color: var(--ink); }
-.scan-section.scan-section.scan-reference .food-result-list { overflow: hidden; border-radius: 16px; background: var(--soft); }
-.scan-section.scan-section.scan-reference .food-result-list > button strong { color: var(--green); }
-
-/* Review: colour dots on each nutrition row. */
-.scan-section.scan-section.scan-reference .estimated-macros > div > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
-.scan-section.scan-section.scan-reference .estimated-macros > div > span:first-child::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
-.scan-section.scan-section.scan-reference .estimated-macros b { color: var(--accent); }
-
-/* Photo source sheet: camera green, upload sky. */
-.scan-section.scan-section.scan-reference .scan-source-dialog { border-radius: 26px 26px 22px 22px; }
-.scan-section.scan-section.scan-reference .scan-source-option { border-radius: 18px; transition: border-color .2s ease; }
-.scan-section.scan-section.scan-reference .scan-source-option:active { border-color: var(--green); }
-.scan-section.scan-section.scan-reference .scan-source-option[data-source="upload"] .scan-source-icon { background: var(--sky-tint); color: var(--sky); }
-
-/* Dietary plan: colour-coded split, macro tiles and local food list. */
-.scan-section.scan-section.scan-reference .diet-card { border: 1px solid var(--line); border-radius: 22px; background: var(--scan-card); }
-.scan-section.scan-section.scan-reference .diet-track { gap: 4px; }
-.scan-section.scan-section.scan-reference .diet-track i { height: 10px; border-radius: 99px; }
-.scan-section.scan-section.scan-reference .diet-track i:nth-child(1) { background: var(--teal); }
-.scan-section.scan-section.scan-reference .diet-track i:nth-child(2) { background: var(--amber); }
-.scan-section.scan-section.scan-reference .diet-track i:nth-child(3) { background: var(--violet); }
-.scan-section.scan-section.scan-reference .diet-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.scan-section.scan-section.scan-reference .diet-legend span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
-.scan-section.scan-section.scan-reference .diet-legend span:nth-child(2)::before { background: var(--amber); }
-.scan-section.scan-section.scan-reference .diet-legend span:nth-child(3)::before { background: var(--violet); }
-.scan-section.scan-section.scan-reference .diet-macro-grid > div { border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 16px; background: var(--accent-tint); }
-.scan-section.scan-section.scan-reference .diet-macro-grid strong { color: var(--accent); font-size: 21px; font-variant-numeric: tabular-nums; }
-.scan-section.scan-section.scan-reference .diet-badge { background: var(--green-light); color: var(--green); }
-.scan-section.scan-section.scan-reference .diet-local h3 { margin: 0; color: var(--ink); font-size: 17px; }
-.scan-section.scan-section.scan-reference .diet-local-goal { margin: 4px 0 14px; color: var(--muted); }
-.scan-section.scan-section.scan-reference .diet-local-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.scan-section.scan-section.scan-reference .diet-local-list li { display: grid; gap: 4px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 12px; background: var(--surface); }
-.scan-section.scan-section.scan-reference .diet-local-list b { color: var(--accent); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
-.scan-section.scan-section.scan-reference .diet-local-list span { color: var(--ink); font-size: 14px; line-height: 1.5; }
-.scan-section.scan-section.scan-reference .diet-local-supplements { margin: 12px 0 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--violet) 30%, transparent); border-radius: 12px; background: var(--violet-tint); color: var(--muted); }
-.scan-section.scan-section.scan-reference .diet-local-supplements b { display: block; margin-bottom: 4px; color: var(--violet); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
-.scan-section.scan-section.scan-reference .diet-schedule-meal:nth-child(4n+1) .diet-schedule-number { background: var(--amber-tint); color: var(--amber); }
-.scan-section.scan-section.scan-reference .diet-schedule-meal:nth-child(4n+2) .diet-schedule-number { background: var(--teal-tint); color: var(--teal); }
-.scan-section.scan-section.scan-reference .diet-schedule-meal:nth-child(4n+3) .diet-schedule-number { background: var(--violet-tint); color: var(--violet); }
-.scan-section.scan-section.scan-reference .diet-schedule-meal:nth-child(4n+4) .diet-schedule-number { background: var(--sky-tint); color: var(--sky); }
-
-/* Supplements: evidence levels read at a glance. */
-.scan-section.scan-section.scan-reference .supp-evidence.moderate { background: var(--sky-tint); color: var(--sky); }
-.scan-section.scan-section.scan-reference .supp-evidence.limited { background: var(--amber-tint); color: var(--amber); }
-.scan-section.scan-section.scan-reference .supp-tags .fit { background: var(--teal-tint); color: var(--teal); }
-.scan-section.scan-section.scan-reference .supp-card { border-radius: 18px; }
-
-/* Food history: green days, mint for today, amber above target (the documented warm accent). */
-.scan-section.scan-section.scan-reference .history-summary { border-radius: 22px; background: var(--scan-card); }
-.scan-section.scan-section.scan-reference .history-summary-icon { background: var(--sky-tint); color: var(--sky); }
-.scan-section.scan-section.scan-reference .history-chart-column i.over { background: var(--amber); }
-.scan-section.scan-section.scan-reference .history-chart-column i.latest { background: #4ade80; }
-.scan-section.scan-section.scan-reference .history-record-group { border-radius: 16px; }
-
 @media (prefers-reduced-motion: reduce) {
-  .scan-section.scan-section.scan-reference :is(.meal-diary-card, .scan-source-option) { transition: none; }
-  .scan-section.scan-section.scan-reference .food-carbon summary::after { transition: none; }
-  .scan-section.scan-section.scan-reference .scan-dashboard-scan:active { transform: none; }
+  .scan-skel { animation: none; }
+  .scan-conn-spinner { animation-duration: 2.4s; }
+  .scan-section.scan-section.scan-section.scan-reference :is(.scan-spinner) { animation-duration: 2s; }
+  .scan-section.scan-section.scan-section.scan-reference :is(.water-tracker-progress span, .scan-dashboard-track span, .circle-progress, .meal-diary-chevron) { transition: none; }
+  .scan-section.scan-section.scan-section.scan-reference .scan-source-dialog, .scan-description-dialog[open] { animation: none; }
 }
 
-/* Food carbon card (v1.6.7): its own Day / Week / Month / Year / All time filter, total, change, chart and sources. */
-.scan-section.scan-section.scan-reference .carbon-card { display: grid; gap: 14px; padding: 16px; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-head { display: flex; align-items: center; gap: 12px; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-leaf { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--green-light); font-size: 18px; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-head h3 { margin: 0; color: var(--ink); font-size: 16px; font-weight: 650; line-height: 1.3; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-head p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-periods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-periods button { min-width: 0; min-height: 40px; padding: 0 4px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-periods button[aria-selected="true"] { background: var(--green-light); color: var(--green); }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-periods button:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 10px; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-total p { display: flex; align-items: baseline; gap: 6px; margin: 0; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-total strong { color: var(--ink); font-size: 34px; font-weight: 750; letter-spacing: -.8px; line-height: 1; font-variant-numeric: tabular-nums; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-total span { color: var(--muted); font-size: 13px; font-weight: 500; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-change { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-change.is-down { background: var(--green-light); color: var(--green); }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-change.is-up { background: color-mix(in srgb, #f87171 16%, transparent); color: #f87171; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-meta { margin: -6px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-chart { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 6px; align-items: end; height: 120px; padding-top: 4px; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-chart.is-dense { gap: 2px; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-col { display: grid; grid-template-rows: 1fr auto; gap: 6px; height: 100%; min-width: 0; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-col-track { position: relative; display: block; border-radius: 6px; background: color-mix(in srgb, var(--green) 8%, transparent); }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-col-track i { position: absolute; inset: auto 0 0; display: block; border-radius: 6px; background: color-mix(in srgb, var(--green) 60%, transparent); }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-col.is-current .carbon-col-track i { background: var(--green); }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-col small { overflow: hidden; color: var(--muted); font-size: 10.5px; text-align: center; white-space: nowrap; text-overflow: clip; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-col.is-current small { color: var(--green); font-weight: 650; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-sources { display: grid; gap: 10px; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--line); list-style: none; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-sources li { display: grid; grid-template-columns: minmax(84px, 38%) 1fr auto; align-items: center; gap: 10px; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-source-name { overflow: hidden; color: var(--ink); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-share { display: block; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--green) 10%, transparent); }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-share i { display: block; height: 100%; border-radius: 999px; background: var(--green); }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-sources b { color: var(--green); font-size: 13px; font-variant-numeric: tabular-nums; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-swap { margin: 0; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--green) 25%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--green) 7%, transparent); color: var(--ink); font-size: 12.5px; line-height: 1.5; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-empty { margin: 0; padding: 14px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-note { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
-@media (max-width: 360px) { .scan-section.scan-section.scan-reference .carbon-card .carbon-periods button { font-size: 11.5px; } .scan-section.scan-section.scan-reference .carbon-card .carbon-total strong { font-size: 30px; } }
-.scan-section.scan-section.scan-reference .carbon-card .carbon-chart.is-dense .carbon-col small { overflow: visible; margin-inline: -8px; }
-
-/* Quieter secondary adds so "Add food" stays the one primary action on Scan. */
-.scan-section.scan-section.scan-reference .meal-diary-add { border-color: var(--line); background: transparent; }
-.scan-section.scan-section.scan-reference .water-tracker-actions button:last-child { border: 1px solid color-mix(in srgb, var(--sky) 45%, transparent); background: color-mix(in srgb, var(--sky) 16%, transparent); color: var(--sky); }
+/* Camera: full-bleed controls, flat chrome, tokens only. */
+.scan-section.scan-section.scan-section.scan-reference .food-camera-overlay { background: var(--surface); }
+.scan-section.scan-section.scan-section.scan-reference .food-camera .food-camera-header .food-camera-icon { width: 44px; min-height: 44px; background: none; color: var(--ink); }
+.scan-section.scan-section.scan-section.scan-reference .food-camera .food-camera-heading h2 { color: var(--ink); font-size: 17px; font-weight: 700; }
+.scan-section.scan-section.scan-section.scan-reference .food-camera-heading span { color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .food-camera-viewport { border-radius: var(--r); background: var(--bg-secondary); }
+.scan-section.scan-section.scan-section.scan-reference .food-camera-viewport p { border-radius: var(--r); background: var(--surface); color: var(--ink); font-size: var(--t-sub); }
+.scan-section.scan-section.scan-section.scan-reference .food-camera-scan-frame { border-color: var(--green); border-radius: var(--r); box-shadow: none; }
+.scan-section.scan-section.scan-section.scan-reference .food-camera-guide { border-radius: var(--r); background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .food-camera-capture-panel > p { color: var(--muted); font-size: var(--t-sub); }
+.scan-section.scan-section.scan-section.scan-reference .food-camera .food-camera-actions .food-camera-side-action { background: none; color: var(--ink); font-size: var(--t-cap); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .food-camera-side-action span { background: none; }
+.scan-section.scan-section.scan-section.scan-reference .food-camera .food-camera-actions .food-camera-shutter { border-color: var(--ink); background: none; }
+.scan-section.scan-section.scan-section.scan-reference .food-camera-shutter span { background: var(--green); }
+.scan-section.scan-section.scan-section.scan-reference .food-camera-review-copy strong { color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; }
+.scan-section.scan-section.scan-section.scan-reference .food-camera-review-copy p { color: var(--muted); font-size: var(--t-sub); }
+.scan-section.scan-section.scan-section.scan-reference .food-camera .food-camera-review-actions button { min-height: 52px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--ink); font-size: var(--t-body); font-weight: 700; }
+.scan-section.scan-section.scan-section.scan-reference .food-camera .food-camera-review-actions .primary { border-color: var(--green); background: var(--green); color: var(--surface); }

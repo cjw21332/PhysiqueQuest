@@ -1,322 +1,263 @@
-.coach-section .routine-session { max-width: 640px; height: 100%; min-height: 0; display: flex; flex-direction: column; }
-.coach-section .routine-session .manual-session { flex: 1 1 0; height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding: 16px 16px max(24px, env(safe-area-inset-bottom)); background: var(--surface); color: var(--ink); display: flex; flex-direction: column; gap: 0; }
-.coach-section .routine-session .manual-session .session-controls { display: flex; justify-content: space-between; gap: 24px; margin: 0 0 28px; }
-.coach-section .routine-session .manual-session .session-controls button { flex: none; min-height: 44px; height: 44px; padding: 0 18px; font-size: 14px; border-radius: 12px; background: var(--soft); color: var(--ink); border: 1px solid var(--line); }
-.coach-section .routine-session .manual-session .session-controls .end-button { background: var(--green); color: var(--surface); border-color: var(--green); font-weight: 700; }
-.coach-section .routine-session .manual-session .live-session-head { height: auto; flex: none; display: grid; gap: 10px; padding: 0; margin-bottom: 22px; }
-.coach-section .routine-session .manual-session .session-meta { white-space: normal; overflow: visible; }
-.manual-eyebrow { display: block; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .12em; margin-bottom: 8px; }
-.routine-session .manual-title-edit { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: 0; background: transparent; padding: 0; text-align: left; color: var(--ink); }
-.manual-title-edit h1 { font-size: clamp(23px, 5vw, 30px); line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
-.manual-title-edit span { color: var(--green); font-size: 13px; }
-.routine-session .manual-title-edit h1, .routine-session .manual-title-edit input { flex: 1 1 auto; min-width: 0; }
-.routine-session .manual-title-edit input { width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--green); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: clamp(23px, 5vw, 30px); line-height: 1.2; }
-.routine-session .manual-title-edit button { flex: none; min-width: 0; min-height: 44px; padding: 4px; border: 0; background: transparent; color: var(--green); font-size: 13px; }
-.manual-title-actions { display: flex; flex: none; align-items: center; gap: 8px; }
-.routine-session form.manual-title-edit { flex-wrap: wrap; }
-.manual-title-error { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 13px; }
-.coach-section .routine-session .manual-session .session-time { color: var(--ink); font-size: 22px; font-variant-numeric: tabular-nums; font-weight: 500; }
-.manual-session .session-time small { font-size: 12px; color: var(--muted); margin-left: 8px; }
-.routine-session .manual-session .manual-cancel { min-height: 48px; width: 100%; margin-top: 24px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; color: #d24444; font-size: 14px; font-weight: 600; }
-.routine-session .manual-session .paused-banner { position: static; transform: none; order: -1; margin-bottom: 12px; text-align: center; }
-.workout-keypad { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 20px; width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
-/* Keypad: a bottom sheet over a dimmed backdrop. Digits are borderless tiles; erase and Done are visually distinct. */
-.keypad-backdrop { position: fixed; inset: 0; z-index: 99; background: #0009; animation: keypad-fade .18s ease-out; }
-.workout-keypad { position: fixed; z-index: 100; left: 50%; bottom: 0; transform: translateX(-50%); margin: 0; width: min(100%, 480px); border: 0; border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 8px 16px calc(16px + var(--sab, 0px)); box-shadow: 0 -12px 40px #0006; animation: keypad-rise .22s cubic-bezier(.2,.8,.2,1); outline: none; }
-@keyframes keypad-rise { from { transform: translate(-50%, 24px); opacity: .4; } }
+/* Workout session (manual log), its sheets and pickers: the Training log system, see DESIGN.md.
+   The repeated scope outranks the older session rules in globals.css. */
+.coach-section .routine-session { display: flex; flex-direction: column; width: 100%; max-width: 640px; height: 100%; min-height: 0; margin-inline: auto; }
+.coach-section .routine-session .manual-session { display: flex; flex: 1 1 0; flex-direction: column; gap: 0; height: 100%; min-height: 0; margin: 0; padding: 12px var(--gutter) max(24px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; background: var(--surface); color: var(--ink); }
+body:has(.manual-session) .coach-chat-launcher { display: none; }
+.routine-session.routine-session.routine-session button { font-family: inherit; cursor: pointer; }
+.routine-session.routine-session.routine-session button:disabled { opacity: .45; cursor: not-allowed; }
+.routine-session.routine-session.routine-session :is(button, input):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* Header: name, then the clock as the screen's one large number */
+.coach-dark-theme.coach-dark-theme .routine-session.routine-session .session-controls { position: static; display: flex; justify-content: space-between; gap: 16px; margin: 0 0 16px; padding: 0; background: none; }
+.coach-dark-theme.coach-dark-theme .routine-session.routine-session .session-controls button { display: inline-flex; flex: none; align-items: center; gap: 8px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-size: var(--t-body); font-weight: 600; }
+.coach-dark-theme.coach-dark-theme .routine-session.routine-session .session-controls .end-button { color: var(--green); }
+.coach-dark-theme.coach-dark-theme .routine-session.routine-session .live-session-head { display: grid; flex: none; gap: 4px; height: auto; margin: 0 0 20px; padding: 0; }
+.routine-session.routine-session.routine-session .live-session-head .session-meta { overflow: visible; white-space: normal; }
+.routine-session.routine-session.routine-session .manual-title-edit { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.routine-session.routine-session.routine-session .manual-title-edit h1 { flex: 1; min-width: 0; margin: 0; padding-top: 10px; color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+.routine-session.routine-session.routine-session .manual-title-edit button { flex: none; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; text-align: right; }
+.coach-dark-theme.coach-dark-theme .routine-session.routine-session .live-session-head .session-time { display: block; color: var(--ink); font-size: clamp(56px, 20vw, 80px); font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .live-session-head .session-time small { display: block; margin: 6px 0 0; color: var(--muted); font-size: var(--t-sub); font-weight: 400; letter-spacing: 0; line-height: 1.4; }
+.routine-session.routine-session.routine-session .manual-session .manual-cancel { width: 100%; min-height: 52px; margin-top: 16px; border: 0; border-radius: 0; background: none; color: var(--red-line); font-size: var(--t-body); font-weight: 600; }
+.routine-session.routine-session.routine-session .manual-session .paused-banner { position: static; order: -1; margin: 0 0 12px; padding: 12px 0 0; transform: none; border: 0; border-top: 2px solid var(--amber); border-radius: 0; background: none; color: var(--ink); font-size: var(--t-body); font-weight: 600; text-align: left; }
+
+/* Progress: one segment per exercise */
+.routine-session.routine-session.routine-session .ml { display: grid; gap: 0; }
+.routine-session.routine-session.routine-session .ml button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.routine-session.routine-session.routine-session .ml-hero { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0 0 28px; }
+.routine-session.routine-session.routine-session .ml-hero .routine-progress { padding: 0; color: var(--ink); font-size: var(--t-body); font-weight: 600; }
+.routine-session.routine-session.routine-session .ml-hero small { color: var(--muted); font-size: var(--t-cap); }
+.routine-session.routine-session.routine-session .ml-segments { display: flex; flex-basis: 100%; gap: 4px; margin-bottom: 6px; }
+.routine-session.routine-session.routine-session .ml-seg { flex: 1; height: 3px; background: var(--line); }
+.routine-session.routine-session.routine-session .ml-seg.is-current { background: var(--muted); }
+.routine-session.routine-session.routine-session .ml-seg i { display: block; height: 100%; background: var(--green); transition: width .3s ease; }
+
+/* Exercise rows */
+.routine-session.routine-session.routine-session .ml-list { display: grid; margin: 0; border-top: var(--hairline); }
+.routine-session.routine-session.routine-session .ml-ex { border-bottom: var(--hairline); }
+.routine-session.routine-session.routine-session .ml-ex-head { display: flex; align-items: flex-start; }
+.routine-session.routine-session.routine-session .ml .ml-ex-toggle { flex: 1; align-items: flex-start; justify-content: flex-start; gap: 14px; min-width: 0; padding: 16px 0; text-align: left; }
+.routine-session.routine-session.routine-session .ml-ex-num { display: grid; flex: 0 0 18px; place-items: center start; height: 22px; color: var(--muted); font-size: var(--t-body); font-weight: 500; font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .ml-ex.is-completed .ml-ex-num { color: var(--green); }
+.routine-session.routine-session.routine-session .ml-ex-label { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.routine-session.routine-session.routine-session .ml-ex-label strong { color: var(--ink); font-size: var(--t-body); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.routine-session.routine-session.routine-session .ml-ex.is-open .ml-ex-label strong { font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.routine-session.routine-session.routine-session .ml-ex-label > small { color: var(--muted); font-size: var(--t-cap); font-weight: 400; }
+.routine-session.routine-session.routine-session .ml-ex-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.routine-session.routine-session.routine-session .ml-badge { color: var(--muted); font-size: var(--t-cap); font-weight: 400; }
+.routine-session.routine-session.routine-session .ml-badge:is(.is-in-progress, .is-upcoming) { color: var(--ink); font-weight: 600; }
+.routine-session.routine-session.routine-session .ml-badge.is-completed { color: var(--green); }
+.routine-session.routine-session.routine-session .ml-dots { display: inline-flex; gap: 3px; }
+.routine-session.routine-session.routine-session .ml-dots i { width: 12px; height: 3px; background: var(--line); }
+.routine-session.routine-session.routine-session .ml-dots i.on { background: var(--green); }
+.routine-session.routine-session.routine-session .ml-ex-chevron { display: none; }
+.routine-session.routine-session.routine-session .ml-ex-actions { display: flex; flex: none; margin: 5px -12px 0 0; }
+.routine-session.routine-session.routine-session .ml .ml-ex-actions button { width: 44px; color: var(--muted); }
+.routine-session.routine-session.routine-session .ml .ml-ex-actions button[aria-expanded="true"] { color: var(--green); }
+
+/* Row options */
+.routine-session.routine-session.routine-session .ml-panel { display: grid; padding: 0 0 16px 32px; }
+.routine-session.routine-session.routine-session .ml-reorder { grid-template-columns: auto auto; justify-content: start; gap: 24px; padding-bottom: 8px; }
+.routine-session.routine-session.routine-session .ml-menu-actions { display: grid; }
+.routine-session.routine-session.routine-session .ml .ml-panel:not(.ml-reorder) > button, .routine-session.routine-session.routine-session .ml .ml-menu-actions button { justify-content: flex-start; gap: 12px; width: 100%; min-height: 48px; border-bottom: var(--hairline); font-size: var(--t-body); font-weight: 500; }
+.routine-session.routine-session.routine-session .ml-menu-title { display: block; margin: 20px 0 0; color: var(--muted); font-size: var(--t-cap); font-weight: 500; }
+.routine-session.routine-session.routine-session .ml-menu-title svg { display: none; }
+.routine-session.routine-session.routine-session .ml-rest { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: var(--hairline); color: var(--ink); font-size: var(--t-sub); }
+.routine-session.routine-session.routine-session .ml-stepper { display: flex; align-items: center; }
+.routine-session.routine-session.routine-session .ml-stepper b { min-width: 44px; color: var(--ink); font-size: var(--t-body); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .ml .ml-panel > .ml-danger { margin-top: 0; color: var(--red-line); }
+.routine-session.routine-session.routine-session .ml-panel > small { margin-top: 10px; color: var(--muted); font-size: var(--t-cap); line-height: 1.45; }
+
+/* Current exercise: a log table */
+.routine-session.routine-session.routine-session .ml-current { display: grid; gap: 16px; padding: 0 0 24px; border: 0; }
+.routine-session.routine-session.routine-session .ml-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: var(--hairline); }
+.routine-session.routine-session.routine-session .ml-toolbar-label, .routine-session.routine-session.routine-session .ml-bar { color: var(--muted); font-size: var(--t-sub); font-weight: 400; }
+.routine-session.routine-session.routine-session .ml-segmented { display: flex; gap: 8px; }
+.routine-session.routine-session.routine-session .ml .ml-segmented button { min-width: 48px; min-height: 48px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--muted); }
+.routine-session.routine-session.routine-session .ml .ml-segmented button[aria-pressed="true"] { border-bottom-color: var(--green); color: var(--ink); }
+.routine-session.routine-session.routine-session .ml-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.routine-session.routine-session.routine-session .ml-bar input { width: 104px; min-height: 48px; padding: 0 12px; border: var(--hairline); border-radius: var(--r); background: var(--soft); color: var(--ink); font: inherit; font-size: var(--t-body); font-weight: 700; text-align: right; }
+.routine-session.routine-session.routine-session .ml-tip-icon { display: none; }
+.routine-session.routine-session.routine-session .ml-tip strong { color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.routine-session.routine-session.routine-session .ml-tip p { margin: 2px 0 0; color: var(--ink); font-size: var(--t-sub); line-height: 1.5; }
+.routine-session.routine-session.routine-session :is(.ml-tip small, .ml-help) { display: block; margin: 2px 0 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+.routine-session.routine-session.routine-session .ml-warmup-sets { display: grid; padding: 16px 0 0; border-top: var(--hairline); }
+.routine-session.routine-session.routine-session .ml-warmup-sets > strong { color: var(--ink); font-size: var(--t-body); font-weight: 600; }
+.routine-session.routine-session.routine-session .ml-warmup-sets > strong svg { display: none; }
+.routine-session.routine-session.routine-session .ml-warmup-sets > small { margin: 2px 0 4px; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+.routine-session.routine-session.routine-session .ml .ml-wu-set { display: grid; grid-template-columns: 44px 1fr 1fr 44px; gap: 8px; width: 100%; min-height: 48px; border-bottom: var(--hairline); font-size: var(--t-body); font-weight: 500; text-align: left; font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .ml-wu-tag { color: var(--muted); }
+.routine-session.routine-session.routine-session .ml-wu-tick { display: grid; place-items: center; justify-self: end; width: 28px; height: 28px; border: 1px solid var(--muted); border-radius: var(--r-sm); color: transparent; }
+.routine-session.routine-session.routine-session .ml .ml-wu-set.is-done { color: var(--muted); }
+.routine-session.routine-session.routine-session .ml-wu-set.is-done .ml-wu-tick { border-color: var(--green); background: var(--green); color: var(--surface); }
+.routine-session.routine-session.routine-session .ml-sets { display: grid; border-top: var(--hairline); }
+.routine-session.routine-session.routine-session .ml-set { --t: var(--muted); display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 52px; align-items: center; gap: 0 8px; padding: 10px 0 0; border-bottom: var(--hairline); }
+.routine-session.routine-session.routine-session .ml-set.is-warmup { --t: var(--amber); }
+.routine-session.routine-session.routine-session .ml-set.is-drop { --t: var(--violet); }
+.routine-session.routine-session.routine-session .ml-set.is-failure { --t: var(--red-line); }
+.routine-session.routine-session.routine-session .ml-set.is-skipped { opacity: .6; }
+.routine-session.routine-session.routine-session .ml .ml-set-type { justify-content: flex-start; width: 44px; min-height: 60px; color: var(--t); font-size: var(--t-section); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* A small caret says the set number opens a choice. */
+.routine-session.routine-session.routine-session .ml .ml-set-type::after { content: ""; margin: 4px 0 0 -2px; border: 4px solid transparent; border-top-color: currentColor; }
+.routine-session.routine-session.routine-session .ml-field { position: relative; display: grid; min-width: 0; margin: 0; }
+.routine-session.routine-session.routine-session .ml-field-label { position: absolute; inset: 7px 0 auto; z-index: 1; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1; text-align: center; pointer-events: none; }
+.routine-session.routine-session.routine-session .ml .ml-field input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 60px; padding: 18px 4px 2px; border: 1px solid transparent; border-radius: var(--r); background: var(--soft); color: var(--ink); font: inherit; font-size: 28px; font-weight: 700; letter-spacing: -.03em; text-align: center; font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .ml .ml-field input:focus { border-color: var(--green); }
+.routine-session.routine-session.routine-session .ml-field input::placeholder { color: var(--muted); }
+.routine-session.routine-session.routine-session .ml-set.is-done .ml-field input { background: none; }
+.routine-session.routine-session.routine-session .ml-static { place-content: end center; min-height: 60px; padding-bottom: 12px; color: var(--ink); font-size: var(--t-sub); font-weight: 600; text-align: center; }
+.routine-session.routine-session.routine-session .ml .ml-set-save { width: 52px; min-height: 60px; border: 1px solid var(--muted); border-radius: var(--r); color: var(--ink); }
+.routine-session.routine-session.routine-session .ml .ml-set-save.is-saved { border-color: var(--green); background: var(--green); color: var(--surface); }
+.routine-session.routine-session.routine-session .ml-set-meta { display: flex; grid-column: 2 / 4; grid-row: 2; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 44px; }
+.routine-session.routine-session.routine-session .ml-set:not(:has(.ml-set-meta)) { padding-bottom: 10px; }
+.routine-session.routine-session.routine-session .ml-effort-pill { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: var(--t-cap); font-weight: 500; white-space: nowrap; }
+.routine-session.routine-session.routine-session .ml-effort.is-set .ml-effort-pill { color: var(--ink); font-weight: 600; }
+.routine-session.routine-session.routine-session .ml-intensity { color: var(--muted); font-size: var(--t-cap); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.routine-session.routine-session.routine-session .ml .ml-add-set { justify-content: flex-start; min-height: 48px; color: var(--green); font-size: var(--t-body); }
+.routine-session.routine-session.routine-session .ml-pager { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; }
+.routine-session.routine-session.routine-session .ml .ml-pager button { min-height: 52px; border: var(--hairline); border-radius: var(--r); font-size: var(--t-body); }
+.routine-session.routine-session.routine-session .ml .ml-pager .is-next { border-color: var(--muted); }
+.routine-session.routine-session.routine-session .ml-alert { display: flex; gap: 10px; margin: 16px 0 0; padding: 12px 0 0; border-top: 2px solid var(--amber); color: var(--ink); font-size: var(--t-sub); line-height: 1.5; }
+.routine-session.routine-session.routine-session .ml-alert svg { flex: none; margin-top: 2px; }
+.routine-session.routine-session.routine-session .ml-alert.is-ok { padding: 0; border: 0; color: var(--green); }
+.routine-session.routine-session.routine-session .ml-alert.is-error { border-top-color: var(--red-line); }
+
+/* Warm-up step before the first set */
+.routine-session.routine-session.routine-session .ml-warmup { display: grid; gap: 0; }
+.routine-session.routine-session.routine-session .ml-warmup .ml-chip { color: var(--muted); font-size: var(--t-sub); }
+.routine-session.routine-session.routine-session .ml-warmup h2 { margin: 4px 0 8px; color: var(--ink); font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
+.routine-session.routine-session.routine-session .ml-warmup-intro { margin: 0 0 16px; color: var(--muted); font-size: var(--t-body); line-height: 1.5; }
+.routine-session.routine-session.routine-session .ml-warmup-list { display: grid; margin: 0; padding: 0; border-top: var(--hairline); list-style: none; }
+.routine-session.routine-session.routine-session .ml .ml-warmup-list button { align-items: flex-start; justify-content: flex-start; gap: 14px; width: 100%; min-height: 64px; padding: 16px 0; border-bottom: var(--hairline); text-align: left; }
+.routine-session.routine-session.routine-session .ml-warmup-check { display: grid; flex: 0 0 18px; place-items: center start; height: 22px; color: var(--muted); font-size: var(--t-body); font-weight: 500; }
+.routine-session.routine-session.routine-session .is-done .ml-warmup-check { color: var(--green); }
+.routine-session.routine-session.routine-session .ml-warmup-text { display: grid; gap: 4px; min-width: 0; }
+.routine-session.routine-session.routine-session .ml-warmup-text strong { font-size: var(--t-body); font-weight: 600; line-height: 1.35; }
+.routine-session.routine-session.routine-session .is-done .ml-warmup-text strong { color: var(--muted); }
+.routine-session.routine-session.routine-session .ml-warmup-text em { margin-left: 4px; color: var(--muted); font-size: var(--t-sub); font-style: normal; font-weight: 400; }
+.routine-session.routine-session.routine-session .ml-warmup-text small { color: var(--muted); font-size: var(--t-sub); font-weight: 400; line-height: 1.45; }
+.routine-session.routine-session.routine-session .ml-warmup-actions { display: grid; gap: 4px; margin-top: 24px; }
+.routine-session.routine-session.routine-session .ml .ml-warmup-start { min-height: 52px; border-radius: var(--r); background: var(--green); color: var(--surface); font-size: var(--t-body); font-weight: 700; }
+.routine-session.routine-session.routine-session .ml .ml-warmup-skip { min-height: 48px; color: var(--muted); font-size: var(--t-body); }
+
+/* Bottom sheets: keypad, effort, set type, rename, rest and exercise picker */
+.keypad-backdrop { position: fixed; inset: 0; z-index: 99; background: rgb(0 0 0 / 70%); animation: keypad-fade .18s ease-out; }
+@keyframes keypad-rise { from { transform: translateY(24px); opacity: .4; } }
 @keyframes keypad-fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .workout-keypad, .keypad-backdrop { animation: none; } }
-.keypad-grip { display: block; width: 40px; height: 4px; border-radius: 999px; background: var(--line); margin: 0 auto 10px; }
-.workout-keypad header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.workout-keypad header { margin-bottom: 4px; }
-.workout-keypad h2 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
-.workout-keypad button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--soft); font: inherit; cursor: pointer; }
-.workout-keypad button:disabled { cursor: default; }
-.workout-keypad .keypad-cancel, .workout-keypad .keypad-clear { border: 0; background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; padding: 0 4px; }
-.keypad-display { display: flex; align-items: center; gap: 12px; padding: 4px 4px 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
-.workout-keypad output { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 44px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
-.workout-keypad output.is-empty { color: var(--muted); }
-.workout-keypad output small { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
-.keypad-units { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 10px; border-radius: 14px; background: var(--soft); }
-.workout-keypad .keypad-units button { min-height: 48px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 700; }
-.workout-keypad .keypad-units button[aria-pressed='true'] { background: var(--line); color: var(--ink); }
-.keypad-nudges { display: flex; gap: 8px; margin-bottom: 10px; }
-.workout-keypad .keypad-nudges button { flex: 1; min-height: 48px; border-radius: 999px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.keypad-digits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.workout-keypad .keypad-digits button { min-height: 56px; border: 0; border-radius: 14px; background: var(--soft); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; transition: background .1s, transform .1s; }
-.workout-keypad .keypad-digits button:active:not(:disabled) { background: var(--line); transform: scale(.97); }
-.keypad-digits button:disabled:not(.keypad-erase) { visibility: hidden; }
-.workout-keypad .keypad-digits .keypad-erase { display: grid; place-items: center; background: transparent; color: var(--ink); }
-.workout-keypad .keypad-digits .keypad-erase:disabled { color: var(--muted); opacity: .4; }
-.keypad-error { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; color: #f87171; font-size: 13px; }
-.keypad-hint { margin: 0 2px 12px; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.keypad-picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.keypad-picks.is-rir { grid-template-columns: repeat(3, 1fr); }
-.workout-keypad .keypad-picks button { min-height: 52px; border: 0; border-radius: 14px; background: var(--soft); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.workout-keypad .keypad-picks button[aria-pressed='true'] { background: var(--green); color: var(--surface); }
-.workout-keypad .keypad-done { width: 100%; min-height: 52px; margin-top: 12px; border: 0; border-radius: 14px; background: var(--green); color: var(--surface); font-size: 16px; font-weight: 800; }
-/* Replace-exercise picker. Phones: bottom sheet. Tablets/desktop: centred dialog. Short landscape: full screen. */
-.exercise-picker { position: fixed; inset: auto 0 0; margin: 0 auto; padding: 0; width: min(100%, 560px); max-width: 100%; height: min(92dvh, 780px); max-height: 100dvh; border: 0; border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; color: var(--ink); background: var(--surface); box-shadow: 0 -12px 40px #0006; overflow: hidden; }
-.exercise-picker[open] { animation: xp-rise .22s cubic-bezier(.2,.8,.2,1); }
-@keyframes xp-rise { from { transform: translateY(24px); opacity: .4; } }
-.exercise-picker::backdrop { background: #000a; }
-.xp-sheet { display: flex; flex-direction: column; height: 100%; }
-.xp-grip { flex: none; display: block; width: 40px; height: 4px; margin: 8px auto 4px; border-radius: 999px; background: var(--line); }
-.xp-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 8px 16px 0; }
-.xp-head h2 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; }
-.xp-head p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.xp-head p b { color: var(--ink); font-weight: 700; }
-.exercise-picker button { font: inherit; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.exercise-picker button:disabled { cursor: not-allowed; }
-.exercise-picker .xp-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--soft); }
-.xp-search { flex: none; display: flex; align-items: center; gap: 10px; margin: 14px 16px 0; padding: 0 6px 0 14px; min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); color: var(--muted); }
-.xp-search:focus-within { border-color: var(--green); }
-.xp-search input { flex: 1; min-width: 0; height: 46px; border: 0; background: transparent; color: var(--ink); font-size: 16px; outline: none; }
-.xp-search input::-webkit-search-cancel-button { display: none; }
-.exercise-picker .xp-clear { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--muted) !important; }
-.xp-chips { flex: none; display: flex; gap: 8px; margin-top: 12px; padding: 0 16px 2px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
-.xp-chips::-webkit-scrollbar { display: none; }
-.xp-chips button { flex: none; scroll-snap-align: start; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted) !important; font-size: 13px; font-weight: 700; }
-.xp-chips button[aria-pressed='true'] { border-color: var(--green); background: #143b26; color: var(--green) !important; }
-.xp-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px; overscroll-behavior: contain; }
-.xp-group { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0; padding: 16px 2px 8px; background: var(--surface); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.xp-group span { min-width: 22px; height: 20px; padding: 0 7px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--soft); font-size: 11px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.xp-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-.xp-list li + li { border-top: 1px solid var(--line); }
-.xp-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px 10px 14px; border: 0; background: transparent; text-align: left; transition: background .12s; }
-.xp-list button:active:not(:disabled) { background: var(--soft); }
-.xp-list button.is-selected { background: #143b26; box-shadow: inset 3px 0 0 var(--green); }
-.xp-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
-.xp-text strong { font-size: 15px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.xp-text small { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
-.xp-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.xp-tag { min-height: 22px; padding: 0 8px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 700; white-space: nowrap; }
-.xp-tag.is-mine, .xp-tag.is-match { background: #143b26; color: var(--green); }
-.xp-check { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--line); border-radius: 50%; color: #0b0f15; }
-.is-selected .xp-check { border-color: var(--green); background: var(--green); }
-.xp-list.is-loading li { padding: 14px; }
-.xp-list.is-loading span { display: block; height: 34px; border-radius: 8px; background: linear-gradient(90deg, var(--soft), var(--line), var(--soft)); background-size: 200% 100%; animation: xp-shimmer 1.2s linear infinite; }
-@keyframes xp-shimmer { to { background-position: -200% 0; } }
-.xp-note { margin: 4px 2px 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.xp-note.is-error { color: #f87171; }
-.exercise-picker .xp-link { min-height: 32px; padding: 0 4px; border: 0; background: transparent; color: var(--green) !important; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.xp-foot { flex: none; display: grid; gap: 8px; padding: 12px 16px calc(12px + var(--sab, 0px)); border-top: 1px solid var(--line); background: var(--surface); }
-.exercise-picker .xp-confirm { min-height: 52px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--green); color: #0b0f15 !important; font-size: 16px !important; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.exercise-picker .xp-confirm:disabled { background: var(--soft); color: var(--muted) !important; }
-.exercise-picker :is(button, input):focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-.xp-list button:focus-visible { outline-offset: -3px; }
-@media (min-width: 720px) and (min-height: 560px) {
-  .exercise-picker { inset: 0; margin: auto; width: min(600px, 92vw); height: min(82dvh, 760px); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 24px 64px #0008; }
-  .xp-grip { visibility: hidden; height: 0; margin: 6px auto 0; }
-  .xp-head, .xp-scroll, .xp-foot { padding-left: 24px; padding-right: 24px; } .xp-search { margin-inline: 24px; } .xp-chips { padding-inline: 24px; }
+.routine-session.routine-session.routine-session :is(.workout-keypad, .workout-editor[open], .routine-rest-dialog[open], .exercise-picker[open]) { position: fixed; inset: auto 0 0; z-index: 100; box-sizing: border-box; width: min(100%, 560px); max-width: 100%; max-height: calc(100dvh - 24px); margin: auto auto 0; padding: 20px var(--gutter) calc(20px + var(--sab, 0px)); overflow-y: auto; border: 0; border-top: var(--hairline); border-radius: var(--r-sheet) var(--r-sheet) 0 0; outline: none; background: var(--bg-secondary); box-shadow: none; color: var(--ink); text-align: left; animation: keypad-rise .22s cubic-bezier(.2, .8, .2, 1); }
+.routine-session.routine-session.routine-session :is(.workout-editor, .routine-rest-dialog, .exercise-picker)::backdrop { background: rgb(0 0 0 / 70%); }
+.routine-session.routine-session.routine-session :is(.keypad-grip, .xp-grip) { display: none; }
+.routine-session.routine-session.routine-session :is(.workout-keypad h2, .workout-editor h2, .routine-rest-dialog h2, .xp-head h2) { margin: 0; color: var(--ink); font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; text-transform: none; }
+.routine-session.routine-session.routine-session :is(.workout-keypad header, .workout-editor header) { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0; }
+.routine-session.routine-session.routine-session .workout-keypad header { align-items: center; }
+.routine-session.routine-session.routine-session :is(.workout-editor header p, .xp-head p) { margin: 8px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.routine-session.routine-session.routine-session .workout-keypad button { min-width: 44px; min-height: 44px; border: 0; border-radius: var(--r); background: none; color: var(--ink); font-weight: 600; }
+.routine-session.routine-session.routine-session .workout-keypad :is(.keypad-cancel, .keypad-clear) { padding: 0; color: var(--muted); font-size: var(--t-body); }
+.routine-session.routine-session.routine-session .keypad-display { display: flex; align-items: flex-end; gap: 12px; margin: 4px 0 8px; }
+.routine-session.routine-session.routine-session .workout-keypad output { display: flex; flex: 1; align-items: baseline; gap: 8px; min-width: 0; overflow: hidden; color: var(--ink); font-size: 72px; font-weight: 800; letter-spacing: -.05em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .workout-keypad output.is-empty { color: var(--muted); }
+.routine-session.routine-session.routine-session .workout-keypad output small { color: var(--muted); font-size: var(--t-section); font-weight: 500; letter-spacing: 0; }
+.routine-session.routine-session.routine-session .is-effort output { font-size: 52px; }
+.routine-session.routine-session.routine-session .keypad-units { display: grid; grid-template-columns: 1fr 1fr; border-bottom: var(--hairline); }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-units button { min-height: 48px; margin-bottom: -1px; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); font-size: var(--t-body); }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-units button[aria-pressed="true"] { border-bottom-color: var(--green); color: var(--ink); }
+.routine-session.routine-session.routine-session .keypad-nudges { display: flex; gap: 8px; margin: 12px 0 4px; }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-nudges button { flex: 1; min-height: 48px; border: var(--hairline); font-size: var(--t-body); font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .keypad-digits { display: grid; grid-template-columns: repeat(3, 1fr); }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-digits button { min-height: 58px; font-size: 28px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-digits button:active:not(:disabled) { background: var(--line); }
+.routine-session.routine-session.routine-session .keypad-digits button:disabled:not(.keypad-erase) { visibility: hidden; }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-digits .keypad-erase { display: grid; place-items: center; }
+.routine-session.routine-session.routine-session .keypad-error { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; color: var(--red-line); font-size: var(--t-sub); }
+.routine-session.routine-session.routine-session .keypad-hint { margin: 12px 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.routine-session.routine-session.routine-session .keypad-picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.routine-session.routine-session.routine-session .keypad-picks.is-rir { grid-template-columns: repeat(3, 1fr); }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-picks button { min-height: 56px; border: var(--hairline); font-size: var(--t-section); font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-picks button[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-done { width: 100%; min-height: 52px; margin-top: 12px; background: var(--green); color: var(--surface); font-size: var(--t-body); font-weight: 700; }
+.routine-session.routine-session.routine-session .set-type-options { display: grid; margin-top: 8px; }
+.routine-session.routine-session.routine-session .workout-keypad .set-type-option { --t: var(--ink); display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 0; border-bottom: var(--hairline); border-radius: 0; text-align: left; }
+.routine-session.routine-session.routine-session .set-type-option.is-warmup { --t: var(--amber); }
+.routine-session.routine-session.routine-session .set-type-option.is-drop { --t: var(--violet); }
+.routine-session.routine-session.routine-session .set-type-option.is-failure { --t: var(--red-line); }
+.routine-session.routine-session.routine-session .set-type-badge { flex: 0 0 32px; color: var(--t); font-size: 24px; font-weight: 700; }
+.routine-session.routine-session.routine-session .set-type-text { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.routine-session.routine-session.routine-session .set-type-text strong { font-size: var(--t-body); font-weight: 600; }
+.routine-session.routine-session.routine-session .set-type-text small { color: var(--muted); font-size: var(--t-sub); font-weight: 400; line-height: 1.45; }
+.routine-session.routine-session.routine-session .set-type-check { flex: none; width: 20px; color: var(--green); }
+.routine-session.routine-session.routine-session .workout-editor form { display: grid; gap: 8px; margin-top: 20px; }
+.routine-session.routine-session.routine-session .workout-editor label { color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.routine-session.routine-session.routine-session .workout-editor-field { position: relative; display: flex; align-items: center; }
+.routine-session.routine-session.routine-session .workout-editor-field input { box-sizing: border-box; width: 100%; min-height: 52px; padding: 12px 48px 12px 14px; border: var(--hairline); border-radius: var(--r); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--t-body); }
+.routine-session.routine-session.routine-session .workout-editor-field input:focus { border-color: var(--green); outline: none; }
+.routine-session.routine-session.routine-session .workout-editor :is(.workout-editor-close, .workout-editor-clear) { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); }
+.routine-session.routine-session.routine-session .workout-editor .workout-editor-close { margin: -7px -12px 0 0; }
+.routine-session.routine-session.routine-session .workout-editor .workout-editor-clear { position: absolute; right: 4px; color: var(--muted); }
+.routine-session.routine-session.routine-session .workout-editor-count { justify-self: end; color: var(--muted); font-size: var(--t-cap); }
+.routine-session.routine-session.routine-session .workout-editor-error { margin: 0; color: var(--red-line); font-size: var(--t-sub); }
+.routine-session.routine-session.routine-session :is(.workout-editor-actions, .routine-rest-actions) { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 12px; }
+.routine-session.routine-session.routine-session :is(.workout-editor-actions, .routine-rest-actions) button { min-height: 52px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--ink); font-size: var(--t-body); font-weight: 600; }
+.routine-session.routine-session.routine-session :is(.workout-editor-save, .routine-rest-actions button:last-child):is(button) { border-color: var(--green); background: var(--green); color: var(--surface); font-weight: 700; }
+.routine-session.routine-session.routine-session .routine-rest-dialog p { margin: 8px 0 0; color: var(--muted); font-size: var(--t-body); line-height: 1.5; }
+.routine-session.routine-session.routine-session .routine-rest-dialog > strong { display: block; margin: 16px 0; color: var(--ink); font-size: clamp(88px, 30vw, 128px); font-weight: 800; letter-spacing: -.06em; line-height: .95; font-variant-numeric: tabular-nums; }
+
+/* Exercise picker: search, chips and a list; the footer button confirms */
+.routine-session.routine-session.routine-session .exercise-picker[open] { height: 92dvh; max-height: none; padding: 0; overflow: hidden; }
+.routine-session.routine-session.routine-session .xp-sheet { display: flex; flex-direction: column; height: 100%; }
+.routine-session.routine-session.routine-session .xp-head { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 24px 10px 0 var(--gutter); }
+.routine-session.routine-session.routine-session .xp-head p b { color: var(--ink); font-weight: 600; }
+.routine-session.routine-session.routine-session .exercise-picker :is(.xp-close, .xp-clear) { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); }
+.routine-session.routine-session.routine-session .exercise-picker .xp-close { margin-top: -7px; }
+.routine-session.routine-session.routine-session .xp-search { display: flex; flex: none; align-items: center; gap: 10px; min-height: 52px; margin: 16px var(--gutter) 0; padding: 0 4px 0 14px; border: var(--hairline); border-radius: var(--r); background: var(--surface); color: var(--muted); }
+.routine-session.routine-session.routine-session .xp-search:focus-within { border-color: var(--green); }
+.routine-session.routine-session.routine-session .xp-search input { flex: 1; min-width: 0; height: 50px; padding: 0; border: 0; outline: none; background: none; color: var(--ink); font-size: var(--t-body); }
+.routine-session.routine-session.routine-session .xp-search input::-webkit-search-cancel-button { display: none; }
+.routine-session.routine-session.routine-session .xp-chips { display: flex; flex: none; gap: 8px; padding: 12px var(--gutter) 4px; overflow-x: auto; scrollbar-width: none; }
+.routine-session.routine-session.routine-session .xp-chips::-webkit-scrollbar { display: none; }
+.routine-session.routine-session.routine-session .xp-chips button { flex: none; min-height: 44px; padding: 0 14px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; }
+.routine-session.routine-session.routine-session .xp-chips button[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); color: var(--ink); }
+.routine-session.routine-session.routine-session .xp-scroll { flex: 1; min-height: 0; padding: 0 var(--gutter) 16px; overflow-y: auto; overscroll-behavior: contain; }
+.routine-session.routine-session.routine-session .xp-group { position: sticky; top: 0; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; margin: 0; padding: 20px 0 8px; background: var(--bg-secondary); color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; }
+.routine-session.routine-session.routine-session .xp-group span { color: var(--muted); font-size: var(--t-sub); font-weight: 400; letter-spacing: 0; }
+.routine-session.routine-session.routine-session .xp-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.routine-session.routine-session.routine-session .xp-list li { border-bottom: var(--hairline); }
+.routine-session.routine-session.routine-session .xp-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 0; border: 0; border-radius: 0; background: none; color: var(--ink); text-align: left; }
+.routine-session.routine-session.routine-session .xp-list button:focus-visible { outline-offset: -2px; }
+.routine-session.routine-session.routine-session .xp-text { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.routine-session.routine-session.routine-session .xp-text strong { font-size: var(--t-body); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.routine-session.routine-session.routine-session :is(.xp-text small, .xp-tag) { color: var(--muted); font-size: var(--t-cap); font-weight: 400; line-height: 1.45; }
+.routine-session.routine-session.routine-session .xp-tags { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.routine-session.routine-session.routine-session .xp-tag.is-match { color: var(--ink); font-weight: 600; }
+.routine-session.routine-session.routine-session .xp-check { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border: 1px solid var(--muted); border-radius: 50%; color: var(--surface); }
+.routine-session.routine-session.routine-session .is-selected .xp-check { border-color: var(--green); background: var(--green); }
+.routine-session.routine-session.routine-session .xp-list.is-loading span { display: block; width: 55%; height: 10px; margin: 26px 0; background: var(--line); }
+.routine-session.routine-session.routine-session .xp-note { margin: 0; padding: 12px 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.routine-session.routine-session.routine-session .xp-note.is-error { color: var(--red-line); }
+.routine-session.routine-session.routine-session .exercise-picker .xp-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font-weight: 600; }
+.routine-session.routine-session.routine-session .xp-foot { display: grid; flex: none; padding: 12px var(--gutter) calc(12px + var(--sab, 0px)); border-top: var(--hairline); }
+.routine-session.routine-session.routine-session .exercise-picker .xp-confirm { min-height: 52px; padding: 0 16px; overflow: hidden; border: 0; border-radius: var(--r); background: var(--green); color: var(--surface); font-size: var(--t-body); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.routine-session.routine-session.routine-session .exercise-picker .xp-confirm:disabled { opacity: 1; background: var(--line); color: var(--muted); }
+
+/* Tablets: the picker is a centred dialog, not a sheet */
+@media (min-width: 768px) and (min-height: 521px) {
+  .routine-session.routine-session.routine-session .exercise-picker[open] { inset: 0; width: min(600px, 92vw); height: min(82dvh, 760px); margin: auto; border: var(--hairline); border-radius: var(--r-sheet); }
+}
+@media (max-width: 340px) {
+  .routine-session.routine-session.routine-session .ml-set { grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr) 48px; gap: 0 6px; }
+  .routine-session.routine-session.routine-session .ml .ml-set-type { width: 34px; min-width: 34px; }
+  .routine-session.routine-session.routine-session .ml .ml-set-save { width: 48px; }
+  .routine-session.routine-session.routine-session .ml .ml-field input { font-size: 24px; }
+}
+@media (max-height: 640px) {
+  .routine-session.routine-session.routine-session .workout-keypad .keypad-digits button { min-height: 46px; font-size: 24px; }
+  .routine-session.routine-session.routine-session .workout-keypad output { font-size: 48px; }
+  .routine-session.routine-session.routine-session .keypad-nudges { display: none; }
 }
 @media (max-height: 520px) {
-  .exercise-picker { height: 100dvh; border-radius: 0; }
-  .xp-grip { display: none; } .xp-head p { display: none; } .xp-head { padding-top: 10px; }
+  .routine-session.routine-session.routine-session .exercise-picker[open] { height: 100dvh; border-radius: 0; }
+  .routine-session.routine-session.routine-session .xp-head p { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .exercise-picker[open], .xp-list.is-loading span { animation: none; } }
-.manual-session :is(button, input, select):focus-visible, :is(.workout-keypad, .workout-editor) :is(button, input):focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-.manual-session button:disabled { opacity: .5; cursor: not-allowed; }
-.coach-section .routine-session .manual-session .session-controls { margin-bottom: 14px; }
-.coach-section .routine-session .manual-session .live-session-head { margin-bottom: 14px; }
-body:has(.manual-session) .coach-chat-launcher { display: none; }
-@media (max-height: 640px) { .workout-keypad .keypad-digits button { min-height: 42px; font-size: 22px; } .workout-keypad output { font-size: 34px; } .keypad-nudges { display: none; } }
-
-/* ── Manual log (redesign) ─────────────────────────────────────────── */
-.routine-session .ml { --ml-amber: #f5b544; --ml-violet: #a78bfa; --ml-coral: #ff7a6b; --ml-sky: #5cc8e8; display: grid; gap: 14px; }
-.routine-session .ml button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.routine-session .ml button:disabled { opacity: .45; cursor: not-allowed; }
-.routine-session .ml :is(button, input, select):focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-
-/* Progress hero */
-.routine-session .ml-hero { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 14px 16px; padding: 16px; border: 1px solid color-mix(in srgb, var(--green) 28%, var(--line)); border-radius: 20px; background: var(--soft); }
-.routine-session .ml-ring-wrap { position: relative; width: 76px; height: 76px; }
-.routine-session .ml-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
-.routine-session .ml-ring circle { fill: none; stroke-width: 7; }
-.routine-session .ml-ring-track { stroke: color-mix(in srgb, var(--ink) 10%, transparent); }
-.routine-session .ml-ring-fill { stroke: var(--green); stroke-linecap: round; transition: stroke-dasharray .4s ease; }
-.routine-session .ml-ring-pct { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink); font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
-.routine-session .ml-hero-copy { display: grid; gap: 4px; min-width: 0; }
-.routine-session .ml-chip { justify-self: start; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.routine-session .ml-hero-copy .routine-progress { padding: 0; color: var(--ink); font-size: 17px; font-weight: 700; line-height: 1.3; }
-.routine-session .ml-hero-copy small { color: var(--muted); font-size: 13px; }
-.routine-session .ml-segments { grid-column: 1 / -1; display: flex; gap: 4px; }
-.routine-session .ml-seg { flex: 1; height: 6px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
-.routine-session .ml-seg i { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width .3s ease; }
-.routine-session .ml-seg.is-skipped { background: color-mix(in srgb, var(--muted) 35%, transparent); }
-.routine-session .ml-seg.is-current { outline: 2px solid color-mix(in srgb, var(--green) 55%, transparent); outline-offset: 1px; }
-
-.routine-session .ml-section-title { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; color: var(--ink); font-size: 16px; font-weight: 700; }
-.routine-session .ml-section-title span { min-width: 24px; padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--muted); font-size: 12px; text-align: center; }
-
-/* Exercise cards */
-.routine-session .ml-list { display: grid; gap: 10px; }
-.routine-session .ml-ex { --accent: var(--line); position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); transition: border-color .2s, box-shadow .2s; }
-.routine-session .ml-ex::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--accent); }
-.routine-session .ml-ex.is-completed { --accent: var(--green); }
-.routine-session .ml-ex.is-in-progress { --accent: var(--ml-amber); }
-.routine-session .ml-ex.is-skipped { --accent: var(--muted); }
-.routine-session .ml-ex.is-selected { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); box-shadow: 0 10px 28px -18px color-mix(in srgb, var(--green) 60%, transparent); }
-.routine-session .ml-ex-head { display: flex; align-items: flex-start; gap: 4px; padding: 6px 6px 6px 4px; }
-.routine-session .ml .ml-ex-toggle { flex: 1; min-width: 0; justify-content: flex-start; align-items: flex-start; gap: 12px; padding: 10px 6px 10px 12px; border: 0; background: transparent; text-align: left; }
-.routine-session .ml-ex-num { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); font-size: 15px; font-weight: 700; }
-.routine-session .ml-ex.is-completed .ml-ex-num { background: var(--green); color: #0c1a10; }
-.routine-session .ml-ex-label { display: grid; gap: 4px; flex: 1; min-width: 0; }
-.routine-session .ml-ex-label strong { color: var(--ink); font-size: 16px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
-.routine-session .ml-ex-label > small { color: var(--muted); font-size: 13px; }
-.routine-session .ml-ex-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px; }
-.routine-session .ml-badge { --c: var(--muted); display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c); font-size: 11.5px; font-weight: 650; }
-.routine-session .ml-badge.is-completed { --c: var(--green); }
-.routine-session .ml-badge.is-in-progress { --c: var(--ml-amber); }
-.routine-session .ml-badge.is-upcoming { --c: var(--ml-sky); }
-.routine-session .ml-dots { display: inline-flex; gap: 4px; }
-.routine-session .ml-dots i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 16%, transparent); }
-.routine-session .ml-dots i.on { background: var(--green); }
-.routine-session .ml-ex-chevron { flex: none; align-self: center; color: var(--muted); transition: transform .2s; }
-.routine-session .ml-ex.is-open .ml-ex-chevron { transform: rotate(180deg); }
-.routine-session .ml-ex-actions { display: flex; flex: none; gap: 2px; padding-top: 6px; }
-.routine-session .ml .ml-ex-actions button { width: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); }
-.routine-session .ml .ml-ex-actions button[aria-expanded="true"] { background: var(--soft); color: var(--green); }
-
-/* Option panels */
-.routine-session .ml-panel { display: grid; gap: 10px; margin: 0 12px 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
-.routine-session .ml-reorder { grid-template-columns: 1fr 1fr; }
-.routine-session .ml .ml-panel button { background: var(--surface); }
-.routine-session .ml-menu-actions { display: grid; gap: 6px; }
-.routine-session .ml .ml-menu-actions button { justify-content: flex-start; padding: 0 14px; }
-.routine-session .ml-menu-title { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--ink); font-size: 13px; }
-.routine-session .ml-rest { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 13px; }
-.routine-session .ml-stepper { display: flex; align-items: center; gap: 6px; }
-.routine-session .ml-stepper b { min-width: 46px; color: var(--ink); font-variant-numeric: tabular-nums; text-align: center; }
-.routine-session .ml .ml-stepper button { width: 44px; padding: 0; border-radius: 50%; }
-.routine-session .ml .ml-danger { justify-content: flex-start; padding: 0 14px; border-color: color-mix(in srgb, var(--ml-coral) 40%, var(--line)); color: var(--ml-coral); }
-.routine-session .ml-panel > small { color: var(--muted); font-size: 12px; }
-
-/* Current exercise */
-.routine-session .ml-current { display: grid; gap: 12px; padding: 4px 14px 16px; border-top: 1px solid var(--line); }
-.routine-session .ml-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; }
-.routine-session .ml-toolbar-label { color: var(--muted); font-size: 13px; font-weight: 600; }
-.routine-session .ml-segmented { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
-.routine-session .ml .ml-segmented button { min-height: 38px; min-width: 56px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 650; }
-.routine-session .ml .ml-segmented button[aria-pressed="true"] { background: var(--green); color: #0c1a10; }
-.routine-session .ml-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
-.routine-session .ml-bar input { width: 100px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); color: var(--ink); font: inherit; text-align: center; }
-.routine-session .ml-tip { display: flex; gap: 10px; padding: 12px; border: 1px solid color-mix(in srgb, var(--ml-amber) 30%, var(--line)); border-radius: 14px; background: color-mix(in srgb, var(--ml-amber) 8%, transparent); }
-.routine-session .ml-tip-icon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--ml-amber) 18%, transparent); color: var(--ml-amber); }
-.routine-session .ml-tip strong { color: var(--ink); font-size: 13px; }
-.routine-session .ml-tip p { margin: 3px 0 0; color: var(--ink); font-size: 13px; line-height: 1.45; }
-.routine-session .ml-tip small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
-.routine-session .ml-help { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
-
-/* Set rows */
-.routine-session .ml-sets { display: grid; gap: 8px; }
-.routine-session .ml-set { --t: var(--green); display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr) 52px; align-items: stretch; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); transition: background .2s, border-color .2s; }
-/* Effort and intensity sit on a second row under weight and reps. */
-.routine-session .ml-set-meta { grid-column: 2 / 4; grid-row: 2; display: flex; align-items: center; gap: 8px; min-width: 0; }
-/* The button is the full touch target (phones force 48px); the pill inside carries the look. */
-.routine-session .ml .ml-effort { display: inline-flex; align-items: center; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; }
-.routine-session .ml-effort-pill { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 12px; border: 1px dashed var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
-.routine-session .ml .ml-effort.is-set .ml-effort-pill { border-style: solid; border-color: color-mix(in srgb, var(--green) 45%, var(--line)); color: var(--ink); background: color-mix(in srgb, var(--green) 10%, transparent); }
-.routine-session .ml-intensity { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.routine-session .ml-set.is-warmup { --t: var(--ml-amber); }
-.routine-session .ml-set.is-drop { --t: var(--ml-violet); }
-.routine-session .ml-set.is-failure { --t: var(--ml-coral); }
-.routine-session .ml-set.is-done { border-color: color-mix(in srgb, var(--green) 45%, transparent); background: color-mix(in srgb, var(--green) 9%, var(--soft)); }
-.routine-session .ml-set.is-skipped { opacity: .7; border-style: dashed; }
-.routine-session .ml .ml-set-type { position: relative; width: 46px; height: 100%; min-width: 0; min-height: 52px; padding: 0; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--t) 16%, transparent); color: var(--t); font-size: 16px; font-weight: 750; }
-/* A small corner caret says the badge opens a choice. */
-.routine-session .ml .ml-set-type::after { content: ""; position: absolute; right: 5px; bottom: 5px; border: 4px solid transparent; border-right-color: currentColor; border-bottom-color: currentColor; opacity: .55; border-radius: 1px; }
-.routine-session .ml-field { position: relative; display: grid; margin: 0; min-width: 0; }
-.routine-session .ml-field-label { position: absolute; top: 6px; left: 0; right: 0; color: var(--muted); font-size: 10.5px; font-weight: 650; letter-spacing: .08em; text-align: center; text-transform: uppercase; pointer-events: none; }
-.routine-session .ml .ml-field input { width: 100%; min-width: 0; min-height: 52px; padding: 16px 6px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; cursor: pointer; }
-.routine-session .ml-field input::placeholder { color: color-mix(in srgb, var(--muted) 60%, transparent); }
-.routine-session .ml-static { place-content: center; min-height: 52px; padding-top: 14px; border: 1px dashed var(--line); border-radius: 12px; color: var(--ink); font-size: 14px; font-weight: 600; text-align: center; }
-.routine-session .ml .ml-set-save { width: 52px; min-height: 52px; padding: 0; border-radius: 12px; border-color: color-mix(in srgb, var(--green) 40%, var(--line)); background: transparent; color: var(--green); }
-.routine-session .ml .ml-set-save.is-saved { border-color: var(--green); background: var(--green); color: #0c1a10; }
-.routine-session .ml .ml-add-set { width: 100%; border: 1.5px dashed color-mix(in srgb, var(--green) 45%, var(--line)); background: transparent; color: var(--green); font-weight: 700; }
-.routine-session .ml-pager { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
-.routine-session .ml .ml-pager .is-next { border-color: var(--green); background: var(--green); color: #0c1a10; font-weight: 700; }
-
-/* Messages */
-.routine-session .ml-alert { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.45; }
-.routine-session .ml-alert svg { flex: none; margin-top: 1px; }
-.routine-session .ml-alert.is-ok { background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--green); }
-.routine-session .ml-alert.is-warn { background: color-mix(in srgb, var(--ml-amber) 12%, transparent); color: var(--ml-amber); }
-.routine-session .ml-alert.is-error { background: color-mix(in srgb, var(--ml-coral) 12%, transparent); color: var(--ml-coral); }
-@media (max-width: 360px) { .routine-session .ml-set { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 46px; gap: 6px; } .routine-session .ml .ml-set-save { width: 46px; } .routine-session .ml .ml-set-type { width: 40px; } }
-@media (prefers-reduced-motion: reduce) { .routine-session .ml * { transition: none !important; } }
-
-/* Warm-up step (before the first set) */
-.routine-session .ml-warmup { display: grid; gap: 12px; }
-.routine-session .ml-warmup h2 { margin: 0; color: var(--ink); font-size: 22px; line-height: 1.25; }
-.routine-session .ml-warmup-intro { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.routine-session .ml-warmup-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.routine-session .ml .ml-warmup-list button { display: flex; align-items: flex-start; justify-content: flex-start; gap: 12px; width: 100%; min-height: 56px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--ink) 3%, transparent); color: var(--ink); text-align: left; transition: border-color .15s ease, background-color .15s ease; }
-.routine-session .ml .ml-warmup-list button.is-done { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); background: color-mix(in srgb, var(--green) 8%, transparent); }
-.routine-session .ml-warmup-check { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--muted); font-size: 13px; font-weight: 700; }
-.routine-session .is-done .ml-warmup-check { background: var(--green); color: #0c1a10; }
-.routine-session .ml-warmup-text { display: grid; gap: 3px; min-width: 0; }
-.routine-session .ml-warmup-text strong { font-size: 15px; line-height: 1.35; }
-.routine-session .ml-warmup-text em { margin-left: 4px; color: var(--green); font-size: 13px; font-style: normal; font-weight: 600; }
-.routine-session .ml-warmup-text small { color: var(--muted); font-size: 13px; line-height: 1.45; }
-.routine-session .ml-warmup-actions { display: grid; gap: 8px; margin-top: 4px; }
-.routine-session .ml .ml-warmup-start { min-height: 50px; border-color: var(--green); background: var(--green); color: #0c1a10; font-weight: 700; }
-.routine-session .ml .ml-warmup-skip { min-height: 44px; border-color: transparent; background: transparent; color: var(--muted); font-weight: 600; }
-
-/* Warm-up sets inside the first exercise of a muscle group */
-.routine-session .ml-warmup-sets { display: grid; gap: 6px; padding: 12px; border: 1px dashed color-mix(in srgb, var(--green) 40%, var(--line)); border-radius: 14px; }
-.routine-session .ml-warmup-sets > strong { display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: 14px; }
-.routine-session .ml-warmup-sets > small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
-.routine-session .ml .ml-wu-set { display: grid; grid-template-columns: 40px 1fr 1.4fr 32px; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); font-size: 14px; text-align: left; }
-.routine-session .ml-wu-tag { color: var(--green); font-weight: 700; }
-.routine-session .ml-wu-tick { display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid color-mix(in srgb, var(--green) 45%, var(--line)); border-radius: 8px; color: transparent; }
-.routine-session .ml .ml-wu-set.is-done { border-color: color-mix(in srgb, var(--green) 50%, var(--line)); color: var(--muted); }
-.routine-session .ml-wu-set.is-done .ml-wu-tick { border-color: var(--green); background: var(--green); color: #0c1a10; }
-
-/* Set type sheet (replaces the system select). */
-.set-type-sheet .set-type-options { display: grid; gap: 8px; margin-top: 8px; }
-.workout-keypad .set-type-option { --t: var(--green); display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); text-align: left; }
-.set-type-option.is-warmup { --t: #f5b544; } .set-type-option.is-drop { --t: #a78bfa; } .set-type-option.is-failure { --t: #ff7a6b; }
-.workout-keypad .set-type-option[aria-checked="true"] { border-color: var(--t); background: color-mix(in srgb, var(--t) 12%, var(--soft)); }
-.set-type-badge { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--t) 18%, transparent); color: var(--t); font-size: 17px; font-weight: 800; }
-.set-type-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
-.set-type-text strong { font-size: 15.5px; font-weight: 750; color: var(--ink); }
-.set-type-text small { font-size: 13px; line-height: 1.4; color: var(--muted); }
-.set-type-check { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--line); border-radius: 50%; color: #0b0f15; }
-[aria-checked="true"] > .set-type-check { border-color: var(--t); background: var(--t); }
-
-/* Rename sheet (1.9.0): same bottom-sheet language as the keypad; green Save, outlined Cancel, 16px input so phones do not zoom. */
-.workout-editor { position: fixed; inset: auto 0 0; z-index: 100; margin: 0 auto; width: min(100%, 480px); max-width: 100%; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 8px 20px calc(20px + var(--sab, 0px)); border: 0; border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; background: var(--surface); color: var(--ink); box-shadow: 0 -12px 40px #0006; animation: keypad-rise-editor .22s cubic-bezier(.2,.8,.2,1); }
-.workout-editor::backdrop { background: #0009; animation: keypad-fade .18s ease-out; }
-@keyframes keypad-rise-editor { from { transform: translateY(24px); opacity: .4; } }
-@media (prefers-reduced-motion: reduce) { .workout-editor, .workout-editor::backdrop { animation: none; } }
-.workout-editor header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-.workout-editor h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; }
-.workout-editor header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
-.workout-editor button { font: inherit; cursor: pointer; }
-.workout-editor .workout-editor-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); color: var(--ink); }
-.workout-editor form { display: grid; gap: 8px; }
-.workout-editor label { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
-.workout-editor-field { position: relative; display: flex; align-items: center; }
-.workout-editor-field input { width: 100%; min-height: 52px; padding: 12px 48px 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); color: var(--ink); font-size: 16px; font-weight: 600; }
-.workout-editor-field input:focus { border-color: var(--green); outline: none; box-shadow: 0 0 0 3px var(--green-light); }
-.workout-editor .workout-editor-clear { position: absolute; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted); }
-.workout-editor-count { justify-self: end; color: var(--muted); font-size: 11px; }
-.workout-editor-error { margin: 0; padding: 10px 12px; border: 1px solid var(--red-line); border-radius: 12px; background: var(--soft); color: var(--ink); font-size: 13px; }
-.workout-editor-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 10px; }
-.workout-editor-actions button { min-height: 50px; border-radius: 14px; font-size: 15px; font-weight: 700; }
-.workout-editor .workout-editor-cancel { border: 1px solid var(--line); background: transparent; color: var(--ink); }
-.workout-editor .workout-editor-save { border: 0; background: var(--green); color: var(--bg); }
-.workout-editor .workout-editor-save:disabled { background: var(--soft); color: var(--muted); }
-.workout-editor :is(button, input):focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-.routine-session .manual-title-edit button { display: inline-flex; flex: none; align-items: center; gap: 6px; width: auto; min-width: max-content; padding: 4px 14px; border: 1px solid var(--line); border-radius: 999px; }
-
-/* Active workout polish: one strong action (logging), a readable header and roomier exercise names. */
-.coach-section .routine-session .manual-session .session-controls .end-button { background: transparent; color: var(--green); border: 1px solid var(--green); }
-.routine-session .manual-title-edit h1 { font-weight: 700; letter-spacing: -.02em; }
-.routine-session .ml .ml-ex-toggle { gap: 10px; padding-right: 2px; }
-.routine-session .ml-ex-num { width: 32px; height: 32px; font-size: 14px; }
-.routine-session .ml-ex-label strong { font-size: 15px; }
-.routine-session .ml-ex-actions { gap: 0; }
-.routine-session .ml .ml-ex-actions button { width: 38px; }
-.routine-session .ml-badge.is-later { --c: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .keypad-backdrop, .routine-session.routine-session.routine-session :is(.workout-keypad, .workout-editor[open], .routine-rest-dialog[open], .exercise-picker[open]) { animation: none; }
+  .routine-session.routine-session.routine-session .ml * { transition: none; }
+}

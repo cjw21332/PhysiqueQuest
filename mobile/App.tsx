@@ -975,7 +975,7 @@ export default function App() {
         <View style={styles.updateBackdrop} accessibilityViewIsModal>
           <View style={styles.updateCard}>
             <ScrollView contentContainerStyle={styles.updateContent}>
-              <Text style={styles.updateVersion}>VERSION 1.5.1</Text>
+              <Text style={styles.updateVersion}>Version 1.5.1</Text>
               <Text accessibilityRole="header" style={styles.updateTitle}>What's new in this update?</Text>
               <Text style={styles.updateItem}>• The weekly day picker on Coach shows all seven days on one row again.</Text>
               <Text style={styles.updateItem}>• The Phiq button no longer sits on top of the last item on a screen.</Text>
@@ -994,13 +994,13 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  updateBackdrop: { flex: 1, backgroundColor: '#000b', justifyContent: 'center', padding: 20 },
-  updateCard: { backgroundColor: '#161d27', borderRadius: 22, borderWidth: 1, borderColor: '#273444', maxHeight: '85%' },
-  updateContent: { padding: 24, gap: 14 },
-  updateVersion: { color: '#22c55e', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
-  updateTitle: { color: '#f8fafc', fontSize: 24, fontWeight: '700' },
+  updateBackdrop: { flex: 1, backgroundColor: '#000000b3', justifyContent: 'flex-end' },
+  updateCard: { backgroundColor: '#161d27', borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: StyleSheet.hairlineWidth, borderColor: '#94a3b8', maxHeight: '85%' },
+  updateContent: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40, gap: 12 },
+  updateVersion: { color: '#94a3b8', fontSize: 14 },
+  updateTitle: { color: '#f8fafc', fontSize: 26, letterSpacing: -0.8, fontWeight: '800' },
   updateItem: { color: '#cbd5e1', fontSize: 16, lineHeight: 24 },
-  updateButton: { minHeight: 50, marginTop: 8, borderRadius: 14, backgroundColor: '#22c55e', alignItems: 'center', justifyContent: 'center' },
+  updateButton: { minHeight: 52, marginTop: 8, borderRadius: 10, backgroundColor: '#22c55e', alignItems: 'center', justifyContent: 'center' },
   root: { flex: 1, backgroundColor: '#0b0f15' },
   webContainer: { flex: 1, backgroundColor: '#0b0f15' },
   nativeCameraPreview: {
@@ -1008,14 +1008,14 @@ const styles = StyleSheet.create({
     zIndex: 10,
     elevation: 10,
     overflow: 'hidden',
-    borderRadius: 18,
+    borderRadius: 10,
   },
   nativeCameraOverlay: {
     position: 'absolute',
     zIndex: 11,
     elevation: 11,
     overflow: 'hidden',
-    borderRadius: 18,
+    borderRadius: 10,
   },
   nativeCameraFacing: {
     position: 'absolute',
@@ -1028,10 +1028,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     borderWidth: 1,
     borderColor: '#273444',
-    borderRadius: 18,
+    borderRadius: 10,
     backgroundColor: '#161d27ee',
   },
-  nativeCameraFacingText: { color: '#f8fafc', fontSize: 11, fontWeight: '600' },
+  nativeCameraFacingText: { color: '#f8fafc', fontSize: 13, fontWeight: '600' },
   nativeCameraFrame: {
     position: 'absolute',
     top: '8%',
@@ -1059,11 +1059,11 @@ const styles = StyleSheet.create({
     gap: 7,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 999,
+    borderRadius: 10,
     backgroundColor: '#161d27',
   },
   nativeCameraDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#22c55e' },
-  nativeCameraDistanceText: { color: '#f8fafc', fontSize: 12 },
+  nativeCameraDistanceText: { color: '#f8fafc', fontSize: 13 },
   nativeCameraFormBadge: {
     position: 'absolute',
     top: 12,
@@ -1073,7 +1073,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: '#161d27ee',
   },
-  nativeCameraFormText: { color: '#f8fafc', fontSize: 11 },
+  nativeCameraFormText: { color: '#f8fafc', fontSize: 13 },
   nativeCameraTimeCard: {
     position: 'absolute',
     bottom: 12,
@@ -1081,7 +1081,7 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: '#161d27',
   },
   nativeCameraExercise: {
@@ -1093,11 +1093,11 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: '#161d27ee',
   },
-  nativeCameraSmallText: { color: '#94a3b8', fontSize: 11 },
-  nativeCameraTimeText: { color: '#f8fafc', fontSize: 22, fontVariant: ['tabular-nums'] },
+  nativeCameraSmallText: { color: '#94a3b8', fontSize: 13 },
+  nativeCameraTimeText: { color: '#f8fafc', fontSize: 44, lineHeight: 48, letterSpacing: -2, fontWeight: '800', fontVariant: ['tabular-nums'] },
   nativeCameraExerciseText: { color: '#f8fafc', fontSize: 13, fontWeight: '700' },
   loading: {
     position: 'absolute',
@@ -1119,13 +1119,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#0b0f15',
   },
   errorScroll: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
-  errorCard: { width: '100%', backgroundColor: '#161d27' },
+  errorCard: { width: '100%' },
   title: { marginBottom: 10, color: '#f8fafc', fontWeight: '700' },
   body: { color: '#94a3b8' },
   code: { color: '#f8fafc', fontWeight: '700' },
   label: { marginTop: 20, marginBottom: 6, color: '#f8fafc', fontWeight: '600' },
   input: {
-    borderRadius: 12,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: '#273444',
     color: '#f8fafc',
@@ -1134,7 +1134,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 14,
+    borderRadius: 10,
     backgroundColor: '#22c55e',
   },
   buttonText: { color: '#0b0f15', fontWeight: '700' },
@@ -1144,7 +1144,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: '#480909',
     borderWidth: 1,
     borderColor: '#f87171',

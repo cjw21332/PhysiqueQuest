@@ -40,7 +40,7 @@ export default function FoodHistory({ meals, onBack, targets: nutritionTargets =
     <div className="history-tabs" role="group" aria-label="History period">{ranges.map(item => <button type="button" key={item.label} className={range.label === item.label ? 'active' : ''} aria-pressed={range.label === item.label} onClick={() => { setRange(item); setOpenedDate(null); }}>{item.label}</button>)}</div>
     {range.days === 90 && accountLoading ? <p className="history-chart-note" role="status">Loading account history…</p> : visibleMeals.length === 0 ? <section className="history-records"><h3>No meals saved</h3><p>Meals you log will appear here.{range.days === 90 && !validAccountDate ? ' Account creation date unavailable; showing up to 90 days.' : ''}</p></section> : <>
       <section className="history-summary" aria-label="Intake summary">
-        <div className="history-summary-head"><span className="history-summary-icon"><Icon name="chart-bars" size={20}/></span><div><h3>Average daily intake</h3><p>Based on {records.length} {records.length === 1 ? 'day' : 'days'} with saved meals</p></div></div>
+        <div className="history-summary-head"><div><h3>Average daily intake</h3><p>Based on {records.length} {records.length === 1 ? 'day' : 'days'} with saved meals</p></div></div>
         <div className="history-total"><b>{summary.average?.toLocaleString() ?? 'Incomplete'}</b> {summary.average !== null && <span>kcal / day</span>}</div>
         {difference !== null && <p className="history-comparison">{Math.abs(difference).toLocaleString()} kcal {difference >= 0 ? 'below' : 'above'} your {nutritionTargets.calories.toLocaleString()} kcal target</p>}
         <p className="history-summary-note">Logged meals may not represent everything you ate.</p>

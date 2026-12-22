@@ -52,7 +52,7 @@ export default function FoodScannerCamera({ request, finish }: { request: FoodCa
   </View>;
 }
 const styles = StyleSheet.create({
-  surface: { position: 'absolute', zIndex: 10, elevation: 10, overflow: 'hidden', borderRadius: 20, backgroundColor: '#0b0f15' },
-  scanFrame: { position: 'absolute', left: '10%', top: '20%', width: '80%', height: '60%', borderWidth: 2, borderColor: '#22c55e', borderRadius: 12 },
-  guide: { position: 'absolute', bottom: 16, alignSelf: 'center', color: '#fff', backgroundColor: '#000b', padding: 8, borderRadius: 12, fontSize: 12 },
+  surface: { position: 'absolute', zIndex: 10, elevation: 10, overflow: 'hidden', borderRadius: 10, backgroundColor: '#0b0f15' },
+  scanFrame: { position: 'absolute', left: '10%', top: '20%', width: '80%', height: '60%', borderWidth: 2, borderColor: '#22c55e', borderRadius: 10 },
+  guide: { position: 'absolute', bottom: 16, alignSelf: 'center', color: '#f8fafc', backgroundColor: '#0b0f15cc', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 6, fontSize: 14 },
 });

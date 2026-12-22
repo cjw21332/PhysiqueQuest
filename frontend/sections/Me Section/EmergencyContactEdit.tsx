@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import type { Profile } from '../Home/types';
 import MeEditLayout from './MeEditLayout';
-import { Icon } from '../Home/icons';
 
 // Extend profile type locally if it doesn't have it yet to prevent TS errors.
 // It will be saved normally in localStorage/API since it's just JSON.
@@ -50,7 +49,6 @@ export default function EmergencyContactEdit({ profile, onBack, onSave, error }:
       error={error}
     >
       <div className="safety-note emergency-contact-note">
-        <span><Icon name="shield" size={16} /></span>
         <p>Saved privately with your profile. Automatic inactivity alerts are not active during manual workouts, so PhysiqueQuest will not contact this person on its own. PhysiqueQuest is not an emergency service.</p>
       </div>
 

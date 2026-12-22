@@ -45,7 +45,7 @@ export default function SessionFeedback({ sessionRef, saved, onSaved, compact = 
   }
 
   return <section className="session-feedback" aria-labelledby="session-feedback-title">
-    <div className="manual-report-section-title"><div>{!compact && <span>YOUR FEEDBACK</span>}<h3 id="session-feedback-title">How was this session overall?</h3></div></div>
+    <div className="manual-report-section-title"><h3 id="session-feedback-title">How was this session overall?</h3></div>
     <fieldset className="session-stars" onChange={touch}>
       <legend>Rate this session from 1 to 5 stars</legend>
       {[1, 2, 3, 4, 5].map(value => <label key={value} className={value <= rating ? 'is-on' : ''}>

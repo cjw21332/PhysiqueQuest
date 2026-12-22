@@ -178,5 +178,5 @@ const styles = StyleSheet.create({
   logoClip: { width: LOGO, height: LOGO, borderRadius: LOGO / 2, overflow: 'hidden' },
   forearm: { position: 'absolute', top: 0, left: 0, width: LOGO, height: LOGO },
   skip: { position: 'absolute', bottom: 32, minHeight: 44, minWidth: 44, paddingHorizontal: 16, justifyContent: 'center' },
-  skipText: { color: 'white', fontWeight: '600', fontSize: 15 },
+  skipText: { color: '#94a3b8', fontWeight: '600', fontSize: 16 },
 });

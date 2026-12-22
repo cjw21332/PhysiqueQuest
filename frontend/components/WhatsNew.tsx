@@ -4,11 +4,11 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import './whatsNew.css';
 
-export const WHATS_NEW_VERSION = '1.9.5';
+export const WHATS_NEW_VERSION = '1.9.6';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'clock', title: 'Steadier workouts', text: 'Your rest timer survives reloads, buzzes when rest ends, and the screen stays on during a session.' },
-  { icon: 'shield', title: 'Emergency contact is optional', text: 'Add one in Profile whenever you like.' },
-  { icon: 'nutrition-label', title: 'Clearer label scans', text: 'Values read from a nutrition label are no longer shown as estimates.' },
+  { icon: 'dumbbell', title: 'A new look', text: 'Every screen is redesigned: bigger numbers, simpler lists, less clutter.' },
+  { icon: 'shield', title: 'Safety buttons stay in reach', text: 'The button that cancels or stops the alarm stays on screen, even on small or sideways phones.' },
+  { icon: 'trophy', title: 'Tidier leaderboard', text: 'Your rank, the top three and the standings are easier to read.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).

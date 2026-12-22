@@ -84,8 +84,8 @@ export default function Notifications({ onBack }: { onBack: () => void }) {
     </header>
     <p className="hm-lede">Your activity updates and safety notices, in one place.</p>
     {(unread > 0 || remaining.length > 0) && <div className="hm-toolbar" aria-label="Notification actions">
-      {unread > 0 && <button type="button" className="hm-btn hm-btn-soft hm-btn-sm" disabled={clearing} onClick={() => void markAllRead()}><Icon name="check-circle" size={16}/> Mark all read</button>}
-      {remaining.length > 0 && <button type="button" className="hm-btn hm-btn-danger hm-btn-sm" disabled={clearing} onClick={() => { setClearFailed(false); setClearSelection({ ids: remaining.slice(0, 1000).map(item => item.id), hasMore: remaining.length > 1000, pinned: Boolean(safety) }); }}><Icon name="trash" size={16}/>Clear notifications</button>}
+      {unread > 0 && <button type="button" className="hm-link" disabled={clearing} onClick={() => void markAllRead()}>Mark all read</button>}
+      {remaining.length > 0 && <button type="button" className="hm-link hm-link-danger" disabled={clearing} onClick={() => { setClearFailed(false); setClearSelection({ ids: remaining.slice(0, 1000).map(item => item.id), hasMore: remaining.length > 1000, pinned: Boolean(safety) }); }}>Clear notifications</button>}
     </div>}
     {clearMessage && <p role="status" className="hm-state">{clearMessage}</p>}
     {clearSelection && <DeleteConfirmation title="Clear notifications?" description={`Remove ${clearSelection.ids.length} notification${clearSelection.ids.length === 1 ? '' : 's'}?${clearSelection.pinned ? ' Your pinned safety notice will stay.' : ''}`} confirmLabel="Clear notifications" busyLabel="Clearing…" busy={clearing} error={clearFailed ? 'Could not clear notifications. Please try again.' : undefined} onCancel={() => setClearSelection(null)} onConfirm={() => void clearRecent()}/>}
@@ -101,7 +101,7 @@ export default function Notifications({ onBack }: { onBack: () => void }) {
     <section className="hm-block" aria-labelledby="notification-settings-title">
       <div className="hm-block-head"><h3 id="notification-settings-title">Daily check-in</h3><span className={`hm-pill${reminder?.enabled ? ' hm-tone-green' : ''}`}>{reminder?.enabled ? 'On' : 'Off'}</span></div>
       <div className="hm-card hm-setting">
-        <div className="hm-setting-head"><span className="hm-tile-icon hm-tone-violet"><Icon name="clock" size={19}/></span><p>Choose when you’d like a reminder.</p></div>
+        <div className="hm-setting-head"><p>Choose when you’d like a reminder.</p></div>
         <label htmlFor="reminder-time" className="hm-field-label">Reminder time</label>
         <div className="hm-inline-form"><input id="reminder-time" className="hm-input" type="time" value={reminderTime} onChange={event => setReminderTime(event.target.value)} disabled={reminderBusy}/><button type="button" className="hm-btn hm-btn-primary" disabled={reminderBusy} onClick={() => void saveReminder(true)}>{reminderBusy ? 'Saving…' : reminder?.enabled ? 'Update reminder' : 'Save reminder'}</button></div>
         <small className="hm-meta">Times use your device’s time zone{reminder?.enabled && reminder.timezone ? ` · ${reminder.timezone}` : ''}.</small>
@@ -109,7 +109,7 @@ export default function Notifications({ onBack }: { onBack: () => void }) {
         {reminderMessage && <p role="status" className="hm-feedback">{reminderMessage}</p>}
       </div>
       <div className="hm-card hm-setting hm-push">
-        <div className="hm-setting-head"><span className="hm-tile-icon hm-tone-sky"><Icon name="bell" size={18}/></span><div><strong>Phone notifications</strong><p>{native ? 'Enable alerts on this phone to receive reminders when the app is closed.' : 'Open the PhysiqueQuest phone app to enable alerts on your device.'}</p></div></div>
+        <div className="hm-setting-head"><div><strong>Phone notifications</strong><p>{native ? 'Enable alerts on this phone to receive reminders when the app is closed.' : 'Open the PhysiqueQuest phone app to enable alerts on your device.'}</p></div></div>
         {pushMessage && <p role="status" className="hm-feedback">{pushMessage}</p>}
         {native && <button type="button" className="hm-btn hm-btn-soft" disabled={busy} onClick={enablePush}>{busy ? 'Enabling…' : 'Enable alerts'}</button>}
       </div>

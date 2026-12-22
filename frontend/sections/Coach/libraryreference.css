@@ -1,147 +1,122 @@
-.coach-library .library-header { min-height: 54px; margin-bottom: 14px; }
-.coach-library .library-search { height: 43px; border-radius: 10px; }
-.coach-library .filter-row { gap: 6px; overflow: visible; flex-wrap: wrap; }
-.coach-library .filter-row::-webkit-scrollbar { display: none; }
-.coach-library .filter-row button { flex: none; }
-.coach-library .filter-row button > span { min-height: 28px; padding: 0 10px; font-size: 12px; }
-.coach-library .library-caption { margin-top: 10px; }
-.coach-library .library-item { min-height: 67px; padding: 10px 0; gap: 11px; }
-.coach-library .exercise-thumb { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 9px; }
-.coach-library .library-copy { flex: 1; min-width: 0; }
-.coach-library .library-copy b,.coach-library .library-copy small { display: block; white-space: normal; overflow-wrap: anywhere; }
-.coach-library .library-copy b { font-size: 13px; font-weight: 500; }
-.coach-library .library-copy small { font-size: 12px; }
-.coach-library .tracking-tag.manual { padding: 3px 8px; font-size: 12px; }
-.library-dialog.library-dialog { inset: auto 0 0; width: min(100%, 560px); margin: 0 auto; min-height: min(80dvh, 760px); max-height: calc(100dvh - 72px); border-radius: 24px 24px 0 0; }
-.library-dialog .library-exercise-sheet { padding: 20px 18px 30px; }
-.library-dialog .library-sheet-header { align-items: flex-start; gap: 8px; margin-bottom: 10px; }
-.library-dialog .library-sheet-header h3 { font-size: 16px; }
-.library-dialog .library-sheet-header p { margin: 0; font-size: 12px; }
-.library-dialog .sheet-close { margin-top: -6px; margin-right: -6px; }
-.library-demo { position: relative; width: 100%; height: clamp(175px, 28dvh, 265px); overflow: hidden; background: var(--soft); border-radius: 0 0 10px 10px; }
-.library-demo img,.library-demo canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
-.library-demo .library-fallback-video { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--soft); }
-.library-demo .library-fallback-gif { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--soft); }
-.library-demo canvas { position: absolute; inset: 0; }
-.library-demo .library-video-unavailable { color: var(--muted); }
-.library-demo .library-video-unavailable small { margin-top: 0; }
-.library-demo-toggle { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); display: grid; place-items: center; box-shadow: 0 1px 8px #17203322; }
-.library-demo-toggle.is-playing { inset: auto 10px 10px auto; transform: none; width: 36px; height: 36px; font-size: 20px; }
-.library-dialog .library-recommendation { margin: 12px 0; font-size: 12px; }
-.library-manual-label { margin-left: auto; color: var(--muted); }
-.library-dialog .library-instructions h4 { font-size: 12px; margin-bottom: 14px; }
-.library-dialog .library-instructions ol { gap: 13px; }
-.library-dialog .library-instructions li { gap: 10px; }
-.library-dialog .library-instructions li > span { width: 22px; height: 22px; flex-basis: 22px; }
-.library-dialog .library-instructions li p { margin: 0; font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
-.library-description { margin: 0 0 16px; font-size: 12px; line-height: 1.6; color: var(--text-secondary); }
-.library-dialog .library-preview-note { margin-top: 24px; font-size: 12px; }
-.library-preview-note a { text-decoration: underline; color: inherit; }
-.library-dialog .library-media-retry { margin-top: 10px; }
-.library-intro { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.6; }
-.library-discovery-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
-.library-discovery-controls label { display: grid; gap: 5px; font-size: 12px; color: var(--muted); }
-.library-discovery-controls select { width: 100%; min-width: 0; min-height: 42px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
-.library-picker { display: grid; gap: 5px; min-width: 0; font-size: 12px; color: var(--muted); }
-.library-picker-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); text-align: left; }
-.library-picker-dialog { position: fixed; inset: 0; margin: auto; width: min(360px, calc(100% - 32px)); max-height: min(75dvh, 620px); padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); overflow: hidden; }
-.library-picker-dialog::backdrop { background: rgb(0 0 0 / 65%); }
-.library-picker-panel { display: flex; flex-direction: column; max-height: min(75dvh, 620px); }
-.library-picker-panel header { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-bottom: 1px solid var(--line); }
-.library-picker-panel header h3 { margin: 0; font-size: 16px; }
-.library-picker-panel header button { width: 44px; height: 44px; color: var(--ink); background: transparent; font-size: 24px; }
-.library-picker-options { overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
-.library-picker-options button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 8px; color: var(--ink); background: transparent; text-align: left; }
-.library-picker-options button.selected { color: var(--green); background: var(--bg); }
-.library-picker button:focus-visible, .library-picker-dialog button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
-.library-filter-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 4px; }
-.library-filter-heading h3 { font-size: 13px; font-weight: 600; color: var(--ink); }
-.library-filter-heading button { min-height: 44px; padding: 6px 0 6px 12px; color: var(--green); background: transparent; font-size: 12px; }
-.library-equipment-panel { margin: 12px 0 20px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; }
-.library-equipment-panel summary { cursor: pointer; min-height: 48px; padding: 12px 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
-.library-equipment-panel summary strong { margin-left: 8px; color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
-.library-equipment-panel[open] .equipment-filters { padding-bottom: 12px; }
-.library-results-heading > span { color: var(--muted); font-size: 12px; }
-.coach-library .personal-library { margin: 22px 0; min-width: 0; }
-.personal-library-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.personal-library-heading h3 { margin: 0; font-size: 15px; }
-.personal-library-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.personal-library-heading > span { flex: none; min-width: 28px; padding: 4px 8px; text-align: center; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; }
-.personal-library-list { display: grid; gap: 10px; }
-.personal-exercise-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
-.personal-exercise-info { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-.personal-exercise-info > div { flex: 1; min-width: 0; }
-.personal-exercise-icon { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 10px; background: var(--soft); color: var(--green); }
-.personal-exercise-info h4 { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
-.personal-exercise-info p { margin: 4px 0 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-.personal-exercise-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-.personal-exercise-actions button { width: 100%; min-width: 0; min-height: 44px; padding: 8px; font-size: 12px; white-space: normal; }
-.personal-library-empty { margin: 0; padding: 14px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 13px; }
-.library-item-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.library-demo-label { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
-.library-variation-tag { display: inline-flex; width: fit-content; max-width: 100%; margin-top: 6px; padding: 3px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: 12px; line-height: 1.3; }
-.coach-library .library-item > svg { flex: 0 0 16px; color: var(--muted); }
-@media (max-width: 340px) { .coach-library .exercise-thumb { width: 40px; height: 40px; flex-basis: 40px; } .coach-library .library-item { gap: 8px; } .coach-library .library-copy b { font-size: 12px; } .library-dialog .library-exercise-sheet { padding-inline: 14px; } }
+/* Exercise library, its filters and the exercise guide sheet: the Training log system, see DESIGN.md.
+   The repeated scope outranks the older library rules in globals.css. */
+:root .coach-library.coach-library.coach-library.coach-library { width: 100%; }
+:root .coach-library.coach-library.coach-library.coach-library :is(h3, h4, p, ul, ol) { margin: 0; }
+:root .coach-library.coach-library.coach-library.coach-library button { font-family: inherit; cursor: pointer; }
+:root .coach-library.coach-library.coach-library.coach-library :is(button, select, textarea, a):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: var(--r-sm); }
+:root .coach-library.coach-library.coach-library.coach-library .library-discover-intro { display: grid; gap: 4px; margin: 4px 0 20px; padding: 0; border: 0; background: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-discover-intro strong { color: var(--ink); font-size: var(--t-title); font-weight: 800; letter-spacing: -.035em; line-height: 1.08; }
+:root .coach-library.coach-library.coach-library.coach-library :is(.library-discover-intro p, .library-offline-status, .library-preview-note) { color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+:root .coach-library.coach-library.coach-library.coach-library .library-offline-status { margin-bottom: 12px; }
+:root .coach-library.coach-library.coach-library.coach-library .library-search { display: flex; align-items: center; gap: 10px; height: auto; min-height: 52px; margin: 0; padding: 0 4px 0 14px; border: var(--hairline); border-radius: var(--r); background: var(--soft); color: var(--muted); }
+:root .coach-library.coach-library.coach-library.coach-library .library-search:focus-within { border-color: var(--green); }
+:root .coach-library.coach-library.coach-library.coach-library .library-search input { flex: 1; min-width: 0; height: 50px; border: 0; background: none; color: var(--ink); font-size: var(--t-body); }
+:root .coach-library.coach-library.coach-library.coach-library .library-search input::placeholder { color: var(--muted); }
+:root .coach-library.coach-library.coach-library.coach-library .library-search > button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); }
 
-.library-dialog .library-exercise-sheet{padding:22px;max-width:620px}.library-dialog .library-sheet-header{align-items:flex-start;gap:16px;margin-bottom:18px}.library-dialog .library-sheet-header h3{font-size:22px;line-height:1.2;overflow-wrap:anywhere}.library-dialog .library-sheet-header p{font-size:13px;line-height:1.5}.library-dialog .library-demo{border-radius:16px;overflow:hidden}.library-dialog .library-instructions,.library-dialog .library-form-checks{margin-top:24px}.library-dialog .library-instructions h4,.library-dialog .library-form-checks h4{font-size:16px}.library-dialog .library-instructions li p{font-size:14px;line-height:1.6}.library-dialog .library-preview-note{font-size:12px}.library-tracking-cta{margin-top:24px;padding:18px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}.library-tracking-cta h4{margin:0;font-size:16px}.library-tracking-cta p{margin:6px 0 16px;color:var(--muted);font-size:13px;line-height:1.5}.library-tracking-cta button{width:100%;min-height:50px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border:0;border-radius:12px;background:var(--green);color:var(--surface);font-weight:700}.library-tracking-cta button:focus-visible{outline:3px solid var(--green);outline-offset:3px}
-.coach-library .library-discover-intro { display:flex; gap:14px; align-items:flex-start; margin:0 0 18px; padding:18px; border:1px solid var(--line); border-radius:16px; background:var(--soft); }
-.library-discover-intro > span { display:grid; place-items:center; flex:0 0 44px; height:44px; border-radius:13px; color:var(--green); background:var(--green-light); }
-.library-discover-intro strong { color:var(--ink); font-size:16px; line-height:1.3; }
-.library-discover-intro p { margin:5px 0 0; color:var(--muted); font-size:13px; line-height:1.5; }
-.coach-library .library-search { min-height:50px; height:auto; border:1px solid var(--line); border-radius:12px; }
-.coach-library .library-search input { min-width:0; }
-.coach-library .library-filter-heading { margin:12px 0; gap:10px; }
-.coach-library .library-filter-toggle { display:flex; align-items:center; gap:9px; flex:1; min-width:0; min-height:48px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font-size:14px; font-weight:600; text-align:left; }
-.library-filter-toggle span { flex:1; }
-.library-filter-toggle > svg:first-child { color:var(--green); }
-.library-discovery-controls[hidden] { display:none; }
-.library-discovery-controls { padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--soft); }
-.library-filter-clear { display:flex; align-items:end; justify-content:flex-end; min-width:0; }
-.library-filter-clear button { min-height:44px; padding:8px 4px 8px 12px; border:0; background:transparent; color:var(--green); font-weight:600; }
-.library-filter-clear button:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
-.library-offline-status { color:var(--muted); font-size:13px; }
-.library-results-heading { align-items:end; gap:12px; margin:22px 0 10px; }
-.library-results-heading h3 { margin:0 0 3px; color:var(--ink); font-size:17px; }
-.library-results-heading p { margin:0; }
-.coach-library .library-list { display:grid; gap:9px; }
-.coach-library .library-item { width:100%; min-height:82px; padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--surface); text-align:left; }
-.coach-library .exercise-thumb { width:48px; height:48px; flex-basis:48px; color:var(--green); background:var(--green-light); }
-.coach-library .library-copy b { font-size:14px; font-weight:650; line-height:1.35; }
-.coach-library .library-copy small { margin-top:4px; color:var(--muted); font-size:12px; line-height:1.4; }
-.coach-library .library-item:focus-visible, .coach-library .library-filter-toggle:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+/* Quick filter: underlined switch, then a scrolling chip row */
+:root .coach-library.coach-library.coach-library.coach-library .library-quick { display: grid; margin: 8px 0 0; }
+:root .coach-library.coach-library.coach-library.coach-library :is(.library-quick-switch, .library-detail-tabs) { display: grid; grid-template-columns: 1fr 1fr; border-bottom: var(--hairline); }
+:root .coach-library.coach-library.coach-library.coach-library :is(.library-quick-switch, .library-detail-tabs) button { min-height: 48px; margin-bottom: -1px; padding: 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; }
+:root .coach-library.coach-library.coach-library.coach-library :is(.library-quick-switch, .library-detail-tabs) button[aria-pressed="true"] { border-bottom-color: var(--green); color: var(--ink); }
+:root .coach-library.coach-library.coach-library.coach-library .library-quick-chips { display: flex; gap: 8px; margin: 0 calc(var(--gutter) * -1); padding: 12px var(--gutter) 4px; overflow-x: auto; scrollbar-width: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-quick-chips::-webkit-scrollbar { display: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-quick-chips button { flex: none; min-height: 44px; padding: 0; border: 0; background: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-quick-chips button span { display: grid; place-items: center; height: 44px; padding: 0 14px; border: var(--hairline); border-radius: var(--r); color: var(--muted); font-size: var(--t-sub); font-weight: 600; white-space: nowrap; }
+:root .coach-library.coach-library.coach-library.coach-library .library-quick-chips button[aria-pressed="true"] span { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); color: var(--ink); }
+:root .coach-library.coach-library.coach-library.coach-library .library-filter-heading { margin: 4px 0 0; }
+:root .coach-library.coach-library.coach-library.coach-library .library-filter-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; color: var(--ink); font-size: var(--t-body); font-weight: 600; text-align: left; }
+:root .coach-library.coach-library.coach-library.coach-library .library-filter-toggle span { flex: 1; }
+:root .coach-library.coach-library.coach-library.coach-library .library-filter-toggle svg { color: var(--muted); }
+:root .coach-library.coach-library.coach-library.coach-library .library-discovery-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; padding: 0; border: 0; background: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-discovery-controls[hidden] { display: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker { display: flex; align-items: center; gap: 12px; min-width: 0; border-bottom: var(--hairline); color: var(--muted); font-size: var(--t-sub); }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker > span { flex: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker-trigger { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; min-height: 52px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-size: var(--t-sub); font-weight: 600; text-align: right; }
+:root .coach-library.coach-library.coach-library.coach-library .library-filter-clear { display: flex; justify-content: flex-end; }
+:root .coach-library.coach-library.coach-library.coach-library .library-filter-clear button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker-dialog[open] { position: fixed; inset: auto 0 0; width: min(100%, 560px); max-width: 100%; max-height: 75dvh; margin: auto auto 0; padding: 0; overflow: hidden; border: 0; border-top: var(--hairline); border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--bg-secondary); color: var(--ink); }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker-dialog::backdrop { background: rgb(0 0 0 / 70%); }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker-panel { display: flex; flex-direction: column; max-height: 75dvh; }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker-panel header { display: flex; align-items: center; justify-content: space-between; padding: 20px 10px 12px var(--gutter); }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker-panel header h3 { font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker-panel header button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker-options { padding: 0 var(--gutter) calc(20px + var(--sab, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker-options button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 10px 0; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; color: var(--ink); font-size: var(--t-body); text-align: left; }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker-options button.selected { font-weight: 700; }
+:root .coach-library.coach-library.coach-library.coach-library .library-picker-options button.selected svg { color: var(--green); }
 
-/* 1.9.0 quick filters (Bitalyze review): Equipment / Muscles switch with one-tap chips, per DESIGN.md chips. */
-.coach-library .library-quick { display: grid; gap: 4px; margin: 10px 0 2px; }
-.coach-library .library-quick-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.coach-library .library-quick-switch button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; }
-.coach-library .library-quick-switch button[aria-pressed="true"] { background: var(--soft); color: var(--ink); }
-.coach-library .library-quick-chips { display: flex; gap: 7px; margin: 0 -2px; padding: 0 2px; overflow-x: auto; scrollbar-width: none; }
-.coach-library .library-quick-chips::-webkit-scrollbar { display: none; }
-.coach-library .library-quick-chips button { flex: none; display: grid; place-items: center; min-height: 44px; padding: 0; border: 0; background: transparent; }
-.coach-library .library-quick-chips button span { display: grid; place-items: center; height: 32px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
-.coach-library .library-quick-chips button[aria-pressed="true"] span { border-color: var(--green); background: var(--green); color: var(--bg); }
-.coach-library .library-quick-chips button:focus-visible span { outline: 2px solid var(--green); outline-offset: 2px; }
+/* Results */
+:root .coach-library.coach-library.coach-library.coach-library .library-caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 4px; color: var(--muted); font-size: var(--t-cap); }
+:root .coach-library.coach-library.coach-library.coach-library .library-results-heading { align-items: baseline; }
+:root .coach-library.coach-library.coach-library.coach-library .library-results-heading h3 { color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; }
+:root .coach-library.coach-library.coach-library.coach-library .result-count { color: var(--muted); font-size: var(--t-cap); }
+:root .coach-library.coach-library.coach-library.coach-library .library-list { display: grid; gap: 0; border: 0; }
+:root .coach-library.coach-library.coach-library.coach-library .library-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 14px 0; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; text-align: left; }
+:root .coach-library.coach-library.coach-library.coach-library .library-item > svg { flex: none; color: var(--muted); }
+:root .coach-library.coach-library.coach-library.coach-library .library-copy { display: grid; flex: 1; gap: 2px; min-width: 0; }
+:root .coach-library.coach-library.coach-library.coach-library .library-copy b { display: block; color: var(--ink); font-size: var(--t-body); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+:root .coach-library.coach-library.coach-library.coach-library :is(.library-copy small, .library-variation-tag, .tracking-tag, .tracking-tag.manual, .library-demo-label) { display: inline-flex; align-items: center; gap: 4px; width: fit-content; max-width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: var(--t-cap); font-weight: 400; line-height: 1.45; }
+:root .coach-library.coach-library.coach-library.coach-library .library-item-meta { display: flex; flex-wrap: wrap; gap: 0 14px; }
+:root .coach-library.coach-library.coach-library.coach-library .empty-library { display: grid; justify-items: start; gap: 12px; padding: 24px 0; text-align: left; }
+:root .coach-library.coach-library.coach-library.coach-library .empty-library p { color: var(--muted); font-size: var(--t-body); line-height: 1.5; }
+:root .coach-library.coach-library.coach-library.coach-library :is(.secondary, .personal-exercise-actions button) { width: auto; height: auto; min-height: 48px; margin: 0; padding: 0 18px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+:root .coach-library.coach-library.coach-library.coach-library .secondary:disabled { opacity: .5; }
+:root .coach-library.coach-library.coach-library.coach-library .library-preview-note { margin-top: 16px; font-size: var(--t-cap); }
+:root .coach-library.coach-library.coach-library.coach-library .library-preview-note a { color: inherit; text-decoration: underline; }
 
-/* 1.9.0 exercise detail (Bitalyze review): muscle roles, How to / History tabs, personal notes. */
-.library-muscles h4, .library-notes label span { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
-.library-muscles ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.library-muscles li { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 8px 6px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.library-muscles li b { color: var(--ink); font-size: 13px; font-weight: 600; }
-.library-muscles li span { padding: 3px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 600; }
-.library-muscles li span.is-primary { background: var(--green-light); color: var(--green); }
-.library-detail-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 14px 0 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.library-detail-tabs button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; }
-.library-detail-tabs button[aria-pressed="true"] { background: var(--soft); color: var(--ink); }
-.library-history ol { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
-.library-history li { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.library-history li b { color: var(--ink); font-size: 13px; }
-.library-history li span, .library-history p { color: var(--muted); font-size: 13px; line-height: 1.5; }
-.library-notes { display: grid; gap: 8px; margin: 16px 0 0; }
-.library-notes label { display: flex; align-items: baseline; justify-content: space-between; }
-.library-notes label small, .library-notes div small { color: var(--muted); font-size: 11px; }
-.library-notes textarea { width: 100%; min-height: 88px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; resize: vertical; }
-.library-notes div { display: flex; align-items: center; justify-content: space-between; }
-.library-notes button { min-height: 44px; padding: 0 16px; }
-/* Padded labels read as chips, matching the Today tags, instead of looking indented. */
-.coach-dark-theme.coach-dark-theme.coach-dark-theme .coach-library :is(.tracking-tag, .tracking-tag.manual, .library-variation-tag) { border-radius: 999px; background: var(--surface); }
-.coach-dark-theme.coach-dark-theme.coach-dark-theme .coach-library .tracking-tag:not(.manual) { background: var(--green-light); color: var(--green); }
+/* My exercises */
+:root .coach-library.coach-library.coach-library.coach-library .personal-library { margin: 24px 0 0; min-width: 0; }
+:root .coach-library.coach-library.coach-library.coach-library .personal-library-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; }
+:root .coach-library.coach-library.coach-library.coach-library .personal-library-heading h3 { color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; }
+:root .coach-library.coach-library.coach-library.coach-library .personal-library-heading p { margin-top: 2px; color: var(--muted); font-size: var(--t-cap); }
+:root .coach-library.coach-library.coach-library.coach-library .personal-library-heading > span { color: var(--muted); font-size: var(--t-body); }
+:root .coach-library.coach-library.coach-library.coach-library .personal-library-list { display: grid; }
+:root .coach-library.coach-library.coach-library.coach-library .personal-exercise-card { min-width: 0; padding: 16px 0; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; }
+:root .coach-library.coach-library.coach-library.coach-library .personal-exercise-info h4 { color: var(--ink); font-size: var(--t-body); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+:root .coach-library.coach-library.coach-library.coach-library .personal-exercise-info p { margin-top: 2px; color: var(--muted); font-size: var(--t-cap); }
+:root .coach-library.coach-library.coach-library.coach-library .personal-exercise-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+:root .coach-library.coach-library.coach-library.coach-library .personal-library-empty { padding: 12px 0; color: var(--muted); font-size: var(--t-sub); }
+
+/* Exercise guide sheet */
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog[open] { position: fixed; inset: auto 0 0; width: min(100%, 560px); max-width: 100%; height: 92dvh; min-height: 0; max-height: none; margin: auto auto 0; padding: 0; overflow: hidden; border: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--surface); color: var(--ink); font-family: 'Inter', system-ui, sans-serif; }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog::backdrop { background: rgb(0 0 0 / 70%); }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog .library-exercise-sheet { display: flex; flex-direction: column; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: inherit; background: none; box-shadow: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog .library-sheet-header { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0; padding: 24px 10px 16px var(--gutter); border-bottom: var(--hairline); }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog .library-sheet-header h3 { color: var(--ink); font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; overflow-wrap: anywhere; }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog .library-sheet-header p { margin: 6px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.45; }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog .sheet-close { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin: -6px 0 0; border: 0; border-radius: 0; background: none; color: var(--ink); }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog .library-sheet-content { flex: 1; min-height: 0; padding: 0 var(--gutter) calc(32px + var(--sab, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog .library-demo { position: relative; width: auto; height: clamp(200px, 34dvh, 320px); margin: 0 calc(var(--gutter) * -1); overflow: hidden; border-radius: 0; background: var(--soft); }
+:root .coach-library.coach-library.coach-library.coach-library .library-demo :is(img, canvas, video) { display: block; width: 100%; height: 100%; object-fit: contain; }
+:root .coach-library.coach-library.coach-library.coach-library .library-demo canvas { position: absolute; inset: 0; }
+:root .coach-library.coach-library.coach-library.coach-library .library-demo .library-video-unavailable { display: grid; place-content: center; justify-items: center; gap: 8px; height: 100%; color: var(--muted); font-size: var(--t-sub); }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog .library-demo-toggle { position: absolute; inset: 50% auto auto 50%; display: grid; place-items: center; width: 56px; height: 56px; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: var(--surface); box-shadow: none; color: var(--ink); }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog .library-demo-toggle.is-playing { inset: auto 12px 12px auto; width: 44px; height: 44px; transform: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog .library-recommendation { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 16px 0; border-bottom: var(--hairline); color: var(--muted); font-size: var(--t-sub); }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog .library-recommendation b { color: var(--ink); font-weight: 700; }
+:root .coach-library.coach-library.coach-library.coach-library .library-dialog .library-description { margin: 16px 0 0; color: var(--muted); font-size: var(--t-body); line-height: 1.55; }
+:root .coach-library.coach-library.coach-library.coach-library :is(.library-muscles h4, .library-instructions h4, .library-form-checks h4, .library-notes label span) { margin: 0 0 8px; color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; }
+:root .coach-library.coach-library.coach-library.coach-library .library-muscles { padding: 24px 0 12px; }
+:root .coach-library.coach-library.coach-library.coach-library .library-muscles ul { display: grid; padding: 0; list-style: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-muscles li { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: var(--hairline); }
+:root .coach-library.coach-library.coach-library.coach-library .library-muscles li b { color: var(--ink); font-size: var(--t-body); font-weight: 500; }
+:root .coach-library.coach-library.coach-library.coach-library .library-muscles li span { color: var(--muted); font-size: var(--t-sub); }
+:root .coach-library.coach-library.coach-library.coach-library :is(.library-instructions, .library-form-checks, .library-history) { padding: 24px 0 0; border: 0; background: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-instructions ol { display: grid; gap: 16px; padding: 0; list-style: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-instructions li { display: flex; gap: 14px; }
+:root .coach-library.coach-library.coach-library.coach-library .library-instructions li > span { flex: 0 0 18px; width: 18px; height: auto; border-radius: 0; background: none; color: var(--muted); font-size: var(--t-body); font-weight: 600; line-height: 1.55; }
+:root .coach-library.coach-library.coach-library.coach-library .library-instructions :is(li p, > p) { color: var(--ink); font-size: var(--t-body); line-height: 1.55; overflow-wrap: anywhere; }
+:root .coach-library.coach-library.coach-library.coach-library .library-form-checks ul { display: grid; padding: 0; list-style: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-form-checks li { padding: 12px 0; border-bottom: var(--hairline); color: var(--ink); font-size: var(--t-body); line-height: 1.5; }
+:root .coach-library.coach-library.coach-library.coach-library .library-history ol { display: grid; padding: 0; list-style: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-history li { display: grid; gap: 2px; padding: 14px 0; border-bottom: var(--hairline); }
+:root .coach-library.coach-library.coach-library.coach-library .library-history li b { color: var(--ink); font-size: var(--t-body); font-weight: 600; }
+:root .coach-library.coach-library.coach-library.coach-library .library-history :is(li span, p) { color: var(--muted); font-size: var(--t-sub); line-height: 1.5; font-variant-numeric: tabular-nums; }
+:root .coach-library.coach-library.coach-library.coach-library .library-notes { display: grid; gap: 8px; margin: 28px 0 0; padding-top: 24px; border-top: var(--hairline); }
+:root .coach-library.coach-library.coach-library.coach-library .library-notes label { display: flex; align-items: baseline; justify-content: space-between; }
+:root .coach-library.coach-library.coach-library.coach-library .library-notes label span { margin: 0; }
+:root .coach-library.coach-library.coach-library.coach-library .library-notes small { color: var(--muted); font-size: var(--t-cap); }
+:root .coach-library.coach-library.coach-library.coach-library .library-notes textarea { width: 100%; min-height: 96px; padding: 12px 14px; border: var(--hairline); border-radius: var(--r); background: var(--soft); color: var(--ink); font: inherit; font-size: var(--t-body); line-height: 1.5; resize: vertical; }
+:root .coach-library.coach-library.coach-library.coach-library .library-notes textarea:focus { border-color: var(--green); outline: none; }
+:root .coach-library.coach-library.coach-library.coach-library .library-notes div { display: flex; align-items: center; justify-content: space-between; }

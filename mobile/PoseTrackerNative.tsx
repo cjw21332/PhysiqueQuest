@@ -1,6 +1,6 @@
 import { DRAW_VISIBILITY, MIN_DRAW_LANDMARKS, TRACKING_UI_UPDATE_MS } from '../shared/poseConfig';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Camera } from 'expo-camera';
 import * as Speech from 'expo-speech';
 import * as Haptics from 'expo-haptics';
@@ -461,12 +461,12 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
           accessibilityLabel={`${hold ? 'Longest hold' : 'Detected repetitions'}: ${primaryValue}. ${snapshot?.faults[0]?.message ?? snapshot?.cue ?? 'Waiting for tracking'}`}>
           <View style={styles.counterColumn}>
             <Text style={styles.counterValue} adjustsFontSizeToFit numberOfLines={1}>{snapshot ? primaryValue : '—'}</Text>
-            <Text style={styles.counterLabel}>{hold ? 'LONGEST HOLD' : 'REPS'}</Text>
+            <Text style={styles.counterLabel}>{hold ? 'Longest hold' : 'Reps'}</Text>
           </View>
           <View style={styles.counterDivider} />
           <View style={styles.counterColumn}>
             <Text style={styles.counterMinor} adjustsFontSizeToFit numberOfLines={1}>{snapshot ? (hold ? snapshot.holds : snapshot.partials) : '—'}</Text>
-            <Text style={styles.counterLabel}>{hold ? 'HOLDS ≥ MIN' : 'PARTIAL'}</Text>
+            <Text style={styles.counterLabel}>{hold ? 'Holds ≥ min' : 'Partial'}</Text>
           </View>
         </View>
 
@@ -501,10 +501,10 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
 
       {riskAlert && <View style={styles.sheetBackdrop} accessibilityViewIsModal>
         <View style={[styles.sheet, { borderTopColor: riskAlert.kind === 'form' ? C.red : C.amber }]}>
-          <Text style={[styles.sheetKicker, { color: riskAlert.kind === 'form' ? C.red : C.amber }]}>{riskAlert.kind === 'form' ? 'INJURY RISK · STOP AND FIX' : 'FATIGUE WARNING'}</Text>
+          <Text style={[styles.sheetKicker, { color: riskAlert.kind === 'form' ? C.red : C.amber }]}>{riskAlert.kind === 'form' ? 'Injury risk · stop and fix' : 'Fatigue warning'}</Text>
           <Text style={styles.sheetTitle} accessibilityRole="header">{riskAlert.title}</Text>
           <Text style={styles.sheetCopy}>{riskAlert.reason}</Text>
-          <View style={styles.fixBox}><Text style={styles.fixLabel}>HOW TO FIX IT</Text><Text style={styles.fixText}>{riskAlert.fix}</Text></View>
+          <View style={styles.fixBox}><Text style={styles.fixLabel}>How to fix it</Text><Text style={styles.fixText}>{riskAlert.fix}</Text></View>
           <View style={styles.primaryRow}>
             <Pressable accessibilityRole="button" style={({ pressed }) => [styles.endButton, styles.grow, pressed && styles.pressed]} onPress={() => dismissAlert(false)}><Text style={styles.endText}>I’ve fixed it</Text></Pressable>
             <Pressable accessibilityRole="button" style={({ pressed }) => [styles.primaryButton, styles.grow, pressed && styles.pressed]} onPress={() => dismissAlert(true)}><Text style={styles.primaryText}>Pause and rest</Text></Pressable>
@@ -514,10 +514,10 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
 
       {equipmentStop && <View style={styles.sheetBackdrop} accessibilityViewIsModal>
         <View style={[styles.sheet, { borderTopColor: C.amber }]}>
-          <Text style={[styles.sheetKicker, { color: C.amber }]}>EQUIPMENT PROBLEM</Text>
+          <Text style={[styles.sheetKicker, { color: C.amber }]}>Equipment problem</Text>
           <Text style={styles.sheetTitle} accessibilityRole="header">Stop using this equipment</Text>
           <Text style={styles.sheetCopy}>Lower or rack the weight safely and step away. Do not use a bench, barbell, plate, dumbbell or cable that is bent, cracked, wobbling, loose or frayed.</Text>
-          <View style={styles.fixBox}><Text style={styles.fixLabel}>WHAT TO DO</Text><Text style={styles.fixText}>Tell gym staff so it can be inspected. Continue only with equipment that is secure, or switch to a bodyweight exercise.</Text></View>
+          <View style={styles.fixBox}><Text style={styles.fixLabel}>What to do</Text><Text style={styles.fixText}>Tell gym staff so it can be inspected. Continue only with equipment that is secure, or switch to a bodyweight exercise.</Text></View>
           <View style={styles.primaryRow}>
             <Pressable accessibilityRole="button" style={({ pressed }) => [styles.endButton, styles.grow, pressed && styles.pressed]} onPress={() => setEquipmentStop(false)}><Text style={styles.endText}>Use other equipment</Text></Pressable>
             <Pressable accessibilityRole="button" style={({ pressed }) => [styles.primaryButton, styles.grow, pressed && styles.pressed]} onPress={finishSession}><Text style={styles.primaryText}>End session</Text></Pressable>
@@ -526,10 +526,12 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
       </View>}
 
       {safetyPhase === 'countdown' && <View style={styles.safetyOverlay} accessibilityViewIsModal>
-          <View style={styles.safetyRing}><Text style={styles.safetyNumber}>{safetySeconds}</Text><Text style={styles.safetySmall}>seconds</Text></View>
+          <ScrollView style={styles.safetyBody} contentContainerStyle={styles.safetyContent}>
+          <View style={[styles.safetyRing, height < 720 && styles.safetyRingSmall]}><Text style={[styles.safetyNumber, height < 720 && styles.safetyNumberSmall]} maxFontSizeMultiplier={1}>{safetySeconds}</Text><Text style={styles.safetySmall}>seconds</Text></View>
           <Text style={styles.safetyKicker}>Emergency check</Text><Text style={styles.safetyTitle}>Are you okay?</Text>
           <Text style={styles.safetyCopy}>No body or phone movement detected for {stillSeconds} seconds during your {name}.</Text>
           <Text style={styles.safetyCopy}>When the countdown ends, an alarm will sound and we will try to notify your emergency contact. No location is shared.</Text>
+          </ScrollView>
           <Pressable style={styles.safetyButton} accessibilityRole="button" onPress={() => { safety.current.okay(performance.now()); safetyPhaseRef.current = 'monitoring'; setSafetyPhase('monitoring'); }}><Text style={styles.primaryText}>I’m okay</Text></Pressable>
           <Text style={styles.safetySmall}>Also cancels when body or phone movement is detected</Text>
       </View>}
@@ -543,60 +545,64 @@ const styles = StyleSheet.create({
   root: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, zIndex: 50, elevation: 50, backgroundColor: C.bg, gap: 10 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerText: { flex: 1, minWidth: 0 },
-  title: { color: C.text, fontSize: 20, fontWeight: '800' },
-  subtitle: { color: C.muted, fontSize: 12, marginTop: 2 },
-  chip: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1 },
-  chipLow: { borderColor: '#2f6f4a', backgroundColor: '#123222' },
-  chipModerate: { borderColor: '#7a5a1c', backgroundColor: '#2e2410' },
-  chipHigh: { borderColor: '#8a2b2b', backgroundColor: '#3a1414' },
-  chipText: { color: C.text, fontSize: 11, fontWeight: '700' },
-  camera: { flex: 1, borderRadius: 20, overflow: 'hidden', backgroundColor: '#05080c', borderWidth: 1, borderColor: C.line },
+  title: { color: C.text, fontSize: 20, letterSpacing: -0.4, fontWeight: '700' },
+  subtitle: { color: C.muted, fontSize: 13, marginTop: 2 },
+  chip: { borderTopWidth: 2, paddingTop: 4 },
+  chipLow: { borderColor: C.green },
+  chipModerate: { borderColor: C.amber },
+  chipHigh: { borderColor: '#f87171' },
+  chipText: { color: C.text, fontSize: 13, fontWeight: '600' },
+  camera: { flex: 1, borderRadius: 10, overflow: 'hidden', backgroundColor: '#05080c' },
   cameraPlaceholder: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
-  placeholderText: { color: C.muted, fontSize: 14, textAlign: 'center' },
-  counter: { position: 'absolute', top: 12, left: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: '#0b0f15e6', borderWidth: 1, borderColor: '#ffffff22', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8, zIndex: 3 },
-  counterColumn: { alignItems: 'center', minWidth: 56 },
+  placeholderText: { color: C.muted, fontSize: 16, lineHeight: 23, textAlign: 'center' },
+  counter: { position: 'absolute', top: 12, left: 12, maxWidth: '90%', flexDirection: 'row', alignItems: 'center', backgroundColor: '#0b0f15cc', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 6, zIndex: 3 },
+  counterColumn: { alignItems: 'center', minWidth: 56, flexShrink: 1 },
   counterDivider: { width: 1, height: 36, backgroundColor: '#ffffff26', marginHorizontal: 12 },
-  counterValue: { color: C.text, fontSize: 40, lineHeight: 44, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  counterMinor: { color: C.muted, fontSize: 24, lineHeight: 30, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  counterLabel: { color: C.muted, fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
-  cueBanner: { position: 'absolute', top: 92, left: 12, right: 12, zIndex: 4, backgroundColor: '#b42318f0', paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, alignItems: 'center' },
+  counterValue: { color: C.text, fontSize: 72, lineHeight: 76, letterSpacing: -3, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  counterMinor: { color: C.muted, fontSize: 28, lineHeight: 34, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  counterLabel: { color: C.muted, fontSize: 13, fontWeight: '500' },
+  cueBanner: { position: 'absolute', top: 128, left: 12, right: 12, zIndex: 4, backgroundColor: '#b42318f0', paddingVertical: 12, paddingHorizontal: 14, borderRadius: 10, alignItems: 'center' },
   cueText: { color: '#fff', fontSize: 24, lineHeight: 30, fontWeight: '800', textAlign: 'center' },
-  countdown: { position: 'absolute', alignSelf: 'center', top: '40%', borderRadius: 48, width: 96, height: 96, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b0f15dd' },
-  countdownText: { color: '#fff', fontSize: 52, fontWeight: '800' },
+  countdown: { position: 'absolute', alignSelf: 'center', top: '36%', borderRadius: 72, width: 144, height: 144, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b0f15dd' },
+  countdownText: { color: C.text, fontSize: 96, lineHeight: 104, letterSpacing: -4, fontWeight: '800' },
   hudBottom: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 12, gap: 6, backgroundColor: '#0b0f15b3' },
   hudRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   safetyPill: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  safetyPillText: { color: C.text, fontSize: 12, fontWeight: '600' },
-  pace: { color: C.muted, fontSize: 12, fontVariant: ['tabular-nums'] },
-  status: { color: C.text, fontSize: 14, lineHeight: 20 },
+  safetyPillText: { color: C.text, fontSize: 14, fontWeight: '600' },
+  pace: { color: C.muted, fontSize: 13, fontVariant: ['tabular-nums'] },
+  status: { color: C.text, fontSize: 16, lineHeight: 22 },
   statusFault: { color: '#ffb4a8', fontWeight: '700' },
-  notice: { color: C.amber, fontSize: 12 },
+  notice: { color: C.amber, fontSize: 13 },
   tools: { flexDirection: 'row', gap: 8 },
-  tool: { flex: 1, minHeight: 56, borderRadius: 14, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  toolText: { color: C.text, fontSize: 11, fontWeight: '600' },
+  tool: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  toolText: { color: C.text, fontSize: 13, fontWeight: '500' },
   primaryRow: { flexDirection: 'row', gap: 10 },
   grow: { flex: 1 },
-  primaryButton: { backgroundColor: C.green, minHeight: 52, flexDirection: 'row', gap: 8, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16, borderRadius: 14 },
-  primaryText: { color: C.bg, fontSize: 15, fontWeight: '800' },
-  endButton: { backgroundColor: C.raised, minHeight: 52, flexDirection: 'row', gap: 8, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: C.line },
-  endText: { color: C.text, fontSize: 15, fontWeight: '700' },
+  primaryButton: { backgroundColor: C.green, minHeight: 52, flexDirection: 'row', gap: 8, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16, borderRadius: 10 },
+  primaryText: { color: C.bg, fontSize: 16, fontWeight: '700' },
+  endButton: { minHeight: 52, flexDirection: 'row', gap: 8, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: C.muted },
+  endText: { color: C.text, fontSize: 16, fontWeight: '600' },
   pressed: { opacity: 0.75 },
-  disclaimer: { color: C.muted, fontSize: 11, lineHeight: 15, textAlign: 'center' },
+  disclaimer: { color: C.muted, fontSize: 12, lineHeight: 17, textAlign: 'center' },
   sheetBackdrop: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, zIndex: 90, elevation: 90, backgroundColor: '#000000a6', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 4, padding: 22, paddingBottom: 34, gap: 12 },
-  sheetKicker: { fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
-  sheetTitle: { color: C.text, fontSize: 26, fontWeight: '800' },
-  sheetCopy: { color: C.muted, fontSize: 15, lineHeight: 22 },
-  fixBox: { backgroundColor: C.raised, borderRadius: 14, padding: 14, gap: 4 },
-  fixLabel: { color: C.green, fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
+  sheet: { backgroundColor: C.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: 2, padding: 20, paddingBottom: 34, gap: 12 },
+  sheetKicker: { fontSize: 14, fontWeight: '600' },
+  sheetTitle: { color: C.text, fontSize: 26, letterSpacing: -0.8, fontWeight: '800' },
+  sheetCopy: { color: C.muted, fontSize: 16, lineHeight: 24 },
+  fixBox: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.muted, paddingTop: 14, gap: 4 },
+  fixLabel: { color: C.green, fontSize: 14, fontWeight: '600' },
   fixText: { color: C.text, fontSize: 16, lineHeight: 23, fontWeight: '600' },
-  safetyOverlay: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, zIndex: 100, elevation: 100, backgroundColor: '#121a25', alignItems: 'center', paddingHorizontal: 28, paddingTop: 80, paddingBottom: 36, gap: 18 },
-  safetyRing: { width: 136, height: 136, borderRadius: 68, borderWidth: 10, borderColor: '#ff626a', alignItems: 'center', justifyContent: 'center' },
-  safetyNumber: { color: '#fff', fontSize: 40, fontWeight: '800' },
-  safetyKicker: { color: '#ff747b', fontWeight: '700', marginTop: 18 },
-  safetyTitle: { color: '#fff', fontSize: 28, fontWeight: '800', textAlign: 'center' },
+  safetyOverlay: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, zIndex: 100, elevation: 100, backgroundColor: '#121a25', alignItems: 'center', paddingHorizontal: 20, paddingTop: 40, paddingBottom: 36, gap: 12 },
+  safetyBody: { flex: 1, alignSelf: 'stretch' },
+  safetyContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
+  safetyRingSmall: { width: 120, height: 120, borderRadius: 60 },
+  safetyNumberSmall: { fontSize: 52, lineHeight: 58, letterSpacing: -2 },
+  safetyRing: { width: 200, height: 200, borderRadius: 100, borderWidth: 6, borderColor: '#f87171', alignItems: 'center', justifyContent: 'center' },
+  safetyNumber: { color: C.text, fontSize: 96, lineHeight: 104, letterSpacing: -4, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  safetyKicker: { color: '#f87171', fontSize: 16, fontWeight: '600', marginTop: 12 },
+  safetyTitle: { color: C.text, fontSize: 40, lineHeight: 44, letterSpacing: -1.2, fontWeight: '800', textAlign: 'center' },
   safetyCopy: { color: '#d9e1ed', fontSize: 16, lineHeight: 24, textAlign: 'center' },
-  safetySmall: { color: '#aab9ca', fontSize: 12, textAlign: 'center' },
-  safetyButton: { marginTop: 'auto', backgroundColor: C.green, width: '100%', minHeight: 54, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  safetySmall: { color: '#aab9ca', fontSize: 13, textAlign: 'center' },
+  safetyButton: { backgroundColor: C.green, width: '100%', minHeight: 72, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
 });

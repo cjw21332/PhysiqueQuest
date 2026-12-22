@@ -31,8 +31,8 @@ test('reviews a scan, replaces a food, adds another and saves only included item
     const bounds = await page.locator('.scan-description-dialog').boundingBox();
     expect(bounds).not.toBeNull();
     expect(Math.abs(bounds.x + bounds.width / 2 - viewport.width / 2)).toBeLessThan(2);
-    expect(Math.abs(bounds.y + bounds.height / 2 - viewport.height / 2)).toBeLessThan(2);
-    expect(bounds.width).toBeLessThanOrEqual(viewport.width - 32);
+    expect(Math.abs(bounds.y + bounds.height - viewport.height)).toBeLessThan(2); // bottom sheet
+    expect(bounds.width).toBeLessThanOrEqual(viewport.width);
     await page.screenshot({ path: testInfo.outputPath(`description-${viewport.width}.png`) });
   }
   await page.setViewportSize({ width: 390, height: 844 });

@@ -18,7 +18,7 @@ import { estimatedOneRepMax, suggestedWorkingSet } from '../../lib/trainingProgr
 import { rampWeight, warmupRoutine, warmupSetPlan } from '../../lib/warmup';
 
 type SetType = 'normal' | 'warmup' | 'drop' | 'failure';
-const STATUS_META = { completed: { label: 'Done', icon: 'check-circle' }, 'in progress': { label: 'In progress', icon: 'pulse' }, upcoming: { label: 'Up next', icon: 'clock' }, skipped: { label: 'Skipped', icon: 'minus-circle' } } as const;
+const STATUS_META = { completed: { label: 'Done' }, 'in progress': { label: 'In progress' }, upcoming: { label: 'Up next' }, skipped: { label: 'Skipped' } } as const;
 type SetValues = { reps: string; weight: string; rpe?: string };
 type Draft = { selected: number; values: Record<string, SetValues>; checkpoint?: string; unit?: 'kg' | 'lbs'; units?: Record<string, 'kg' | 'lbs'>; setTypes?: Record<string, SetType>; warmedUp?: boolean; warmups?: Record<string, boolean>; restUntil?: number };
 export function workoutDraftKey(id: string) { return `physiquequest-workout-draft:${getApiBaseUrl()}:${getCurrentUser()?.id ?? 'signed-out'}:${id}`; }
@@ -245,11 +245,11 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
 
   return <div className="routine-session">
     <LiveSession exercise={exercise ?? { exerciseId: record.exerciseIds[0], name: 'Workout session', equipment: '' }} workoutId={workout._id} thresholdSeconds={thresholdSeconds} contactName={contactName} contactPhone={contactPhone}
-      routineTitle={<div className="manual-title-edit"><h1>{record.routineName || title}</h1><button type="button" disabled={saving} aria-label="Rename workout" onClick={() => { setError(''); setEditor({ kind: 'routine' }); }}><Icon name="edit" size={14}/>Edit</button></div>} onCancel={() => setCancelling(true)}
+      routineTitle={<div className="manual-title-edit"><h1>{record.routineName || title}</h1><button type="button" disabled={saving} aria-label="Rename workout" onClick={() => { setError(''); setEditor({ kind: 'routine' }); }}>Edit</button></div>} onCancel={() => setCancelling(true)}
       initialSeconds={initialSeconds} initialPaused={Boolean(record.pausedAt)} onCheckpoint={checkpoint} controlsDisabled={saving}
       onPause={async paused => { const saved = await attempt(async () => { updateRecord(await api.pauseWorkout(workout._id, { paused, occurredAt: new Date().toISOString(), expectedRevision: recordRef.current.revision ?? 0 })); }); if (!saved) throw new Error('Pause state was not saved. Review the error and retry.'); }}
       onEnd={end} renderRoutine={mode === 'manual' || warmingUp ? paused => warmingUp ? <section className="ml ml-warmup" aria-labelledby="ml-warmup-title">
-        <span className="ml-chip"><Icon name="pulse" size={12}/> Warm-up · about {Math.max(5, Math.round(warmupMoves.length * 0.9 + 2))} min</span>
+        <span className="ml-chip">Warm-up · about {Math.max(5, Math.round(warmupMoves.length * 0.9 + 2))} min</span>
         <h2 id="ml-warmup-title">Warm up first</h2>
         <p className="ml-warmup-intro">These moves loosen the joints and muscles this session trains. Tick each one as you finish it.</p>
         <ol className="ml-warmup-list">{warmupMoves.map((move, index) => { const key = `move:${index}`, done = Boolean(draft.warmups?.[key]); return <li key={move.name}><button type="button" className={done ? 'is-done' : ''} aria-pressed={done} disabled={paused} onClick={() => toggleWarmup(key)}>
@@ -262,23 +262,16 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
         </div>
       </section> : <div className="ml">
         <section className="ml-hero" aria-label="Workout progress">
-          <div className="ml-ring-wrap" aria-hidden="true">
-            <svg className="ml-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" className="ml-ring-track"/><circle cx="32" cy="32" r="27" className="ml-ring-fill" style={{ strokeDasharray: `${(total ? completed / total : 0) * 169.6} 169.6` }}/></svg>
-            <span className="ml-ring-pct">{total ? Math.round(completed / total * 100) : 0}%</span>
-          </div>
-          <div className="ml-hero-copy">
-            <span className="ml-chip"><Icon name="edit" size={12}/> Manual log</span>
-            <strong className="routine-progress" role="status">{completed} of {total} sets completed</strong>
-            <small>{exercises.filter(row => ['completed', 'skipped'].includes(exerciseProgress(row, sets))).length} of {exercises.length} exercises finished</small>
-          </div>
           <div className="ml-segments" aria-hidden="true">{exercises.map((row, index) => { const status = exerciseProgress(row, sets); const doneSets = sets.filter(set => set.exerciseId === row.exerciseId && set.status === 'completed').length; return <span key={row.exerciseId} className={`ml-seg is-${status.replace(' ', '-')}${index === selected ? ' is-current' : ''}`}><i style={{ width: `${row.sets ? doneSets / row.sets * 100 : 0}%` }}/></span>; })}</div>
+          <strong className="routine-progress" role="status">{completed} of {total} sets completed</strong>
+          <small>{exercises.filter(row => ['completed', 'skipped'].includes(exerciseProgress(row, sets))).length} of {exercises.length} exercises finished</small>
         </section>
-        <h2 className="ml-section-title">Exercises <span>{exercises.length}</span></h2>
+        <h2 className="visually-hidden">Exercises</h2>
         <nav aria-label="Workout routine" className="ml-list">{(() => { const nextIndex = exercises.findIndex(item => ['in progress', 'upcoming'].includes(exerciseProgress(item, sets))); return exercises.map((row, index) => {
           const status = exerciseProgress(row, sets);
           // Only the next exercise says "Up next"; the rest of the queue reads "Later".
           const later = status === 'upcoming' && index !== nextIndex;
-          const meta = later ? { label: 'Later', icon: 'clock' } : STATUS_META[status];
+          const meta = later ? { label: 'Later' } : STATUS_META[status];
           const work = prescribedWork(row.prescription);
           const doneSets = sets.filter(set => set.exerciseId === row.exerciseId && set.status === 'completed').length;
           const open = index === selected && expanded;
@@ -287,7 +280,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
             <button type="button" className="ml-ex-toggle" aria-current={index === selected ? 'step' : undefined} aria-expanded={open} disabled={saving} onClick={()=>{ if (index === selected) setExpanded(value => !value); else { changeDraft({ ...draftRef.current, selected: index }); setExpanded(true); } }} aria-label={`${status === 'completed' || status === 'skipped' ? 'Revisit' : 'View'} ${titleCase(row.name)}`}>
               <span className="ml-ex-num">{status === 'completed' ? <Icon name="check" size={16}/> : index + 1}</span>
               <span className="ml-ex-label"><strong>{titleCase(row.name)}</strong><small>{row.sets} sets · {work.durationSeconds ? `${work.durationSeconds} sec` : `${work.reps || '—'} reps`}</small>
-                <span className="ml-ex-status"><span className={`ml-badge is-${later ? 'later' : status.replace(' ', '-')}`}><Icon name={meta.icon} size={12}/>{meta.label}</span><span className="ml-dots">{Array.from({ length: row.sets }, (_, i) => <i key={i} className={i < doneSets ? 'on' : ''}/>)}</span></span>
+                <span className="ml-ex-status"><span className={`ml-badge is-${later ? 'later' : status.replace(' ', '-')}`}>{meta.label}</span><span className="ml-dots">{Array.from({ length: row.sets }, (_, i) => <i key={i} className={i < doneSets ? 'on' : ''}/>)}</span></span>
               </span>
               <span className="ml-ex-chevron" aria-hidden="true"><Icon name="chevron-down" size={18}/></span>
             </button>

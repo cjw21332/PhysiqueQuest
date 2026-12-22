@@ -70,21 +70,20 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
         <section className="cq-hero">
           <div className="cq-hero-top">
             <span className="cq-hero-label">{selectedDay === todayIndex ? 'Today' : currentDay?.name ?? 'Selected day'}</span>
-            <button type="button" className="cq-hero-edit" onClick={() => setEditing(true)} disabled={!plan.programVersion || !online} title={online ? undefined : 'Needs an internet connection'}><Icon name="edit" size={14}/>Edit day</button>
+            <button type="button" className="cq-hero-edit" onClick={() => setEditing(true)} disabled={!plan.programVersion || !online} title={online ? undefined : 'Needs an internet connection'}>Edit day</button>
           </div>
           <h3 className="cq-hero-title">{titleCase(currentDay.title)}</h3>
           <div className="cq-hero-meta">
-            <span><Icon name="clock" size={14}/>{plan.duration}</span>
-            <span><Icon name="dumbbell" size={14}/>{rows.length} exercises</span>
-            {totalSets > 0 && <span><Icon name="sets" size={14}/>{totalSets} sets</span>}
+            <span>{plan.duration}</span>
+            <span>{rows.length} exercises</span>
+            {totalSets > 0 && <span>{totalSets} sets</span>}
           </div>
           {focus.length > 0 && <div className="cq-hero-focus" aria-label="Muscle focus">{focus.map(muscle => <span key={muscle}>{titleCase(muscle)}</span>)}</div>}
           {currentDay.equipmentLabel && <p className="cq-hero-equipment">{currentDay.equipmentLabel}</p>}
-          <button type="button" className="cq-start primary" disabled={!rows.length || !plan.libraryReady} onClick={() => onStart(rows.map(row => row.session), currentDay.title)}><Icon name="play" size={18} />Start session</button>
+          <button type="button" className="cq-start primary" disabled={!rows.length || !plan.libraryReady} onClick={() => onStart(rows.map(row => row.session), currentDay.title)}>Start session</button>
         </section>
         {catchUp && <section className="cq-catchup" aria-labelledby="cq-catchup-title">
           <div className="cq-catchup-head">
-            <span className="cq-catchup-icon" aria-hidden="true"><Icon name="catch-up" size={18}/></span>
             <div><h3 id="cq-catchup-title">Catch up on {missedNames}</h3><p>Missed this week. Today can cover {catchUp.missed.length > 1 ? 'them' : 'it'} without changing your program.</p></div>
           </div>
           <details className="cq-catchup-list">
@@ -92,7 +91,7 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
             <p className="cq-catchup-why">Compound lifts first, at least 2 sets each, with 2–3 min rest so fatigue stays in check. The rest of the week stays the same.</p>
             <ol>{catchUp.exercises.map(exercise => <li key={exercise.exerciseId}><b>{titleCase(exercise.name)}</b><span>{convertWeightsInText(exercise.prescription ?? '', weights)}</span><small>{exercise.catchUpFrom ? `From ${titleCase(exercise.catchUpFrom)}` : 'Today'}</small></li>)}</ol>
           </details>
-          <button type="button" className="cq-catchup-start primary" onClick={() => onStart(catchUp.exercises.map(exercise => toRow(exercise).session), catchUp.title)}><Icon name="play" size={16}/>Start catch-up session</button>
+          <button type="button" className="cq-catchup-start primary" onClick={() => onStart(catchUp.exercises.map(exercise => toRow(exercise).session), catchUp.title)}>Start catch-up session</button>
         </section>}
         {!plan.libraryReady ? <div><h3>Exercises coming soon</h3><p>Your coach needs published exercises in the library before it can fill this session.</p></div> : <>
           <section aria-label="Suggested exercises">
@@ -104,7 +103,7 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
               <span className="cq-ex-num" aria-hidden="true">{index + 1}</span>
               <div className="cq-ex-body">
                 <strong>{titleCase(exercise.name)}</strong>
-                <span className="cq-ex-dose">{convertWeightsInText(exercise.prescription || plan.sets, weights)}{!hasLoad(exercise.prescription) && hint.weight !== undefined && <> · <span className="cq-suggested">{convertWeightsInText(formatLoad(hint), weights)}</span></>}</span>
+                <span className="cq-ex-dose">{convertWeightsInText(exercise.prescription || plan.sets, weights)}{!hasLoad(exercise.prescription) && hint.weight !== undefined && <>{(exercise.prescription || plan.sets) && ' · '}<span className="cq-suggested">{convertWeightsInText(formatLoad(hint), weights)}</span></>}</span>
                 <span className="cq-ex-tags">{[exercise.targetMuscle, exercise.equipment && equipmentLabel(exercise.equipment)].filter(Boolean).map(tag => <i key={tag}>{titleCase(tag as string)}</i>)}<i className="cq-ex-rest" aria-label={`Rest ${formatRest(rest.restSets)} between sets${rest.restNext !== rest.restSets ? `, ${formatRest(rest.restNext)} before next exercise` : ''}`}><Icon name="clock" size={11}/>{formatRest(rest.restSets)}{rest.restNext !== rest.restSets ? ` · ${formatRest(rest.restNext)} next` : ''}</i></span>
                 {exercise.feedbackTip && <details className="cq-ex-feedback"><summary><Icon name="coach-wand" size={13}/><span>{convertWeightsInText(exercise.feedbackTip, weights)}</span></summary><p>{convertWeightsInText(exercise.feedbackTip, weights)}</p></details>}
               </div>
@@ -120,7 +119,6 @@ export default function CoachPlan({ profile, onStart }: { profile: Profile; onSt
           {plan.intensityNote && <p className="coach-plan-note" role="note">{plan.intensityNote}</p>}
         </>}
       </> : <section className="cq-rest">
-        <span className="cq-rest-icon" aria-hidden="true"><Icon name="sun" size={22}/></span>
         <h3>{currentDay?.title ?? 'Rest day'}</h3>
         <p>No workout scheduled for this day. Recovery is part of the plan; the Programs tab has sessions if you want to train.</p>
         <div className="cq-rest-actions"><button type="button" className="secondary" onClick={() => setEditing(true)} disabled={!plan.programVersion || !online} title={online ? undefined : 'Needs an internet connection'}>Edit day</button></div>

@@ -1,49 +1,51 @@
-.settings :global(.me-scroll) { padding-bottom: max(28px, var(--sab)); }
-.settings :global(.me-group-title) { margin-top: 24px; margin-bottom: 8px; }
-.settings :global(.me-profile-summary) { margin-bottom: 20px; }
-.settings :global(.me-row) { min-height: 64px; }
-.settings :global(.me-row-copy) { min-width: 0; }
-.settings :global(.me-row-copy small), .settings :global(.me-setting-row small) { overflow-wrap: anywhere; line-height: 1.45; }
-.settings :global(.me-setting-row) { min-height: 64px; gap: 12px; }
-.settings :global(.me-setting-row > span) { min-width: 0; }
-.settings :global(.me-logout) { min-height: 48px; margin-top: 24px; margin-bottom: 8px; }
-.settings :global(button:focus-visible) { outline: 2px solid var(--green); outline-offset: 3px; }
+/* Account and settings: the Training log system (see DESIGN.md). Name is the title, groups are sentence-case headings
+   over hairline rows, icons are naked and muted, toggles are green. Rules use the tripled-and-more module class to outrank globals.css. */
+.settings.settings.settings.settings :global(.me-scroll) { padding: 0 var(--gutter) max(32px, var(--sab)); }
+.settings.settings.settings.settings button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-/* ===== Lively Me (v1.6.3) =====
-   Grouped cards; each row's icon tile takes an accent by meaning (see DESIGN.md Accents):
-   profile sky, goals amber, training teal, health green, own exercises violet, feedback amber,
-   security violet, safety coral. The tripled module class outranks .account-dark-theme rules. */
-.settings.settings.settings :global(.me-profile-summary) { padding: 16px; border: 1px solid color-mix(in srgb, var(--green) 25%, transparent); border-radius: 22px; background: linear-gradient(160deg, color-mix(in srgb, var(--green) 14%, var(--soft)) 0%, var(--soft) 65%); }
-.settings.settings.settings :global(.me-avatar) { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px #4ade80; }
-.settings.settings.settings :global(.me-profile-name b) { color: var(--ink); font-size: 17px; font-weight: 700; }
-.settings.settings.settings :global(.me-profile-name small) { color: #4ade80; font-weight: 600; }
-.settings.settings.settings :global(.me-photo-link) { color: var(--sky); font-weight: 600; }
-.settings.settings.settings :global(.me-edit) { min-height: 40px; padding: 0 16px; border: 1px solid color-mix(in srgb, var(--green) 40%, transparent); border-radius: 999px; background: var(--green-light); color: var(--green); font-weight: 650; }
-.settings.settings.settings :global(.me-group-title) { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.settings.settings.settings :global(.me-group-title.safety) { color: var(--red-dark); }
-.settings.settings.settings :global(.me-list) { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); }
-.settings.settings.settings :global(.me-list .me-row) { --accent: var(--sky); --accent-tint: var(--sky-tint); width: 100%; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
-.settings.settings.settings :global(.me-list .me-row:last-child) { border-bottom: 0; }
-.settings.settings.settings :global(.me-list .me-row:active:not(:disabled)) { background: var(--bg-tertiary); }
-.settings.settings.settings :global(.me-row .me-row-icon) { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-tint); color: var(--accent); }
-.settings.settings.settings :global(.me-row > svg) { color: var(--accent); }
-.settings.settings.settings :global(.me-row[data-icon="flag"]), .settings.settings.settings :global(.me-row[data-icon="star"]) { --accent: var(--amber); --accent-tint: var(--amber-tint); }
-.settings.settings.settings :global(.me-row[data-icon="library-dumbbells"]) { --accent: var(--teal); --accent-tint: var(--teal-tint); }
-.settings.settings.settings :global(.me-row[data-icon="health"]) { --accent: var(--green); --accent-tint: var(--green-light); }
-.settings.settings.settings :global(.me-row[data-icon="clipboard"]), .settings.settings.settings :global(.me-row[data-icon="key"]) { --accent: var(--violet); --accent-tint: var(--violet-tint); }
-.settings.settings.settings :global(.me-row.danger) { --accent: var(--red-dark); --accent-tint: var(--red-light); }
-.settings.settings.settings :global(.me-row-copy b) { color: var(--ink); font-size: 15px; font-weight: 600; }
-.settings.settings.settings :global(.me-setting-row) { padding: 12px 0; border-bottom: 1px solid var(--line); }
-.settings.settings.settings :global(.me-setting-block) { margin-top: 20px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); }
-.settings.settings.settings :global(.me-threshold button) { min-width: 64px; border-color: var(--line); background: var(--surface); color: var(--ink); font-weight: 600; }
-.settings.settings.settings :global(.me-threshold button.selected) { border-color: var(--green); background: var(--green); color: var(--surface); }
-.settings.settings.settings :global(.me-logout) { border: 1px solid color-mix(in srgb, var(--red-dark) 45%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--red-light) 45%, transparent); color: var(--red-dark); font-weight: 650; }
-.settings.settings.settings :global(.me-logout:active) { background: var(--red-light); }
+.settings.settings.settings.settings :global(.me-profile-summary) { display: flex; align-items: flex-start; gap: 16px; min-height: 0; margin: 0; padding: 20px 0 24px; border: 0; background: none; }
+.settings.settings.settings.settings :global(.me-avatar) { position: relative; display: grid; place-items: center; flex: 0 0 64px; width: 64px; height: 64px; overflow: hidden; border: 0; border-radius: 50%; background: var(--soft); box-shadow: none; color: var(--muted); }
+.settings.settings.settings.settings :global(.me-avatar) img { width: 100%; height: 100%; object-fit: cover; }
+.settings.settings.settings.settings :global(.me-profile-name) { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.settings.settings.settings.settings :global(.me-profile-name) b { color: var(--ink); font-size: min(var(--t-title), 24px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; overflow-wrap: anywhere; }
+.settings.settings.settings.settings :global(.me-profile-name) small { display: grid; gap: 2px; max-width: none; margin: 0; color: var(--muted); font-size: var(--t-cap); font-weight: 400; line-height: 1.4; }
+.settings.settings.settings.settings :global(.me-profile-name) small :global(.me-level) { color: var(--ink); font-weight: 600; }
+.settings.settings.settings.settings :global(.me-photo-link) { display: block; width: fit-content; min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; text-align: left; }
+.settings.settings.settings.settings :global(.me-edit) { flex: none; align-self: flex-start; min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; border-radius: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
 
-/* Toggle rows and the threshold block become cards so every setting matches the linked rows. */
-.settings.settings.settings :global(.me-setting-row) { margin: 10px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); }
-.settings.settings.settings :global(.me-setting-block) { margin: 10px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); }
-.settings.settings.settings :global(.me-divider) { display: none; }
-.settings.settings.settings :global(.me-profile-name small) { display: grid; gap: 2px; }
-.settings.settings.settings :global(.me-profile-name small .me-level) { color: var(--green); font-weight: 700; }
-.settings.settings.settings :global(.me-profile-name small span:not(.me-level)) { color: var(--muted); font-weight: 500; }
+.settings.settings.settings.settings :global(.me-group-title) { margin: 24px 0 4px; color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; text-transform: none; }
+.settings.settings.settings.settings :global(.me-group-title):global(.safety) { color: var(--ink); }
+.settings.settings.settings.settings :global(.me-list) { display: grid; overflow: visible; border: 0; border-radius: 0; background: none; }
+.settings.settings.settings.settings :global(.me-row) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 0; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; color: var(--ink); text-align: left; }
+.settings.settings.settings.settings :global(.me-row):last-child { border-bottom: var(--hairline); }
+.settings.settings.settings.settings :global(.me-row):active:not(:disabled) { background: none; opacity: .7; }
+.settings.settings.settings.settings :global(.me-row) :global(.me-row-icon) { display: grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px; border-radius: 0; background: none; color: var(--muted); }
+.settings.settings.settings.settings :global(.me-row) :global(.me-row-icon) svg { width: 22px; height: 22px; }
+.settings.settings.settings.settings :global(.me-row):global(.danger) :global(.me-row-icon) { background: none; color: var(--red-line); }
+.settings.settings.settings.settings :global(.me-row) > svg:last-child { flex: none; color: var(--muted); }
+.settings.settings.settings.settings :global(.me-row-copy) { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.settings.settings.settings.settings :global(.me-row-copy) b { color: var(--ink); font-size: var(--t-body); font-weight: 600; }
+.settings.settings.settings.settings :global(.me-row-copy) small, .settings.settings.settings.settings :global(.me-setting-row) small, .settings.settings.settings.settings :global(.me-setting-block) p { margin: 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.45; overflow-wrap: anywhere; }
+
+.settings.settings.settings.settings :global(.me-setting-row) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; margin: 0; padding: 12px 0; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; }
+.settings.settings.settings.settings :global(.me-setting-row) > span { display: grid; gap: 2px; min-width: 0; }
+.settings.settings.settings.settings :global(.me-setting-row) b { color: var(--ink); font-size: var(--t-body); font-weight: 600; }
+.settings.settings.settings.settings :global(.me-setting-block) { margin: 0; padding: 16px 0; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; }
+.settings.settings.settings.settings :global(.me-setting-block) :global(.me-group-title) { margin: 0 0 2px; font-size: var(--t-body); font-weight: 600; letter-spacing: 0; }
+.settings.settings.settings.settings :global(.me-privacy-title) { margin-top: 24px; }
+.settings.settings.settings.settings :global(.me-threshold) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.settings.settings.settings.settings :global(.me-threshold) button { min-width: 64px; min-height: 44px; padding: 0 16px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; }
+.settings.settings.settings.settings :global(.me-threshold) button:global(.selected) { border-color: var(--green); background: none; box-shadow: inset 0 0 0 1px var(--green); color: var(--ink); }
+
+.settings.settings.settings.settings :global(.me-switch) { position: relative; flex: none; width: 52px; min-width: 52px; height: 44px; padding: 0; border: 0; border-radius: 0; background: none; }
+.settings.settings.settings.settings :global(.me-switch)::before { content: ''; position: absolute; inset: 10px 4px; border-radius: 999px; background: var(--line); transition: background .16s; }
+.settings.settings.settings.settings :global(.me-switch):global(.on)::before { background: var(--green); }
+.settings.settings.settings.settings :global(.me-switch) i { position: absolute; top: 12px; left: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); box-shadow: none; transition: transform .16s; }
+.settings.settings.settings.settings :global(.me-switch):global(.on) i { transform: translateX(20px); }
+
+.settings.settings.settings.settings :global(.me-logout) { display: flex; align-items: center; justify-content: flex-start; width: 100%; min-height: 56px; margin: 16px 0 8px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--red-line); font-size: var(--t-body); font-weight: 600; }
+.settings.settings.settings.settings :global(.me-logout):active { background: none; opacity: .7; }
+.settings.settings.settings.settings :global(.error) { margin: 12px 0 0; color: var(--red-line); font-size: var(--t-sub); line-height: 1.5; }
+.settings.settings.settings.settings :global(.hint) { margin: 12px 0 0; color: var(--muted); font-size: var(--t-sub); }
+.settings.settings.settings.settings :global(.me-scroll) > :global(.secondary) { min-height: 44px; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { § .me-switch::before, § .me-switch i { transition: none; } }

@@ -73,9 +73,9 @@ test('dark Coach plan, library and exercise details retain filters, playback and
   await expect(page.locator('.exercise-item')).toHaveCount(6);
   await expect(page.locator('.coach-section')).toHaveCSS('background-color', 'rgb(11, 15, 21)');
   for (const selector of ['.coach-plan-header']) {
-    await expect(page.locator(selector).first()).toHaveCSS('background-color', 'rgb(11, 15, 21)');
+    await expect(page.locator(selector).first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   }
-  await expect(page.locator('.home-bottom-nav')).toHaveCSS('background-color', 'rgb(22, 29, 39)');
+  await expect(page.locator('.home-bottom-nav')).toHaveCSS('background-color', 'rgb(11, 15, 21)');
   await expectReferenceLayout(page, ['.coach-scroll', '.coach-plan-header', '.day-button', '.exercise-item', '.cq-hero', '.home-bottom-nav']);
   await capture(page, info, '01-coach-plan');
   await page.locator('.coach-scroll').evaluate(el => { el.scrollTop = el.scrollHeight; });
@@ -90,7 +90,7 @@ test('dark Coach plan, library and exercise details retain filters, playback and
   await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgb(11, 15, 21)');
   await expect(page.getByRole('dialog')).toHaveCSS('overflow', 'hidden');
   await expect(page.getByRole('dialog')).toHaveCSS('border-top-width', '0px');
-  await expect(page.getByRole('dialog')).toHaveCSS('border-top-left-radius', '24px');
+  await expect(page.getByRole('dialog')).toHaveCSS('border-top-left-radius', '20px');
   await expect(page.locator('.library-exercise-sheet')).toHaveCSS('background-color', 'rgb(11, 15, 21)');
   await expect(page.locator('.library-detail-topbar')).toHaveCSS('position', 'sticky');
   await expect(page.locator('.library-detail-topbar')).toHaveCSS('z-index', '10');
@@ -228,6 +228,6 @@ test('inactivity and alarm surfaces keep their dark safety colors', async ({ pag
     notice: 'rgba(0, 0, 0, 0)',
     alarm: 'rgb(72, 9, 9)',
     stop: 'rgb(22, 29, 39)',
-    log: 'rgb(22, 29, 39)',
+    log: 'rgba(0, 0, 0, 0)',
   });
 });

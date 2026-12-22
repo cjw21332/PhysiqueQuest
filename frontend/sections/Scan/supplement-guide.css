@@ -1,95 +1,78 @@
-/* Supplement guide (Scan → Supplement guide). Uses the app's colour tokens only. */
-.supp-guide { display: flex; flex-direction: column; gap: 14px; }
-.supp-guide h2 { font-size: 16px; line-height: 1.35; margin: 0; color: var(--ink); }
-.supp-guide p { margin: 0; line-height: 1.55; }
-.supp-guide a { color: var(--green-dark); font-weight: 600; text-underline-offset: 3px; }
-.supp-guide :is(button, a):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+/* Supplement guide: hairline rows, plain notices and a chip filter strip. */
+.scan-section.scan-section.scan-section.scan-reference .supp-guide { display: flex; flex-direction: column; gap: 0; padding-bottom: 32px; }
+.scan-section.scan-section.scan-section.scan-reference .supp-guide h2 { margin: 0; }
+.scan-section.scan-section.scan-section.scan-reference .supp-guide p { margin: 0; line-height: 1.55; }
+.scan-section.scan-section.scan-section.scan-reference .supp-guide a { color: var(--green); font-weight: 600; text-underline-offset: 3px; }
+.scan-section.scan-section.scan-section.scan-reference .supp-guide :is(button, a, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.scan-section.scan-section.scan-section.scan-reference .supp-hero { display: grid; gap: 6px; padding: 20px 0 20px; }
+.scan-section.scan-section.scan-section.scan-reference .supp-hero p { color: var(--muted); font-size: var(--t-sub); }
+.scan-section.scan-section.scan-section.scan-reference .supp-notice { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 16px; padding: 12px 0 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; color: var(--muted); font-size: var(--t-sub); }
+.scan-section.scan-section.scan-section.scan-reference .supp-notice svg { flex: none; margin-top: 2px; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .supp-notice strong { color: var(--ink); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .supp-notice.warn { border-top: 2px solid var(--orange-mid); background: none; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs { margin-bottom: 16px; padding: 0; border: 0; border-top: var(--hairline); border-bottom: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs summary { display: grid; gap: 2px; align-content: center; min-height: 60px; padding: 8px 0; list-style: none; cursor: pointer; }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs summary::-webkit-details-marker { display: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs-title { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--t-body); }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs-title svg:first-child { color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs-title svg:last-child { margin-left: auto; color: var(--muted); transition: transform .2s; }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs[open] .supp-certs-title svg:last-child { transform: rotate(180deg); }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs summary small { padding-left: 26px; color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .supp-fda { margin: 8px 0 0; color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs ul { display: grid; gap: 0; margin: 8px 0 0; padding: 0; list-style: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs li { display: grid; gap: 4px; padding: 12px 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs li strong { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs li strong svg { color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs li p { color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .supp-certs li a { font-size: var(--t-cap); }
 
-.supp-hero { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 20px; background: var(--green-light); border: 1px solid color-mix(in srgb, var(--green) 45%, transparent); }
-.supp-hero p { color: var(--text-secondary); font-size: 14px; margin-top: 6px; }
-.supp-hero-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--green); color: var(--ink); }
+.scan-section.scan-section.scan-section.scan-reference .supp-filters { display: flex; gap: 8px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter) 4px; overflow-x: auto; scrollbar-width: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-filters::-webkit-scrollbar { display: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-filters button { flex: none; min-height: 44px; padding: 0 16px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; white-space: nowrap; }
+.scan-section.scan-section.scan-section.scan-reference .supp-filters button:is(.active, [aria-pressed="true"]) { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); color: var(--ink); }
+.scan-section.scan-section.scan-section.scan-reference .supp-filter-note { margin-top: 12px; color: var(--muted); font-size: var(--t-cap); }
 
-.supp-notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--blue-light); color: var(--text-secondary); font-size: 14px; }
-.supp-notice svg { flex: none; margin-top: 2px; }
-.supp-notice.warn { background: var(--orange-light); color: var(--orange-dark); }
+.scan-section.scan-section.scan-section.scan-reference .supp-list { display: grid; gap: 0; margin: 8px 0 0; padding: 0; list-style: none; }
+@media (min-width: 720px) { .scan-section.scan-section.scan-section.scan-reference .supp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
+.scan-section.scan-section.scan-section.scan-reference .supp-card { display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; width: 100%; height: 100%; padding: 16px 0; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; }
+.scan-section.scan-section.scan-section.scan-reference .supp-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.scan-section.scan-section.scan-section.scan-reference .supp-card-top strong { font-size: var(--t-body); font-weight: 600; line-height: 1.35; }
+.scan-section.scan-section.scan-section.scan-reference .supp-card-summary { color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .supp-card-dose { display: flex; align-items: flex-start; gap: 6px; margin-top: auto; color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .supp-card-dose svg { flex: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+.scan-section.scan-section.scan-section.scan-reference .supp-tags > span, .scan-section.scan-section.scan-section.scan-reference .supp-evidence { display: inline-flex; align-items: center; min-height: 0; padding: 0; border-radius: 0; background: none; color: var(--muted); font-size: var(--t-cap); font-weight: 600; white-space: nowrap; }
+.scan-section.scan-section.scan-section.scan-reference .supp-tags > .fit { color: var(--ink); }
+.scan-section.scan-section.scan-section.scan-reference .supp-tags > .warn { color: var(--red-line); }
+.scan-section.scan-section.scan-section.scan-reference .supp-evidence { flex: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-evidence.strong { color: var(--ink); }
 
-.supp-certs { padding: 14px 18px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
-.supp-certs summary { list-style: none; cursor: pointer; display: grid; gap: 4px; min-height: 44px; align-content: center; }
-.supp-certs summary::-webkit-details-marker { display: none; }
-.supp-certs summary:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; border-radius: 8px; }
-.supp-certs-title { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; }
-.supp-certs-title svg:first-child { color: var(--green-dark); }
-.supp-certs-title svg:last-child { margin-left: auto; transition: transform .2s; }
-.supp-certs[open] .supp-certs-title svg:last-child { transform: rotate(180deg); }
-.supp-certs summary small { font-size: 12px; color: var(--muted); padding-left: 26px; }
-.supp-fda { font-size: 13px; color: var(--muted); margin-top: 12px !important; }
-.supp-certs ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
-.supp-certs li { padding: 12px 14px; border-radius: 14px; background: var(--soft); display: grid; gap: 4px; }
-.supp-certs li strong { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); }
-.supp-certs li strong svg { color: var(--green-dark); }
-.supp-certs li p { font-size: 13px; color: var(--text-secondary); }
-.supp-certs li a { font-size: 13px; }
-
-.supp-filters { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 4px; margin: 0 -2px; scrollbar-width: none; }
-.supp-filters::-webkit-scrollbar { display: none; }
-.supp-filters button { flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.supp-filters button.active { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.supp-filter-note { font-size: 13px; color: var(--muted); margin-top: -6px !important; }
-
-.supp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-@media (min-width: 720px) { .supp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.supp-card { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-align: left; font: inherit; cursor: pointer; transition: border-color .15s, transform .15s; }
-.supp-card:hover { border-color: var(--green); }
-.supp-card:active { transform: scale(.99); }
-.supp-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.supp-card-top strong { font-size: 15px; line-height: 1.35; }
-.supp-card-summary { font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
-.supp-card-dose { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: auto; }
-.supp-card-dose svg { flex: none; }
-
-.supp-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.supp-tags > span, .supp-evidence { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--gray-light); color: var(--gray-dark); white-space: nowrap; }
-.supp-tags > .fit { background: var(--green-light); color: var(--green-dark); }
-.supp-tags > .warn { background: var(--orange-light); color: var(--orange-dark); }
-.supp-evidence { flex: none; }
-.supp-evidence.strong { background: var(--green-light); color: var(--green-dark); }
-.supp-evidence.moderate { background: var(--blue-light); color: var(--gray-dark); }
-.supp-evidence.limited { background: var(--orange-light); color: var(--orange-dark); }
-
-.supp-detail-hero { display: grid; gap: 14px; padding: 18px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
-.supp-detail-summary { color: var(--ink); font-size: 15px; line-height: 1.55; }
-.supp-dose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
-@media (max-width: 340px) { .supp-dose { grid-template-columns: 1fr; } }
-.supp-dose div { display: grid; align-content: start; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--green-light); }
-.supp-dose dt { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--green-dark); }
-.supp-dose dd { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink); }
-
-.supp-fold-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--soft); color: var(--gray-dark); }
-.supp-section { padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
-.supp-section h2 { display: flex; align-items: center; gap: 10px; font-size: 15px; }
-.supp-section.good .supp-fold-icon, .supp-fold.good .supp-fold-icon { background: var(--green-light); color: var(--green-dark); }
-.supp-fold.bad .supp-fold-icon { background: var(--orange-light); color: var(--orange-dark); }
-.supp-section ul, .supp-fold ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.55; color: var(--text-secondary); }
-.supp-section li::marker, .supp-fold li::marker { color: var(--muted); }
-
-.supp-folds { display: grid; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
-.supp-fold + .supp-fold { border-top: 1px solid var(--line); }
-.supp-fold summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 16px; color: var(--ink); }
-.supp-fold summary::-webkit-details-marker { display: none; }
-.supp-fold summary strong { flex: 1; font-size: 15px; font-weight: 700; }
-.supp-fold summary > svg { flex: none; color: var(--muted); transition: transform .2s; }
-.supp-fold[open] summary > svg { transform: rotate(180deg); }
-.supp-fold summary:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
-.supp-fold-count { min-width: 24px; height: 24px; padding: 0 8px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.supp-fold-body { padding: 0 16px 16px 58px; }
-.supp-fold-body ul { margin-top: 0; }
-.supp-detail-foot { display: grid; gap: 10px; margin-top: 4px; }
-.supp-section-note { font-size: 12px; color: var(--muted); margin-top: 10px !important; }
-.supp-marks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.supp-marks span { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--green) 55%, transparent); background: var(--green-light); color: var(--green-dark); font-size: 12px; font-weight: 700; }
-
-.supp-source { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; border-radius: 16px; background: var(--soft); text-decoration: none; }
-.supp-source span { display: grid; gap: 2px; font-size: 13px; }
-.supp-source small { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-
-.supp-disclaimer { font-size: 12px; color: var(--muted); text-align: center; padding: 4px 8px; }
+.scan-section.scan-section.scan-section.scan-reference .supp-detail-hero { display: grid; gap: 12px; padding: 20px 0; border: 0; border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-detail-summary { color: var(--ink); font-size: var(--t-body); line-height: 1.55; }
+.scan-section.scan-section.scan-section.scan-reference .supp-dose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+.scan-section.scan-section.scan-section.scan-reference .supp-dose div { display: grid; align-content: start; gap: 4px; padding: 12px 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-dose dt { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--t-cap); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-dose dd { color: var(--ink); font-size: var(--t-body); line-height: 1.5; }
+.scan-section.scan-section.scan-section.scan-reference .supp-fold-icon { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 0; background: none; color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .supp-section { padding: 20px 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-section h2 { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+.scan-section.scan-section.scan-section.scan-reference :is(.supp-section ul, .supp-fold ul) { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 20px; list-style: disc; color: var(--muted); font-size: var(--t-body); line-height: 1.55; }
+.scan-section.scan-section.scan-section.scan-reference :is(.supp-section li, .supp-fold li)::marker { color: var(--muted); }
+.scan-section.scan-section.scan-section.scan-reference .supp-folds { display: grid; overflow: visible; border: 0; border-radius: 0; background: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-fold { border-top: var(--hairline); }
+.scan-section.scan-section.scan-section.scan-reference .supp-fold summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; color: var(--ink); list-style: none; cursor: pointer; }
+.scan-section.scan-section.scan-section.scan-reference .supp-fold summary::-webkit-details-marker { display: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-fold summary strong { flex: 1; font-size: var(--t-body); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .supp-fold summary > svg { flex: none; color: var(--muted); transition: transform .2s; }
+.scan-section.scan-section.scan-section.scan-reference .supp-fold[open] summary > svg { transform: rotate(180deg); }
+.scan-section.scan-section.scan-section.scan-reference .supp-fold-count { display: inline-grid; place-items: center; min-width: 0; height: auto; padding: 0; border-radius: 0; background: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; font-variant-numeric: tabular-nums; }
+.scan-section.scan-section.scan-section.scan-reference .supp-fold-body { padding: 0 0 16px 36px; }
+.scan-section.scan-section.scan-section.scan-reference .supp-fold-body ul { margin-top: 0; }
+.scan-section.scan-section.scan-section.scan-reference .supp-detail-foot { display: grid; gap: 12px; margin-top: 4px; }
+.scan-section.scan-section.scan-section.scan-reference .supp-section-note { margin-top: 10px; color: var(--muted); font-size: var(--t-cap); }
+.scan-section.scan-section.scan-section.scan-reference .supp-marks { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; }
+.scan-section.scan-section.scan-section.scan-reference .supp-marks span { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.scan-section.scan-section.scan-section.scan-reference .supp-source { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 12px 0; border: 0; border-top: var(--hairline); border-radius: 0; background: none; text-decoration: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-source span { display: grid; gap: 2px; color: var(--ink); font-size: var(--t-sub); }
+.scan-section.scan-section.scan-section.scan-reference .supp-source small { color: var(--muted); font-size: var(--t-cap); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.scan-section.scan-section.scan-section.scan-reference .supp-disclaimer { padding: 16px 0 0; border-top: var(--hairline); color: var(--muted); font-size: var(--t-cap); text-align: left; line-height: 1.55; }

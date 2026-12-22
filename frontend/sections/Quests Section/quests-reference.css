@@ -1,113 +1,96 @@
-.account-dark-theme .quests-reference .quest-v2-scroll { padding: 16px 20px 24px; }
-.account-dark-theme .quests-reference .quest-v2-level-card { margin-bottom: 22px; padding: 20px; border-radius: 22px; background: var(--green-light); }
-.account-dark-theme .quests-reference .quest-v2-level-top h3 { font-size: 24px; line-height: 1.2; }
-.account-dark-theme .quests-reference .quest-v2-streak strong { font-size: 24px; }
-.account-dark-theme .quests-reference :is(.quest-v2-level-top p, .quest-v2-level-card > p, .quest-v2-streak small) { font-size: 12px; }
-.account-dark-theme .quests-reference .quest-v2-exp-track { height: 8px; margin: 14px 0 12px; }
-.account-dark-theme .quests-reference .quest-v2-streak-days { gap: 5px; }
-.account-dark-theme .quests-reference .quest-v2-streak-days span { height: 26px; border-radius: 6px; }
-.account-dark-theme .quests-reference .streak-week-current { margin-top: 8px; text-align: center; color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.4; }
-.account-dark-theme .quests-reference .streak-week-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 4px 0 8px; }
-.account-dark-theme .quests-reference .streak-week-heading strong { flex: 1; text-align: center; font-size: 12px; line-height: 1.4; color: var(--ink); }
-.account-dark-theme .quests-reference .streak-week-heading button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); cursor: pointer; }
-.account-dark-theme .quests-reference .streak-week-heading button:disabled { opacity: .35; cursor: default; }
-.account-dark-theme .quests-reference .streak-week-heading button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.account-dark-theme .quests-reference .streak-week-day { display: grid; gap: 6px; min-width: 0; text-align: center; }
-.account-dark-theme .quests-reference .streak-week-day small { color: var(--ink); font-size: 12px; line-height: 1.2; }
-.account-dark-theme .quests-reference .streak-week-day span { width: 100%; }
-.account-dark-theme .quests-reference .streak-week-day span.unavailable { opacity: .3; }
-.account-dark-theme .quests-reference .quest-v2-level-card > p { margin-top: 12px; }
-.account-dark-theme .quests-reference .quest-v2-section-heading { margin-bottom: 6px; }
-.account-dark-theme .quests-reference .quest-v2-section-heading h3 { font-size: 14px; font-weight: 600; }
-.account-dark-theme .quests-reference .quest-v2-mission { min-height: 68px; gap: 12px; }
-/* 1.9.0: jump chips, streak legend, missions that open where they are done, badge progress, personal-quest action. */
-.account-dark-theme .quests-reference .quest-jump { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
-.account-dark-theme .quests-reference .quest-jump button { min-width: 0; min-height: 44px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; }
-.quests-reference .streak-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 0; color: var(--muted); font-size: 11px; }
-.quests-reference .streak-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.quests-reference .streak-legend i { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 4px; background: var(--soft); color: var(--ink); }
-.quests-reference .streak-legend i.active { background: var(--green); }
-.quests-reference .streak-legend i.unavailable { opacity: .3; }
-.quests-reference button.quest-v2-mission.is-actionable { display: flex; align-items: center; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.quests-reference button.quest-v2-mission.is-actionable > svg:last-child { flex: none; color: var(--muted); }
-.quests-reference .quest-v2-mission-points small { color: var(--muted); font-size: 11px; font-weight: 500; }
-.quests-reference .quest-v2-badge-progress { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
-.quests-reference .pq-train { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; }
-.account-dark-theme .quests-reference .quest-v2-mission-main > strong { font-size: 13px; }
-.account-dark-theme .quests-reference .quest-v2-mission-icon { width: 34px; height: 34px; flex-basis: 34px; border-radius: 8px; }
-.account-dark-theme .quests-reference .quest-v2-mission-progress { max-width: 150px; }
-.account-dark-theme .quests-reference .quest-v2-badges { margin-top: 24px; padding-bottom: 0; }
-.account-dark-theme .quests-reference .quest-v2-badge-grid { gap: 16px 8px; }
-.account-dark-theme .quests-reference .quest-v2-badge > span { width: 48px; height: 48px; }
-.account-dark-theme .quests-reference .quest-v2-badge > small { max-width: 86px; font-size: 12px; line-height: 1.35; }
-.quest-v2-badge { padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer; }
-.quest-v2-badge:disabled { opacity: 1; cursor: default; }
-.quest-v2-badge:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 10px; }
-.account-dark-theme .quests-reference .quest-v2-scroll { padding-bottom: 12px; }
-.account-dark-theme .quests-reference .quest-badge-heading { align-items: center; gap: 8px; }
-.quest-badge-heading > div { display: flex; align-items: center; gap: 10px; }
-.quest-badge-heading > div > span { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.quest-badge-heading button { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 6px 0 6px 8px; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 600; cursor: pointer; }
-.quest-badge-heading button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.badge-art { display: block; width: 100%; height: 100%; object-fit: contain; }
-.badge-generated { width: 100%; height: 100%; display: grid; place-items: center; position: relative; color: #9eff35; border: 4px solid #86c72d; background: #101a0b; border-radius: 30%; }
-.badge-generated b { position: absolute; bottom: 0; right: 0; min-width: 19px; padding: 2px; border-radius: 8px; background: #9eff35; color: #10200b; font-size: 12px; text-align: center; }
-.badge-generated-streak { border-color: #ed614a; color: #ff725b; background: #28100e; border-radius: 40%; }
-.badge-generated-streak b { background: #ff725b; }
-.badge-generated-hydration { border-color: #36cce6; color: #36cce6; background: #0a252d; border-radius: 55% 55% 55% 10%; transform: rotate(-45deg); }
-.badge-generated-hydration > * { transform: rotate(45deg); }
-.badge-generated-hydration b { background: #36cce6; }
-.badge-generated-lift { border-color: #f29538; color: #f29538; background: #26180c; border-radius: 40%; }
-.badge-generated-lift b { background: #f29538; }
-.badge-generated-special { border-color: #8d70ef; color: #ad9aff; background: #19132c; }
-.badge-generated-goal { border-color: #25cf9d; color: #25cf9d; background: #09251d; border-radius: 50%; }
-.badge-generated-goal b { background: #25cf9d; }
-.badge-generated-early-bird { border-color: #f2b64c; color: #f2b64c; background: #2c200b; border-radius: 50% 50% 32% 32%; }
-.badge-generated-macro-master { border-color: #a889f5; color: #d1baff; background: #21172f; border-radius: 28%; }
-.badge-tier-rising { border-style: double; border-width: 6px; border-radius: 38%; }
-.badge-tier-advanced { border-width: 4px; border-style: dashed; border-radius: 50%; box-shadow: inset 0 0 0 2px currentColor; }
-.badge-tier-summit { border-width: 5px; border-style: double; border-radius: 28%; box-shadow: inset 0 0 0 2px currentColor, 0 0 0 2px currentColor; }
-.badge-generated-hydration.badge-tier-rising { border-radius: 55% 55% 55% 10%; }
-.badge-generated-hydration.badge-tier-advanced { border-radius: 55% 55% 55% 10%; }
-.badge-generated-hydration.badge-tier-summit { border-radius: 55% 55% 55% 10%; }
-.badge-lock { position: absolute; z-index: 1; right: -5px; bottom: -4px; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--soft); border-radius: 50%; background: #b9ff63; color: #11260c; box-shadow: 0 1px 5px #0006; }
-.badge-lock-unavailable { background: #d3d7db; color: #303943; }
-.badge-collection-icon { position: relative; }
-.badge-collection-title > span { font-weight: 700; }
-.badge-collection-row.locked .badge-collection-title > span { color: var(--ink); }
-.quest-v2-badge > span:has(.badge-art), .badge-collection-icon:has(.badge-art) { background: transparent; }
-.badge-collection .leaderboard-scroll { padding: 18px 20px calc(28px + var(--sab, 0px)); }
-.badge-collection-intro { display: flex; align-items: center; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--green-light); }
-.badge-collection-intro > span { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 12px; color: var(--green); background: var(--soft); }
-.badge-collection-intro > div { flex: 1; min-width: 0; }
-.badge-collection-intro h3 { margin: 0; color: var(--ink); font-size: 16px; }
-.badge-collection-intro p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.badge-collection-intro > strong { color: var(--ink); font-size: 23px; white-space: nowrap; }
-.badge-collection-intro > strong small { color: var(--muted); font-size: 12px; }
-.badge-category { margin-top: 24px; }
-.badge-category-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.badge-category-heading h3 { margin: 0; color: var(--ink); font-size: 15px; }
-.badge-category-heading span { color: var(--muted); font-size: 12px; }
-.badge-collection-list { display: grid; gap: 8px; }
-.badge-collection-row { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
-.badge-row-action { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
-.badge-row-action:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-.badge-collection-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px; border-radius: 14px; color: var(--green); background: var(--green-light); }
-.badge-collection-row.locked .badge-collection-icon { color: var(--muted); background: var(--bg-tertiary); }
-.quests-reference .quest-v2-badge > span:has(.badge-art),
-.account-dark-theme .quests-reference .quest-v2-badge.earned > span:has(.badge-art),
-.badge-collection .badge-collection-row .badge-collection-icon:has(.badge-art) { background: transparent; }
-.badge-collection-details { flex: 1; min-width: 0; }
-.badge-collection-title { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
-.badge-collection-title h4 { margin: 0; color: var(--ink); font-size: 14px; overflow-wrap: anywhere; }
-.badge-collection-title > span { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.badge-collection-row.earned .badge-collection-title > span { color: var(--green); }
-.badge-collection-details p { margin: 5px 0 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.badge-collection-details small, .badge-collection-empty { color: var(--muted); font-size: 12px; }
-.badge-collection-progress { height: 5px; margin: 8px 0 5px; border-radius: 99px; background: var(--line); overflow: hidden; }
-.badge-collection-progress span { display: block; height: 100%; border-radius: inherit; background: var(--green); }
-@media (max-width: 350px) { .account-dark-theme .quests-reference .quest-v2-scroll { padding-inline: 14px; } }
+/* Quests: the Training log system (see DESIGN.md). Level is the one large figure; missions are hairline rows whose
+   bottom rule is the progress bar. Rules are scoped to `.quest-section.quest-section.quest-section` (every quest screen) so they outrank globals.css. */
 
-/* Missions and weekly challenges: breathing room and a divider between rows. */
-.quests-reference .quest-v2-missions .quest-v2-mission { padding-block: 10px; }
-.quests-reference .quest-v2-missions .quest-v2-mission + .quest-v2-mission { border-top: 1px solid var(--line); }
+.quest-section.quest-section.quest-section { background: var(--surface); color: var(--ink); font-family: 'Inter', system-ui, sans-serif; }
+.quest-section.quest-section.quest-section :is(h2, h3, h4, p, dl, dd) { margin: 0; }
+.quest-section.quest-section.quest-section :is(strong, b, small, em) { font-variant-numeric: tabular-nums; }
+.quest-section.quest-section.quest-section button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.quest-section.quest-section.quest-section button:disabled { cursor: not-allowed; opacity: .55; }
+.quest-section.quest-section.quest-section :is(button, a, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.quest-section.quest-section.quest-section :is(.quest-v2-scroll, .leaderboard-scroll) { padding: 0 var(--gutter) 32px; }
+.quest-section.quest-section.quest-section :is(.quest-v2-missions, .pq-journal, .ranker-card, .quest-v2-badges) { padding: 24px 0 28px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.quest-section.quest-section.quest-section .quest-v2-scroll > section:not(:last-child):not(.quest-v2-level-card) { border-bottom: var(--hairline); }
+
+/* Loading and error */
+.quest-section.quest-section.quest-section .profile-load-state { width: 100%; margin: 0; padding: 24px var(--gutter); border: 0; border-radius: 0; background: none; text-align: left; }
+.quest-section.quest-section.quest-section .profile-load-state h2 { color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; }
+.quest-section.quest-section.quest-section .profile-load-state p { margin-top: 4px; color: var(--red-line); font-size: var(--t-sub); line-height: 1.5; }
+.quest-section.quest-section.quest-section .profile-load-state button { min-height: 44px; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
+
+/* Level and streak */
+.quest-section.quest-section.quest-section .quest-v2-level-card { margin: 0; padding: 20px 0 24px; border: 0; border-radius: 0; background: none; }
+.quest-section.quest-section.quest-section .quest-v2-level-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.quest-section.quest-section.quest-section .quest-v2-level-top h3 { display: inline-flex; align-items: baseline; gap: 8px; color: var(--ink); font-size: var(--t-hero); font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+.quest-section.quest-section.quest-section .quest-v2-level-top h3 span { color: var(--muted); font-size: var(--t-section); font-weight: 500; letter-spacing: 0; }
+.quest-section.quest-section.quest-section .quest-v2-streak { display: grid; justify-items: end; gap: 2px; }
+.quest-section.quest-section.quest-section .quest-v2-streak strong { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+.quest-section.quest-section.quest-section .quest-v2-streak strong svg { color: var(--muted); }
+.quest-section.quest-section.quest-section .quest-v2-streak small { color: var(--muted); font-size: var(--t-cap); }
+.quest-section.quest-section.quest-section .quest-v2-exp-track { height: 3px; margin: 16px 0 0; overflow: hidden; border-radius: 0; background: var(--line); }
+.quest-section.quest-section.quest-section .quest-v2-exp-track span { display: block; height: 100%; border-radius: 0; background: var(--green); transition: width .5s ease; }
+.quest-section.quest-section.quest-section .quest-v2-xp { margin-top: 8px; color: var(--muted); font-size: var(--t-cap); }
+.quest-section.quest-section.quest-section .streak-week-current { margin-top: 20px; color: var(--ink); font-size: var(--t-cap); font-weight: 600; line-height: 1.4; text-align: center; }
+.quest-section.quest-section.quest-section .streak-week-heading { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 0 -12px 4px; }
+.quest-section.quest-section.quest-section .streak-week-heading strong { flex: 1; color: var(--muted); font-size: var(--t-cap); font-weight: 500; line-height: 1.4; text-align: center; }
+.quest-section.quest-section.quest-section .streak-week-heading button { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--muted); }
+.quest-section.quest-section.quest-section .quest-v2-streak-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.quest-section.quest-section.quest-section .streak-week-day { display: grid; justify-items: center; gap: 8px; min-width: 0; }
+.quest-section.quest-section.quest-section .streak-week-day small { color: var(--muted); font-size: var(--t-cap); line-height: 1.2; }
+.quest-section.quest-section.quest-section .streak-week-day span { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--surface); }
+.quest-section.quest-section.quest-section .streak-week-day span.active { border-color: var(--green); background: var(--green); }
+.quest-section.quest-section.quest-section .streak-week-day span.unavailable { opacity: .35; }
+.quest-section.quest-section.quest-section .streak-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 16px 0 0; color: var(--muted); font-size: var(--t-cap); }
+.quest-section.quest-section.quest-section .streak-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.quest-section.quest-section.quest-section .streak-legend i { width: 10px; height: 10px; border: 1px solid var(--line); border-radius: 50%; }
+.quest-section.quest-section.quest-section .streak-legend i.active { border-color: var(--green); background: var(--green); }
+.quest-section.quest-section.quest-section .streak-legend i.unavailable { opacity: .35; }
+.quest-section.quest-section.quest-section .quest-v2-note { margin-top: 12px; color: var(--muted); font-size: var(--t-cap); line-height: 1.55; }
+.quest-section.quest-section.quest-section .quest-v2-note b { color: var(--ink); font-weight: 600; }
+
+/* Jump nav: plain underlined tabs. */
+.quest-section.quest-section.quest-section .quest-jump { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 calc(var(--gutter) * -1); padding: 0 12px; border-bottom: var(--hairline); }
+.quest-section.quest-section.quest-section .quest-jump button { min-width: 0; min-height: 48px; margin-bottom: -1px; padding: 0 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; }
+.quest-section.quest-section.quest-section .quest-jump button:active { color: var(--ink); }
+
+/* Section headings */
+.quest-section.quest-section.quest-section .quest-v2-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0; }
+.quest-section.quest-section.quest-section .quest-v2-section-heading h3 { color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+.quest-section.quest-section.quest-section .quest-v2-section-heading > span { color: var(--muted); font-size: var(--t-cap); white-space: normal; }
+.quest-section.quest-section.quest-section .quest-v2-section-heading.quest-v2-heading-stacked { flex-direction: column; align-items: flex-start; gap: 2px; min-height: 0; text-align: left; }
+.quest-section.quest-section.quest-section .quest-v2-section-heading > span { text-align: left; }
+.quest-section.quest-section.quest-section .quest-v2-mission-list > :last-child .quest-v2-mission-line { display: none; }
+.quest-section.quest-section.quest-section .quest-badge-heading > div { display: flex; align-items: center; gap: 12px; }
+.quest-section.quest-section.quest-section .quest-badge-heading > div > span { color: var(--muted); font-size: var(--t-cap); white-space: nowrap; }
+.quest-section.quest-section.quest-section .quest-badge-heading button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
+
+/* Missions and weekly challenges: the bottom rule is the progress bar. */
+.quest-section.quest-section.quest-section .quest-v2-mission-list { display: grid; margin-top: 8px; }
+.quest-section.quest-section.quest-section .quest-v2-missions .quest-v2-mission { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; min-height: 60px; padding: 12px 0; border: 0; border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; }
+.quest-section.quest-section.quest-section .quest-v2-mission-main { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.quest-section.quest-section.quest-section .quest-v2-mission-main > strong { overflow: visible; color: var(--ink); font-size: var(--t-body); font-weight: 500; line-height: 1.3; text-overflow: clip; white-space: normal; }
+.quest-section.quest-section.quest-section :is(.quest-v2-mission-reason, .quest-v2-mission-progress) { color: var(--muted); font-size: var(--t-cap); line-height: 1.4; }
+.quest-section.quest-section.quest-section .quest-v2-mission-points { display: inline-flex; flex: none; align-items: baseline; gap: 4px; color: var(--ink); font-size: 18px; font-weight: 700; }
+.quest-section.quest-section.quest-section .quest-v2-mission-points small { color: var(--muted); font-size: var(--t-sub); font-weight: 400; white-space: pre; }
+.quest-section.quest-section.quest-section .quest-v2-mission.complete .quest-v2-mission-points { color: var(--green); font-size: var(--t-sub); font-weight: 600; }
+.quest-section.quest-section.quest-section .quest-v2-mission.complete .quest-v2-mission-points small { color: var(--green); font-weight: 600; }
+.quest-section.quest-section.quest-section .quest-v2-mission.complete .quest-v2-mission-main > strong { color: var(--muted); }
+.quest-section.quest-section.quest-section button.quest-v2-mission.is-actionable { cursor: pointer; }
+.quest-section.quest-section.quest-section button.quest-v2-mission.is-actionable > svg:last-child { flex: none; color: var(--muted); }
+.quest-section.quest-section.quest-section .quest-v2-mission-line { position: absolute; right: 0; bottom: 0; left: 0; height: 1px; background: var(--line); }
+.quest-section.quest-section.quest-section .quest-v2-mission-line i { position: absolute; bottom: 0; left: 0; height: 2px; background: var(--green); transition: width .5s ease; }
+.quest-section.quest-section.quest-section .quest-v2-empty { padding: 12px 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+
+/* Badges on the Quests page: crests keep their own colours, nothing around them. */
+.quest-section.quest-section.quest-section .quest-v2-badges { padding-bottom: 8px; }
+.quest-section.quest-section.quest-section .quest-v2-badge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 8px; padding-top: 12px; }
+.quest-section.quest-section.quest-section .quest-v2-badge { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: center; }
+.quest-section.quest-section.quest-section .quest-v2-badge:disabled { opacity: 1; cursor: default; }
+.quest-section.quest-section.quest-section .quest-v2-badge > span { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 0; background: transparent; }
+.quest-section.quest-section.quest-section .quest-v2-badge .badge-crest { width: 64px; height: 64px; }
+.quest-section.quest-section.quest-section .quest-v2-badge > small { max-width: 86px; color: var(--ink); font-size: var(--t-cap); line-height: 1.35; }
+.quest-section.quest-section.quest-section .quest-v2-badge.locked > small { color: var(--muted); }
+.quest-section.quest-section.quest-section .quest-v2-badge-progress { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+.quest-section.quest-section.quest-section .badge-lock { position: absolute; z-index: 1; right: -2px; bottom: 0; display: grid; place-items: center; width: 20px; height: 20px; border: var(--hairline); border-radius: 50%; background: var(--bg-tertiary); box-shadow: none; color: var(--muted); }
+.quest-section.quest-section.quest-section .badge-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 340px) { .quest-section.quest-section.quest-section .quest-v2-level-top h3 { font-size: 44px; } .quest-section.quest-section.quest-section .quest-v2-badge-grid { gap: 16px 4px; } }
+@media (prefers-reduced-motion: reduce) { .quest-section.quest-section.quest-section :is(.quest-v2-exp-track span, .quest-v2-mission-line i) { transition: none; } }

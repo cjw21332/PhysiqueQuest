@@ -24,7 +24,6 @@ const TEMPLATES = [...SPLITS, ...ATHLETES, ...HEALTH_PROGRAMS];
 export const equipmentLabel = (equipment: string[] = []) => equipment.length ? equipment.map(labelFor).join(', ') : 'Full Gym';
 const sourceLabel = { custom: 'Custom', split: 'Split', athlete: 'Athlete' } as const;
 const pageLabel = (template?: ProgramTemplate, program?: SavedProgram) => template?.kind === 'athlete' ? 'Athlete program' : template && HEALTH_PROGRAMS.includes(template) ? 'Health program' : template ? 'Training split' : program?.source === 'custom' ? 'My program' : 'Saved program';
-const initials = (name = '') => name.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
 const setCount = (day: ProgramDay) => day.exercises.reduce((sum, item) => sum + item.sets, 0);
 const muscles = (day: ProgramDay) => [...new Set(day.exercises.map(item => item.targetMuscle).filter(Boolean))].slice(0, 4).join(' · ');
 
@@ -97,7 +96,6 @@ export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile:
     {plan && <section className="cq-block" aria-labelledby="cq-plan-heading">
       <h3 id="cq-plan-heading" className="cq-block-title">Your PhysiqueQuest plan</h3>
       <button type="button" className="cq-plan-card" onClick={onOpenPlan}>
-        <span className="cq-plan-badge"><Icon name="coach-wand" size={18}/></span>
         <span><strong>Your weekly plan</strong><small>{plan.goal || profile.goal || 'General fitness'} · {plan.sessionCount} sessions a week · {plan.duration}</small><small className="cq-plan-drives">Drives your Today tab</small></span>
         <WeekDots days={plan.days.filter(day => day.isWorkoutDay).map(day => day.index)} label={`${plan.sessionCount} training days`}/>
         <Icon name="chevron-right" size={18}/>
@@ -110,7 +108,6 @@ export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile:
       {error && !loading && <p className="cq-inline-error" role="alert">Could not load your programs. <button type="button" onClick={() => void refresh()}>Retry</button></p>}
       {!loading && !error && !programs.length && <p className="cq-empty">No saved programs yet. Create your own or save one of the programs below.</p>}
       <div className="cq-list">{programs.map(program => { const adapted = adaptProgram(program, profile.equipment, ctx).swaps.length > 0; return <button type="button" key={program.id} className="cq-program-row" onClick={() => { setNotice(''); setScreen({ kind: 'detail', program }); }}>
-        <span className={`cq-avatar ${program.source}`} aria-hidden="true">{initials(program.name)}</span>
         <span className="cq-row-copy"><strong>{program.name}</strong><small>{program.days.length} {program.days.length === 1 ? 'day' : 'days'} · {programExerciseCount(program)} exercises · {sourceLabel[program.source]}</small><WeekDots days={programWeek(program).map(item => item.dayIndex)} label={`Trains ${programWeek(program).map(item => weekdayShort[item.dayIndex]).join(', ')}`}/>{adapted && <span className="cq-pill">Adapted to your equipment</span>}</span>
         <Icon name="arrow" size={16}/>
       </button>; })}</div>
@@ -118,7 +115,7 @@ export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile:
 
     <section className="cq-block" aria-labelledby="cq-split-heading">
       <h3 id="cq-split-heading" className="cq-block-title">Training splits</h3>
-      <p className="cq-equipment-note"><Icon name="dumbbell" size={14}/><span>Matched to your equipment: <b>{equipmentLabel(profile.equipment)}</b>. These update automatically when it changes.</span><button type="button" className="cq-link cq-equipment-change" onClick={() => router.push('/me/training?from=programs')}>Change</button></p>
+      <p className="cq-equipment-note"><span>Matched to your equipment: <b>{equipmentLabel(profile.equipment)}</b>. These update automatically when it changes.</span><button type="button" className="cq-link cq-equipment-change" onClick={() => router.push('/me/training?from=programs')}>Change</button></p>
       <div className="cq-chips" role="group" aria-label="Filter splits by days per week">{filters.map(value => <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value === 'All' ? 'All' : `${value} days`}</button>)}</div>
       <div className="cq-list">{splits.map(split => <button type="button" key={split.id} className="cq-split-card" onClick={() => openTemplate(split)}>
         <span className="cq-split-days" aria-hidden="true"><b>{split.daysPerWeek}</b><small>days</small></span>
@@ -139,12 +136,10 @@ export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile:
 
     <section className="cq-block" aria-labelledby="cq-athlete-heading">
       <div className="cq-block-head"><h3 id="cq-athlete-heading" className="cq-block-title">Athlete programs</h3><span className="cq-hint">Inspired by</span></div>
-      <div className="cq-carousel">{ATHLETES.map(item => <button type="button" key={item.id} className="cq-athlete-card" onClick={() => openTemplate(item)} aria-label={`${item.name}, inspired by ${item.athlete}, ${item.daysPerWeek} days a week`}>
-        <span className="cq-athlete-mono" aria-hidden="true">{initials(item.athlete)}</span>
-        <small className="cq-athlete-tag">{item.tag}</small>
+      <div className="cq-athletes">{ATHLETES.map(item => <button type="button" key={item.id} className="cq-athlete-card" onClick={() => openTemplate(item)} aria-label={`${item.name}, inspired by ${item.athlete}, ${item.daysPerWeek} days a week`}>
         <strong>{item.athlete}</strong>
-        <span className="cq-athlete-name">{item.name}</span>
-        <span className="cq-athlete-meta">{item.daysPerWeek} days / week</span>
+        <span className="cq-athlete-name">{item.name} · {item.tag}</span>
+        <span className="cq-athlete-meta">{item.daysPerWeek} days</span>
       </button>)}</div>
       <p className="cq-fineprint">Built from publicly described training styles. Not affiliated with or endorsed by these athletes.</p>
     </section>
@@ -227,9 +222,9 @@ function ProgramOverview({ program, base, template, owned, planVersion, swaps, e
             <Icon name="chevron-right" size={18}/>
           </button>
           <div className="cq-weekrow-actions">
-            <button type="button" className="cq-chip-btn is-start" onClick={() => onStart(dayToSession(day), `${program.name} · ${day.title}`.slice(0, 80))} disabled={day.exercises.length > 50} aria-label={`Start ${day.title}`}><Icon name="play" size={14}/>Start</button>
-            <button type="button" className="cq-chip-btn" onClick={() => onEdit(day.id)} aria-label={`Edit ${day.title}`}><Icon name="edit" size={14}/>Edit</button>
-            {owned && <button type="button" className="cq-chip-btn is-danger" onClick={() => dayDelete.ask(day)} disabled={!dayDelete.canDelete(day)} aria-label={`Delete ${day.title}`}><Icon name="trash" size={14}/>Delete</button>}
+            <button type="button" className="cq-chip-btn is-start" onClick={() => onStart(dayToSession(day), `${program.name} · ${day.title}`.slice(0, 80))} disabled={day.exercises.length > 50} aria-label={`Start ${day.title}`}>Start</button>
+            <button type="button" className="cq-chip-btn" onClick={() => onEdit(day.id)} aria-label={`Edit ${day.title}`}>Edit</button>
+            {owned && <button type="button" className="cq-chip-btn is-danger" onClick={() => dayDelete.ask(day)} disabled={!dayDelete.canDelete(day)} aria-label={`Delete ${day.title}`}>Delete</button>}
           </div>
         </li>;
       })}</ol>
@@ -239,7 +234,7 @@ function ProgramOverview({ program, base, template, owned, planVersion, swaps, e
     {saved && <p className="cq-success" role="status">{saved}</p>}
     {error && !confirm && <p className="cq-inline-error" role="alert">{error}</p>}
     <div className="cq-actions cq-overview-actions">
-      <button type="button" className="primary cq-start" disabled={busy || !week.length || !online} title={online ? undefined : 'Needs an internet connection'} onClick={() => { setError(''); setConfirm('apply'); }}><Icon name="calendar" size={18}/>Use as my weekly plan</button>
+      <button type="button" className="primary cq-start" disabled={busy || !week.length || !online} title={online ? undefined : 'Needs an internet connection'} onClick={() => { setError(''); setConfirm('apply'); }}>Use as my weekly plan</button>
       <p className="cq-fineprint">Replaces the workouts in your Today tab with this program. Logged workouts are kept.</p>
       {owned ? <button type="button" className="secondary danger cq-wide" onClick={() => { setError(''); setConfirm('delete'); }} disabled={busy}><Icon name="trash" size={16}/>Delete program</button>
         : <div className="cq-actions-row">
@@ -281,9 +276,9 @@ function ProgramDayView({ program, base, template, owned, planVersion, day, ctx,
       <p className="cq-day-eyebrow">{weekdayLong[weekday]}</p>
       <h2>{day.title}</h2>
       <div className="cq-day-meta">
-        <span><Icon name="dumbbell" size={14}/>{day.exercises.length} exercises</span>
-        <span><Icon name="clock" size={14}/>≈ {sessionMinutes(day.exercises)} min</span>
-        <span><Icon name="sets" size={14}/>{setCount(day)} sets</span>
+        <span>{day.exercises.length} exercises</span>
+        <span>≈ {sessionMinutes(day.exercises)} min</span>
+        <span>{setCount(day)} sets</span>
       </div>
     </section>
     <ol className="cq-exercises">{rows.map(({ row, hint }, index) => {
@@ -307,8 +302,8 @@ function ProgramDayView({ program, base, template, owned, planVersion, day, ctx,
     {done && <p className="cq-success" role="status">{done} <button type="button" className="cq-link" onClick={onOpenPlan}>Open Today</button></p>}
     {error && !applying && <p className="cq-inline-error" role="alert">{error}</p>}
     <div className="cq-actions">
-      <button type="button" className="primary cq-start" disabled={!day.exercises.length || day.exercises.length > 50} onClick={() => onStart(dayToSession(day), `${program.name} · ${day.title}`.slice(0, 80))}><Icon name="play" size={18}/>Start {day.title}</button>
-      <button type="button" className="secondary cq-wide cq-tonal" disabled={!day.exercises.length || busy || !online} title={online ? undefined : 'Needs an internet connection'} onClick={() => { setError(''); setTarget(weekday); setApplying(true); }}><Icon name="calendar" size={16}/>Use for {weekdayLong[weekday]} in my plan</button>
+      <button type="button" className="primary cq-start" disabled={!day.exercises.length || day.exercises.length > 50} onClick={() => onStart(dayToSession(day), `${program.name} · ${day.title}`.slice(0, 80))}>Start {day.title}</button>
+      <button type="button" className="secondary cq-wide cq-tonal" disabled={!day.exercises.length || busy || !online} title={online ? undefined : 'Needs an internet connection'} onClick={() => { setError(''); setTarget(weekday); setApplying(true); }}>Use for {weekdayLong[weekday]} in my plan</button>
       <div className={`cq-actions-row${owned ? '' : ' single'}`}>
         <button type="button" className="secondary" onClick={() => onEdit(day.id)} disabled={busy}><Icon name="edit" size={16}/>{owned ? 'Edit day' : 'Customize'}</button>
         {owned && <button type="button" className="secondary danger" onClick={() => dayDelete.ask(day)} disabled={busy || !dayDelete.canDelete(day)}><Icon name="trash" size={16}/>Delete day</button>}

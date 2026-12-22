@@ -242,9 +242,7 @@ test('ranker quest card names the live rival and the Fallen tag marks a penalise
   await expect(card).toContainText('Behind');
   await expect(card).toContainText('3 completed');
   // The page has older off-palette icons, so check the card's own colours against the dark palette.
-  await expect(card).toHaveCSS('border-top-color', 'rgba(34, 197, 94, 0.45)');
-  await expect(card.locator('.ranker-icon')).toHaveCSS('background-color', 'rgb(34, 197, 94)');
-  await expect(card.locator('.ranker-status')).toHaveCSS('background-color', 'rgb(72, 9, 9)');
+  await expect(card.locator('.ranker-status')).toHaveCSS('color', 'rgb(248, 113, 113)');
   await card.screenshot({ path: info.outputPath('ranker-quest-dark.png'), animations: 'disabled' });
   await page.getByRole('button', { name: 'Leaderboard', exact: true }).click();
   const fallen = page.getByRole('listitem').filter({ hasText: 'Angel P.' }).getByText('Fallen');
@@ -262,7 +260,7 @@ test('dark quests retain leaderboard period selection and return navigation', as
   }, headers: { 'access-control-allow-origin': '*' } }));
   await page.goto('/quests');
   await expect(page.getByRole('heading', { name: 'Quests', exact: true })).toBeVisible();
-  await expect(page.locator('.quest-v2-level-card')).toHaveCSS('background-color', 'rgb(20, 59, 38)');
+  await expect(page.locator('.quest-v2-level-card')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await capture(page, info, 'quests-dark');
   await page.getByRole('button', { name: 'Leaderboard', exact: true }).click();
   await expect(page.locator('.podium-player')).toHaveCount(3);
@@ -356,10 +354,10 @@ test('Scan nutrition, estimate, and log use the dark reference palette', async (
   await page.getByRole('button', { name: 'View sample nutrition' }).click();
   await expect(page.locator('.scan-dark-theme')).toHaveCSS('color-scheme', 'dark');
   await expect(page.locator('.scan-reference')).toHaveCSS('background-color', 'rgb(11, 15, 21)');
-  await expect(page.locator('.home-bottom-nav')).toHaveCSS('background-color', 'rgb(22, 29, 39)');
+  await expect(page.locator('.home-bottom-nav')).toHaveCSS('background-color', 'rgb(11, 15, 21)');
   await expect(page.locator('.circle-bg')).toHaveCSS('stroke', 'rgb(39, 52, 68)');
   await expect(page.locator('.scan-dashboard-scan')).toHaveCSS('color', 'rgb(11, 15, 21)');
-  await expect(page.locator('.scan-dashboard-header h1')).toHaveCSS('font-size', '24px');
+  await expect(page.locator('.scan-dashboard-header h1')).toHaveCSS('font-size', '33.54px');
   await expect(page.locator('.scan-reference')).toHaveCSS('font-family', /Inter/);
   await expect(page.locator('.calorie-amount')).toHaveText('1,420');
   await expect(page.locator('.calorie-amount')).toHaveCSS('color', 'rgb(248, 250, 252)');
@@ -370,9 +368,9 @@ test('Scan nutrition, estimate, and log use the dark reference palette', async (
   await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
   await page.getByRole('button', { name: 'View sample estimate' }).click();
   await expect(page.getByRole('heading', { name: 'Review estimate' })).toBeVisible();
-  await expect(page.locator('.scan-warning')).toHaveCSS('background-color', 'rgb(72, 9, 9)');
+  await expect(page.locator('.scan-warning')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(page.locator('.detected-items > li').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect(page.locator('.detected-item-body b').first()).toHaveCSS('font-size', '15px');
+  await expect(page.locator('.detected-item-body b').first()).toHaveCSS('font-size', '16px');
   await expect(page.locator('.review-estimate-footer .primary')).toHaveCSS('color', 'rgb(11, 15, 21)');
   await capture(page, info, 'scan-dark-review');
 
@@ -412,7 +410,7 @@ test('Scan add, edit, and history views use readable dark type and semantic colo
   await expect(page.locator('.calculated-head h3')).toHaveCSS('font-size', '16px');
   await page.getByRole('textbox', { name: 'Search food' }).fill('Chicken');
   await expect(page.getByRole('button', { name: /Chicken breast/ })).toBeVisible();
-  await expect(page.locator('.food-result-list > button b')).toHaveCSS('font-size', '15px');
+  await expect(page.locator('.food-result-list > button b')).toHaveCSS('font-size', '16px');
   await capture(page, info, 'scan-dark-add-food');
 
   await page.getByRole('button', { name: 'Back', exact: true }).click();
@@ -424,14 +422,14 @@ test('Scan add, edit, and history views use readable dark type and semantic colo
   await expect(page.getByRole('searchbox', { name: 'Food name' })).toHaveCSS('font-size', '16px');
   await expect(page.locator('.meal-food-search-hint')).toHaveCSS('color', 'rgb(148, 163, 184)');
   await page.getByRole('searchbox', { name: 'Food name' }).fill('Egg');
-  await expect(page.locator('.meal-food-suggestions .food-result-list > button b')).toHaveCSS('font-size', '15px');
+  await expect(page.locator('.meal-food-suggestions .food-result-list > button b')).toHaveCSS('font-size', '16px');
   await capture(page, info, 'scan-dark-edit-meal');
 
   await page.getByRole('button', { name: "Back to Today's Log" }).click();
   await page.getByRole('button', { name: 'History', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Food history' })).toBeVisible();
   await expect(page.locator('.history-caption')).toHaveCSS('font-size', '14px');
-  await expect(page.locator('.history-entry b').first()).toHaveCSS('font-size', '15px');
+  await expect(page.locator('.history-entry b').first()).toHaveCSS('font-size', '16px');
   await expect(page.locator('.history-chart')).toBeVisible();
   await capture(page, info, 'scan-dark-food-history');
 

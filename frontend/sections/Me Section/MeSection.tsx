@@ -34,7 +34,7 @@ function SettingRow({ icon, title, detail, onClick, danger = false, disabled = f
   return <button className={`me-row ${danger ? 'danger' : ''}`} data-icon={icon} type="button" disabled={disabled} onClick={onClick}>
     <span className="me-row-icon"><Icon name={icon} size={14}/></span>
     <span className="me-row-copy"><b>{title}</b><small>{detail}</small></span>
-    <Icon name="arrow" size={14}/>
+    <Icon name="arrow" size={18}/>
   </button>;
 }
 
@@ -129,7 +129,6 @@ export default function MeSection({ profile, onLogoutRequest }: { profile: Profi
       {connected && (settingsError || saveError) && <p className="error" role="alert">{settingsError || saveError}</p>}
       {settingsLoading ? <p className="hint" role="status">Loading saved settings…</p> : settingsError ? (connected ? <button type="button" className="secondary" onClick={() => void retrySettings()}>Retry settings</button> : <p role="status">Settings are not saved on this device yet.</p>) : <><div className="me-setting-row"><span><b>Inactivity monitoring</b><small>Armed during every session</small></span><Switch label="Inactivity monitoring" checked={settings.inactivity} disabled={!connected} onChange={() => void toggle('inactivity')}/></div>
 
-      <div className="me-divider"/>
       <section className="me-setting-block">
         <h3 className="me-group-title">Inactivity threshold</h3>
         <p>Time without movement before we check on you</p>
@@ -144,7 +143,7 @@ export default function MeSection({ profile, onLogoutRequest }: { profile: Profi
 
       <h3 className="me-group-title">Support</h3><div className="me-list"><SettingRow icon="star" title="Send feedback" detail="Rate the app, report a problem or suggest a feature" disabled={!connected} onClick={() => setView('app-feedback')}/></div>
       <h3 className="me-group-title">Security</h3><div className="me-list"><SettingRow icon="key" title="Change password" detail={accountEmail ? `Verified with a code sent to ${accountEmail}` : 'Verified with a code sent to your account email'} disabled={!connected} onClick={() => setPasswordOpen(true)}/></div>
-      <button type="button" className="me-logout" onClick={() => onLogoutRequest?.()}><Icon name="logout" size={17}/>Log out</button>
+      <button type="button" className="me-logout" onClick={() => onLogoutRequest?.()}>Log out</button>
     </div>
     <BottomNav />
     {photoOpen && <ProfilePhoto photo={currentProfile.photo} onClose={() => setPhotoOpen(false)} onSaved={saved => { setCurrentProfile(current => ({ ...current, ...saved })); setNotice('Profile photo saved'); }}/>}

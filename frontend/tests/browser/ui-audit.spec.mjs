@@ -17,6 +17,8 @@ const ROUTES = [
   '/quests', '/quests/badges', '/quests/leaderboard', '/quests/personal',
   '/me', '/me/personal-data', '/me/goals', '/me/training', '/me/health', '/me/emergency-contact', '/me/personal-exercises', '/me/feedback',
 ];
+// PQ_AUDIT_ROUTES=^/coach narrows the crawl (run shards in parallel); PQ_AUDIT_HEIGHT=2400 shows whole pages, which scroll inside the app shell.
+const ONLY = new RegExp(process.env.PQ_AUDIT_ROUTES || '');
 const OUT = process.env.PQ_AUDIT_OUT || (process.env.PQ_AUDIT_EMPTY ? 'test-results/ui-audit-empty' : 'test-results/ui-audit');
 
 async function fixtures(page, signedIn = true) {
@@ -143,7 +145,7 @@ async function audit(page) {
 for (const [width, height] of [[320, 568], [360, 800], [375, 667], [390, 844], [430, 932], [768, 1024]]) {
   test(`ui audit at ${width}px`, async ({ page, context }) => {
     test.setTimeout(900_000);
-    await page.setViewportSize({ width, height });
+    await page.setViewportSize({ width, height: Number(process.env.PQ_AUDIT_HEIGHT) || height });
     mkdirSync(OUT, { recursive: true });
     const report = {};
     const visit = async route => {
@@ -155,11 +157,11 @@ for (const [width, height] of [[320, 568], [360, 800], [375, 667], [390, 844], [
       await page.screenshot({ path: `${OUT}/${width}${slug}.png`, fullPage: true, animations: 'disabled' });
     };
     await fixtures(page, false);
-    for (const route of SIGNED_OUT) await visit(route);
+    for (const route of SIGNED_OUT.filter(route => ONLY.test(route))) await visit(route);
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     await context.clearCookies();
     await fixtures(page, true);
-    for (const route of ROUTES) await visit(route);
+    for (const route of ROUTES.filter(route => ONLY.test(route))) await visit(route);
     writeFileSync(`${OUT}/report-${width}.json`, JSON.stringify(report, null, 1));
   });
 }

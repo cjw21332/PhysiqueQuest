@@ -39,7 +39,21 @@
   --violet-tint: #2a2148;
   --sky: #38bdf8;
   --sky-tint: #0c2a3a;
+
+  /* Training log system: one type scale (12px floor), one radius scale, one gutter. See DESIGN.md. */
+  --t-hero: clamp(44px, 14vw, 56px);
+  --t-title: clamp(28px, 8.6vw, 34px);
+  --t-section: 20px;
+  --t-body: 16px;
+  --t-sub: 14px;
+  --t-cap: 13px;
+  --r-sm: 6px;
+  --r: 10px;
+  --r-sheet: 20px;
+  --gutter: 20px;
+  --hairline: 1px solid var(--line);
 }
+@media (max-width: 340px) { :root { --gutter: 16px; } }
 
 html, body { background: var(--bg); }
 

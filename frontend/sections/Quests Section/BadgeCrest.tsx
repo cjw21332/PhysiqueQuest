@@ -61,7 +61,7 @@ export default function BadgeCrest({ id, earned, size = 72 }: { id: string; earn
     <g transform={`translate(${50 - 17} ${glyphY})`} style={{ color: glyphColor }}><Icon name={meta.glyph} size={34}/></g>
     {meta.label && <>
       <rect x={50 - Math.max(14, meta.label.length * 4.2)} y="64" width={Math.max(28, meta.label.length * 8.4)} height="15" rx="7.5" fill={earned ? '#0b1220' : '#1b2330'} stroke={`url(#rim-${uid})`} strokeWidth="1.4"/>
-      <text x="50" y="75" textAnchor="middle" fontSize="10.5" fontWeight="800" fontFamily="Inter, system-ui, sans-serif" fill={earned ? hi : '#8a96a8'}>{meta.label}</text>
+      <text x="50" y="75" textAnchor="middle" fontSize="12" fontWeight="800" fontFamily="Inter, system-ui, sans-serif" fill={earned ? hi : '#8a96a8'}>{meta.label}</text>
     </>}
   </svg>;
 }

@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import type { Profile } from '../Home/types';
 import MeEditLayout from './MeEditLayout';
-import { Icon } from '../Home/icons';
 
 type Props = {
   profile: Profile;
@@ -64,7 +63,7 @@ export default function HealthProfileEdit({ profile, onBack, onSave, error }: Pr
         {others.length > 0 && <><div className="group-title"><b>Other</b></div>{others.map(option)}</>}
         {option(NONE)}
       </div>
-      {selected.some(item => item === 'Heart condition' || item === 'Hypertension') && <div className="safety-note" role="note"><span><Icon name="shield" size={16} /></span><p>Get clearance from your doctor before starting. Stop at once and seek help if you feel chest pain, severe breathlessness, dizziness or an irregular heartbeat.</p></div>}
+      {selected.some(item => item === 'Heart condition' || item === 'Hypertension') && <div className="safety-note" role="note"><p>Get clearance from your doctor before starting. Stop at once and seek help if you feel chest pain, severe breathlessness, dizziness or an irregular heartbeat.</p></div>}
 
       <fieldset className="health-consent"><legend>Health-based coaching</legend>
         <p>When on, your Coach plan leaves out exercises that load the areas you selected. This does not guarantee an exercise is safe for you. Turning it off and saving removes these entries from coaching.</p>

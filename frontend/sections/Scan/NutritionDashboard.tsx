@@ -2,7 +2,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { defaultMeal } from './defaultMeal';
 import AdditionalNutrition from '../Scan/AdditionalNutrition';
-import { nutrientTotal, nutrientLabel, knownNutrientTotal } from '../Scan/nutrientTotal';
+import { nutrientTotal, knownNutrientTotal } from '../Scan/nutrientTotal';
 
 import { Icon } from '../Home/icons';
 import TabHeader from '../../components/TabHeader';
@@ -45,13 +45,12 @@ function FoodCarbon({ entries, anchor }: { entries: FoodEntry[]; anchor: string 
   const current = period === 'year' || (period === 'all' && unit === 'month') ? anchor.slice(0, 7) : period === 'all' ? anchor.slice(0, 4) : anchor;
   return <section className="food-carbon carbon-card" aria-labelledby="carbon-title">
     <header className="carbon-head">
-      <span className="carbon-leaf" aria-hidden="true">🌱</span>
       <div><h3 id="carbon-title">Food carbon footprint</h3><p>{carbonRangeLabel(period, data.from, data.to, data.firstLogged)}</p></div>
     </header>
     <div className="carbon-periods" role="tablist" aria-label="Footprint period">{CARBON_PERIODS.map(item => <button key={item.key} type="button" role="tab" aria-selected={period === item.key} onClick={() => setPeriod(item.key)}>{item.label}</button>)}</div>
     <div className="carbon-total" role="tabpanel" aria-label={`${option.label} footprint`}>
       <p><strong>{kgText(data.totalKg)}</strong><span>kg CO₂e</span></p>
-      {change !== null && change !== 0 && <span className={`carbon-change ${change > 0 ? 'is-up' : 'is-down'}`}>{change > 0 ? '▲' : '▼'} {Math.abs(change)}% vs {option.previous}</span>}
+      {change !== null && change !== 0 && <span className={`carbon-change ${change > 0 ? 'is-up' : 'is-down'}`}>{Math.abs(change)}% {change > 0 ? 'higher' : 'lower'} than {option.previous}</span>}
     </div>
     {data.foods ? <>
       <p className="carbon-meta">{data.foods} {data.foods === 1 ? 'food' : 'foods'}{period !== 'day' && <> · {data.daysLogged} {data.daysLogged === 1 ? 'day' : 'days'} logged · {kgText(data.perDayKg)} kg a day</>} · like driving {Math.round(data.drivingKm).toLocaleString('en-US')} km{data.undated > 0 && <> · {data.undated} waiting to sync, counted but not charted</>}</p>
@@ -126,25 +125,26 @@ export default function NutritionDashboard({
       {dayPicker}
 
       <section className="scan-dashboard-summary" aria-label="Today's nutrition">
-        <CalorieProgress calories={calories ?? knownCalories.total} target={calorieTarget} detailed partial={calories === null && knownCalories.total !== null}/>
+        <div className="scan-dashboard-hero">
+          <CalorieProgress calories={calories ?? knownCalories.total} target={calorieTarget} detailed partial={calories === null && knownCalories.total !== null}/>
+          <p className="scan-calories-remaining">{calories === null ? 'Daily total incomplete' : <><strong>{Math.abs(Math.round(calories - calorieTarget)).toLocaleString()}</strong> <span className="scan-calories-unit">kcal</span> {calories > calorieTarget ? 'over target' : 'remaining'}</>}</p>
+        </div>
         <div className="scan-dashboard-macros">
-          <p className="scan-calories-remaining">{calories === null ? 'Daily total incomplete' : <><strong>{calories > calorieTarget ? nutrientLabel(calories - calorieTarget, 'kcal') : nutrientLabel(calorieTarget - calories, 'kcal')}</strong> {calories > calorieTarget ? 'over target' : 'remaining'}</>}</p>
           <MacroBar label="Protein" current={protein} known={knownProtein.total} target={macroTargets.Protein}/><MacroBar label="Carbs" current={carbs} known={knownCarbs.total} target={macroTargets.Carbs}/><MacroBar label="Fats" current={fats} known={knownFats.total} target={macroTargets.Fats}/>
         </div>
       </section>
       {missingFoods.length > 0 && <p className="meal-multiple-hint" role="status">Some nutrition is missing for {missingFoods.map(item => item.name).join(', ')}. Totals show known values only; edit these foods to complete your daily summary.</p>}
 
       {readOnly && <div className="scan-dashboard-scan is-locked" aria-disabled="true">
-        <span className="scan-dashboard-scan-icon"><Icon name="lock" size={20} /></span>
+        <Icon name="lock" size={20} />
         <span className="scan-dashboard-scan-copy"><strong>Meal scanning is paused</strong><small>Available again once you&apos;re connected</small></span>
       </div>}
       {!readOnly && <button type="button" className="scan-dashboard-scan" onClick={onScan}>
-        <span className="scan-dashboard-scan-icon"><Icon name="camera" size={22} /></span>
+        <Icon name="camera" size={22} />
         <span className="scan-dashboard-scan-copy">
           <strong>Add food</strong>
-          <small>Snap your plate, scan a label or search</small>
+          <small className="visually-hidden">Snap your plate, scan a label or search</small>
         </span>
-        <Icon name="arrow" size={18} />
       </button>}
 
       <section className="scan-dashboard-meals" aria-labelledby="scan-today-heading">
@@ -161,12 +161,12 @@ export default function NutritionDashboard({
 
       <section className="scan-dashboard-more" aria-labelledby="scan-more-heading">
         <h2 id="scan-more-heading">More</h2>
-        <button type="button" className="scan-dashboard-link" onClick={onPlan}><span className="scan-dashboard-link-icon plan"><Icon name="meal" size={19} /></span><span><strong>My dietary plan</strong><small>{readOnly ? 'View saved targets and meal schedule' : 'Manage targets and meal schedule'}</small></span><Icon name="arrow" size={16} /></button>
-        <button type="button" className="scan-dashboard-link" onClick={onSupplements}><span className="scan-dashboard-link-icon supplements"><Icon name="shield" size={19} /></span><span><strong>Supplement guide</strong><small>Benefits, doses, side effects and safety marks</small></span><Icon name="arrow" size={16} /></button>
+        <button type="button" className="scan-dashboard-link" onClick={onPlan}><span><strong>My dietary plan</strong><small>{readOnly ? 'View saved targets and meal schedule' : 'Manage targets and meal schedule'}</small></span><Icon name="chevron-right" size={18} /></button>
+        <button type="button" className="scan-dashboard-link" onClick={onSupplements}><span><strong>Supplement guide</strong><small>Benefits, doses, side effects and safety marks</small></span><Icon name="chevron-right" size={18} /></button>
         <button type="button" className="scan-dashboard-link" onClick={onHistory}>
-          <span className="scan-dashboard-link-icon history"><Icon name="chart-bars" size={19} /></span>
+          
           <span><strong>Food history</strong><small>{historyAverage ? `7-day average ${historyAverage.toLocaleString()} kcal` : 'Review your saved meals'}</small></span>
-          <Icon name="arrow" size={16} />
+          <Icon name="chevron-right" size={18} />
         </button>
       </section>
     </div>

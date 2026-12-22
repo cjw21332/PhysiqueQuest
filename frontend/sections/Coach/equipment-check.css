@@ -1,109 +1,17 @@
-/* Equipment check: the fieldset gets no styling from the app shell, so give it
-   a group title plus a panel, readable warning text and real controls. */
-.equipment-check {
-  margin: 14px 0 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-.equipment-check > legend {
-  display: block;
-  padding: 0;
-  margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.equipment-check-body {
-  display: grid;
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--bg-tertiary);
-}
-.equipment-check-body > label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--ink);
-  cursor: pointer;
-}
-.equipment-check-body > label input[type='checkbox'] {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--green);
-}
-.equipment-check-alert {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-  font-weight: 600;
-  color: var(--red-dark);
-}
-.equipment-check-body > details > summary {
-  padding: 10px 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-  cursor: pointer;
-}
-.equipment-check-body > details > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-.equipment-check-body > details > p {
-  margin: 0 0 10px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.equipment-check-body input[type='file'] {
-  width: 100%;
-  min-width: 0;
-  font-size: 12px;
-  color: var(--muted);
-}
-.equipment-check-body input[type='file']::file-selector-button {
-  margin-right: 10px;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--soft);
-  color: var(--ink);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-.equipment-check-body button {
-  width: 100%;
-  min-height: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--green);
-  color: var(--surface);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.equipment-check-body button:disabled { opacity: 0.5; cursor: default; }
-.equipment-check-body button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-.equipment-check-message {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-.equipment-check-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 10px 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--ink);
-  cursor: pointer;
-}
-.equipment-check-consent input[type='checkbox'] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--green); }
-.equipment-check-consent input[type='checkbox']:disabled { opacity: 0.5; }
+/* Equipment check inside the tracking setup: the Training log system, see DESIGN.md. */
+.equipment-check { min-width: 0; margin: 12px 0 0; padding: 0; border: 0; }
+.equipment-check > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.equipment-check-body { display: grid; border-top: var(--hairline); }
+.equipment-check label { display: flex; align-items: center; gap: 12px; min-height: 48px; color: var(--ink); font-size: var(--t-sub); line-height: 1.45; cursor: pointer; }
+.equipment-check input[type='checkbox'] { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--green); }
+.equipment-check input[type='checkbox']:disabled { opacity: .5; }
+.equipment-check-alert { margin: 4px 0 12px; padding-top: 12px; border-top: 2px solid var(--red-line); color: var(--ink); font-size: var(--t-sub); font-weight: 600; line-height: 1.5; }
+.equipment-check details { border-top: var(--hairline); }
+.equipment-check summary { min-height: 48px; color: var(--green); font-size: var(--t-sub); font-weight: 600; line-height: 48px; cursor: pointer; }
+.equipment-check details > p { margin: 0 0 12px; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.equipment-check input[type='file'] { width: 100%; min-width: 0; color: var(--muted); font-size: var(--t-cap); }
+.equipment-check input[type='file']::file-selector-button { min-height: 44px; margin-right: 12px; padding: 0 14px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--ink); font: inherit; font-size: var(--t-sub); font-weight: 600; cursor: pointer; }
+.equipment-check button { width: 100%; min-height: 48px; margin: 4px 0 12px; border: 1px solid var(--muted); border-radius: var(--r); background: none; color: var(--ink); font: inherit; font-size: var(--t-body); font-weight: 600; cursor: pointer; }
+.equipment-check button:disabled { opacity: .5; cursor: default; }
+.equipment-check :is(button, summary, input):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.equipment-check-message { margin: 0 0 12px; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }

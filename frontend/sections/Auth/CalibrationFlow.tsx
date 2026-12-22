@@ -206,7 +206,7 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
         <div className="calibration-scroll" ref={scrollRef}>
       <div className="wizard-heading">
         <div className="step-header">
-          <small>YOUR PROFILE · STEP {step} OF 4</small>
+          <small>Step {step} of 4</small>
           {step > 1 && (
             <button type="button" className="ghost back-link" onClick={() => { setError(''); setStep(step - 1); }}>
               <span className="back-link-icon"><Icon name="arrow" size={14} /></span>

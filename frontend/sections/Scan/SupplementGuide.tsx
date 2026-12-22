@@ -27,7 +27,6 @@ export default function SupplementGuide({ profile, onBack }: { profile: Profile;
     <header className="diet-header pq-page-heading"><button type="button" className="coach-back" onClick={onBack} aria-label="Back to Nutrition"><Icon name="arrow" size={20}/></button><h2>Supplement guide</h2></header>
 
     <section className="supp-hero" aria-labelledby="supp-hero-title">
-      <span className="supp-hero-icon" aria-hidden="true"><Icon name="shield" size={22}/></span>
       <div><h2 id="supp-hero-title">Food first, supplements second</h2>
         <p>Supplements fill gaps your meals leave. Each entry shows the evidence, how to take it, its benefits and side effects, and which quality marks to look for.</p></div>
     </section>
@@ -46,7 +45,7 @@ export default function SupplementGuide({ profile, onBack }: { profile: Profile;
       </li>)}</ul>
     </details>
 
-    <div className="supp-filters" role="group" aria-label="Filter supplements">
+    <div className="supp-filters supp-filters-scroll" role="group" aria-label="Filter supplements">
       {(['For you', 'All', ...CATEGORIES] as Filter[]).map(item => <button type="button" key={item} aria-pressed={filter === item} className={filter === item ? 'active' : ''} onClick={() => setFilter(item)}>{item}</button>)}
     </div>
     {filter === 'For you' && <p className="supp-filter-note">{forYou.length ? `Matched to your goal${profile.goal ? ` (${profile.goal})` : ''}${audience.over50 ? ' and age' : ''}.` : 'No close match for your profile yet, so all supplements are shown.'}</p>}

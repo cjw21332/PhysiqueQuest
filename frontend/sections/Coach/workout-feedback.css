@@ -1,146 +1,57 @@
-/* Workout feedback: bare controls inherit no field styling from the app shell,
-   so give the form its own card and visible inputs. */
-.workout-feedback {
-  margin-top: 14px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--soft);
-  color: var(--ink);
-}
-.workout-feedback > summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-}
-.workout-feedback > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 8px; }
+/* Exercise and session feedback: the Training log system, see DESIGN.md. */
+.workout-feedback { margin: 8px 0 0; padding: 0; border: 0; background: none; color: var(--ink); }
+.workout-feedback > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--green); font-size: var(--t-sub); font-weight: 600; list-style: none; cursor: pointer; }
 .workout-feedback > summary::-webkit-details-marker { display: none; }
-.workout-feedback > summary::after {
-  content: '';
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-left: auto;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
-  transform: rotate(45deg);
-  transition: transform 150ms ease;
-}
-.workout-feedback[open] > summary::after { transform: rotate(-135deg); }
-.workout-feedback form { display: grid; gap: 12px; margin-top: 10px; }
-.workout-feedback label { display: grid; gap: 6px; min-width: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
-.workout-feedback :is(input, select, textarea) {
-  width: 100%;
-  min-width: 0;
-  min-height: 48px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 14px;
-}
-.workout-feedback textarea { min-height: 84px; padding: 12px; resize: vertical; }
-.workout-feedback button {
-  min-height: 48px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--green);
-  color: var(--surface);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.workout-feedback button:disabled { opacity: 0.6; cursor: default; }
-.workout-feedback button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-.workout-feedback-note { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
-.workout-feedback-error { margin: 0; font-size: 12px; line-height: 1.45; color: var(--red-dark); }
-.workout-feedback-status { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); font-size: 13px; }
-
-/* The pose summary is already a card, so nest as a divided section instead of
-   drawing a second surface of the same colour inside it. */
-.pose-summary :is(.workout-feedback, .workout-feedback-status) {
-  margin-top: 18px;
-  padding: 16px 0 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
-}
-
-/* Inside a manual report exercise card, sit as a divided footer of that card. */
-.manual-report-exercise :is(.workout-feedback, .workout-feedback-status) {
-  margin-top: 12px;
-  padding: 12px 0 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
-}
+.workout-feedback > summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: -4px 4px 0 auto; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform 150ms ease; }
+.workout-feedback[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.workout-feedback form { display: grid; gap: 16px; margin-top: 8px; }
+.workout-feedback label { display: grid; gap: 8px; min-width: 0; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.workout-feedback :is(input, select, textarea), .session-notes textarea { box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: var(--hairline); border-radius: var(--r); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--t-body); font-weight: 400; }
+.workout-feedback textarea, .session-notes textarea { min-height: 88px; padding: 12px 14px; line-height: 1.5; resize: vertical; }
+.workout-feedback :is(input, select, textarea):focus, .session-notes textarea:focus { border-color: var(--green); outline: none; }
+.workout-feedback button, .session-feedback .session-feedback-save { min-height: 52px; border: 0; border-radius: var(--r); background: var(--green); color: var(--surface); font: inherit; font-size: var(--t-body); font-weight: 700; cursor: pointer; }
+.workout-feedback button:disabled { opacity: .55; cursor: default; }
+:is(.workout-feedback, .session-feedback-dialog, .session-feedback) :is(button, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.workout-feedback-note, .session-feedback-note { margin: 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+.workout-feedback-error { margin: 0; color: var(--red-line); font-size: var(--t-sub); line-height: 1.5; }
+.workout-feedback-status { margin: 12px 0 0; color: var(--muted); font-size: var(--t-sub); }
+.manual-report-exercise :is(.workout-feedback, .workout-feedback-status) { margin-left: 32px; }
 
 /* Answered in-session: show the answer instead of asking again. */
-.workout-feedback.workout-feedback-answered { display: flex; align-items: flex-start; gap: 12px; }
-.workout-feedback-answered > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.workout-feedback-answered strong { font-size: 13px; color: var(--green); }
-.workout-feedback-answered p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
-.workout-feedback-answered .workout-feedback-notes { color: var(--muted); font-style: italic; }
-.workout-feedback .workout-feedback-edit { flex: none; width: auto; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-tertiary, #212b3b); color: var(--ink); font-size: 13px; font-weight: 600; }
+.workout-feedback.workout-feedback-answered { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; }
+.workout-feedback-answered > div { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.workout-feedback-answered strong { color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.workout-feedback-answered p { margin: 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; overflow-wrap: anywhere; }
+.workout-feedback .workout-feedback-edit { flex: none; min-width: 44px; min-height: 44px; margin-top: -10px; padding: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
 
-/* End-of-session rating */
-.session-feedback { display: grid; gap: 16px; margin: 18px 0; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); color: var(--ink); }
+/* End-of-session rating in a bottom sheet */
+.session-feedback { display: grid; gap: 20px; color: var(--ink); }
 .session-feedback .manual-report-section-title { margin: 0; }
-.session-feedback fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-.session-feedback legend, .session-notes > span { margin-bottom: 8px; padding: 0; color: var(--muted); font-size: 12px; font-weight: 600; }
-.session-feedback em { font-style: normal; font-weight: 500; opacity: .8; }
-.session-stars { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.session-feedback fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.session-feedback legend, .session-notes > span { margin-bottom: 8px; padding: 0; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.session-feedback em { color: var(--muted); font-style: normal; font-weight: 400; }
+.session-stars { display: flex; flex-wrap: wrap; align-items: center; }
 .session-stars legend { width: 100%; }
-.session-stars label { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; cursor: pointer; color: #273444; }
-.session-stars label.is-on { color: #22c55e; }
-.session-stars input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.session-stars svg { width: 34px; height: 34px; fill: currentColor; pointer-events: none; transition: transform .12s; }
-.session-stars input { z-index: 1; }
-.session-stars label:hover svg { transform: scale(1.08); }
-.session-stars label:has(input:focus-visible) { outline: 2px solid #4ade80; outline-offset: 1px; }
-.session-stars-word { margin-left: 6px; color: var(--ink); font-size: 14px; font-weight: 600; }
+.session-stars label { position: relative; display: grid; place-items: center; width: 48px; height: 48px; color: var(--line); cursor: pointer; }
+.session-stars label:first-of-type { margin-left: -7px; }
+.session-stars label.is-on { color: var(--green); }
+.session-stars input { position: absolute; inset: 0; z-index: 1; margin: 0; opacity: 0; cursor: pointer; }
+.session-stars svg { width: 34px; height: 34px; fill: currentColor; pointer-events: none; }
+.session-stars label:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 1px; border-radius: var(--r-sm); }
+.session-stars-word { flex-basis: 100%; color: var(--muted); font-size: var(--t-sub); }
 .session-tags > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.session-feedback .session-tags button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font-size: 13px; font-weight: 500; cursor: pointer; }
-.session-feedback .session-tags button[aria-pressed="true"] { border-color: #22c55e; background: #143b26; color: #4ade80; }
-.session-feedback .session-tags button:focus-visible, .session-feedback-save:focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; }
-.session-notes { display: grid; gap: 0; }
-.session-notes textarea { width: 100%; min-height: 88px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; resize: vertical; box-sizing: border-box; }
-.session-notes textarea:focus-visible { outline: 2px solid #4ade80; outline-offset: 1px; }
-.session-notes small { justify-self: end; margin-top: 4px; color: var(--muted); font-size: 11px; }
-.session-feedback .session-feedback-save { min-height: 50px; border: 0; border-radius: 14px; background: #22c55e; color: #0b0f15; font-size: 15px; font-weight: 700; cursor: pointer; }
-.session-feedback .session-feedback-save:disabled { background: #143b26; color: #4ade80; cursor: default; }
-.session-feedback-note { margin: 0; color: var(--muted); font-size: 12px; }
-@media (prefers-reduced-motion: reduce) { .session-stars svg { transition: none; } }
-
-/* End-of-session popup */
-.session-feedback-dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: 22px; background: #161d27; color: var(--ink); }
-.session-feedback-dialog::backdrop { background: rgba(0, 0, 0, .72); }
-.session-feedback-dialog .session-feedback { margin: 0; border: 0; border-radius: 0; background: transparent; }
-.session-feedback-dialog .session-feedback-skip { display: block; width: calc(100% - 32px); min-height: 46px; margin: -4px 16px 16px; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; }
-.session-feedback-dialog .session-feedback-skip:focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; }
-
-/* End-of-session feedback as a compact bottom sheet: anchored to the bottom, capped height, scrolls inside. */
-.session-feedback-dialog { position: fixed; inset: auto 0 0; width: 100%; max-width: 560px; max-height: min(85dvh, 720px); margin: auto auto 0; padding: 10px 0 max(8px, var(--sab, 0px)); border: 1px solid var(--line); border-bottom: 0; border-radius: 22px 22px 0 0; box-sizing: border-box; animation: session-sheet-in 220ms cubic-bezier(.2, .8, .2, 1); }
+.session-feedback .session-tags button { min-height: 44px; padding: 0 14px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--muted); font: inherit; font-size: var(--t-sub); font-weight: 600; cursor: pointer; }
+.session-feedback .session-tags button[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); color: var(--ink); }
+.session-notes { display: grid; }
+.session-notes small { justify-self: end; margin-top: 4px; color: var(--muted); font-size: var(--t-cap); }
+.session-feedback .session-feedback-save:disabled { background: var(--line); color: var(--muted); cursor: default; }
+.session-feedback-dialog[open] { position: fixed; inset: auto 0 0; box-sizing: border-box; width: min(100%, 560px); max-width: 100%; max-height: 88dvh; margin: auto auto 0; padding: 24px var(--gutter) calc(12px + var(--sab, 0px)); overflow-y: auto; border: 0; border-top: var(--hairline); border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--bg-secondary); color: var(--ink); animation: session-sheet-in .22s cubic-bezier(.2, .8, .2, 1); }
 .session-feedback-dialog:focus { outline: none; }
-.session-feedback-dialog::backdrop { background: rgba(0, 0, 0, .6); }
-.session-sheet-handle { display: block; width: 40px; height: 4px; margin: 0 auto 4px; border-radius: 999px; background: #273444; }
-.session-sheet-close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); cursor: pointer; }
+.session-feedback-dialog::backdrop { background: rgb(0 0 0 / 70%); }
+.session-feedback-dialog .manual-report-section-title h3 { margin: 0; padding-right: 44px; font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
+.session-sheet-handle { display: none; }
+.session-sheet-close { position: absolute; top: 16px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); cursor: pointer; }
 .session-sheet-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.session-sheet-close:focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; }
-.session-feedback-dialog .session-feedback { gap: 14px; padding: 8px 20px 12px; }
-.session-feedback-dialog .manual-report-section-title h3 { margin: 0; padding-right: 48px; font-size: 18px; }
-.session-feedback-dialog .session-stars { justify-content: center; }
-.session-feedback-dialog .session-stars legend { text-align: center; }
-.session-feedback-dialog .session-stars-word { flex-basis: 100%; margin: 2px 0 0; text-align: center; }
-.session-feedback-dialog .session-feedback-skip { width: calc(100% - 40px); margin: 0 20px 8px; border: 0; }
-@keyframes session-sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .session-feedback-dialog { animation: none; } }
+.session-feedback-dialog .session-feedback-skip { width: 100%; min-height: 48px; margin-top: 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--t-body); font-weight: 600; cursor: pointer; }
+@keyframes session-sheet-in { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .session-feedback-dialog[open] { animation: none; } .workout-feedback > summary::after { transition: none; } }
