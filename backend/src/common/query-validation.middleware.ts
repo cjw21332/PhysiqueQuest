@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 const allowedQueries: Record<string, string[]> = {
   '/api/sync': ['resource', 'since', 'cursor', 'limit'],
   '/api/workouts': ['limit', 'before', 'date', 'timezone'], '/api/workouts/summary': ['timezone'],
+  '/api/analytics/strength': ['range', 'timezone'], '/api/analytics/training': ['range', 'timezone'], '/api/analytics/nutrition': ['range', 'timezone'],
   '/api/activity/state': ['timezone'], '/api/progress': ['metric', 'limit', 'skip'], '/api/leaderboard': ['period'],
   '/api/leaderboard/strength': ['exerciseId', 'metric'], '/api/leaderboard/photos': ['ids'],
   '/api/admin/analytics': ['days'], '/api/admin/alerts': ['days', 'status'], '/api/admin/exercises': ['limit'],
