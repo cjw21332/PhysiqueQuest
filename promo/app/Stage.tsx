@@ -8,12 +8,12 @@ const ASIDE = .085;
 const file = (set: 'wide' | 'tall', n: number) => `/bar/${set}/${String(n).padStart(3, '0')}.webp`;
 
 const panels = [
-  { frame: LAST, title: 'It all adds up.', text: 'PhysiqueQuest is a training and food app for Android, with an AI coach inside. It plans your week, logs what you lift and eat, and keeps count of the days you showed up.' },
-  { frame: 0, title: 'Everyone starts with an empty bar.', text: 'Tell the app your goal, your equipment and your schedule. It builds from there.' },
-  { frame: 20, title: 'Add your training.', text: 'Every session arrives with exercises, sets, reps and suggested weights. Change anything you like.' },
-  { frame: 41, title: 'Add your food.', text: 'Take a photo, scan a label or search. Check the estimate, then save it.' },
-  { frame: 62, title: 'Add the days you showed up.', text: 'Streaks, quests and a weekly leaderboard keep the count for you.' },
-  { frame: LAST, title: 'That is the whole quest.', text: 'No shortcut, no secret. The same small work, finally counted.' },
+  { title: 'It all adds up.', text: 'PhysiqueQuest is a training and food app for Android, with an AI coach inside. It plans your week, logs what you lift and eat, and keeps count of the days you showed up.' },
+  { title: 'Everyone starts with an empty bar.', text: 'Tell the app your goal, your equipment and your schedule. It builds from there.' },
+  { title: 'Add your training.', text: 'Every session arrives with exercises, sets, reps and suggested weights. Change anything you like.' },
+  { title: 'Add your food.', text: 'Take a photo, scan a label or search. Check the estimate, then save it.' },
+  { title: 'Add the days you showed up.', text: 'Streaks, quests and a weekly leaderboard keep the count for you.' },
+  { title: 'That is the whole quest.', text: 'No shortcut, no secret. The same small work, finally counted.' },
 ];
 
 /** Which frame belongs to a place in the scroll, where 1 is one panel. The first step unloads the bar; each later one adds a part, then rests. */
@@ -23,15 +23,24 @@ function frameAt(place: number) {
   return step < 1 ? 0 : (step - 1) * 21 + part * 20;
 }
 
+/** The opening plays by itself once, when every frame is here: the bar empties, then each part goes on. Scrolling takes over at any moment. */
+const OPENING = 5;
+function opening(time: number) {
+  const ease = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  if (time < 1.1) return LAST * (1 - ease(time / 1));
+  const part = Math.min(3, Math.floor((time - 1.1) / .95));
+  return part * 21 + 20 * ease((time - 1.1 - part * .95) / .8);
+}
+
 /* eslint-disable @next/next/no-img-element */
 export default function Stage() {
   const track = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const section = track.current!, view = canvas.current!, pen = view.getContext('2d')!;
-    const still = matchMedia('(prefers-reduced-motion: reduce)'), upright = matchMedia('(max-aspect-ratio: 4/5)');
-    const lean = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    const upright = matchMedia('(max-aspect-ratio: 4/5)');
     let files: (Blob | undefined)[] = [], now = LAST, drawn = -1, tick = 0, drop = 0, sunk = 0, lower = 0, set: 'wide' | 'tall' = 'wide', round = 0, busy = 0;
+    let show = -1, seen = 0, played = false; // seconds into the opening, or -1 when the scroll is in charge
     const ready = new Map<number, ImageBitmap>(), asked = new Set<number>();
 
     /** The nearest frame that is ready, so the bar moves before everything is loaded. */
@@ -55,15 +64,16 @@ export default function Stage() {
       pen.clearRect(0, 0, w, h); pen.drawImage(image, set === 'tall' ? 0 : w + iw * ASIDE - iw, h - ih + low, iw, ih);
       section.dataset.live = '';
     }
-    function step() {
+    function step(time: number) {
       tick = 0;
       const box = section.getBoundingClientRect(), pace = (box.height - innerHeight) / (panels.length - 1), place = Math.min(panels.length - 1, Math.max(0, -box.top / pace));
       section.dataset.at = String(Math.round(place));
-      const goal = frameAt(place); sunk = drop * Math.min(1, Math.max(0, (.85 - place) / .35)); // it rises once the first words are gone
-      now += (goal - now) * .22; if (Math.abs(goal - now) < .3) now = goal;
-      unpack(); draw(); section.toggleAttribute('data-moving', Math.abs(now - REST.reduce((a, b) => Math.abs(b - now) < Math.abs(a - now) ? b : a)) > 1); if (now !== goal) wake();
+      if (show >= 0) { show += Math.min(.05, (time - seen) / 1000); seen = time; if (place > .02 || show > OPENING) show = -1; }
+      const goal = show >= 0 ? opening(show) : frameAt(place); sunk = drop * Math.min(1, Math.max(0, (.85 - place) / .35)); // it rises once the first words are gone
+      now += (goal - now) * (show >= 0 ? .5 : .22); if (Math.abs(goal - now) < .3) now = goal;
+      unpack(); draw(); section.toggleAttribute('data-moving', Math.abs(now - REST.reduce((a, b) => Math.abs(b - now) < Math.abs(a - now) ? b : a)) > 1); if (now !== goal || show >= 0) wake();
     }
-    const wake = () => { if (!tick && !still.matches) tick = requestAnimationFrame(step); };
+    const wake = () => { if (!tick) tick = requestAnimationFrame(step); };
     function size() {
       const ratio = Math.min(devicePixelRatio, 1.5); view.width = Math.round(view.clientWidth * ratio); view.height = Math.round(view.clientHeight * ratio);
       // Upright, the full bar's top edge is 39% down its picture. If the first words reach further, the bar starts lower and rises as they leave.
@@ -73,19 +83,19 @@ export default function Stage() {
     }
     /** First the bar at rest, then every sixth frame, then the rest. */
     async function load() {
-      if (still.matches) return;
       const mine = ++round; set = upright.matches ? 'tall' : 'wide'; files = []; drawn = -1; ready.forEach(image => image.close()); ready.clear();
-      const order = [...new Set([...REST, ...(lean ? [] : [...Array(COUNT).keys()].filter(n => n % 6 === 3)), ...(lean ? [] : Array(COUNT).keys())])];
+      const order = [...new Set([...REST, ...[...Array(COUNT).keys()].filter(n => n % 6 === 3), ...Array(COUNT).keys()])];
       const fetchNext = async () => {
         for (let n = order.shift(); n !== undefined && mine === round; n = order.shift()) {
           try { const answer = await fetch(file(set, n)); if (answer.ok && mine === round) { files[n] = await answer.blob(); unpack(); } } catch { /* a missing frame is skipped: the nearest one stands in */ }
         }
       };
       size(); await Promise.all(Array.from({ length: 6 }, fetchNext));
+      if (mine === round && !played) { played = true; show = 0; seen = performance.now(); wake(); }
     }
     const start = () => void load();
-    start(); addEventListener('scroll', wake, { passive: true }); addEventListener('resize', size); upright.addEventListener('change', start); still.addEventListener('change', start);
-    return () => { round++; cancelAnimationFrame(tick); removeEventListener('scroll', wake); removeEventListener('resize', size); upright.removeEventListener('change', start); still.removeEventListener('change', start); };
+    start(); addEventListener('scroll', wake, { passive: true }); addEventListener('resize', size); upright.addEventListener('change', start);
+    return () => { round++; cancelAnimationFrame(tick); removeEventListener('scroll', wake); removeEventListener('resize', size); upright.removeEventListener('change', start); };
   }, []);
 
   return (
@@ -96,7 +106,7 @@ export default function Stage() {
           <img src={file('wide', LAST)} alt="" fetchPriority="high" />
         </picture>
         <canvas ref={canvas} aria-hidden="true" />
-        {panels.map(({ title, text, frame }, i) => {
+        {panels.map(({ title, text }, i) => {
           const Title = i ? 'h2' : 'h1';
           return (
             <div className="panel" data-panel={i} key={title}>
@@ -105,8 +115,6 @@ export default function Stage() {
                 <p>{text}</p>
                 {i === 0 && <div className="ask"><a className="button" href="#early-access">Request early access</a><span>Free, and by invitation while we test.</span></div>}
               </div>
-              {/* Shown instead of the moving bar when a person prefers less motion. */}
-              <img className="panel-still" src={file('wide', frame)} alt="" loading="lazy" width={1600} height={900} />
             </div>
           );
         })}
