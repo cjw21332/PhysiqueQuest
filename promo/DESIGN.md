@@ -36,7 +36,7 @@ Page order: the bar (`app/Stage.tsx`), training, food, badges (`app/Badges.tsx`)
 
 - `scripts/bar.py` renders 84 transparent frames for wide screens and 84 for upright ones: 21 for each plate, 21 for the medal. `scripts/bar-frames.py` packs them. The step in `Stage.tsx` (`COUNT`, 21) must match.
 - The first step unloads the full bar, each later step adds a part and rests, so the words can be read. A plate only appears once it is clear of the words (the mask on the canvas).
-- The full bar is an ordinary picture first, so the page is complete before any script runs. Frames arrive in the order that matters; the nearest one stands in for a missing one. Once all are here the bar plays by itself: it empties, then loads again. Any scroll takes over.
+- The full bar is an ordinary picture first, so the page is complete before any script runs. Frames arrive in the order that matters; the nearest one stands in for a missing one. Once every fourth one is here the bar plays by itself: it empties, then loads again. Any scroll takes over.
 - It runs for everyone, whatever the device's motion or data settings say (owner's decision, December 23, 2026). Without scripts the steps are a plain list.
 
 ## Sign-up

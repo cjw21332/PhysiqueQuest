@@ -23,7 +23,7 @@ function frameAt(place: number) {
   return step < 1 ? 0 : (step - 1) * 21 + part * 20;
 }
 
-/** The opening plays by itself once, when every frame is here: the bar empties, then each part goes on. Scrolling takes over at any moment. */
+/** The opening plays by itself once, as soon as enough frames are here: the bar empties, then each part goes on. Scrolling takes over at any moment. */
 const OPENING = 5;
 function opening(time: number) {
   const ease = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
@@ -68,7 +68,7 @@ export default function Stage() {
       tick = 0;
       const box = section.getBoundingClientRect(), pace = (box.height - innerHeight) / (panels.length - 1), place = Math.min(panels.length - 1, Math.max(0, -box.top / pace));
       section.dataset.at = String(Math.round(place));
-      if (show >= 0) { show += Math.min(.05, (time - seen) / 1000); seen = time; if (place > .02 || show > OPENING) show = -1; }
+      if (show >= 0) { show += Math.min(.05, Math.max(0, time - seen) / 1000); seen = time; if (place > .02 || show > OPENING) show = -1; }
       const goal = show >= 0 ? opening(show) : frameAt(place); sunk = drop * Math.min(1, Math.max(0, (.85 - place) / .35)); // it rises once the first words are gone
       now += (goal - now) * (show >= 0 ? .5 : .22); if (Math.abs(goal - now) < .3) now = goal;
       unpack(); draw(); section.toggleAttribute('data-moving', Math.abs(now - REST.reduce((a, b) => Math.abs(b - now) < Math.abs(a - now) ? b : a)) > 1); if (now !== goal || show >= 0) wake();
@@ -81,17 +81,18 @@ export default function Stage() {
       drop = set === 'tall' ? Math.max(0, words.bottom - section.querySelector('.stage-view')!.getBoundingClientRect().top + 20 - (section.querySelector<HTMLElement>('.stage-view')!.clientHeight - tall * .61)) : 0;
       sunk = section.dataset.at === '0' ? drop : 0; section.style.setProperty('--drop', `${drop}px`); draw(true); wake();
     }
-    /** First the bar at rest, then every sixth frame, then the rest. */
+    /** First the bar at rest, then every fourth frame, which is enough to start moving, then the rest in the order they play. */
     async function load() {
       const mine = ++round; set = upright.matches ? 'tall' : 'wide'; files = []; drawn = -1; ready.forEach(image => image.close()); ready.clear();
-      const order = [...new Set([...REST, ...[...Array(COUNT).keys()].filter(n => n % 6 === 3), ...Array(COUNT).keys()])];
+      const order = [...new Set([...REST, ...[...Array(COUNT).keys()].filter(n => n % 4 === 2), ...Array(COUNT).keys()])];
+      let coming = order.filter((n, i) => i < REST.length || n % 4 === 2).length;
       const fetchNext = async () => {
         for (let n = order.shift(); n !== undefined && mine === round; n = order.shift()) {
           try { const answer = await fetch(file(set, n)); if (answer.ok && mine === round) { files[n] = await answer.blob(); unpack(); } } catch { /* a missing frame is skipped: the nearest one stands in */ }
+          if (--coming === 0 && mine === round && !played) { played = true; show = 0; seen = performance.now(); wake(); }
         }
       };
-      size(); await Promise.all(Array.from({ length: 6 }, fetchNext));
-      if (mine === round && !played) { played = true; show = 0; seen = performance.now(); wake(); }
+      size(); await Promise.all(Array.from({ length: 12 }, fetchNext));
     }
     const start = () => void load();
     start(); addEventListener('scroll', wake, { passive: true }); addEventListener('resize', size); upright.addEventListener('change', start);
