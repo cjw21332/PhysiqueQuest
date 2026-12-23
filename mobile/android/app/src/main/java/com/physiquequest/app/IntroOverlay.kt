@@ -2,7 +2,6 @@ package com.physiquequest.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Rect
@@ -13,6 +12,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
@@ -27,7 +27,6 @@ import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import expo.modules.notifications.service.NotificationsService
 
 /**
  * The 3D intro (mobile/intro), played from the first moment while the app loads underneath.
@@ -46,15 +45,12 @@ class IntroOverlay private constructor(private val activity: Activity) : FrameLa
     private const val LONGEST_WAIT = 6000L; private const val LAST_RESORT = 14000L
     private val NIGHT = Color.rgb(11, 15, 21); private val DAY = Color.rgb(250, 247, 241)
 
-    private var played = false
     private var current: IntroOverlay? = null
     private val waiting = mutableListOf<() -> Unit>()
 
-    /** Plays only when the person opens the app from its icon, once per start of the process. A tapped alert goes straight to its page. */
+    /** Plays every time the app opens: from its icon, an alert or a link, also with animations off (the owner's decision). "Skip intro" is always there. */
     fun start(activity: Activity): Boolean {
-      val why = errand(activity.intent) ?: if (still(activity)) "animations are off" else if (played) "it has played" else if (!BuildConfig.PQ_STANDALONE) "not the release app" else null
-      if (why != null) { Log.i("PhysiqueQuest", "No intro: $why"); return false }
-      played = true
+      if (!BuildConfig.PQ_STANDALONE) return false
       // Android 12 and newer fade their start screen out. The film begins with the same picture, so it is simply taken away.
       if (Build.VERSION.SDK_INT >= 31) activity.splashScreen.setOnExitAnimationListener { it.remove() }
       return try {
@@ -62,26 +58,6 @@ class IntroOverlay private constructor(private val activity: Activity) : FrameLa
         true
       } catch (error: Exception) { Log.e("PhysiqueQuest", "The intro could not start", error); current = null; false }
     }
-    /** Why this opening should go straight to its page, or null when the person just tapped the icon. */
-    private fun errand(intent: Intent?) = when {
-      // An alert opens the app with the icon's own intent. Only what it carries tells the two apart.
-      intent == null || listOf(NotificationsService.NOTIFICATION_RESPONSE_KEY, NotificationsService.TEXT_INPUT_NOTIFICATION_RESPONSE_KEY, NotificationsService.GOOGLE_MESSAGE_ID_KEY).any(intent::hasExtra) -> "opened by an alert"
-      intent.action != Intent.ACTION_MAIN || !intent.hasCategory(Intent.CATEGORY_LAUNCHER) -> "opened by a link"
-      else -> null
-    }
-    /**
-     * Android reopens an app it had closed with the intent of the last time, and hands over the alert or link right after, before
-     * anything is drawn. Returns whether an intro had to make way.
-     */
-    fun makeWay(intent: Intent?): Boolean {
-      val why = errand(intent) ?: return false
-      Log.i("PhysiqueQuest", "No intro: $why")
-      return current?.leave(0) != null
-    }
-    /** People who switched animations off never see it. */
-    private fun still(activity: Activity) = listOf(Settings.Global.ANIMATOR_DURATION_SCALE, Settings.Global.TRANSITION_ANIMATION_SCALE)
-      .any { Settings.Global.getFloat(activity.contentResolver, it, 1f) == 0f }
-
     /** The app's first page is on screen. */
     fun appReady() = Handler(Looper.getMainLooper()).post { current?.ready = true }
     /** Runs once the intro is gone, or now if there is none. */
@@ -142,6 +118,21 @@ class IntroOverlay private constructor(private val activity: Activity) : FrameLa
       grown = true; val from = dp(192) / (w * 8f / 15); poster.scaleX = from; poster.scaleY = from; poster.animate().scaleX(1f).scaleY(1f).setDuration(130).start()
     }
   }
+  private var fading: Runnable? = null
+  /** With animations off Android jumps to the end of every fade, which would cut into the film. Then the fade is drawn by hand. */
+  private fun fade(view: View, to: Float, duration: Long, delay: Long, done: () -> Unit = {}) {
+    if (Settings.Global.getFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f) {
+      view.animate().alpha(to).setStartDelay(delay).setDuration(duration).apply { if (view === this@IntroOverlay) withEndAction(done) }.start(); return
+    }
+    val begun = SystemClock.uptimeMillis() + delay; val from = view.alpha
+    fading = object : Runnable {
+      override fun run() {
+        val share = ((SystemClock.uptimeMillis() - begun).toFloat() / duration).coerceIn(0f, 1f)
+        view.alpha = from + (to - from) * share
+        if (share < 1) postOnAnimation(this) else done()
+      }
+    }.also { it.run() }
+  }
   private fun exactly(size: Int) = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY)
 
   override fun surfaceCreated(holder: SurfaceHolder) { behind.post { play(holder) } }
@@ -195,7 +186,7 @@ class IntroOverlay private constructor(private val activity: Activity) : FrameLa
     if (leaving) return
     val together = Runnable { behind.post { going = true; jump(GO) }; main.postDelayed({ leave(180) }, 480) }
     skip.visibility = GONE
-    light.animate().alpha(1f).setStartDelay(280).setDuration(170).start()
+    fade(light, 1f, 170, 280)
     if (Build.VERSION.SDK_INT >= 29) viewTreeObserver.registerFrameCommitCallback(together) else postOnAnimation { postOnAnimation(together) }
     invalidate()
   }
@@ -210,12 +201,12 @@ class IntroOverlay private constructor(private val activity: Activity) : FrameLa
   private fun leave(fade: Long) {
     if (leaving) return
     leaving = true
-    main.removeCallbacksAndMessages(null); behind.removeCallbacksAndMessages(null); light.animate().cancel()
+    main.removeCallbacksAndMessages(null); behind.removeCallbacksAndMessages(null); light.animate().cancel(); fading?.let(::removeCallbacks)
     light.alpha = 1f; skip.visibility = GONE; poster.visibility = GONE; edges.forEach { it.visibility = GONE }
     if (fade > 0) film.visibility = INVISIBLE // a video does not fade with its window: some phones would show it as a box behind the fading light
     behind.post { try { player?.release() } catch (_: Exception) { }; player = null; worker.quitSafely() }
     val remove = { (parent as? ViewGroup)?.removeView(this); Unit }
-    if (fade == 0L) main.post(remove) else animate().alpha(0f).setDuration(fade).withEndAction(remove).start()
+    if (fade == 0L) main.post(remove) else fade(this, 0f, fade, 0, remove)
   }
   /** The one place where the intro ends, also when Android takes the whole screen away. */
   override fun onDetachedFromWindow() {

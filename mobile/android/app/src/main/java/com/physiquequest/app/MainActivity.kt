@@ -1,6 +1,5 @@
 package com.physiquequest.app
 
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.graphics.Color
@@ -32,11 +31,6 @@ class MainActivity : ReactActivity() {
     }
     // The intro covers the load by itself. Without it (a tapped alert, animations off, a debug build) the launch splash waits for the app.
     if (!IntroOverlay.start(this)) holdSplashUntilFirstReactView()
-  }
-
-  override fun onNewIntent(intent: Intent) {
-    if (IntroOverlay.makeWay(intent)) holdSplashUntilFirstReactView()
-    super.onNewIntent(intent)
   }
 
   // Android's launch splash (the logo) ends at the activity's first frame, but React needs ~2-3 s to load

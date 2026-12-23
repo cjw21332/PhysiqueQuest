@@ -18,12 +18,13 @@ test('the player jumps to the moments the film was cut for', () => {
   [...hits.split(','), lock].forEach((seconds, i) => assert.ok(Math.abs(felt[i] - seconds * 1000) <= 20, `hit ${i} is felt when it is seen`));
 });
 
-test('the intro never stands between a person and an alert, and always leaves', () => {
-  assert.match(player, /NOTIFICATION_RESPONSE_KEY[\s\S]*hasExtra[\s\S]*opened by an alert/); // an alert uses the icon's own intent, so its extras must be looked at
-  assert.match(player, /ACTION_MAIN[\s\S]*CATEGORY_LAUNCHER[\s\S]*opened by a link/);
-  assert.match(read('./android/app/src/main/java/com/physiquequest/app/MainActivity.kt'), /onNewIntent[\s\S]{0,80}IntroOverlay\.makeWay\(intent\)/); // an app that Android had closed gets the alert a moment later
-  assert.match(player, /ANIMATOR_DURATION_SCALE/);
-  assert.match(player, /fun leave[\s\S]*film\.visibility = INVISIBLE[\s\S]*animate\(\)\.alpha\(0f\)/); // the video never shows through the fade
+test('the intro plays however the app is opened, can be skipped, and always leaves', () => {
+  const start = player.match(/fun start\(activity: Activity\)[\s\S]*?\n    \}\n/)[0];
+  assert.equal(start.match(/return false/g).length, 1); // only an app that is not the release build goes without
+  assert.doesNotMatch(player, /ACTION_MAIN|NOTIFICATION_RESPONSE_KEY|makeWay|TRANSITION_ANIMATION_SCALE/);
+  assert.match(player, /ANIMATOR_DURATION_SCALE, 1f\) != 0f[\s\S]*postOnAnimation\(this\)/); // with animations off the fades are drawn by hand
+  assert.match(player, /text = "Skip intro"[\s\S]*setOnClickListener \{ leave\(160\) \}/);
+  assert.match(player, /fun leave[\s\S]*film\.visibility = INVISIBLE[\s\S]*fade\(this, 0f/); // the video never shows through the fade
   assert.match(player, /main\.postDelayed\(\{ leave\(200\) \}, LAST_RESORT\)/);
   assert.match(player, /surfaceDestroyed[^\n]*leave\(0\)/);
 });
