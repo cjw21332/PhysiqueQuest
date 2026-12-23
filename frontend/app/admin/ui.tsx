@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon as AppIcon } from '../../sections/Home/icons';
 
 export function Icon({ name, size = 18 }: { name: string; size?: number }) {
@@ -30,9 +30,9 @@ export function useAdminData<T>(load: () => Promise<T>, deps: unknown[]) {
   return { data, error, loading, reload: () => setTick(value => value + 1) };
 }
 
-export function PageHeader({ title, subtitle, children }: { title: string; subtitle: string; children?: ReactNode }) {
+export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
   return <header className="adm-page-head">
-    <div><h1>{title}</h1><p className="adm-sub">{subtitle}</p></div>
+    <div><h1>{title}</h1>{subtitle && <p className="adm-sub">{subtitle}</p>}</div>
     {children && <div className="adm-page-actions">{children}</div>}
   </header>;
 }
@@ -65,8 +65,8 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
   </div>;
 }
 
-export function SearchBox({ value, onChange, label, placeholder }: { value: string; onChange: (value: string) => void; label: string; placeholder: string }) {
-  return <label className="adm-search"><Icon name="search" size={16} /><span className="adm-sr">{label}</span><input type="search" value={value} maxLength={100} placeholder={placeholder} onChange={e => onChange(e.target.value)} /></label>;
+export function SearchBox({ value, onChange, label, placeholder, disabled }: { value: string; onChange: (value: string) => void; label: string; placeholder: string; disabled?: boolean }) {
+  return <label className="adm-search"><Icon name="search" size={16} /><span className="adm-sr">{label}</span><input type="search" disabled={disabled} value={value} maxLength={100} placeholder={placeholder} onChange={e => onChange(e.target.value)} /></label>;
 }
 
 export function Pagination({ page, pageSize, total, onPage }: { page: number; pageSize: number; total: number; onPage: (page: number) => void }) {
@@ -78,6 +78,40 @@ export function Pagination({ page, pageSize, total, onPage }: { page: number; pa
     <span>Page {page} / {last}</span>
     <button type="button" className="adm-btn adm-btn-ghost adm-btn-icon" aria-label="Next page" disabled={page >= last} onClick={() => onPage(page + 1)}><Icon name="right" size={16} /></button>
   </nav>;
+}
+
+/** A panel from the right for one person or one question. Escape, the backdrop and Close all leave it. */
+export function Drawer({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const dialog = ref.current; dialog?.showModal(); return () => dialog?.close(); }, []);
+  return <dialog ref={ref} className="adm-drawer" aria-label={title} onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => { if (event.target === ref.current) onClose(); }}>
+    <div className="adm-drawer-body">
+      <button type="button" className="adm-btn adm-btn-ghost adm-btn-icon adm-drawer-close" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+      {children}
+    </div>
+  </dialog>;
+}
+
+/** Asks before something that reaches a person or cannot simply be undone. */
+export function Confirm({ title, action, danger, busy, onConfirm, onClose, children }: { title: string; action: string; danger?: boolean; busy?: boolean; onConfirm: () => void; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const dialog = ref.current; dialog?.showModal(); return () => dialog?.close(); }, []);
+  return <dialog ref={ref} className="adm-confirm" aria-label={title} onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
+    <h2>{title}</h2>
+    <div className="adm-confirm-text">{children}</div>
+    <div className="adm-confirm-actions">
+      <button type="button" className="adm-btn adm-btn-ghost" disabled={busy} onClick={onClose}>Keep as it is</button>
+      <button type="button" className={`adm-btn ${danger ? 'adm-btn-danger' : 'adm-btn-primary'}`} disabled={busy} onClick={onConfirm}>{busy ? 'Working…' : action}</button>
+    </div>
+  </dialog>;
+}
+
+/** How long ago, in the largest whole unit: "today", "3 days", "2 months". */
+export function since(value?: string | null) {
+  if (!value) return '';
+  const days = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 86_400_000));
+  const say = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+  return days < 1 ? 'today' : days < 14 ? say(days, 'day') : days < 60 ? say(Math.floor(days / 7), 'week') : say(Math.floor(days / 30), 'month');
 }
 
 /** Horizontal bars, each scaled to the largest value in the list. */
@@ -104,4 +138,5 @@ export function Avatar({ name, photo, large = false }: { name: string; photo?: s
 }
 
 export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]?.toUpperCase()).join('') || '?';
-export const humanize = (value: string) => value.replaceAll('_', ' ').replaceAll('-', ' ');
+export const humanize = (value: string) => { const words = value.replaceAll('_', ' ').replaceAll('-', ' '); return words.charAt(0).toUpperCase() + words.slice(1); };
+export const platformName = (value?: string | null) => value ? ({ android: 'Android', ios: 'iOS', web: 'Web' })[value] ?? value : 'Unknown platform';

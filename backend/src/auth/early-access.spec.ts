@@ -57,6 +57,29 @@ describe('early access gate', () => {
     expect(email.sendInvite).not.toHaveBeenCalled();
   });
 
+  it('lists where each person is on the way in, and filters by it', async () => {
+    const people = [
+      { _id: 1, email: 'wait@x.co', firstName: 'Old', status: 'pending', createdAt: new Date(Date.now() - 5 * 86_400_000), downloadTokenHash: 'secret' },
+      { _id: 2, email: 'sent@x.co', status: 'invited', inviteEmail: 'sent', createdAt: new Date() }, { _id: 3, email: 'fail@x.co', status: 'invited', inviteEmail: 'failed', createdAt: new Date() },
+      { _id: 4, email: 'in@x.co', status: 'invited', inviteEmail: 'failed', createdAt: new Date() }, { _id: 5, email: 'off@x.co', status: 'pending', createdAt: new Date() },
+    ];
+    const users = [{ _id: 'u4', email: 'in@x.co', isActive: true, createdAt: requestedAt }, { _id: 'u5', email: 'off@x.co', isActive: false }];
+    const sort = vi.fn();
+    const pick = (q: { _id?: { $in: number[] }; status?: string }) => people.filter(p => (!q._id || q._id.$in.includes(p._id)) && (!q.status || p.status === q.status));
+    const rows = { find: (q: never) => { const all = { toArray: async () => pick(q), sort: (by: unknown) => { sort(by); return all; }, skip: () => all, limit: () => all }; return all; }, countDocuments: async (q: never) => pick(q).length };
+    const collections: Record<string, unknown> = { early_access: rows, users: { find: () => ({ toArray: async () => users }) }, sign_in_events: { aggregate: () => ({ toArray: async () => [{ _id: 'u4', last: requestedAt }] }) } };
+    const svc = new EarlyAccessService({ db: { collection: (name: string) => collections[name] } } as never, {} as never);
+    const all = await svc.list(1, '', '');
+    expect(all.counts).toEqual({ all: 5, invited: 3, waiting: 1, unused: 2, joined: 1, off: 1, failed: 1 }); // a failed email no longer matters once they joined
+    expect(all.items.map(item => item.stage)).toEqual(['waiting', 'invited', 'invited', 'joined', 'off']);
+    expect(all.items[3]).toMatchObject({ registered: true, accountActive: true, joinedAt: requestedAt, lastSignIn: requestedAt });
+    expect(JSON.stringify(all)).not.toContain('secret');
+    expect(all.signups).toHaveLength(30); expect(all.signups.reduce((sum, day) => sum + day.count, 0)).toBe(5); expect(all.signups[29].count).toBe(4);
+    const filtered = async (status: string) => (await svc.list(1, '', status)).items.map(item => item._id as unknown as number);
+    expect(await filtered('waiting')).toEqual([1]); expect(sort).toHaveBeenLastCalledWith({ createdAt: 1, _id: 1 });
+    expect(await filtered('unused')).toEqual([2, 3]); expect(await filtered('failed')).toEqual([3]); expect(await filtered('joined')).toEqual([4]); expect(await filtered('off')).toEqual([5]); expect(await filtered('invited')).toEqual([2, 3, 4]);
+  });
+
   it('refuses requests and invites from people who already had an account, and cleans them up', async () => {
     const before = { createdAt: new Date('2026-11-01T00:00:00Z') };
     const { svc, rows, email } = service(false, before);

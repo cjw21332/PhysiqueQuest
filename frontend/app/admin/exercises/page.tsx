@@ -16,7 +16,7 @@ export default function ExerciseFeedback() {
   const hard = rows.reduce((sum, row) => sum + row.tooHard, 0), easy = rows.reduce((sum, row) => sum + row.tooEasy, 0);
 
   return <main className="adm-page">
-    <PageHeader title="Exercise feedback" subtitle="How workouts felt, from the post-set check-in in the mobile app. Pain reports and private notes are never shown here." />
+    <PageHeader title="Exercise feedback" subtitle="How sets felt, from the check-in after each one. Pain reports and private notes are never shown here." />
     <div className="adm-toolbar">
       <Segmented label="Tracking source" value={source} onChange={setSource} options={[['', 'All sources'], ['pose', 'PoseTracker'], ['manual', 'Manual']]} />
       <Segmented label="Period" value={days} onChange={setDays} options={[['', 'All time'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days']]} />

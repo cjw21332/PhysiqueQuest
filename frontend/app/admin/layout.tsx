@@ -10,10 +10,10 @@ import { Icon, errorText } from './ui';
 import './admin.css';
 
 const nav: { group: string; links: [string, string, string][] }[] = [
-  { group: 'Monitor', links: [['Overview', '/admin', 'overview'], ['Users', '/admin/users', 'users'], ['Early access', '/admin/early-access', 'shield']] },
+  { group: 'People', links: [['Overview', '/admin', 'overview'], ['Early access', '/admin/early-access', 'mail'], ['Members', '/admin/users', 'users']] },
   { group: 'Feedback', links: [['App feedback', '/admin/feedback', 'inbox'], ['Exercise feedback', '/admin/exercises', 'dumbbell']] },
-  { group: 'Insights', links: [['Food analytics', '/admin/food', 'food'], ['PoseTracker accuracy', '/admin/pose-tracker', 'accuracy']] },
-  { group: 'Manage', links: [['Exercise references', '/admin/pose-tracker/references', 'sliders'], ['Audit & system', '/admin/audit', 'shield']] },
+  { group: 'Data', links: [['Food', '/admin/food', 'food'], ['Rep counting', '/admin/pose-tracker', 'accuracy'], ['Exercise references', '/admin/pose-tracker/references', 'sliders']] },
+  { group: 'System', links: [['Health and history', '/admin/audit', 'shield']] },
 ];
 
 type Gate = 'loading' | 'login' | 'change' | 'ready';
@@ -99,19 +99,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (state !== 'ready') return <main className="adm-root adm-login">
     <section className="adm-login-brand" aria-hidden="true">
       <div className="adm-logo"><img src="/physiquequest-icon.png" alt="" width={40} height={40} /><span>PhysiqueQuest</span></div>
-      <div className="adm-login-pitch">
-        <h1>Admin console</h1>
-        <ul>
-          <li><Icon name="users" /> User analytics and profiles</li>
-          <li><Icon name="inbox" /> App and exercise feedback</li>
-          <li><Icon name="accuracy" /> PoseTracker accuracy per exercise</li>
-        </ul>
-      </div>
-      <p className="adm-login-foot">Restricted to the PhysiqueQuest administrator</p>
+      <p className="adm-login-title">Admin console</p>
+      <img className="adm-login-plate" src="/admin/plate.webp" alt="" width={900} height={900} />
     </section>
     <section className="adm-login-panel">
       {state === 'login' && challenge ? <form className="adm-login-form" onSubmit={verifyCode}>
-        <h2>Check your email</h2>
+        <h1>Check your email</h1>
         <p className="adm-sub">Enter the 6-digit verification code to finish signing in.</p>
         <label className="adm-field">Verification code<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required autoFocus value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} aria-invalid={Boolean(error)} /></label>
         <div className="adm-login-row" style={{ justifyContent: 'space-between' }}><button type="button" className="adm-link" onClick={backToPassword}>Back</button><button type="button" className="adm-link" disabled={busy} onClick={event => void signIn(event)}>Send a new code</button></div>
@@ -120,9 +113,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <button className="adm-btn adm-btn-primary adm-btn-block" disabled={busy || code.length !== 6}>{busy ? 'Verifying…' : 'Verify and sign in'}</button>
         <p className="adm-login-help">5 wrong codes or passwords pause sign-in for 5 minutes.</p>
       </form> : state === 'login' ? <form className="adm-login-form" onSubmit={signIn}>
-        <h2>Sign in</h2>
-        <p className="adm-sub">Use the administrator username and password.</p>
-        <label className="adm-field">Username<input name="username" autoComplete="username" required autoFocus value={username} onChange={e => setUsername(e.target.value)} placeholder="admin" aria-invalid={Boolean(error)} /></label>
+        <h1>Sign in</h1>
+        <label className="adm-field">Username<input name="username" autoComplete="username" required autoFocus value={username} onChange={e => setUsername(e.target.value)} aria-invalid={Boolean(error)} /></label>
         <label className="adm-field">Password
           <span className="adm-password">
             <input name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} aria-invalid={Boolean(error)} />
@@ -135,7 +127,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <button className="adm-btn adm-btn-primary adm-btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         <p className="adm-login-help">Forgot it? A reset code is emailed to the administrator&apos;s registered address.</p>
       </form> : <form className="adm-login-form" onSubmit={changePassword}>
-        <h2>Set a new password</h2>
+        <h1>Set a new password</h1>
         <p className="adm-sub">Choose a new password before opening the dashboard: 8–15 characters with an uppercase letter, a lowercase letter and a number.</p>
         <label className="adm-field">Current password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
         <label className="adm-field">New password<input type="password" autoComplete="new-password" required value={newPassword} onChange={e => setNewPassword(e.target.value)} /></label>
@@ -148,19 +140,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   </main>;
 
   const active = (url: string) => url === '/admin' || url === '/admin/pose-tracker' ? pathname === url : pathname.startsWith(url);
-  const title = nav.flatMap(section => section.links).find(([, url]) => active(url))?.[0] ?? 'Admin';
   return <div className={`adm-root adm-shell${menuOpen ? ' is-menu-open' : ''}`}>
     <a className="adm-skip" href="#adm-main">Skip to content</a>
     <header className="adm-topbar">
       <button type="button" className="adm-btn adm-btn-ghost adm-btn-icon" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen} aria-controls="adm-sidebar"><Icon name="menu" /></button>
-      <Link href="/admin" className="adm-logo" aria-label="PhysiqueQuest admin overview"><img src="/physiquequest-icon.png" alt="" width={30} height={30} /></Link>
-      <span className="adm-topbar-title">{title}</span>
+      <Link href="/admin" className="adm-logo"><img src="/physiquequest-icon.png" alt="" width={32} height={32} />Admin</Link>
       <button type="button" className="adm-btn adm-btn-ghost adm-btn-icon" onClick={() => void signOut()} aria-label="Sign out"><Icon name="logout" /></button>
     </header>
     <button type="button" className="adm-scrim" aria-label="Close menu" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)} />
     <aside className="adm-sidebar" id="adm-sidebar">
       <button type="button" className="adm-btn adm-btn-ghost adm-btn-icon adm-sidebar-close" onClick={() => setMenuOpen(false)} aria-label="Close menu"><Icon name="close" /></button>
-      <Link href="/admin" className="adm-logo"><img src="/physiquequest-icon.png" alt="" width={34} height={34} /><span>PhysiqueQuest</span></Link>
+      <Link href="/admin" className="adm-logo"><img src="/physiquequest-icon.png" alt="" width={34} height={34} /><span>PhysiqueQuest<small>Admin</small></span></Link>
       <nav aria-label="Admin sections">
         {nav.map(section => <div key={section.group} className="adm-nav-group">
           <p>{section.group}</p>

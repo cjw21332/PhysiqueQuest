@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../../../lib/api';
-import { Icon, PageHeader, Pagination, SearchBox, Segmented, Stars, State, errorText, formatDate, humanize, useAdminData } from '../ui';
+import { Icon, PageHeader, Pagination, SearchBox, Segmented, Stars, State, errorText, formatDate, humanize, platformName, useAdminData } from '../ui';
 
 type Row = Awaited<ReturnType<typeof api.getAdminFeedback>>['items'][number];
 type Status = 'new' | 'in_progress' | 'resolved';
@@ -27,7 +27,7 @@ export default function Feedback() {
   const clear = () => { setStatus(''); setCategory(''); setPlatform(''); setRating(''); setVersion(''); setFrom(''); setTo(''); setSearch(''); };
 
   return <main className="adm-page">
-    <PageHeader title="App feedback" subtitle="Reports sent from Me › Send feedback in the mobile app. Triage, note and resolve them here.">
+    <PageHeader title="App feedback">
       <button type="button" className="adm-btn adm-btn-ghost" onClick={reload} disabled={loading}><Icon name="refresh" size={16} />Refresh</button>
     </PageHeader>
 
@@ -54,7 +54,7 @@ export default function Feedback() {
               <button type="button" className={selected?._id === row._id ? 'is-selected' : ''} onClick={() => { setSelected(row); if (window.matchMedia('(max-width: 1100px)').matches) window.setTimeout(() => document.getElementById('adm-feedback-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0); }} aria-pressed={selected?._id === row._id}>
                 <span className="adm-inbox-top"><span className={`adm-chip cat-${row.category}`}>{row.category}</span><span className={`adm-pill st-${row.adminStatus ?? 'new'}`}>{humanize(row.adminStatus ?? 'new')}</span><span className="adm-inbox-date">{formatDate(row.createdAt)}</span></span>
                 <span className="adm-inbox-msg">{row.message}</span>
-                <span className="adm-inbox-meta">{row.rating}/5 · {row.platform || 'unknown platform'} · v{row.appVersion || '?'}</span>
+                <span className="adm-inbox-meta">{row.rating} of 5, {platformName(row.platform)}{row.appVersion ? `, version ${row.appVersion}` : ''}</span>
               </button>
             </li>)}</ul>
             <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} />
@@ -62,7 +62,7 @@ export default function Feedback() {
         </State>
       </section>
       <section className={`adm-card adm-inbox-detail${selected ? "" : " is-empty"}`} id="adm-feedback-detail" aria-live="polite">
-        {selected ? <Detail key={selected._id} row={selected} onSaved={() => { setSelected(null); reload(); }} /> : <div className="adm-state adm-state-tall"><Icon name="inbox" size={28} />Select a report to read and triage it.</div>}
+        {selected ? <Detail key={selected._id} row={selected} onSaved={() => { setSelected(null); reload(); }} /> : <div className="adm-state adm-state-tall"><Icon name="inbox" size={28} />Pick a report to read it.</div>}
       </section>
     </div>
   </main>;
@@ -84,7 +84,7 @@ function Detail({ row, onSaved }: { row: Row; onSaved: () => void }) {
     <blockquote>{row.message}</blockquote>
     <dl className="adm-facts adm-facts-3">
       <div><dt>Received</dt><dd>{formatDate(row.createdAt, true)}</dd></div>
-      <div><dt>Platform</dt><dd>{row.platform || 'Unknown'}</dd></div>
+      <div><dt>Platform</dt><dd>{platformName(row.platform)}</dd></div>
       <div><dt>App version</dt><dd>{row.appVersion || 'Unknown'}</dd></div>
     </dl>
     <fieldset className="adm-fieldset"><legend>Status</legend><Segmented label="Report status" value={status} onChange={setStatus} options={statuses} /></fieldset>

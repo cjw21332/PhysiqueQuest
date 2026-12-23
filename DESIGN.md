@@ -214,6 +214,18 @@ A field shows one indicator: its own emerald border, or its wrapper's. No halo o
 
 The round logo on white, never on black. Android adaptive icons place the logo circle across the 72-unit visible area of the 108-unit canvas on white. iOS uses the same logo on an opaque white square.
 
+## Admin console
+
+`frontend/app/admin`, used by one person on a computer or a phone. Same colours and type as the app, at desk density. All styles are in `admin.css` under `.adm-root`; shared parts are in `ui.tsx`.
+
+- **People come first.** Overview opens with what needs the admin, safety alerts before anything else, then the figures. When nothing does, it says so.
+- **Early access is a way in:** waiting, invited, in the app, turned off. One bar shows how many people are at each step, and the steps are the filter. The server works out the step (`EarlyAccessService.list`), longest wait first.
+- **Emails are deliberate.** One invite is one press. Several ask first, list every name, go out one at a time and can be stopped. An email that was not sent is always named, with a way to send it again.
+- **Ask before taking access away,** in a question that says what happens to the person. Never `window.confirm`.
+- **Colour:** emerald side menu, lime only on emerald or ink, and as the ground of the sign-in page. State is a dot with a word.
+- **A failed load never shows a zero.**
+- Tests use `tests/browser/admin-fixture.mjs`: made-up people, no server, no email.
+
 ## Launch film
 
 Opening the app loads the bar. The app icon is a medal; it is tossed like a coin, three plates drop onto a steel post, and the medal threads back on and locks upright. Its ring lights, then daylight opens into the app's own background. 3.2 seconds, silent.

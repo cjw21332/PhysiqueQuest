@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../../lib/api';
-import { Avatar, Card, Icon, PageHeader, Pagination, SearchBox, State, errorText, formatDate, useAdminData } from '../ui';
+import { Avatar, Card, Drawer, PageHeader, Pagination, SearchBox, State, errorText, formatDate, useAdminData } from '../ui';
 
 type Profile = NonNullable<Awaited<ReturnType<typeof api.getAdminUser>>>;
 
@@ -23,9 +23,9 @@ export default function Users() {
   }, [data]);
 
   return <main className="adm-page">
-    <PageHeader title="Users" subtitle="Every PhysiqueQuest member. Open a row for their profile, split and badges." />
-    <Card title="User directory" action={<SearchBox value={search} onChange={setSearch} label="Search users" placeholder="Search name or email" />}>
-      <State loading={loading && !data} error={error} onRetry={reload} empty={data && !data.items.length ? (query ? 'No users match this search.' : 'No users yet.') : false}>
+    <PageHeader title="Members" />
+    <Card title={data ? `${data.total.toLocaleString()} ${query ? 'found' : data.total === 1 ? 'member' : 'members'}` : 'Members'} action={<SearchBox value={search} onChange={setSearch} label="Search members" placeholder="Search name or email" />}>
+      <State loading={loading && !data} error={error} onRetry={reload} empty={data && !data.items.length ? (query ? `Nobody matches “${query}”.` : 'No members yet.') : false}>
         {data && <>
           <div className="adm-table-wrap"><table className="adm-table">
             <thead><tr><th scope="col">Member</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col">Last sign-in</th><th scope="col"><span className="adm-sr">Profile</span></th></tr></thead>
@@ -34,7 +34,7 @@ export default function Users() {
               <td data-label="Status"><span className={`adm-pill ${user.isActive ? 'is-good' : 'is-muted'}`}>{user.isActive ? 'Active' : 'Inactive'}</span></td>
               <td data-label="Joined">{formatDate(user.createdAt)}</td>
               <td data-label="Last sign-in">{user.lastSignIn ? formatDate(user.lastSignIn) : <span className="adm-dim">Not recorded</span>}</td>
-              <td className="adm-cell-end adm-cell-action"><button type="button" className="adm-btn adm-btn-ghost" onClick={event => { event.stopPropagation(); setOpenId(user._id); }}>View profile<Icon name="right" size={14} /></button></td>
+              <td className="adm-cell-end adm-cell-action"><button type="button" className="adm-btn adm-btn-ghost" onClick={event => { event.stopPropagation(); setOpenId(user._id); }} aria-label={`Profile of ${user.name}`}>Profile</button></td>
             </tr>)}</tbody>
           </table></div>
           <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} />
@@ -46,10 +46,8 @@ export default function Users() {
 }
 
 function ProfileDrawer({ id, onClose }: { id: string; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState('');
-  useEffect(() => { const dialog = ref.current; dialog?.showModal(); return () => dialog?.close(); }, []);
   useEffect(() => {
     let active = true; setProfile(null); setError('');
     api.getAdminUser(id).then(value => { if (!active) return; if (value) setProfile(value); else setError('This user no longer exists.'); })
@@ -60,15 +58,10 @@ function ProfileDrawer({ id, onClose }: { id: string; onClose: () => void }) {
   const height = p?.height ? (p.heightInches ? `${p.height} ft ${p.heightInches} in` : `${p.height} ${p.heightUnit ?? ''}`) : null;
   const facts: [string, string | null | undefined][] = [['Age', p?.age ? `${p.age} yrs` : null], ['Height', height], ['Weight', p?.weight ? `${p.weight} ${p.weightUnit ?? ''}` : null], ['Goal', p?.goal]];
 
-  return <dialog ref={ref} className="adm-drawer" aria-labelledby="adm-drawer-title" onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => { if (event.target === ref.current) onClose(); }}>
-    <div className="adm-drawer-body">
-      <div className="adm-drawer-head">
-        <p className="adm-eyebrow">Member profile</p>
-        <button type="button" className="adm-btn adm-btn-ghost adm-btn-icon" onClick={onClose} aria-label="Close profile"><Icon name="close" /></button>
-      </div>
+  return <Drawer title="Member profile" onClose={onClose}>
       <State loading={!profile && !error} error={error}>
         {profile && <>
-          <div className="adm-profile-id"><Avatar large name={p?.name || profile.user.name} photo={profile.photo} /><div><h2 id="adm-drawer-title">{p?.name || profile.user.name}</h2><p className="adm-sub">{profile.user.email}</p></div></div>
+          <div className="adm-profile-id"><Avatar large name={p?.name || profile.user.name} photo={profile.photo} /><div><h2>{p?.name || profile.user.name}</h2><p className="adm-sub">{profile.user.email}</p></div></div>
           <dl className="adm-facts">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || <span className="adm-dim">Not set</span>}</dd></div>)}</dl>
           <h3>Current split</h3>
           {profile.split?.length ? <ol className="adm-split">{profile.split.map((day, index) => <li key={`${day.label}-${index}`} className={day.isWorkoutDay ? 'is-work' : 'is-rest'}>
@@ -79,6 +72,5 @@ function ProfileDrawer({ id, onClose }: { id: string; onClose: () => void }) {
           {profile.badges && profile.badgeCoverageIncomplete && <p className="adm-footnote">Some badges can&apos;t be evaluated from server data yet.</p>}
         </>}
       </State>
-    </div>
-  </dialog>;
+  </Drawer>;
 }

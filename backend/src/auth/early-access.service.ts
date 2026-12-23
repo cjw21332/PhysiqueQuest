@@ -33,6 +33,8 @@ export const downloadSiteUrl = () => (process.env.DOWNLOAD_SITE_URL?.trim() || '
 export const EARLY_ACCESS_REVOKED = 'early-access-revoked';
 export const EARLY_ACCESS_ENDED_MESSAGE = 'Your PhysiqueQuest early access has been paused, so this account is turned off for now. Contact the PhysiqueQuest team if you think this is a mistake.';
 export type EarlyAccessStatus = 'pending' | 'invited';
+export type EarlyAccessStage = 'waiting' | 'invited' | 'joined' | 'off';
+type SignUpRow = { _id: Types.ObjectId; email: string; firstName?: string; lastName?: string; status?: EarlyAccessStatus; inviteEmail?: 'sent' | 'failed'; createdAt?: Date; invitedAt?: Date | null; downloadTokenHash?: string | null };
 const trim = ({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value;
 const NAME = /^[\p{L}\p{M}' .-]+$/u;
 
@@ -118,21 +120,48 @@ export class EarlyAccessService implements OnModuleInit {
     return { allowed: true };
   }
 
+  /**
+   * One page of sign-ups, with where each person is on the way in: waiting, invited without an account yet, joined, or turned off.
+   * shortcut: matches every sign-up against the accounts on each call, fine for thousands; store the stage on the row beyond that.
+   */
   async list(page: number, search: string, status: string) {
+    const rows = await this.rows.find<SignUpRow>({}, { projection: { email: 1, status: 1, inviteEmail: 1, createdAt: 1 } }).toArray();
+    const users = await this.db.collection('users').find({ email: { $in: rows.map(row => row.email) }, deletedAt: null }, { projection: { email: 1, isActive: 1, createdAt: 1 } }).toArray();
+    const accounts = new Map(users.map(user => [user.email as string, user]));
+    const stageOf = (row: SignUpRow): EarlyAccessStage => {
+      const account = accounts.get(row.email);
+      return account ? (account.isActive === false ? 'off' : 'joined') : row.status === 'invited' ? 'invited' : 'waiting';
+    };
+    const unsent = (row: SignUpRow) => stageOf(row) === 'invited' && row.inviteEmail === 'failed';
+    const ids = (keep: (row: SignUpRow) => boolean) => ({ _id: { $in: rows.filter(keep).map(row => row._id) } });
     const term = search.trim().slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const filter = {
       ...(status === 'pending' || status === 'invited' ? { status } : {}),
+      ...(status === 'failed' ? ids(unsent) : status === 'unused' ? ids(row => stageOf(row) === 'invited') : ['waiting', 'joined', 'off'].includes(status) ? ids(row => stageOf(row) === status) : {}),
       ...(term ? { $or: ['firstName', 'lastName', 'email'].map(field => ({ [field]: { $regex: term, $options: 'i' } })) } : {}),
     };
-    const [items, total, invited, all] = await Promise.all([
-      this.rows.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * 25).limit(25).toArray(),
+    const oldestFirst = status === 'waiting' ? 1 : -1; // the queue: whoever has waited longest comes first
+    const [items, total] = await Promise.all([
+      this.rows.find<SignUpRow>(filter).sort({ createdAt: oldestFirst, _id: oldestFirst }).skip((page - 1) * 25).limit(25).toArray(),
       this.rows.countDocuments(filter),
-      this.rows.countDocuments({ status: 'invited' }),
-      this.rows.countDocuments({}),
     ]);
-    const users = await this.db.collection('users').find({ email: { $in: items.map(item => item.email) }, deletedAt: null }, { projection: { email: 1, isActive: 1 } }).toArray();
-    const accounts = new Map(users.map(user => [user.email, user.isActive !== false]));
-    return { items: items.map(({ downloadTokenHash: _hash, ...item }) => ({ ...item, registered: accounts.has(item.email), accountActive: accounts.get(item.email) ?? null })), total, page, pageSize: 25, counts: { all, invited }, gateOn: earlyAccessGateOn() };
+    const seen = await this.db.collection('sign_in_events').aggregate([
+      { $match: { userId: { $in: items.flatMap(item => accounts.get(item.email)?._id ?? []) } } },
+      { $group: { _id: '$userId', last: { $max: '$occurredAt' } } },
+    ]).toArray();
+    const lastSignIn = new Map(seen.map(row => [String(row._id), row.last]));
+    const count = (stage: EarlyAccessStage) => rows.filter(row => stageOf(row) === stage).length;
+    const today = Math.floor(Date.now() / 86_400_000), perDay = new Map<number, number>();
+    for (const row of rows) if (row.createdAt) { const day = Math.floor(new Date(row.createdAt).getTime() / 86_400_000); perDay.set(day, (perDay.get(day) ?? 0) + 1); }
+    return {
+      items: items.map(({ downloadTokenHash: _hash, ...item }) => {
+        const account = accounts.get(item.email);
+        return { ...item, stage: stageOf(item), registered: Boolean(account), accountActive: account ? account.isActive !== false : null, joinedAt: account?.createdAt ?? null, lastSignIn: account ? lastSignIn.get(String(account._id)) ?? null : null };
+      }),
+      total, page, pageSize: 25, gateOn: earlyAccessGateOn(),
+      counts: { all: rows.length, invited: rows.filter(row => row.status === 'invited').length, waiting: count('waiting'), unused: count('invited'), joined: count('joined'), off: count('off'), failed: rows.filter(unsent).length },
+      signups: Array.from({ length: 30 }, (_, i) => ({ date: new Date((today - 29 + i) * 86_400_000).toISOString().slice(0, 10), count: perDay.get(today - 29 + i) ?? 0 })),
+    };
   }
 
   async setStatus(id: string, status: EarlyAccessStatus) {

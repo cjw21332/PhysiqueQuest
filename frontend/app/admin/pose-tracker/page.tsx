@@ -21,7 +21,7 @@ export default function PoseTracker() {
   const overall = reviewedReps ? rows.reduce((sum, row) => sum + (row.agreement ?? 0) * row.verified, 0) / reviewedReps : null;
 
   return <main className="adm-page">
-    <PageHeader title="PoseTracker accuracy" subtitle="Rep-count agreement per exercise, from sets you reviewed by hand, plus tracking coverage across the catalogue.">
+    <PageHeader title="Rep counting" subtitle="How often the camera count matches yours, on sets you reviewed by hand.">
       <Link className="adm-btn adm-btn-primary" href="/admin/pose-tracker/references"><Icon name="sliders" size={16} />Manage references</Link>
     </PageHeader>
 
@@ -29,7 +29,7 @@ export default function PoseTracker() {
       <Stat label="Overall agreement" value={overall === null ? '—' : `${overall.toFixed(1)}%`} note={reviewedReps ? `Across ${reviewedReps} reviewed reps` : 'No reviewed sets yet'} tone="accent" />
       <Stat label="Reviewed sets" value={sets} note={`${rows.length} exercises with evidence`} tone="cyan" />
       <Stat label="Verified configurations" value={coverage.data ? (counts.verified ?? 0) : '—'} note={coverage.data ? `of ${coverage.data.totalCatalog} catalogue exercises` : 'Loading…'} tone="violet" />
-      <Stat label="Pending review" value={coverage.data ? (counts.pending ?? 0) : '—'} note="Hidden from members until verified" tone="amber" />
+      <Stat label="Pending review" value={coverage.data ? (counts.pending ?? 0) : '—'} note="Set up, but not checked" tone="amber" />
     </div>
 
     <div className="adm-grid adm-grid-main">

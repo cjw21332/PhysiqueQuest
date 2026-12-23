@@ -8,7 +8,7 @@ export default function FoodAnalytics() {
   const succeeded = data?.scans.filter(row => row.status === 'success').reduce((sum, row) => sum + row.count, 0) ?? 0;
 
   return <main className="adm-page">
-    <PageHeader title="Food analytics" subtitle="What members log and scan in the nutrition tracker.">
+    <PageHeader title="Food">
       <button type="button" className="adm-btn adm-btn-ghost" onClick={reload} disabled={loading}><Icon name="refresh" size={16} />Refresh</button>
     </PageHeader>
     <State loading={loading && !data} error={error} onRetry={reload}>
