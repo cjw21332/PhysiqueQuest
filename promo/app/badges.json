@@ -1,0 +1,374 @@
+[
+ {
+  "id": "streak-100",
+  "title": "100-day streak",
+  "tier": "Legendary",
+  "feat": "Active 100 days in a row"
+ },
+ {
+  "id": "workouts-100",
+  "title": "100 workouts",
+  "tier": "Legendary",
+  "feat": "Finished 100 workouts"
+ },
+ {
+  "id": "lift-150",
+  "title": "150 kg Dominator",
+  "tier": "Legendary",
+  "feat": "Logged a 150 kg lift"
+ },
+ {
+  "id": "goal-30",
+  "title": "30-day mission streak",
+  "tier": "Legendary",
+  "feat": "Finished every daily mission 30 days in a row"
+ },
+ {
+  "id": "hydration-100",
+  "title": "100 hydration goals",
+  "tier": "Legendary",
+  "feat": "Drank 8 glasses of water on 100 days"
+ },
+ {
+  "id": "calories-100000",
+  "title": "Supernova",
+  "tier": "Legendary",
+  "feat": "An estimated 100,000 kcal burned in workouts"
+ },
+ {
+  "id": "level-veteran",
+  "title": "Veteran",
+  "tier": "Legendary",
+  "feat": "Reached level 30"
+ },
+ {
+  "id": "top-1",
+  "title": "Number 1",
+  "tier": "Legendary",
+  "feat": "First on the all-time leaderboard"
+ },
+ {
+  "id": "gauntlet-12",
+  "title": "Gauntlet Legend",
+  "tier": "Legendary",
+  "feat": "Finished every weekly challenge in 12 weeks"
+ },
+ {
+  "id": "oath-12",
+  "title": "Unbroken Oath",
+  "tier": "Legendary",
+  "feat": "Trained every planned day for 12 weeks"
+ },
+ {
+  "id": "self-made-25",
+  "title": "Legend of One",
+  "tier": "Legendary",
+  "feat": "Finished 25 personal quests"
+ },
+ {
+  "id": "summit",
+  "title": "Summit of You",
+  "tier": "Legendary",
+  "feat": "Reached a personal target weight"
+ },
+ {
+  "id": "streak-30",
+  "title": "30-day streak",
+  "tier": "Epic",
+  "feat": "Active 30 days in a row"
+ },
+ {
+  "id": "streak-60",
+  "title": "60-day streak",
+  "tier": "Epic",
+  "feat": "Active 60 days in a row"
+ },
+ {
+  "id": "workouts-50",
+  "title": "50 workouts",
+  "tier": "Epic",
+  "feat": "Finished 50 workouts"
+ },
+ {
+  "id": "lift-100",
+  "title": "100 kg Dominator",
+  "tier": "Epic",
+  "feat": "Logged a 100 kg lift"
+ },
+ {
+  "id": "goal-14",
+  "title": "14-day mission streak",
+  "tier": "Epic",
+  "feat": "Finished every daily mission 14 days in a row"
+ },
+ {
+  "id": "hydration-50",
+  "title": "50 hydration goals",
+  "tier": "Epic",
+  "feat": "Drank 8 glasses of water on 50 days"
+ },
+ {
+  "id": "macro-master",
+  "title": "Macro master",
+  "tier": "Epic",
+  "feat": "140 g protein, 240 g carbs and 70 g fat in one day"
+ },
+ {
+  "id": "calories-10000",
+  "title": "Comet",
+  "tier": "Epic",
+  "feat": "An estimated 10,000 kcal burned in workouts"
+ },
+ {
+  "id": "level-pro",
+  "title": "Pro",
+  "tier": "Epic",
+  "feat": "Reached level 15"
+ },
+ {
+  "id": "top-10",
+  "title": "Top 10",
+  "tier": "Epic",
+  "feat": "In the all-time top 10"
+ },
+ {
+  "id": "seven-suns",
+  "title": "Seven Suns",
+  "tier": "Epic",
+  "feat": "Active every day from Monday to Sunday"
+ },
+ {
+  "id": "phoenix",
+  "title": "Phoenix Return",
+  "tier": "Epic",
+  "feat": "Came back to train after two weeks away"
+ },
+ {
+  "id": "variety-25",
+  "title": "Atlas of Motion",
+  "tier": "Epic",
+  "feat": "Trained 25 different exercises"
+ },
+ {
+  "id": "volume-250000",
+  "title": "Iron Ledger 250K",
+  "tier": "Epic",
+  "feat": "Moved 250,000 kg in total"
+ },
+ {
+  "id": "gauntlet-4",
+  "title": "Gauntlet Marshal",
+  "tier": "Epic",
+  "feat": "Finished every weekly challenge in 4 weeks"
+ },
+ {
+  "id": "oath-4",
+  "title": "Oathkeeper",
+  "tier": "Epic",
+  "feat": "Trained every planned day for 4 weeks"
+ },
+ {
+  "id": "self-made-10",
+  "title": "Architect of Self",
+  "tier": "Epic",
+  "feat": "Finished 10 personal quests"
+ },
+ {
+  "id": "streak-7",
+  "title": "7-day streak",
+  "tier": "Rare",
+  "feat": "Active 7 days in a row"
+ },
+ {
+  "id": "streak-10",
+  "title": "10-day streak",
+  "tier": "Rare",
+  "feat": "Active 10 days in a row"
+ },
+ {
+  "id": "streak-14",
+  "title": "14-day streak",
+  "tier": "Rare",
+  "feat": "Active 14 days in a row"
+ },
+ {
+  "id": "workouts-10",
+  "title": "10 workouts",
+  "tier": "Rare",
+  "feat": "Finished 10 workouts"
+ },
+ {
+  "id": "workouts-25",
+  "title": "25 workouts",
+  "tier": "Rare",
+  "feat": "Finished 25 workouts"
+ },
+ {
+  "id": "early-bird",
+  "title": "Early bird",
+  "tier": "Rare",
+  "feat": "Trained between 5 and 9 in the morning"
+ },
+ {
+  "id": "lift-50",
+  "title": "50 kg Dominator",
+  "tier": "Rare",
+  "feat": "Logged a 50 kg lift"
+ },
+ {
+  "id": "goal-7",
+  "title": "7-day mission streak",
+  "tier": "Rare",
+  "feat": "Finished every daily mission 7 days in a row"
+ },
+ {
+  "id": "hydration-7",
+  "title": "7 hydration goals",
+  "tier": "Rare",
+  "feat": "Drank 8 glasses of water on 7 days"
+ },
+ {
+  "id": "hydration-20",
+  "title": "20 hydration goals",
+  "tier": "Rare",
+  "feat": "Drank 8 glasses of water on 20 days"
+ },
+ {
+  "id": "calories-1000",
+  "title": "Bolt",
+  "tier": "Rare",
+  "feat": "An estimated 1,000 kcal burned in workouts"
+ },
+ {
+  "id": "level-amateur",
+  "title": "Amateur",
+  "tier": "Rare",
+  "feat": "Reached level 5"
+ },
+ {
+  "id": "top-100",
+  "title": "Top 100",
+  "tier": "Rare",
+  "feat": "In the all-time top 100"
+ },
+ {
+  "id": "top-50",
+  "title": "Top 50",
+  "tier": "Rare",
+  "feat": "In the all-time top 50"
+ },
+ {
+  "id": "weekend-vanguard",
+  "title": "Weekend Vanguard",
+  "tier": "Rare",
+  "feat": "Trained on Saturday and Sunday"
+ },
+ {
+  "id": "night-owl",
+  "title": "Moonlit Iron",
+  "tier": "Rare",
+  "feat": "Finished a workout after 8 at night"
+ },
+ {
+  "id": "variety-10",
+  "title": "Movement Cartographer",
+  "tier": "Rare",
+  "feat": "Trained 10 different exercises"
+ },
+ {
+  "id": "volume-50000",
+  "title": "Iron Ledger 50K",
+  "tier": "Rare",
+  "feat": "Moved 50,000 kg in total"
+ },
+ {
+  "id": "gauntlet-1",
+  "title": "Gauntlet Runner",
+  "tier": "Rare",
+  "feat": "Finished every weekly challenge"
+ },
+ {
+  "id": "oath-1",
+  "title": "Oath Sworn",
+  "tier": "Rare",
+  "feat": "Trained every planned day for 1 week"
+ },
+ {
+  "id": "self-made-3",
+  "title": "Self-Made",
+  "tier": "Rare",
+  "feat": "Finished 3 personal quests"
+ },
+ {
+  "id": "streak-1",
+  "title": "1-day streak",
+  "tier": "Common",
+  "feat": "Active for a first day"
+ },
+ {
+  "id": "streak-3",
+  "title": "3-day streak",
+  "tier": "Common",
+  "feat": "Active 3 days in a row"
+ },
+ {
+  "id": "first-workout",
+  "title": "First workout",
+  "tier": "Common",
+  "feat": "Finished a first workout"
+ },
+ {
+  "id": "workouts-5",
+  "title": "5 workouts",
+  "tier": "Common",
+  "feat": "Finished 5 workouts"
+ },
+ {
+  "id": "personal-record",
+  "title": "Personal record",
+  "tier": "Common",
+  "feat": "Beat a personal best"
+ },
+ {
+  "id": "goal-1",
+  "title": "1-day mission streak",
+  "tier": "Common",
+  "feat": "Finished every daily mission in a day"
+ },
+ {
+  "id": "goal-3",
+  "title": "3-day mission streak",
+  "tier": "Common",
+  "feat": "Finished every daily mission 3 days in a row"
+ },
+ {
+  "id": "hydration-1",
+  "title": "First hydration goal",
+  "tier": "Common",
+  "feat": "Drank 8 glasses of water in a day"
+ },
+ {
+  "id": "hydration-3",
+  "title": "3 hydration goals",
+  "tier": "Common",
+  "feat": "Drank 8 glasses of water on 3 days"
+ },
+ {
+  "id": "calories-100",
+  "title": "Spark",
+  "tier": "Common",
+  "feat": "An estimated 100 kcal burned in workouts"
+ },
+ {
+  "id": "level-beginner",
+  "title": "Beginner",
+  "tier": "Common",
+  "feat": "Reached level 1"
+ },
+ {
+  "id": "volume-10000",
+  "title": "Iron Ledger 10K",
+  "tier": "Common",
+  "feat": "Moved 10,000 kg in total"
+ }
+]

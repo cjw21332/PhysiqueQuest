@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 
-// Fully static: the promo site never talks to the PhysiqueQuest backend.
+// Fully static: only the sign-up form talks to the PhysiqueQuest API, from the browser.
 const nextConfig: NextConfig = {
   output: 'export',
   images: { unoptimized: true },

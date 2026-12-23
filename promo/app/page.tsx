@@ -1,160 +1,76 @@
-import Image from 'next/image';
-import { BentoGrid, BentoGridItem } from '../components/ui/bento-grid';
-import { Icon } from '../components/Icon';
-import Reveal from './Reveal';
-import Tour from './Tour';
-import Nav from './Nav';
-import { EarlyAccessButton, EarlyAccessDialog } from './EarlyAccess';
-import './site.css';
+import Badges from './Badges';
+import badges from './badges.json';
+import { EarlyAccessForm } from './EarlyAccess';
+import { Footer, Header } from './Frame';
+import Stage from './Stage';
 
+/* eslint-disable @next/next/no-img-element */
+/** A real app screen (scripts/capture.mjs, made-up data). */
+const Screen = ({ name, alt }: { name: string; alt: string }) => <img className="screen" src={`/app/${name}.webp`} alt={alt} width={780} height={1688} loading="lazy" />;
 
-// Bento cards restyled as glass; the Aceternity source stays untouched.
-const card = 'pq-rise pq-card pq-glass rounded-3xl p-5 border-transparent bg-transparent dark:border-transparent dark:bg-transparent [&_.font-bold]:text-[var(--ink)] [&_.font-bold]:text-lg [&_.font-bold]:font-[inherit] [&_.text-xs]:font-[inherit] [&_.text-xs]:text-[var(--muted)] [&_.text-xs]:text-[0.95rem] [&_.text-xs]:leading-relaxed';
-
-
-/** Real app screens (captured with demo data by frontend/scripts/capture-landing-shots.mjs). */
-function HeroPhones() {
-  return (
-    <div className="pq-hero-phones">
-      <div className="pq-device pq-device-back" aria-hidden="true">
-        <Image src="/landing/scan.webp" alt="" width={780} height={1688} priority />
-      </div>
-      <div className="pq-device pq-device-front">
-        <Image src="/landing/home.webp" alt="PhysiqueQuest home screen with level, streak, today's session and daily missions" width={780} height={1688} priority />
-      </div>
-      <div className="pq-float pq-float-a pq-glass" aria-hidden="true"><Icon name="fire" size={18} /><span><b>12-Day</b> Streak</span></div>
-      <div className="pq-float pq-float-b pq-glass" aria-hidden="true"><Icon name="trophy" size={18} /><span><b>#2</b> This Week</span></div>
-    </div>
-  );
-}
-
-const Visual = ({ children }: { children: React.ReactNode }) => <div className="pq-visual">{children}</div>;
-
-const features = [
-  {
-    title: 'An AI Coach That Builds Your Plan',
-    description: 'Tell Phiq your fitness goals, schedule, and available equipment. Get a personalized weekly workout plan that adapts to your routine, even when you miss a session.',
-    icon: 'coach', className: 'md:col-span-2',
-    header: <Visual><div className="pq-chat"><p className="me">I have dumbbells and can train for 45 minutes, 4 days a week.</p><p className="ai">Got it! Here&apos;s your upper/lower body split. Day 1 starts with goblet squats: 4 sets of 10 reps.</p></div></Visual>,
-  },
-  {
-    title: 'Form Guidance',
-    description: 'Improve your technique with step-by-step guidance and camera-based rep counting.',
-    icon: 'camera', className: '',
-    header: <Visual><div className="pq-reps"><b>8</b><span>Reps counted</span></div></Visual>,
-  },
-  {
-    title: 'Snap Your Meals',
-    description: 'Scan your meals or log them manually to stay on track with your calorie and protein goals.',
-    icon: 'meal', className: '',
-    header: <Visual><div className="pq-macro-chips"><span>Chicken 92</span><span>Rice 85</span><span>Vegetables 61</span></div></Visual>,
-  },
-  {
-    title: 'Quests, Streaks, and Leaderboards',
-    description: 'Complete daily missions, earn badges, and climb the weekly rankings while building consistent fitness habits.',
-    icon: 'trophy', className: 'md:col-span-2',
-    header: <Visual><div className="pq-podium"><span style={{ height: '55%' }}>2</span><span style={{ height: '85%' }}>1</span><span style={{ height: '40%' }}>3</span></div></Visual>,
-  },
-];
-
-const steps = [
-  ['Sign Up', 'Tap Get early access and leave your first name, last name, and email. It takes ten seconds.'],
-  ['Get Your Invite', 'We invite testers in small waves and reach out by email when your spot opens. Only invited emails can create an account before launch.'],
-  ['Start Your Quest', 'When your invite arrives, follow it on your Android phone and create your account with that same email.'],
-];
-
-const faqs = [
-  ['Is PhysiqueQuest free?', 'Yes! PhysiqueQuest is free to use, including during early access.'],
-  ['How does early access work?', 'Sign up with your name and email. We pick testers in small waves and contact you when your spot opens. Only invited emails can create an account until launch.'],
-  ['Is PhysiqueQuest on Google Play?', 'Not yet. During early access, PhysiqueQuest is only available to invited testers, and your invite email explains how to get started.'],
-  ['Is PhysiqueQuest available on iOS?', 'Not yet. PhysiqueQuest is currently available exclusively on Android.'],
+const questions = [
+  ['What does it cost?', 'Nothing. PhysiqueQuest is free to use, including during early access.'],
+  ['Which phones does it run on?', 'Android phones. There is no iPhone app yet.'],
+  ['Is it on Google Play?', 'Not yet. Early access is by invitation, and the email explains how to get started.'],
+  ['When will I be invited?', 'We open spots in small groups, so we cannot promise a date. Only invited emails can create an account for now.'],
+  ['How exact are the food numbers?', 'They are estimates. The app shows how sure it is about each food, and you can correct the weight or the food before you save.'],
+  ['Can I train without a connection?', 'Yes. Your workout is kept on the phone and sent when you are back online.'],
 ];
 
 export default function Home() {
   return (
-    <div className="pq-site">
-      <div className="pq-orbs" aria-hidden="true"><i /><i /><i /></div>
-      <div className="pq-progress" aria-hidden="true" />
-      <Nav />
-      <EarlyAccessDialog />
-
+    <>
+      <Header />
       <main>
-        <section className="pq-hero relative overflow-hidden">
-          <div className="pq-hero-inner">
-            <Reveal className="pq-hero-copy">
-              <span className="t-stagger-line t-stagger-line--1 pq-pill pq-glass">Early access is open</span>
-              <h1 className="t-stagger-line t-stagger-line--2">Your AI fitness coach, <em>in your pocket.</em></h1>
-              <p className="t-stagger-line t-stagger-line--3 pq-lede">PhysiqueQuest personalizes your workouts, guides you toward proper form, tracks your nutrition, and helps you see your progress with every session.</p>
-              <div className="t-stagger-line t-stagger-line--4"><div className="pq-cta-row"><EarlyAccessButton /></div></div>
-              <div className="t-stagger-line t-stagger-line--5">
-              <ul className="pq-facts" aria-label="At a glance">
-                <li><b>Free</b><span>to use</span></li>
-                <li><b>Invite-only</b><span>early access</span></li>
-              </ul>
-              </div>
-            </Reveal>
-            <HeroPhones />
+        <Stage />
+
+        <section className="train" id="app">
+          <div className="words">
+            <h2>You lift. It&nbsp;remembers.</h2>
+            <p>Open the app and today&apos;s session is waiting. Log a set with one tap and see what you did last time. Unsure of a lift? Its demo and form cues are right there.</p>
+            <p>Stuck on a weight? Ask Phiq, the AI coach inside the app. It answers in plain words and can use your saved records if you let it.</p>
+          </div>
+          <div className="screens">
+            <Screen name="plan" alt="Coach screen: an upper body session of 45 minutes, 5 exercises and 14 sets" />
+            <Screen name="workout" alt="Workout screen: two bench press sets logged at 40 kg of plates for 8 reps, a third suggested" />
+            <Screen name="phiq" alt="Chat with Phiq: advice to add one rep per set before adding weight" />
           </div>
         </section>
 
-        <section className="pq-strip" aria-label="Highlights">
-          {[['coach', 'AI Coach'], ['camera', 'Form Guidance'], ['meal', 'Food Scan'], ['trophy', 'Quests & Ranks']].map(([i, t]) => <span key={t} className="pq-glass"><Icon name={i} size={18} />{t}</span>)}
+        <section className="eat">
+          <div className="screens">
+            <Screen name="scan" alt="A photo of fried chicken, rice and egg with each food estimated, ready to correct" />
+            <Screen name="nutrition" alt="Nutrition screen: 1,160 of 2,300 kcal, with protein, carbs and fats" />
+          </div>
+          <div className="words">
+            <h2>Lunch is a photo, not a spreadsheet.</h2>
+            <p>The app estimates each food on the plate. Fix a weight, swap a food or leave one out. Nothing counts toward your day until you save it.</p>
+            <figure className="lock">
+              <img src="/app/lock-card.webp" alt="Lock screen card: 1,160 of 2,300 kcal, protein 66 g, carbs 138 g, fats 34 g" width={996} height={190} loading="lazy" />
+              <figcaption>Allow it once, and today&apos;s numbers stay on your lock screen.</figcaption>
+            </figure>
+          </div>
         </section>
 
-        <section id="tour" className="pq-section">
-          <Reveal className="pq-head">
-            <h2 className="t-stagger-line t-stagger-line--1">One app. Every workout, meal, and win.</h2>
-            <p className="t-stagger-line t-stagger-line--2 pq-sub">Explore actual app screens. Tap any feature to learn more.</p>
-          </Reveal>
-          <Tour />
+        <section className="earn" id="badges">
+          <div className="words">
+            <h2>{badges.length} badges. All&nbsp;of&nbsp;them earned.</h2>
+            <p>For early mornings, heavy sets, full weeks and coming back after a break. Pick one to see what it takes.</p>
+          </div>
+          <Badges />
         </section>
 
-        <section id="features" className="pq-section">
-          <Reveal className="pq-head">
-            <h2 className="t-stagger-line t-stagger-line--1">Train smarter. Eat better. Stay consistent.</h2>
-          </Reveal>
-          <Reveal>
-          <BentoGrid className="max-w-none md:auto-rows-[minmax(19rem,auto)]">
-            {features.map(f => (
-              <BentoGridItem key={f.title} title={f.title} description={f.description} header={f.header}
-                icon={<span className="pq-icon"><Icon name={f.icon} size={20} /></span>} className={`${card} ${f.className}`} />
-            ))}
-          </BentoGrid>
-          </Reveal>
+        <section className="ask-first" id="questions">
+          <h2>Before you sign up</h2>
+          <div>{questions.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
         </section>
 
-        <section id="install" className="pq-section">
-          <Reveal className="pq-head">
-            <h2 className="t-stagger-line t-stagger-line--1">How early access works</h2>
-          </Reveal>
-          <Reveal>
-          <ol className="pq-steps">
-            {steps.map(([t, b], i) => <li key={t} className="pq-rise pq-glass"><span className="pq-num">{i + 1}</span><h3>{t}</h3><p>{b}</p></li>)}
-          </ol>
-          </Reveal>
+        <section className="last" id="early-access">
+          <EarlyAccessForm />
+          <img className="plate" src="/bar/plate.webp" alt="" width={1200} height={1200} loading="lazy" />
         </section>
-
-        <section id="faq" className="pq-section pq-faq">
-          <Reveal className="pq-head">
-            <h2 className="t-stagger-line t-stagger-line--1">Frequently asked questions</h2>
-          </Reveal>
-          <Reveal className="pq-glass pq-faq-list pq-rise-self">
-            {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-          </Reveal>
-        </section>
-
-        <Reveal className="pq-final pq-glass">
-          <h2 className="t-stagger-line t-stagger-line--1">Your next personal record starts here.</h2>
-          <p className="t-stagger-line t-stagger-line--2">Join early access and help shape PhysiqueQuest before launch.</p>
-          <div className="t-stagger-line t-stagger-line--3"><EarlyAccessButton /></div>
-        </Reveal>
       </main>
-
-      <footer className="pq-footer">
-        <span>© {new Date().getFullYear()} PhysiqueQuest. All rights reserved.</span>
-        <a href="/privacy">Privacy Policy</a>
-        <a href="/terms">Terms of Use</a>
-      </footer>
-    </div>
+      <Footer />
+    </>
   );
 }

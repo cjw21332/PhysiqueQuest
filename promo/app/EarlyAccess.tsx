@@ -1,48 +1,25 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Icon } from '../components/Icon';
 
 const API = (process.env.NEXT_PUBLIC_API_URL || 'https://physiquequest-api.onrender.com/api').replace(/\/+$/, '');
-const OPEN = 'pq:early-access';
-export const openEarlyAccess = () => window.dispatchEvent(new Event(OPEN));
-
-type Kind = 'cta' | 'nav' | 'menu';
-/** Any of these opens the one sign-up dialog that EarlyAccessDialog mounts. */
-export function EarlyAccessButton({ kind = 'cta', label = 'Get early access', onClick }: { kind?: Kind; label?: string; onClick?: () => void }) {
-  const go = () => { onClick?.(); openEarlyAccess(); };
-  if (kind === 'nav') return <button type="button" className="pq-nav-cta" onClick={go}>{label}</button>;
-  if (kind === 'menu') return <button type="button" className="pq-menu-dl" onClick={go}>{label}</button>;
-  return (
-    <button type="button" className="pq-cta" onClick={go}>
-      <Icon name="smartphone" size={22} />
-      <span><small>Free · Android · Limited spots</small>{label}</span>
-    </button>
-  );
-}
 
 const messageOf = (body: unknown) => {
   const m = (body as { message?: unknown } | null)?.message;
   return Array.isArray(m) ? String(m[0]) : typeof m === 'string' ? m : '';
 };
 
-export function EarlyAccessDialog() {
-  const ref = useRef<HTMLDialogElement>(null);
+export function EarlyAccessForm() {
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState('');
   const [sent, setSent] = useState({ firstName: '', email: '' });
+  const box = useRef<HTMLDivElement>(null), done = useRef<HTMLHeadingElement>(null);
 
+  // The API sleeps on Render's free tier; wake it when the form comes into view, so sending is quick.
   useEffect(() => {
-    const open = () => {
-      if (!ref.current?.open) ref.current?.showModal();
-      // The API sleeps on Render's free tier; wake it while the person types.
-      fetch(API.replace(/\/api$/, '') + '/health', { mode: 'no-cors' }).catch(() => undefined);
-    };
-    window.addEventListener(OPEN, open);
-    if (location.hash === '#early-access') open();
-    return () => window.removeEventListener(OPEN, open);
+    const watcher = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { watcher.disconnect(); fetch(API.replace(/\/api$/, '') + '/health', { mode: 'no-cors' }).catch(() => undefined); } });
+    watcher.observe(box.current!); return () => watcher.disconnect();
   }, []);
-
-  const close = () => { ref.current?.close(); if (state === 'done') { setState('idle'); setError(''); } };
+  useEffect(() => { if (state === 'done') done.current?.focus(); }, [state]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,47 +33,41 @@ export function EarlyAccessDialog() {
         body: JSON.stringify({ firstName: data.firstName, lastName: data.lastName, email: data.email, ...(data.website ? { website: data.website } : {}) }),
       });
       if (!res.ok) {
-        const text = res.status === 429 ? 'Too many tries. Please wait a minute and try again.'
-          : res.status === 400 || res.status === 409 ? messageOf(await res.json().catch(() => null)) || 'Check your details and try again.'
-          : 'Something went wrong on our end. Please try again in a moment.';
+        const text = res.status === 429 ? 'Too many tries. Wait a minute, then send it again.'
+          : res.status === 400 || res.status === 409 ? messageOf(await res.json().catch(() => null)) || 'Check your details, then send it again.'
+          : 'Your request was not saved. Send it again in a moment.';
         throw new Error(text);
       }
       setSent({ firstName: data.firstName.trim(), email: data.email.trim() });
       setState('done');
     } catch (e) {
-      setError(e instanceof Error && e.name !== 'AbortError' && e.name !== 'TypeError' ? e.message : 'We couldn’t reach PhysiqueQuest. Check your connection and try again.');
+      setError(e instanceof Error && e.name !== 'AbortError' && e.name !== 'TypeError' ? e.message : 'We could not reach PhysiqueQuest. Check your connection, then send it again.');
       setState('idle');
     } finally { window.clearTimeout(timer); }
   }
 
   return (
-    <dialog ref={ref} className="pq-dialog" aria-labelledby="pq-ea-title" onClick={e => { if (e.target === ref.current) close(); }}>
-      <button type="button" className="pq-dialog-x" onClick={close} aria-label="Close"><Icon name="close" size={18} /></button>
+    <div className="join" ref={box}>
       {state === 'done' ? (
-        <div className="pq-ea-done" role="status">
-          <span className="pq-icon"><Icon name="trophy" size={22} /></span>
-          <h2 id="pq-ea-title">You&apos;re on the list, {sent.firstName}.</h2>
-          <p>We invite testers in small waves. When your spot opens, we&apos;ll reach out at <b>{sent.email}</b>. Create your account with that same email.</p>
-          <button type="button" className="pq-nav-cta" onClick={close}>Done</button>
-        </div>
+        <>
+          <h2 ref={done} tabIndex={-1}>You&apos;re on the list, {sent.firstName}.</h2>
+          <p>We invite testers in small groups. When your spot opens, we&apos;ll write to <b>{sent.email}</b>. Create your account with that same email.</p>
+        </>
       ) : (
-        <form onSubmit={submit}>
-          <p className="pq-eyebrow">Early access</p>
-          <h2 id="pq-ea-title">Be one of the first to train with PhysiqueQuest.</h2>
-          <p className="pq-ea-sub">Spots are limited while we test. Only invited emails can create an account before launch.</p>
-          <div className="pq-ea-row">
+        <>
+          <h2>Put your name on the bar.</h2>
+          <p>We invite testers in small groups and write to you when your spot opens.</p>
+          <form onSubmit={submit}>
             <label>First name<input name="firstName" autoComplete="given-name" required maxLength={60} /></label>
             <label>Last name<input name="lastName" autoComplete="family-name" required maxLength={60} /></label>
-          </div>
-          <label>Email address<input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} /></label>
-          <label className="pq-hp" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
-          {error && <p className="pq-ea-error" role="alert"><Icon name="warning" size={16} />{error}</p>}
-          <button className="pq-cta pq-ea-submit" disabled={state === 'sending'}>
-            <span>{state === 'sending' ? 'Signing you up…' : 'Request early access'}</span>
-          </button>
-          <p className="pq-ea-note">We only use your name and email to manage early access and contact you about it. See our <a href="/privacy">Privacy Policy</a>.</p>
-        </form>
+            <label className="full">Email<input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} aria-describedby="join-note" /></label>
+            <label className="trap" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+            {error && <p className="full error" role="alert">{error}</p>}
+            <button className="button full" disabled={state === 'sending'}>{state === 'sending' ? 'Sending your request' : 'Request early access'}</button>
+          </form>
+          <p className="note" id="join-note">Your name and email are used only for early access. <a href="/privacy">Privacy Policy</a></p>
+        </>
       )}
-    </dialog>
+    </div>
   );
 }

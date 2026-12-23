@@ -1,36 +1,25 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Inter } from 'next/font/google';
-import './globals.css';
+import { Archivo } from 'next/font/google';
+import './site.css';
 
-const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });
-// Promo-only display face for headings and the wordmark; the app itself stays on Inter.
-const display = Bricolage_Grotesque({ subsets: ['latin'], display: 'swap', variable: '--font-display' });
+// One family. Stretched wide and heavy it looks like the lettering cast into a plate; at normal width it is the body text.
+const archivo = Archivo({ subsets: ['latin'], display: 'swap', variable: '--font', axes: ['wdth'] });
+
+const title = 'PhysiqueQuest early access: your AI coach for training and food';
+const description = 'An Android app with an AI coach. It plans your week, logs what you lift and eat, and keeps count of the days you showed up. Request an invitation.';
+const image = { url: '/og-it-all-adds-up.jpg', width: 1200, height: 630, alt: 'A loaded barbell with the PhysiqueQuest medal. It all adds up.', type: 'image/jpeg' };
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || 'https://physiquequest.vercel.app'),
-  title: 'PhysiqueQuest: your AI fitness coach | Early access',
-  description: 'An AI coach that plans your training, teaches form, tracks food and keeps you consistent. Sign up for PhysiqueQuest early access on Android.',
+  title, description,
+  alternates: { canonical: './' },
   icons: { icon: '/physiquequest-icon.png', apple: '/physiquequest-icon.png' },
-  openGraph: {
-    title: 'PhysiqueQuest early access: your AI fitness coach',
-    description: 'Early access is open: request an invite. Plan workouts, learn proper form, track food and climb the leaderboard on Android.',
-    url: '/',
-    siteName: 'PhysiqueQuest',
-    // Rendered by scripts/make-og.mjs; JPEG because chat apps skip WebP previews.
-    images: [{ url: '/og-early-access.jpg', width: 1200, height: 630, alt: 'PhysiqueQuest early access: your AI fitness coach, in your pocket. Invite-only.', type: 'image/jpeg' }],
-    type: 'website',
-    locale: 'en_US',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'PhysiqueQuest early access: your AI fitness coach',
-    description: 'Early access is open: request an invite. Plan workouts, learn proper form, track food and climb the leaderboard on Android.',
-    images: ['/og-early-access.jpg'],
-  },
+  openGraph: { title, description, url: '/', siteName: 'PhysiqueQuest', images: [image], type: 'website', locale: 'en_US' },
+  twitter: { card: 'summary_large_image', title, description, images: ['/og-it-all-adds-up.jpg'] },
 };
 
-export const viewport: Viewport = { themeColor: '#0b0f15', colorScheme: 'dark', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#faf7f1', colorScheme: 'light', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={`${inter.variable} ${display.variable}`}><body>{children}</body></html>;
+  return <html lang="en" className={archivo.variable}><body>{children}</body></html>;
 }

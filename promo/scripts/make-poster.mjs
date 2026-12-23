@@ -13,10 +13,10 @@ const brico = b64(new URL('./fonts/BricolageGrotesque-latin.woff2', import.meta.
 const VERSION = JSON.parse(readFileSync(new URL('../../mobile/package.json', import.meta.url))).version;
 const S = {
   icon: img('physiquequest-icon.png', 'image/png'),
-  home: img('landing/home.webp', 'image/webp'),
-  scan: img('landing/scan.webp', 'image/webp'),
-  coach: img('landing/coach.webp', 'image/webp'),
-  board: img('landing/leaderboard.webp', 'image/webp'),
+  home: img('../scripts/poster/home.webp', 'image/webp'),
+  scan: img('../scripts/poster/scan.webp', 'image/webp'),
+  coach: img('../scripts/poster/coach.webp', 'image/webp'),
+  board: img('../scripts/poster/leaderboard.webp', 'image/webp'),
 };
 
 const I = { // lucide-style strokes
