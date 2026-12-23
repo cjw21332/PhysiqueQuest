@@ -98,3 +98,6 @@
 :root[data-large-text=true] .jn-views { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :root[data-large-text=true] .jn-views > button { font-size: var(--t-sub); }
 :root[data-large-text=true] .jn-dates { grid-template-columns: minmax(0, 1fr); }
+.jn-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.jn-metrics .k-chip { justify-content: center; padding: 0 4px; }
+:root[data-large-text=true] .jn-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }

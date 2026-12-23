@@ -7,4 +7,7 @@
 .tabbar button.active .nav-icon { background: var(--green-light); }
 .tabbar button:active .nav-icon { background: var(--soft); }
 .tabbar button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; border-radius: var(--r-sm); }
-:root[data-large-text=true] .tabbar button { font-size: .6875rem; }
+/* Columns follow their label, so the text can double without splitting a word. */
+:root[data-large-text=true] .tabbar { grid-template-columns: repeat(5, auto); }
+:root[data-large-text=true] .tabbar button { font-size: .6875rem; letter-spacing: -.02em; white-space: nowrap; }
+@media (max-width: 359px) { :root[data-large-text=true] .tabbar { padding-inline: 0; } :root[data-large-text=true] .tabbar button { letter-spacing: -.07em; } }

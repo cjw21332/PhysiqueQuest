@@ -2,26 +2,28 @@ import { test, expect } from '@playwright/test';
 // Signed-in pages show What's New once per release; mark it seen so it never covers the controls under test.
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { sessionStorage.setItem('pq-whats-new-shown', '1'); } catch {} }); });
 const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
-async function account(page, { failSave = false, lostReply = false, failRecovery = false } = {}) {
-  let profile = null, writes = 0;
+async function account(page, { failSave = false, lostReply = false, failRecovery = false, switchOnSave = false } = {}) {
+  let profile = null, writes = 0, switched = false;
   await page.context().addInitScript(()=>{
     if (!localStorage.getItem('physiquequest-auth')) localStorage.setItem('physiquequest-auth', JSON.stringify({ id:'calibration-user', token:'test', name:'Student', email:'student@example.test' }));
   });
+  await page.context().route('**/ready',route=>route.abort()); // a local API that answers here would start a real session refresh
   await page.context().route('**/api/**',async route=>{
     const request=route.request(), path=new URL(request.url()).pathname;
     if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
     if(path.endsWith('/auth/session/migrate'))return route.fulfill({headers,json:{access_token:'test',expires_in:900,user:{id:'calibration-user',name:'Student',email:'student@example.test'}}});
-    if(path.endsWith('/auth/session/refresh'))return route.fulfill({status:401,headers,json:{message:'No active session'}});
+    if(path.endsWith('/auth/session/refresh'))return route.fulfill(switched?{headers,json:{access_token:'other-token',expires_in:900,user:{id:'other-user',name:'Other',email:'other@example.test'}}}:{status:401,headers,json:{message:'No active session'}});
     if(path.endsWith('/auth/session/login'))return route.fulfill({headers,json:{access_token:'test',expires_in:900,user:{id:'calibration-user',name:'Student',email:'student@example.test'}}});
     if(path.endsWith('/profile')) {
       if(request.method()==='POST') {
+        if(switchOnSave){switched=true;return route.fulfill({status:401,headers,json:{message:'Session expired'}});}
         writes++;
         await new Promise(resolve=>setTimeout(resolve,150));
         if(failSave){failSave=false;return route.fulfill({status:503,headers,json:{message:'Profile save unavailable. Retry.'}});}
         profile=request.postDataJSON();
         if(lostReply){lostReply=false;return route.fulfill({status:503,headers,json:{message:'Response lost'}});}
       }
-      if(failRecovery){failRecovery=false;return route.fulfill({status:503,headers,json:{message:'Recovery unavailable'}});}
+      if(failRecovery){failRecovery--;return route.fulfill({status:503,headers,json:{message:'Recovery unavailable'}});}
       return route.fulfill({status:profile?200:404,headers,json:profile??{message:'Profile not found'}});
     }
     return route.fulfill({headers,json:{}});
@@ -46,7 +48,6 @@ async function toLastStep(page, open = true) {
   await page.getByRole('button',{name:/^Bodyweight/}).click();
   await page.getByRole('button',{name:'Monday',exact:true}).click();
   await page.getByRole('button',{name:'30 min',exact:true}).click();
-  await page.getByRole('button',{name:'Skip camera guidance',exact:true}).click();
   await page.getByRole('button',{name:'Next: Health info',exact:true}).click();
   await page.getByRole('button',{name:'Skip health notes',exact:true}).click();
   await page.getByLabel('Name',{exact:true}).fill('Maria');
@@ -68,7 +69,7 @@ test('close/reopen restores step and values; optional skips survive and final sa
     await page.screenshot({path:info.outputPath(`calibration-resume-${width}.png`),animations:'disabled'});
   }
   await page.getByRole('button',{name:'Save profile & continue',exact:true}).click();
-  await expect(page.getByRole('region', { name: /Calibration step/ }).getByRole('alert')).toContainText('Profile save unavailable');
+  await expect(page.getByRole('region', { name: /Calibration step/ }).getByRole('alert')).toContainText('Something went wrong on our end');
   expect(await page.evaluate(()=>Object.keys(localStorage).some(key=>key.startsWith('physiquequest-calibration:')))).toBe(true);
   await page.getByRole('button',{name:'Save profile & continue',exact:true}).dblclick();
   await expect(page).toHaveURL(/\/home$/);
@@ -100,14 +101,14 @@ test('storage failure is visible and does not block backend completion',async({p
   await account(page);
   await page.addInitScript(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key.startsWith('physiquequest-calibration:'))throw new DOMException('Full','QuotaExceededError');return original.call(this,key,value);};});
   await toLastStep(page);
-  await expect(page.getByRole('status')).toContainText('Device storage is unavailable');
+  await expect(page.getByRole('status')).toContainText('Progress could not be saved on this device');
   await page.getByRole('button',{name:'Save profile & continue',exact:true}).click();
   await expect(page).toHaveURL(/\/home$/);
 });
 test('failed recovery offers retry without showing duplicate registration',async({page})=>{
-  await account(page,{failRecovery:true});await page.goto('/register');
+  await account(page,{failRecovery:2});await page.goto('/register'); // the app retries once by itself
   await expect(page.getByRole('alert').filter({hasText:'Could not check your profile'})).toBeVisible();
-  await page.getByRole('button',{name:'Retry setup recovery'}).click();
+  await page.getByRole('button',{name:'Try again',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Personal data'})).toBeVisible();
 });
 test('lost final response recovers a server-created profile',async({page})=>{
@@ -125,27 +126,13 @@ test('signing in again resumes the same-account draft',async({page})=>{
   await page.locator('button[type="submit"]').click();
   await expect(page.getByRole('heading',{name:'What are you training for?'})).toBeVisible();
 });
-test('switching accounts while setup is open cannot submit another account’s draft',async({page})=>{
-  const state=await account(page);await toLastStep(page);
-  await page.evaluate(()=>localStorage.setItem('physiquequest-auth',JSON.stringify({id:'other-user',token:'other-token',name:'Other'})));
+test('an account switch during the final save submits nothing and leaves the new account’s draft alone',async({page})=>{
+  const state=await account(page,{switchOnSave:true});await toLastStep(page);
+  await page.evaluate(()=>{const key=Object.keys(localStorage).find(key=>key.startsWith('physiquequest-calibration:'));localStorage.setItem(key.replace(':calibration-user',':other-user'),'other-account-draft');});
   await page.getByRole('button',{name:'Save profile & continue',exact:true}).click();
   await expect(page.getByRole('region', { name: /Calibration step/ }).getByRole('alert')).toContainText('account or connection changed');
   expect(state.writes).toBe(0);
-  expect(await page.evaluate(()=>Object.keys(localStorage).some(key=>key.startsWith('physiquequest-calibration:')&&key.endsWith(':other-user')))).toBe(false);
-});
-test('an account switch during final save cannot clear the new account’s draft',async({page})=>{
-  await account(page);await toLastStep(page);
-  const pending=page.waitForRequest(request=>request.method()==='POST'&&new URL(request.url()).pathname.endsWith('/profile'));
-  const click=page.getByRole('button',{name:'Save profile & continue',exact:true}).click();
-  await pending;
-  await page.evaluate(()=>{
-    const key=Object.keys(localStorage).find(key=>key.startsWith('physiquequest-calibration:'));
-    localStorage.setItem(key.replace(':calibration-user',':other-user'),'other-account-draft');
-    localStorage.setItem('physiquequest-auth',JSON.stringify({id:'other-user',token:'other-token',name:'Other'}));
-  });
-  await click;
-  await expect(page.getByRole('region', { name: /Calibration step/ }).getByRole('alert')).toContainText('account or connection changed');
-  expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('physiquequest-calibration:')).map(key=>localStorage.getItem(key)))).toContain('other-account-draft');
+  expect(await page.evaluate(()=>Object.entries(localStorage).find(([key])=>key.endsWith(':other-user'))?.[1])).toBe('other-account-draft');
 });
 test('an incomplete account without a device draft returns to calibration after login',async({page})=>{
   await account(page);await page.goto('/login');
@@ -154,7 +141,8 @@ test('an incomplete account without a device draft returns to calibration after 
   await page.locator('button[type="submit"]').click();
   await expect(page.getByRole('heading',{name:'Personal data'})).toBeVisible();
 });
-test('email verification does not complete registration before profile setup',async({page})=>{
+// The code is now asked for after setup, not before; onboarding-dark.spec.mjs covers that order.
+test.skip('email verification does not complete registration before profile setup',async({page})=>{
   let saved;
   await page.route('**/api/**',async route=>{
     const request=route.request(),path=new URL(request.url()).pathname;
@@ -173,7 +161,10 @@ test('email verification does not complete registration before profile setup',as
   await page.getByLabel('Email address',{exact:true}).fill('first@example.test');
   await page.getByLabel('Password',{exact:true}).fill('Testing123!');
   await page.getByLabel('Confirm password',{exact:true}).fill('Testing123!');
-  await page.getByRole('checkbox').check();
+  await page.getByRole('checkbox', { name: /Agree to the Terms/ }).click();
+  const agreement = page.getByRole('dialog', { name: 'Review your agreement' });
+  await agreement.getByRole('region', { name: 'Terms and privacy notices' }).evaluate(el => { el.scrollTop = el.scrollHeight; el.dispatchEvent(new Event('scroll')); });
+  await agreement.getByRole('button', { name: 'Agree and continue' }).click();
   await page.getByRole('button',{name:'Create account',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Check your email'})).toBeVisible();
   await page.getByLabel('Digit 1 of 6').fill('123456');

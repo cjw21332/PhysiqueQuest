@@ -34,8 +34,8 @@ export default function OfflineLeaderboard() {
       <header className="k-bar"><span className="k-icon"><span className="k-back"><Icon name="arrow" size={20}/></span></span><h2>Leaderboard</h2></header>
       <div><div className="k-seg"><button type="button" aria-pressed="true">Quests</button><button type="button" aria-pressed="false">Strength</button></div></div>
       <div className="k-chips qx-filters"><button type="button" className="k-chip" aria-pressed="true">This week</button><button type="button" className="k-chip">This month</button><button type="button" className="k-chip">All time</button></div>
-      <section className="qx-podium k-block">{[2, 1, 3].map(rank => <div className={`qx-place is-rank-${rank}`} key={rank}>{rank === 1 && <span className="qx-crown"><Icon name="crown" size={22}/></span>}<span className="qx-avatar">—</span><strong>—</strong><small>— pts</small><span className="qx-step">{rank}</span></div>)}</section>
-      <div className="k-group k-block" role="list">{[4, 5, 6].map(rank => <div className="k-row qx-rank-row" role="listitem" key={rank}><span className="qx-rank">{rank}</span><span className="qx-avatar">—</span><span className="k-grow"><strong>—</strong><small>— pts</small></span></div>)}</div>
+      <section className="qx-podium k-block">{[2, 1, 3].map(rank => <div className={`qx-place is-rank-${rank}`} key={rank}>{rank === 1 && <span className="qx-crown"><Icon name="crown" size={22}/></span>}<span className="qx-avatar"/><strong className="qx-blank"/><span className="qx-step">{rank}</span></div>)}</section>
+      <div className="k-group k-block" role="list">{[4, 5, 6].map(rank => <div className="k-row qx-rank-row" role="listitem" key={rank}><span className="qx-rank">{rank}</span><span className="qx-avatar"/><span className="k-grow"><strong className="qx-blank"/></span></div>)}</div>
     </div></div>
     <dialog ref={dialog} className="pq-sheet" aria-labelledby="leaderboard-offline-title" aria-describedby="leaderboard-offline-description" onCancel={event => { event.preventDefault(); back(); }}>
       <div className="qx-offline-body">

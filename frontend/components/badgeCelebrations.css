@@ -1,23 +1,28 @@
-/* Achievement unlocked: a calm Daylight page with the crest as the hero. */
-.badge-celebration-backdrop { position: fixed; inset: 0; z-index: 10000; display: flex; padding: max(16px, var(--safe-top, 0px)) 16px max(16px, var(--safe-bottom, 0px)); overflow-y: auto; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
-.badge-celebration { position: relative; width: min(100%, 380px); margin: auto; padding-top: 48px; text-align: center; }
-.badge-celebration-close { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
-.badge-celebration-ribbon { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: var(--t-sub); font-weight: 650; }
-.badge-celebration-art { display: grid; place-items: center; margin: 20px 0 12px; }
-.badge-celebration-art .badge-crest { width: 184px; height: 184px; }
-.badge-celebration-tags { display: flex; justify-content: center; gap: 6px; color: var(--muted); font-size: var(--t-sub); }
-.badge-celebration-tags span + span::before { content: "·"; margin-right: 6px; }
-.badge-celebration h2 { margin: 6px 0; font-size: var(--t-title); font-weight: 700; letter-spacing: -.03em; line-height: 1.15; overflow-wrap: anywhere; }
-.badge-celebration #badge-celebration-description { margin: 0 auto 24px; max-width: 320px; color: var(--muted); line-height: 1.5; }
-.badge-celebration-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
-.badge-celebration-brand { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 16px; color: var(--muted); font-size: var(--t-cap); font-weight: 700; letter-spacing: .08em; }
-.badge-celebration-brand img { border-radius: 50%; }
-.badge-celebration-queue, .badge-celebration-error { margin: 0 0 10px; color: var(--muted); font-size: var(--t-sub); }
-.badge-celebration-error { color: var(--red-text); }
-.badge-celebration button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-@media (max-height: 700px) { .badge-celebration-art { margin-top: 8px; } .badge-celebration-art .badge-crest { width: 128px; height: 128px; } }
+/* A new badge: the same poster the share image uses, filling the screen. */
+.badge-celebration { position: fixed; inset: 0; z-index: 10000; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; padding: var(--sat, 0px) var(--gutter) max(16px, var(--sab, 0px)); color: #fffaf0; font-family: Inter, system-ui, sans-serif; }
+.badge-celebration-ripples { position: absolute; top: 34%; left: 50%; width: min(86vw, 48vh); translate: -50% -50%; overflow: visible; pointer-events: none; }
+.badge-celebration-ripples path { transform-origin: 200px 200px; fill: none; stroke: #fffaf0; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.badge-celebration-close { position: absolute; z-index: 1; top: calc(var(--sat, 0px) + 8px); right: 8px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.badge-celebration-body { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; padding-top: 32px; overflow-y: auto; text-align: center; }
+.badge-celebration-medal { position: relative; width: min(82vw, 44vh, 380px); aspect-ratio: 1; flex: none; }
+.badge-celebration-medal .badge-crest { width: 100%; height: 100%; }
+/* One pass of light across the medal; its own picture is the mask, so nothing spills over the edge. */
+.badge-celebration-medal::after { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 42%, rgb(255 255 255 / .55) 50%, transparent 58%) no-repeat 180% 0 / 260% 100%; -webkit-mask: var(--medal) center / contain no-repeat; mask: var(--medal) center / contain no-repeat; pointer-events: none; }
+.badge-celebration h2 { margin: 20px 0 8px; font-size: clamp(2rem, 9vw, 2.75rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; }
+.badge-celebration p { max-width: 32ch; margin: 0; font-size: var(--t-body); line-height: 1.45; text-wrap: balance; }
+.badge-celebration .badge-celebration-tier { margin-top: 8px; color: rgb(255 250 240 / .78); font-size: var(--t-sub); }
+.badge-celebration-actions { position: relative; display: grid; gap: 4px; width: min(100%, 420px); margin: 16px auto 0; }
+.badge-celebration .pq-button.is-primary { background: #fffaf0; color: #1f2421; }
+.badge-celebration .pq-button:not(.is-primary) { background: none; color: #fffaf0; }
+.badge-celebration button:focus-visible { outline: 2px solid #fffaf0; outline-offset: 2px; }
+@media (max-height: 560px) and (orientation: landscape) { .badge-celebration-medal { width: 40vh; } .badge-celebration h2 { margin-top: 8px; font-size: 1.75rem; } .badge-celebration-actions { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: no-preference) {
-  .badge-celebration { animation: bcl-in .25s ease-out; }
-  @keyframes bcl-in { from { opacity: 0; transform: translateY(8px); } }
+  .badge-celebration { animation: bc-in .2s ease-out; }
+  .badge-celebration-medal { animation: bc-medal .5s cubic-bezier(.2, .9, .25, 1.12) both; }
+  .badge-celebration-medal::after { animation: bc-light .9s .45s ease-in-out both; }
+  .badge-celebration-ripples path { animation: bc-ripple .6s ease-out backwards; }
+  @keyframes bc-in { from { opacity: 0; } }
+  @keyframes bc-medal { from { opacity: 0; transform: scale(.72) rotate(-8deg); } }
+  @keyframes bc-light { from { background-position: 180% 0; } to { background-position: -80% 0; } }
+  @keyframes bc-ripple { from { opacity: 0; } }
 }
-.badge-celebration-actions .pq-button { padding-inline: 10px; }

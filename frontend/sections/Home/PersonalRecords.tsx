@@ -43,13 +43,13 @@ export default function PersonalRecords({ records, loading, error, retry }: { re
     const rows = records.filter(row => typeof row.loadKg === 'number' && row.loadKg > 0).map(row => {
       const targets = catalog[row.exerciseId]?.targetMuscles;
       const resolved = resolveProgressMuscles(row.name, targets?.length ? targets : metadata.get(row.exerciseId) ?? []);
-      return { ...row, muscles: resolved.muscles.length ? resolved.muscles : ['Unclassified'], muscle: resolved.muscles[0] ?? 'Unclassified' };
+      return { ...row, muscles: resolved.muscles.length ? resolved.muscles : ['Other'], muscle: resolved.muscles[0] ?? 'Other' };
     });
-    const available = [...muscleNames, 'Unclassified'].filter(name => rows.some(row => row.muscles.includes(name)));
+    const available = [...muscleNames, 'Other'].filter(name => rows.some(row => row.muscles.includes(name)));
     const visible = rows.filter(row => muscle === 'All muscles' || row.muscles.includes(muscle));
     const compare = (a: typeof rows[number], b: typeof rows[number]) => sort === 'az' ? a.name.localeCompare(b.name) : sort === 'za' ? b.name.localeCompare(a.name) : sort === 'volume' ? (b.volumeKg ?? 0) - (a.volumeKg ?? 0) || a.name.localeCompare(b.name) : (b.loadKg ?? 0) - (a.loadKg ?? 0) || a.name.localeCompare(b.name);
     const groups = muscle === 'All muscles' ? [...new Set(visible.map(row => row.muscle))].map(name => ({ name, rows: visible.filter(row => row.muscle === name).sort(compare) })) : [{ name: muscle, rows: visible.sort(compare) }].filter(group => group.rows.length);
-    groups.sort((a, b) => a.name === 'Unclassified' ? 1 : b.name === 'Unclassified' ? -1 : a.name.localeCompare(b.name));
+    groups.sort((a, b) => a.name === 'Other' ? 1 : b.name === 'Other' ? -1 : a.name.localeCompare(b.name));
     return { groups, available, count: visible.length };
   }, [plan, records, muscle, sort, catalog]);
   return <section aria-label="Personal records">
@@ -65,10 +65,10 @@ export default function PersonalRecords({ records, loading, error, retry }: { re
           const unit = row.loadUnit ?? 'kg';
           const value = row.loadValue ?? row.loadKg!;
           const volume = row.volumeKg === undefined ? null : row.volumeKg * (unit === 'lbs' ? 2.2046226218 : 1);
-          return <article className="k-row jn-record" key={row.exerciseId}><div className="jn-record-top"><div><h4>{titleCase(row.name)}</h4><p>Best set · {date(row.date)}</p></div><strong>{number(value)} <small>{unit}</small></strong></div><p className="jn-record-volume"><span>Best workout volume</span><b>{volume === null ? '—' : `${volumeNumber(volume)} ${unit}`}</b></p></article>;
+          return <article className="k-row jn-record" key={row.exerciseId}><div className="jn-record-top"><div><h4>{titleCase(row.name)}</h4><p>Best set · {date(row.date)}</p></div><strong>{number(value)} <small>{unit}</small></strong></div>{volume !== null && <p className="jn-record-volume"><span>Best workout volume</span><b>{volumeNumber(volume)} {unit}</b></p>}</article>;
         })}</div>
       </section>) : <p className="k-empty">{records.length ? 'No records match this muscle group.' : 'Complete a workout with weighted sets to see your records.'}</p>}
-      <p className="k-note jn-gap">Volume is the most weight × reps in one workout, excluding warm-ups. Muscle groups may be estimated from exercise names.</p>
+      {records.length > 0 && <p className="k-note jn-gap">Volume is the most weight × reps in one workout, excluding warm-ups. Muscle groups may be estimated from exercise names.</p>}
     </>}
   </section>;
 }

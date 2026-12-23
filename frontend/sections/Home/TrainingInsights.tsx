@@ -41,7 +41,7 @@ export function MuscleInsight({ range, onRange, unit, female }: Props & { female
   const [picked, setPicked] = useState('');
   const muscle = data?.muscles.find(row => row.muscle === picked) ?? data?.muscles[0];
   const part = (row: { muscles: { muscle: string; sets: number }[] }) => row.muscles.find(item => item.muscle === muscle?.muscle)?.sets ?? 0;
-  return <Panel title="Muscles trained" range={range} onRange={onRange} state={state} note="Shows sets logged, not recovery. Each exercise counts toward its main muscle.">{data && (!muscle ? <p className="k-empty">No sets logged in this period.</p> : <>
+  return <Panel title="Muscles trained" range={range} onRange={onRange} state={state} note={muscle ? 'Shows sets logged, not recovery. Each exercise counts toward its main muscle.' : undefined}>{data && (!muscle ? <p className="k-empty">No sets logged in this period.</p> : <>
     <p className="k-figure">{data.totals.sets} <small>{data.totals.sets === 1 ? 'set' : 'sets'}</small></p>
     <Delta change={data.previous.sets ? data.totals.sets - data.previous.sets : null} unit={Math.abs(data.totals.sets - data.previous.sets) === 1 ? ' set' : ' sets'}/>
     <BodyMap parts={data.map} female={female} label={`Muscles by sets: ${data.muscles.map(row => `${row.muscle} ${row.sets}`).join(', ')}.`}/>
@@ -63,7 +63,7 @@ export function StrengthInsight({ range, onRange, unit }: Props) {
   const lifts = state.data?.exercises.filter(row => row.bestOneRepMaxKg !== null) ?? [];
   const lift = lifts.find(row => row.exerciseId === picked) ?? lifts[0];
   const curve = (row: typeof lift) => row.points.filter(point => point.estimatedOneRepMaxKg !== null);
-  return <Panel title="Estimated 1-rep max" range={range} onRange={onRange} state={state} note="Estimated from sets of 12 reps or fewer. Not a tested max.">{state.data && (!lift ? <p className="k-empty">No weighted sets logged in this period.</p> : <>
+  return <Panel title="Estimated 1-rep max" range={range} onRange={onRange} state={state} note={lift ? 'Estimated from sets of 12 reps or fewer. Not a tested max.' : undefined}>{state.data && (!lift ? <p className="k-empty">No weighted sets logged in this period.</p> : <>
     <p className="jn-muted">{titleCase(lift.name)}</p>
     <p className="k-figure">{inUnit(lift.bestOneRepMaxKg!, unit)} <small>{unit}</small></p>
     <Delta change={lift.previousBestOneRepMaxKg === null ? null : Math.round((inUnit(lift.bestOneRepMaxKg!, unit) - inUnit(lift.previousBestOneRepMaxKg, unit)) * 10) / 10} unit={` ${unit}`}/>

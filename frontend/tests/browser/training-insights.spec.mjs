@@ -8,7 +8,7 @@ const training = range => {
 };
 
 test('training insights load, switch range, chart one muscle and recover from an error', async ({ page }) => {
-  let broken = true; const asked = [];
+  let broken = true, strength = false; const asked = [];
   await page.addInitScript(() => sessionStorage.setItem('pq-whats-new-shown', '1'));
   await page.route('**/api/**', async route => {
     const url = new URL(route.request().url()), path = url.pathname;
@@ -16,7 +16,7 @@ test('training insights load, switch range, chart one muscle and recover from an
     if (path.includes('/analytics/')) {
       asked.push(url.searchParams.get('range'));
       if (broken) return route.fulfill({ status: 404, json: { message: 'Not found' } });
-      json = path.endsWith('/training') ? training(url.searchParams.get('range')) : { exercises: [] };
+      json = path.endsWith('/training') ? training(url.searchParams.get('range')) : { exercises: strength ? [{ exerciseId: 'bench', name: 'Bench press', days: 3, bestOneRepMaxKg: 85, previousBestOneRepMaxKg: 80, points: [-9, -5, -1].map((offset, i) => ({ date: day(offset), topLoadKg: 70, estimatedOneRepMaxKg: 80 + i * 2.5, maxReps: 6, totalReps: 18 })) }] : [] };
     } else if (path.endsWith('/auth/session/refresh')) json = { access_token: 'test', expires_in: 3600, user: { id: 'insights-user', name: 'Test', email: 'test@example.test', emailVerified: true } };
     else if (path.endsWith('/profile')) json = { name: 'Test', equipment: [], days: [], goal: 'General fitness', gender: 'Female' };
     else if (path.endsWith('/coach/plan')) json = { days: [] };
@@ -53,4 +53,10 @@ test('training insights load, switch range, chart one muscle and recover from an
   await page.getByRole('button', { name: 'Records', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Estimated 1-rep max' })).toContainText('No weighted sets logged in this period.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  // The chart library animates each new line to a made-up demo shape; the line must only ever show real points.
+  strength = true;
+  await page.getByRole('region', { name: 'Estimated 1-rep max' }).getByRole('button', { name: '90 days' }).click();
+  await expect(page.locator('.ch-marks circle').first()).toBeAttached();
+  expect(await page.locator('.ch-marks animate, .ch-spark animate').count()).toBe(0);
 });

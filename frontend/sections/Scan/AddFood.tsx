@@ -187,7 +187,7 @@ export default function AddFood({
           <div className="k-chips is-scroll">{(recent.length ? recent : SUGGESTIONS).map(food => <button key={food} type="button" className="k-chip" onClick={() => useRecent(food)}>{food}</button>)}</div>
         </section>
 
-        <section className="k-block" aria-label="Search results">
+        {(query || loading || error || results.length > 0) && <section className="k-block" aria-label="Search results">
           <div className="k-head"><h3>Results</h3></div>
           {loading && <p className="k-note" role="status">Searching foods…</p>}
           {results.length > 0 && <div className="k-group">
@@ -202,13 +202,14 @@ export default function AddFood({
             })}
           </div>}
           {!loading && !results.length && <>
-            <p className={error ? 'k-notice is-danger' : 'k-note'} role={error ? 'alert' : undefined}>{error || (query ? 'No foods found. Try another search.' : 'Search or choose a recent food.')}</p>
+            <p className={error ? 'k-notice is-danger' : 'k-note'} role={error ? 'alert' : undefined}>{error || 'No foods found. Try another search.'}</p>
             {error && <button type="button" className="k-text" onClick={() => void fetchResults(query)}>Try again</button>}
           </>}
-        </section>
+        </section>}
 
-        <section className="k-block sn-stack">
-          <div className="k-head" style={{ marginBottom: -12 }}><h3>Portion</h3></div>
+        {/* Amounts mean nothing until there is a food to measure. */}
+        {selected && <><section className="k-block sn-stack">
+          <div className="k-head"><h3>Portion</h3></div>
           <div className="sn-grid">
             <label className="k-field"><span className="k-label">Quantity</span><input className="k-input" type="number" min="0.1" step="any" inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} aria-label="Quantity" aria-invalid={selected && !validAmount ? true : undefined} aria-describedby={selected && !validAmount ? 'add-food-amount-error' : undefined} /></label>
             <div className="k-seg" aria-label="Portion unit">
@@ -220,7 +221,7 @@ export default function AddFood({
         </section>
 
         <section className="k-block">
-          <div className="k-head"><h3>Calculated nutrition</h3><span>{unit === 'grams' ? `${Number(amount) || 0} g` : `${round(grams) || 0} g`}</span></div>
+          <div className="k-head"><h3>Nutrition</h3><span>{unit === 'grams' ? `${Number(amount) || 0} g` : `${round(grams) || 0} g`}</span></div>
           {detailLoading && <p className="k-note" role="status">Loading nutrition…</p>}
           {!detailLoading && selected && !selected.detail && error && <p className="k-error" role="alert">{error}</p>}
           <div className="k-group sn-values">{[
@@ -229,7 +230,7 @@ export default function AddFood({
             ['Carbohydrates', calculated?.carbs != null ? `${calculated.carbs.toFixed(1)} g` : 'Unavailable', 'carbs'],
             ['Fat', calculated?.fat != null ? `${calculated.fat.toFixed(1)} g` : 'Unavailable', 'fat'],
           ].map(([label, value, macro]) => <div key={label} data-macro={macro || undefined}><span>{label}</span><b className={value === 'Unavailable' ? 'is-missing' : undefined}>{value}</b></div>)}</div>
-        </section>
+        </section></>}
 
       <footer className="k-dock sn-dock-col">
         {selected && !validAmount && <p id="add-food-amount-error" className="k-error" role="alert">Enter a valid quantity and serving weight (up to 100,000 g).</p>}

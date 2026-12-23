@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { useNotifications } from '../../hooks/useNotifications';
 import { Icon } from './icons';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
 import PageBar from '../../components/PageBar';
+import Switch from '../../components/Switch';
+import { enableAlerts, forgetPushDevice, noticeStatus, onPhone, tellPhone, useNoticeChoice, type NoticeStatus } from '../../lib/notices';
 
 const dayLabel = (createdAt?: string) => {
   const date = new Date(createdAt ?? '');
@@ -18,11 +20,13 @@ const dayLabel = (createdAt?: string) => {
 
 export default function Notifications({ onBack }: { onBack: () => void }) {
   const { items, reminder, loading, error, refresh, markRead, markAllRead, clearNotifications } = useNotifications();
-  const [pushMessage, setPushMessage] = useState('');
+  const [alerts, setAlerts] = useNoticeChoice('alerts');
+  const [lock, setLock] = useNoticeChoice('lock-nutrition');
+  const [status, setStatus] = useState<NoticeStatus | null>(null);
+  const [alertMessage, setAlertMessage] = useState('');
   const [reminderMessage, setReminderMessage] = useState('');
   const [native, setNative] = useState(false);
   const [busy, setBusy] = useState(false);
-  const pushTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [reminderTime, setReminderTime] = useState('20:00');
   const [reminderBusy, setReminderBusy] = useState(false);
   const [clearing, setClearing] = useState(false);
@@ -30,47 +34,60 @@ export default function Notifications({ onBack }: { onBack: () => void }) {
   const [clearSelection, setClearSelection] = useState<{ ids: string[]; hasMore: boolean; pinned: boolean } | null>(null);
   const [clearFailed, setClearFailed] = useState(false);
   useEffect(() => { if (reminder) setReminderTime(`${String(reminder.hour).padStart(2, '0')}:${String(reminder.minute).padStart(2, '0')}`); }, [reminder?.hour, reminder?.minute]);
+  // Permission can change in the phone's own settings, so look again whenever the app comes back.
   useEffect(() => {
-    setNative(!!(window as unknown as { ReactNativeWebView?: unknown }).ReactNativeWebView);
-    return () => { if (pushTimeout.current) clearTimeout(pushTimeout.current); };
+    if (!onPhone()) return;
+    setNative(true);
+    const check = () => { if (document.visibilityState === 'visible') void noticeStatus().then(found => { if (found) setStatus(found); }); };
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
   }, []);
-  useEffect(() => {
-    const handle = (event: Event) => {
-      if (pushTimeout.current) clearTimeout(pushTimeout.current);
-      pushTimeout.current = null;
-      const detail = (event as CustomEvent<{ token?: string; error?: string }>).detail;
-      if (!detail?.token) { setPushMessage(detail?.error || 'Could not enable phone notifications.'); setBusy(false); return; }
-      let id: string;
-      try {
-        const bytes = crypto.getRandomValues(new Uint8Array(16));
-        id = localStorage.getItem('physiquequest-push-device') || Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-        localStorage.setItem('physiquequest-push-device', id);
-      } catch { setPushMessage('Device storage is unavailable. Enable storage and try again.'); setBusy(false); return; }
-      void api.registerPushDevice(id, detail.token).then(result => {
-        setPushMessage(result.mode === 'expo' ? 'Phone notifications enabled.' : 'Device registered, but push delivery is not enabled on the server.');
-      }).catch(err => setPushMessage(err instanceof Error ? err.message : 'Could not register this phone.')).finally(() => setBusy(false));
-    };
-    window.addEventListener('physiquequest-push-registration', handle);
-    return () => window.removeEventListener('physiquequest-push-registration', handle);
-  }, []);
-  const enablePush = () => {
-    const bridge = (window as unknown as { ReactNativeWebView?: { postMessage(message: string): void } }).ReactNativeWebView;
-    if (!bridge) { setPushMessage('Open PhysiqueQuest on your phone to enable phone notifications.'); return; }
-    setBusy(true); setPushMessage('');
-    pushTimeout.current = setTimeout(() => { setBusy(false); setPushMessage('Phone notifications did not respond. Please try again.'); }, 30000);
-    try { bridge.postMessage(JSON.stringify({ type: 'request-push-permission' })); }
-    catch { if (pushTimeout.current) clearTimeout(pushTimeout.current); pushTimeout.current = null; setBusy(false); setPushMessage('Could not contact your phone. Please try again.'); }
+  const blocked = status?.granted === false && !status.canAsk;
+  const alertsOn = alerts === 'on' && status?.granted === true;
+  /** Turns alerts on, asking the phone if needed. Returns whether they are on. */
+  const turnOnAlerts = async () => {
+    setBusy(true); setAlertMessage('');
+    const phone = await enableAlerts();
+    setBusy(false);
+    if (!phone) { setAlertMessage('Your phone did not answer. Please try again.'); return false; }
+    setStatus(phone);
+    if (!phone.granted) { if (phone.canAsk) setAlertMessage('Alerts stay off until you allow notifications.'); return false; }
+    setAlerts('on');
+    setAlertMessage(phone.serverSends ? 'Alerts are on.' : 'Alerts are on. Your daily check-in comes from this phone. Other alerts appear in this list.');
+    return true;
+  };
+  const turnOffAlerts = () => { setAlerts('off'); setAlertMessage('Alerts are off.'); void forgetPushDevice(); };
+  const showNutrition = async (on: boolean) => {
+    if (!on) { setLock('off'); return; }
+    setBusy(true); setAlertMessage('');
+    const phone = await noticeStatus(true);
+    setBusy(false);
+    if (phone) setStatus(phone);
+    if (phone?.granted) setLock('on'); else setAlertMessage(phone ? 'Allow notifications to show your nutrition on the lock screen.' : 'Your phone did not answer. Please try again.');
   };
   const unread = items.filter(item => item.unread).length;
-  const saveReminder = async (enabled: boolean) => {
+  /** `alone` leaves alerts as they are; otherwise a saved reminder turns them on, because it needs them. */
+  const saveReminder = async (enabled: boolean, alone = false) => {
     const [hour, minute] = reminderTime.split(':').map(Number);
     if (enabled && (!/^\d{2}:\d{2}$/.test(reminderTime) || hour > 23 || minute > 59)) { setReminderMessage('Choose a reminder time.'); return; }
     const savedHour = enabled ? hour : reminder?.hour ?? 20;
     const savedMinute = enabled ? minute : reminder?.minute ?? 0;
     setReminderBusy(true); setReminderMessage('');
-    try { await api.setNotificationReminder({ enabled, hour: savedHour, minute: savedMinute, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }); await refresh(); setReminderMessage(enabled ? 'Daily reminder saved.' : 'Daily reminder turned off.'); }
+    try {
+      await api.setNotificationReminder({ enabled, hour: savedHour, minute: savedMinute, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }); await refresh();
+      const heard = !enabled || !native || alone || alertsOn || await turnOnAlerts();
+      setReminderMessage(!enabled ? 'Daily reminder turned off.' : heard ? 'Daily reminder saved.' : 'Saved, but this phone cannot show it until notifications are allowed.');
+    }
     catch (err) { setReminderMessage(err instanceof Error ? err.message : 'Could not save reminder.'); }
     finally { setReminderBusy(false); }
+  };
+  // Alerts with nothing to say look broken, so the first time also turns on the check-in at the time shown below.
+  const enable = async () => {
+    if (!await turnOnAlerts()) return;
+    // Ask the server: a list that is still loading must not replace a time saved on another phone.
+    const saved: { reminder?: object | null } | null = await api.getNotifications(true).catch(() => null);
+    if (saved && !saved.reminder) await saveReminder(true, true);
   };
   const sorted = [...items].reverse();
   const safety = sorted.find(item => item.icon === 'shield' || /(safety|emergency alert)/i.test(item.title));
@@ -108,22 +125,27 @@ export default function Notifications({ onBack }: { onBack: () => void }) {
         <Icon name="shield" size={22}/>
         <div className="jn-grow"><span className="jn-safety-label">Safety notice · pinned</span><strong>{safety.title}</strong><p>{safety.body}</p><span className="jn-muted">{safety.createdAt ? new Date(safety.createdAt).toLocaleDateString() : safety.time}</span>{safety.unread && <button type="button" className="k-text" onClick={() => void markRead(safety.id)}>Mark as read</button>}</div>
       </section>}
-      {remaining.length > 0 && <section className="k-block" aria-label="Your notifications"><div className="k-head"><h3>Recent activity</h3></div>{days.map(day => <div key={day.label} className="jn-note-day"><h4 className="jn-muted">{day.label}</h4><div className="k-group">{day.rows.map(item => <button type="button" className={`k-row jn-note${item.unread ? ' is-unread' : ''}`} key={item.id} onClick={() => { if (item.unread) void markRead(item.id); }} aria-label={`${item.title}, ${item.body}${item.unread ? ', unread, mark as read' : ''}`}><Icon name={item.icon} size={20}/><span className="k-grow"><strong>{item.title}</strong><small>{item.body}</small><small>{item.createdAt ? new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : item.time}</small></span>{item.unread && <span className="notification-unread-label jn-new">New</span>}</button>)}</div></div>)}</section>}
+      {remaining.length > 0 && <section className="k-block" aria-label="Your notifications">{days.map(day => <div key={day.label} className="jn-note-day"><h3 className="jn-muted">{day.label}</h3><div className="k-group">{day.rows.map(item => <button type="button" className={`k-row jn-note${item.unread ? ' is-unread' : ''}`} key={item.id} onClick={() => { if (item.unread) void markRead(item.id); }} aria-label={`${item.title}, ${item.body}${item.unread ? ', unread, mark as read' : ''}`}><Icon name={item.icon} size={20}/><span className="k-grow"><strong>{item.title}</strong><small>{item.body}</small><small>{item.createdAt ? new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : item.time}</small></span>{item.unread && <span className="notification-unread-label jn-new">New</span>}</button>)}</div></div>)}</section>}
     </>}
+    <section className="k-block" aria-labelledby="phone-alerts-title">
+      <div className="k-head"><h3 id="phone-alerts-title">On this phone</h3></div>
+      {!native ? <p className="k-note">Open the PhysiqueQuest phone app to get alerts and to see your nutrition on the lock screen.</p> : <div className="k-group">
+        <div className="k-row"><span className="k-grow"><strong>{alertsOn ? 'Alerts are on' : 'Alerts'}</strong><small>{blocked ? 'Blocked in your phone settings.' : 'Daily check-in, finished workouts and safety notices.'}</small></span>
+          {blocked ? <button type="button" className="k-text" onClick={() => tellPhone({ type: 'notice-settings' })}>Open settings</button> : !alertsOn && <button type="button" className="k-text" disabled={busy} onClick={() => void enable()}>{busy ? 'Enabling…' : 'Enable alerts'}</button>}</div>
+        {alertsOn && <div className="k-row"><button type="button" className="k-text f-flush" onClick={() => { tellPhone({ type: 'notice-test' }); setAlertMessage('Test sent. Swipe down from the top of your screen to see it.'); }}>Send a test alert</button><button type="button" className="k-text" onClick={turnOffAlerts}>Turn off</button></div>}
+        <div className="k-row"><span className="k-grow"><strong>Nutrition on lock screen</strong><small>Today’s calories, protein, carbs and fats. Anyone holding your phone can see them.</small></span><Switch label="Nutrition on lock screen" checked={lock === 'on' && status?.granted === true} disabled={busy || blocked} onChange={() => void showNutrition(!(lock === 'on' && status?.granted === true))}/></div>
+      </div>}
+      {alertMessage && <p role="status" className="k-notice jn-gap">{alertMessage}</p>}
+    </section>
     <section className="k-block" aria-labelledby="notification-settings-title">
       <div className="k-head"><h3 id="notification-settings-title">Daily check-in</h3><span>{reminder?.enabled ? 'On' : 'Off'}</span></div>
       <div className="k-group is-pad jn-form">
         <label htmlFor="reminder-time" className="k-label">Reminder time</label>
         <input id="reminder-time" className="k-input" type="time" value={reminderTime} onChange={event => setReminderTime(event.target.value)} disabled={reminderBusy}/>
-        <button type="button" className="pq-button is-primary" disabled={reminderBusy} onClick={() => void saveReminder(true)}>{reminderBusy ? 'Saving…' : reminder?.enabled ? 'Update reminder' : 'Save reminder'}</button>
+        <button type="button" className="pq-button is-primary" disabled={reminderBusy || busy} onClick={() => void saveReminder(true)}>{reminderBusy ? 'Saving…' : reminder?.enabled ? 'Update reminder' : 'Save reminder'}</button>
         <p className="k-note">Times use your device’s time zone{reminder?.enabled && reminder.timezone ? ` · ${reminder.timezone}` : ''}.</p>
         {reminder?.enabled && <button type="button" className="pq-button" disabled={reminderBusy} onClick={() => void saveReminder(false)}>Turn off</button>}
         {reminderMessage && <p role="status" className="k-notice">{reminderMessage}</p>}
-      </div>
-      <div className="k-group is-pad jn-form">
-        <div><strong>Phone notifications</strong>{!native && <p className="jn-muted">Open the PhysiqueQuest phone app to enable alerts on your device.</p>}</div>
-        {pushMessage && <p role="status" className="k-notice">{pushMessage}</p>}
-        {native && <button type="button" className="pq-button" disabled={busy} onClick={enablePush}>{busy ? 'Enabling…' : 'Enable alerts'}</button>}
       </div>
     </section>
   </div>;

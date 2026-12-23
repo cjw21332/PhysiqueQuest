@@ -1,6 +1,5 @@
 'use client';
 import { useMemo, useState, type ReactNode } from 'react';
-import { defaultMeal } from './defaultMeal';
 import AdditionalNutrition from '../Scan/AdditionalNutrition';
 import { nutrientTotal, knownNutrientTotal } from '../Scan/nutrientTotal';
 
@@ -26,7 +25,7 @@ const dateText = (day: string, options: Intl.DateTimeFormatOptions) => new Date(
 function carbonRangeLabel(period: CarbonPeriod, from: string, to: string, firstLogged: string | null) {
   if (period === 'all') return firstLogged ? `Every log since ${dateText(firstLogged, { month: 'short', day: 'numeric', year: 'numeric' })}` : 'Every food you log in Scan';
   if (period === 'day') return dateText(from, { weekday: 'long', month: 'short', day: 'numeric' });
-  if (period === 'week') return `${dateText(from, { month: 'short', day: 'numeric' })} – ${dateText(to, { month: 'short', day: 'numeric' })}`;
+  if (period === 'week') return `${dateText(from, { month: 'short', day: 'numeric' })} to ${dateText(to, { month: 'short', day: 'numeric' })}`;
   if (period === 'month') return dateText(from, { month: 'long', year: 'numeric' });
   if (period === 'year') return from.slice(0, 4);
   return from === to ? 'All your logged meals' : `Since ${dateText(from, { month: 'short', year: 'numeric' })}`;
@@ -46,13 +45,13 @@ function FoodCarbon({ entries, anchor }: { entries: FoodEntry[]; anchor: string 
   return <section className="k-block sn-carbon" aria-labelledby="carbon-title">
     <div>
       <div className="k-head"><h3 id="carbon-title">Food carbon footprint</h3></div>
-      <p className="k-note">{carbonRangeLabel(period, data.from, data.to, data.firstLogged)}</p>
+      {data.foods > 0 && <p className="k-note">{carbonRangeLabel(period, data.from, data.to, data.firstLogged)}</p>}
     </div>
     <div className="k-seg" role="tablist" aria-label="Footprint period">{CARBON_PERIODS.map(item => <button key={item.key} type="button" role="tab" aria-selected={period === item.key} onClick={() => setPeriod(item.key)}>{item.label}</button>)}</div>
-    <div className="sn-row-split" role="tabpanel" aria-label={`${option.label} footprint`}>
+    {data.foods > 0 && <div className="sn-row-split" role="tabpanel" aria-label={`${option.label} footprint`}>
       <p className="k-figure"><strong>{kgText(data.totalKg)}</strong><small>kg CO₂e</small></p>
       {change !== null && change !== 0 && <span className="k-note">{Math.abs(change)}% {change > 0 ? 'higher' : 'lower'} than {option.previous}</span>}
-    </div>
+    </div>}
     {data.foods ? <>
       <p className="sn-small">Like driving {Math.round(data.drivingKm).toLocaleString('en-US')} km{data.undated > 0 && <> · {data.undated} waiting to sync, counted but not charted</>}</p>
       <div className={`sn-bars${dense ? ' is-dense' : ''}`} role="img" aria-label={`Footprint per ${unit}${top ? `; highest: ${top.label}, ${kgText(top.kg)} kg` : ''}`}>
@@ -67,8 +66,8 @@ function FoodCarbon({ entries, anchor }: { entries: FoodEntry[]; anchor: string 
         <b>{kgText(row.kg)} kg</b>
       </li>)}</ul>
       {data.swaps.slice(0, 1).map(swap => <p className="k-notice" key={swap}>{swap}</p>)}
+      <details className="sn-method"><summary>How this is estimated</summary><p>Estimates from food type and portion (Poore &amp; Nemecek 2018); foods without a weight count as 150 g. The driving comparison uses {CAR_KG_PER_KM} kg CO₂e per km for an average petrol car.</p></details>
     </> : <p className="k-note">{period === 'day' ? 'No meals logged on this day.' : 'No meals logged in this period.'}</p>}
-    <p className="sn-small">Estimates from food type and portion (Poore &amp; Nemecek 2018); foods without a weight count as 150 g. The driving comparison uses {CAR_KG_PER_KM} kg CO₂e per km for an average petrol car.</p>
   </section>;
 }
 
@@ -86,6 +85,8 @@ export default function NutritionDashboard({
   onEdit,
   onWater,
   highlightedMeal, readOnly = false, dayPicker, mealsHeading = "Today's meals", day = formatLocalDate(),
+  alerts,
+  failed = false,
 }: {
   targets?: typeof nutritionTargets;
   onPlan: () => void;
@@ -103,8 +104,10 @@ export default function NutritionDashboard({
   onWater: (value: number) => Promise<void>;
   readOnly?: boolean;
   highlightedMeal?: MealName;
-  /** Rendered under the Nutrition / Manual entry row. */
   dayPicker?: ReactNode;
+  alerts?: ReactNode;
+  /** The log could not be read: say so instead of showing zeros. */
+  failed?: boolean;
   mealsHeading?: string;
   /** Day chosen in the day picker (YYYY-MM-DD); the carbon card's periods are around it. */
   day?: string;
@@ -125,21 +128,18 @@ export default function NutritionDashboard({
 
   return (
     <div className="k-page k-enter">
-      <TabHeader as="h1" title="Nutrition">
-        {!readOnly && <button type="button" className="k-text" onClick={() => onAdd(defaultMeal())}>
-          <Icon name="plus" size={16}/>Manual entry
-        </button>}
-      </TabHeader>
+      <TabHeader as="h1" title="Nutrition"/>
+      {alerts && <div className="sn-notices">{alerts}</div>}
       {dayPicker}
 
-      <section className="sn-summary" aria-label="Today's nutrition">
+      {!failed && <section className="sn-summary" aria-label="Today's nutrition">
         {shownCalories === null ? <p className="k-figure">Calories incomplete</p> : <p className="k-figure">{Math.round(shownCalories).toLocaleString()}<small>{calories === null ? 'known kcal' : `/ ${calorieTarget.toLocaleString()} kcal`}</small></p>}
-        <p className="sn-remaining">{calories === null ? 'Daily total incomplete' : <><strong>{Math.abs(Math.round(calories - calorieTarget)).toLocaleString()}</strong> kcal {calories > calorieTarget ? 'over target' : 'remaining'}</>}</p>
+        {calories !== 0 && <p className="sn-remaining">{calories === null ? 'Daily total incomplete' : <><strong>{Math.abs(Math.round(calories - calorieTarget)).toLocaleString()}</strong> kcal {calories > calorieTarget ? 'over target' : 'remaining'}</>}</p>}
         <CalorieProgress calories={calories ?? knownCalories.total} target={calorieTarget} detailed partial={calories === null && knownCalories.total !== null} line/>
         <div className="sn-macros">
           <MacroBar label="Protein" current={protein} known={knownProtein.total} target={macroTargets.Protein}/><MacroBar label="Carbs" current={carbs} known={knownCarbs.total} target={macroTargets.Carbs}/><MacroBar label="Fats" current={fats} known={knownFats.total} target={macroTargets.Fats}/>
         </div>
-      </section>
+      </section>}
       {missingFoods.length > 0 && <p className="k-notice k-block" role="status">Some nutrition is missing for {missingFoods.map(item => item.name).join(', ')}. Totals show known values only.</p>}
 
       <div className="sn-log">
@@ -154,12 +154,12 @@ export default function NutritionDashboard({
         </div>}
       </div>
 
-      <section className="k-block" aria-labelledby="scan-today-heading">
+      {!failed && <><section className="k-block" aria-labelledby="scan-today-heading">
         <div className="k-head"><h2 id="scan-today-heading">{mealsHeading}</h2></div>
         <MealDiary readOnly={readOnly} meals={meals} onAdd={onAdd} onEdit={onEdit} initialOpen={highlightedMeal}/>
       </section>
 
-      <WaterTracker readOnly={readOnly} water={water} onWater={onWater}/>
+      <WaterTracker readOnly={readOnly} water={water} onWater={onWater}/></>}
 
       <section className="k-block" aria-labelledby="scan-more-heading">
         <div className="k-head"><h2 id="scan-more-heading">More</h2></div>
@@ -174,8 +174,8 @@ export default function NutritionDashboard({
       </section>
 
       {/* Secondary detail sits below logging so the main actions are on the first screen. */}
-      <div className="k-block sn-nutrients"><AdditionalNutrition entries={meals}/></div>
-      <FoodCarbon entries={historyMeals} anchor={day}/>
+      {!failed && <><div className="k-block sn-nutrients"><AdditionalNutrition entries={meals}/></div>
+      <FoodCarbon entries={historyMeals} anchor={day}/></>}
     </div>
   );
 }

@@ -4,8 +4,8 @@ import { usePathname } from 'next/navigation';
 import ForgotPasswordFlow from '../sections/Forgot Password/ForgotPasswordFlow';
 import { deviceCache, getApiBaseUrl } from '../lib/api';
 import { nativeOfflineAccount } from '../lib/nativeOfflineAccount';
+import { tellPhone } from '../lib/notices';
 import ConnectionToast from './ConnectionToast';
-import { Icon } from '../sections/Home/icons';
 import { clearAuthSession, session, signedOutByUser } from '../lib/session';
 import { DATA_CHANGE_EVENT, DATA_CHANGE_KEY, parseDataChange } from '../lib/dataChanges.mjs';
 
@@ -165,9 +165,9 @@ function AppSessionBoundary({ children }: { children: React.ReactNode }) {
     let active = true;
     const base = getApiBaseUrl();
     const nativeApp = typeof window !== 'undefined' && Boolean(window.ReactNativeWebView);
-    // Do not hold the mobile shell behind a network refresh. A device-bound
-    // offline grant restores cached data; otherwise show login immediately.
-    if (nativeApp) setReady(true);
+    // Do not hold the mobile shell behind a network refresh, only behind the phone's own saved sign-in, which takes a
+    // moment. Showing the page before it is read sent a tapped notification to Home instead of the page it names.
+    const early = nativeApp ? setTimeout(() => setReady(true), 1500) : undefined;
     void (async () => {
       // After an explicit logout nothing restores automatically: drop any credential the shell still
       // holds and show the signed-out screens until the user signs in again.
@@ -175,9 +175,10 @@ function AppSessionBoundary({ children }: { children: React.ReactNode }) {
       // Open an existing, device-bound offline session before waiting for a
       // potentially sleeping server. A server rejection still ends it.
       const grant = await nativeOfflineAccount('restore-offline-account');
+      clearTimeout(early);
       if (!active) return;
       const offline = grant && session.restoreOffline(grant, base);
-      if (offline) setReady(true);
+      if (offline || nativeApp) setReady(true);
       try {
         const restored = await session.restore(base);
         if (!active) return;
@@ -189,7 +190,7 @@ function AppSessionBoundary({ children }: { children: React.ReactNode }) {
         if (!active) return;
         // Unreachable (often a sleeping server) is not "signed out": keep the saved account and keep retrying.
         if (offline) setServiceReconnecting(true);
-        else setError('Could not restore your session. Check your connection and retry.');
+        else setError('Check your connection, then try again.');
       }
     })();
     const onStorage = (event: StorageEvent) => {
@@ -206,18 +207,20 @@ function AppSessionBoundary({ children }: { children: React.ReactNode }) {
     window.addEventListener('storage', onStorage);
     return () => { active = false; window.removeEventListener('storage', onStorage); };
   }, [attempt]);
+  // The phone's intro leaves once the page this person will use can be seen. Signed in, that is not the welcome page they pass through.
+  const settled = Boolean(error) || (ready && !(user && (pathname === '/' || pathname?.startsWith('/launch'))));
+  useEffect(() => { if (settled) requestAnimationFrame(() => requestAnimationFrame(() => tellPhone({ type: 'page-ready' }))); }, [settled]);
   useEffect(() => {
     if (!user?.id || !user.token) return;
     void nativeOfflineAccount('remember-offline-account',user.token).then(grant => {
       if (grant && session.current(getApiBaseUrl())?.id === grant.id) navigator.serviceWorker?.ready.then(reg => reg.active?.postMessage({type:'PREPARE_OFFLINE_APP'})).catch(()=>{});
     });
   }, [user]);
-  if (!ready) return error ? <main className="pq-session-error" role="alert">
-    <span className="pq-session-error-icon" aria-hidden="true"><Icon name="warning" size={26}/></span>
+  if (!ready) return error ? <main className="scene"><div className="app-shell"><section className="k-screen"><div className="k-scroll"><div className="k-page"><div className="k-message" role="alert">
     <h1>Can’t reach PhysiqueQuest</h1>
     <p>{error}</p>
-    <button type="button" className="primary" onClick={() => { setError(''); setAttempt(value => value + 1); }}>Try again</button>
-  </main> : null;
+    <button type="button" className="pq-button is-primary" onClick={() => { setError(''); setAttempt(value => value + 1); }}>Try again</button>
+  </div></div></div></section></div></main> : null;
   const continueOffline = () => { dismissedOffline.current = true; try { sessionStorage.setItem('pq-offline-dismissed', '1'); } catch {} setConnectionLost(false); };
   const nativeApp = typeof window !== 'undefined' && Boolean(window.ReactNativeWebView);
   const inSession = Boolean(pathname?.startsWith('/coach/session'));

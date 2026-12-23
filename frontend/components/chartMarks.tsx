@@ -13,12 +13,14 @@ const frame = ({ width, height, axisWidth, axis, format }: Frame) => ({
   xAxisLabelsHeight: 0, disableScroll: true, endSpacing: 0, overflowTop: 6,
 });
 
-export function LineMarks({ lines, colors, area = false, dots = true, bare = false, ...rest }: Frame & { lines: number[][]; colors: string[]; area?: boolean; dots?: boolean; bare?: boolean }) {
+export function LineMarks({ lines, colors, dots = true, bare = false, ...rest }: Frame & { lines: number[][]; colors: string[]; dots?: boolean; bare?: boolean }) {
   const [data, data2, data3] = lines.map(line => line.map(value => ({ value: value - rest.axis.low })));
   const plot = rest.width - rest.axisWidth;
-  return <LineChart {...frame(rest)} data={data} data2={data2} data3={data3} color1={colors[0]} color2={colors[1]} color3={colors[2]} thickness={2}
+  // One segment per whole line. Without it, version 0.0.13 animates every new line to a leftover made-up shape for a second.
+  const [whole, whole2, whole3] = lines.map(line => [{ startIndex: 0, endIndex: line.length - 1 }]);
+  return <LineChart lineSegments={whole} lineSegments2={whole2} lineSegments3={whole3} {...frame(rest)} data={data} data2={data2} data3={data3} color1={colors[0]} color2={colors[1]} color3={colors[2]} thickness={2}
     initialSpacing={EDGE} spacing={(plot - EDGE * 2) / Math.max(1, data.length - 1)} hideDataPoints={!dots} dataPointsRadius={4} dataPointsColor={colors[0]}
-    areaChart={area} startFillColor={colors[0]} endFillColor={colors[0]} startOpacity={0.12} endOpacity={0} hideRules={bare} hideYAxisText={bare} {...(bare ? { xAxisThickness: 0 } : {})}/>;
+    hideRules={bare} hideYAxisText={bare} {...(bare ? { xAxisThickness: 0 } : {})}/>;
 }
 
 /** `rest` stacks a muted remainder above the accent part of each bar. */

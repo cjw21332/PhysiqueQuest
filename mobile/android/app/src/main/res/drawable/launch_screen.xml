@@ -1,0 +1,5 @@
+<!-- The intro's first picture: the medal, 192dp across on a 288dp canvas, exactly where the film shows it on a 360dp phone. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:drawable="@color/activityBackground"/>
+  <item android:width="288dp" android:height="288dp" android:gravity="center" android:drawable="@drawable/launch_medal"/>
+</layer-list>

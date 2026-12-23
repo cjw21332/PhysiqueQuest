@@ -1,5 +1,5 @@
 /* Coach outside the live workout: Today, Programs, Library, report and video review. Shared parts are in app/kit.css. */
-.ch-seg { position: sticky; top: 8px; z-index: 5; margin-bottom: 20px; }
+.ch-seg { margin-bottom: 20px; }
 .ch-stack { display: grid; gap: 16px; }
 .ch-after { margin-top: 16px !important; }
 .ch-flush { justify-content: flex-start; padding-inline: 0; text-align: left; }
@@ -21,7 +21,7 @@
 .ch-day[aria-pressed="true"] > b { background: var(--green); color: var(--on-green); box-shadow: none; }
 .ch-day > i { display: grid; place-items: center; width: 16px; height: 16px; color: var(--green); }
 .ch-day.is-planned > i::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
-.ch-day.is-missed > i::after { content: ""; width: 8px; height: 2px; border-radius: 1px; background: var(--red-text); }
+.ch-day.is-missed > i::after { content: ""; width: 8px; height: 2px; border-radius: 1px; background: var(--gray-mid); }
 .ch-day:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 
 .ch-stats { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 20px 0 !important; }
@@ -31,7 +31,6 @@
 .ch-stats.is-large dd { font-size: 1.75rem; font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
 .ch-stats.is-large dd small { margin-left: 4px; color: var(--muted); font-size: var(--t-sub); font-weight: 500; letter-spacing: 0; }
 .ch-stats.is-large dd.ch-skipped { color: var(--muted); font-size: var(--t-cap); font-weight: 500; letter-spacing: 0; }
-.ch-equipment { margin-top: 12px !important; }
 
 .ch-catchup { margin-top: 20px; }
 .ch-catchup summary { list-style: none; }
@@ -57,7 +56,7 @@
 .ch-dose { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 8px !important; font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
 .ch-dose b { font-weight: 650; }
 .ch-suggested { color: var(--muted); border-bottom: 1px dashed currentColor; }
-.ch-rest { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--muted); }
+.ch-rest { color: var(--muted); }
 .ch-tip summary { display: block; min-height: 44px; margin-top: 4px; padding: 12px 0; overflow: hidden; color: var(--green); font-size: var(--t-sub); text-overflow: ellipsis; white-space: nowrap; }
 .ch-tip[open] summary { white-space: normal; }
 .ch-spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); gap: 8px; margin-top: 10px !important; }
@@ -201,7 +200,7 @@
 @media (min-width: 900px) {
   .k-page:has(.ch-week) { max-width: 1080px; }
   .ch-today { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; align-items: start; gap: 48px; }
-  .ch-lead { position: sticky; top: 76px; }
+  .ch-lead { position: sticky; top: 16px; }
   .ch-detail { margin-top: 0; }
 }
 :root[data-large-text=true] :is(.ch-day-fields, .ch-grid) { grid-template-columns: 1fr; }
@@ -212,3 +211,5 @@
 :root[data-large-text=true] .ch-spec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .ch-units > button { min-width: 44px; }
+:root[data-large-text=true] .ch-day > span { font-size: 16px; }
+:root[data-large-text=true] .ch-day > b { font-size: 20px; }

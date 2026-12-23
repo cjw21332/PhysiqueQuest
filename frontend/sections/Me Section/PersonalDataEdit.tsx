@@ -119,7 +119,7 @@ export default function PersonalDataEdit({ profile, onBack, onSave, error }: Pro
               <label className="k-field" key={key}>
                 <span className="k-label">{label}</span>
                 <div className="f-box">
-                  <input type="number" inputMode="decimal" placeholder="—" value={data[key]} onChange={e => setField(key, e.target.value)} />
+                  <input type="number" inputMode="decimal" value={data[key]} onChange={e => setField(key, e.target.value)} />
                   <small>{profile[`${key}Unit`] || profile.measurementUnit || 'cm'}</small>
                 </div>
               </label>

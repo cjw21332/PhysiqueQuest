@@ -172,7 +172,7 @@ async function released(page) {
   await expect.poll(()=>page.evaluate(()=>window.readinessStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended')))).toBe(true);
 }
 async function switchCameraMode(page, mode) {
-  await page.getByRole('button', { name: 'Back to AI Coach', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to Coach', exact: true }).click();
   await page.getByRole('button', { name: mode === 'upload' ? /Review a video Choose a recording/ : /Live session Use your camera/ }).click();
 }
 
@@ -337,7 +337,7 @@ test('readiness UX: meaningful labels, stable announcements, focus and 48px targ
   expect(await page.evaluate(()=>window.announcements)).toBeLessThanOrEqual(3);
   expect(await page.locator('.readiness-list [aria-live]').count()).toBe(1);
   await page.evaluate(()=>{document.documentElement.style.fontSize='200%';document.documentElement.dataset.largeText='true';});
-  for(const name of ['Back to AI Coach','Retry camera checks','Start session','Continue without camera']) {
+  for(const name of ['Back to Coach','Retry camera checks','Start session','Continue without camera']) {
     const button=page.getByRole('button',{name,exact:true}),box=await button.boundingBox();
     expect(box.height,`${name} height`).toBeGreaterThanOrEqual(48);expect(box.width,`${name} width`).toBeGreaterThanOrEqual(48);
   }
@@ -440,7 +440,7 @@ test('readiness regression: live enable and retry send no analysis/media and ret
   await page.getByRole('button',{name:'Retry camera checks',exact:true}).click();
   await expect.poll(()=>page.evaluate(()=>window.readinessEvidence.workers)).toBeGreaterThan(workers);
   await expect(connection(page)).toContainText('Ready');
-  await page.getByRole('button',{name:'Back to AI Coach',exact:true}).click();
+  await page.getByRole('button',{name:'Back to Coach',exact:true}).click();
   await released(page);
   await page.getByRole('button',{name:/Live session Use your camera/}).click();
   await expect(connection(page)).toContainText('Unavailable');

@@ -21,7 +21,7 @@ export function ScanConnectionBanner({ online }: { online: boolean }) {
       <strong>{online ? 'Connecting to PhysiqueQuest…' : 'You’re offline'}</strong>
       <small>{online ? 'Showing saved meals. Logging unlocks once sync finishes.' : 'Showing saved meals. Logging unlocks when you reconnect.'}</small>
     </span>
-    {online && <button type="button" className="k-text" onClick={checkNow}>Retry</button>}
+    {online && <button type="button" className="k-text" onClick={checkNow}>Try again</button>}
   </section>;
 }
 

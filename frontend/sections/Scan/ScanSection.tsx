@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import NutritionDashboard from './NutritionDashboard';
 import ReviewEstimate from './ReviewEstimate';
+import PageBar from '../../components/PageBar';
 import AddFood from './AddFood';
 import FoodHistory from './FoodHistory';
 import FoodCamera from './FoodCamera';
@@ -138,7 +139,7 @@ export default function ScanSection({ profile }: { profile: Profile }) {
       // fix, so it asks for a pause instead of presenting Try again as a fix.
       // An upstream timeout is usually the provider being slow or overloaded
       // rather than the photo, so it says so instead of blaming the picture.
-      setScanError(err instanceof ApiTimeoutError?`The scan was still running after ${Math.round(err.timeoutMs/1000)} seconds. Nothing was saved, so you can try the same photo again.`:err instanceof ApiRequestError&&err.statusCode===429?`${err.message} Wait about a minute before scanning again — the limit is on how often the scanner can be used, not on this photo.`:err instanceof ApiRequestError && err.statusCode === 500 ? 'The food scanner could not complete the analysis. Please try again.' : err instanceof ApiRequestError&&(err.statusCode===504||err.error==='UPSTREAM_TIMEOUT')?`The food scanner did not answer in time, so nothing was saved. That is usually temporary — wait a moment and try the same photo again, or retake it closer and in better light if it keeps happening.`:err instanceof Error?err.message:'Could not analyse this photo.');
+      setScanError(err instanceof ApiTimeoutError?`The scan was still running after ${Math.round(err.timeoutMs/1000)} seconds. Nothing was saved, so you can try the same photo again.`:err instanceof ApiRequestError&&err.statusCode===429?`${err.message} Wait about a minute, then scan this photo again.`:err instanceof ApiRequestError && err.statusCode === 500 ? 'The food scanner could not complete the analysis. Please try again.' : err instanceof ApiRequestError&&(err.statusCode===504||err.error==='UPSTREAM_TIMEOUT')?'The food scanner did not answer in time, so nothing was saved. Try again in a moment. If it keeps happening, retake the photo closer and in better light.':err instanceof Error?err.message:'Could not analyse this photo.');
       setScanStatus('error');
     } finally { if (analysisRequest.current === controller) analysisRequest.current = null; }
   },[]);
@@ -202,11 +203,18 @@ export default function ScanSection({ profile }: { profile: Profile }) {
     {loading ? <ScanSkeleton label={deviceOnline ? 'Loading saved meals while PhysiqueQuest connects…' : 'Loading meals saved on this device…'}/> : error ? <ScanEmptyState online={deviceOnline} onRetry={()=>void refresh()}/> :
       view === 'history' ? <FoodHistory targets={targets} previousCalorieTarget={previousCalorieTarget} meals={meals} onBack={()=>setView('nutrition')}/> :
       view === 'supplements' ? <SupplementGuide profile={profile} onBack={()=>setView('nutrition')}/> :
-      view === 'plan' ? dietaryPlan ? <DietaryPlan key="offline-plan" readOnly saved={dietaryPlan} profile={profile} meals={todayMeals} onBack={()=>setView('nutrition')}/> : <p className="k-empty">No saved dietary plan.</p> :
+      view === 'plan' ? dietaryPlan ? <DietaryPlan key="offline-plan" readOnly saved={dietaryPlan} profile={profile} meals={todayMeals} onBack={()=>setView('nutrition')}/> : <div className="k-page"><PageBar title="Dietary plan" onBack={()=>setView('nutrition')} backLabel="Back to Nutrition"/><p className="k-empty">No dietary plan is saved on this device.</p></div> :
       <NutritionDashboard readOnly day={day} dayPicker={<DayPicker day={day} onDay={setDay} loggedDays={new Set(meals.flatMap(meal => meal.date ? [meal.date] : []))}/>} targets={targets} onPlan={()=>setView('plan')} onSupplements={()=>setView('supplements')} meals={meals.filter(row=>row.date===day)} historyMeals={meals} water={water} onWater={async()=>{}} onScan={()=>{}} onAdd={()=>{}} onEdit={()=>{}} onHistory={openHistory}/>}
     </div>
     <BottomNav/>
   </section>;
+  const alerts = <>
+    {error && <div className="k-notice is-danger" role="alert"><span>{error}</span><button type="button" className="k-text" onClick={()=>void refresh()}>Try again</button></div>}
+    {pendingSave && <section className="k-notice sn-stack" aria-label="Meal save recovery"><p><strong>Previous meal save needs checking</strong><br/>Its outcome is unknown. Check it before saving another scan.</p><button className="pq-button" type="button" disabled={recovering} onClick={()=>void recoverSave()}>{recovering?'Checking…':'Check and recover'}</button></section>}
+    {recoveryError && <p className="k-notice is-danger" role="alert">{recoveryError}</p>}
+    {preview && (view!=='review'||sampleReview) && <div className="k-notice sn-row-split">Sample preview · not your saved nutrition data <button type="button" className="k-text" onClick={()=>{setPreviewRequested(false);setSampleReview(false);setNotice('');setActionError('');setView('nutrition');}}>Start my log</button></div>}
+    {!preview && previewEligible && !loading && !error && meals.length===0 && water===0 && view==='nutrition' && <button type="button" className="k-text" onClick={()=>{setPreviewSnapshot(createNutritionPreview());setPreviewRequested(true);}}>View sample nutrition</button>}
+  </>;
   return <section className="k-screen sn">
     <input ref={uploadInput} className="visually-hidden" type="file" accept="image/*,.heic,.heif" aria-label="Upload a meal photo" onChange={e=>{const file=e.target.files?.[0];if(file){setDescription('');setPhotoSourceOpen(false);setUploadPending(file);}e.target.value='';}}/>
     {cameraOpen && <FoodCamera label={scanMode.current==='label'} onClose={()=>setCameraOpen(false)} onCapture={file=>{setCameraOpen(false);setDescription('');if(scanMode.current==='label'){onPhoto(file);return;}setUploadPending(file);setDescriptionOpen(true);}} onGallery={()=>{setCameraOpen(false);uploadInput.current?.click();}} />}
@@ -230,15 +238,8 @@ export default function ScanSection({ profile }: { profile: Profile }) {
     </Sheet>}
     <div ref={contentRef} className="k-scroll scan-content">
     {loading && view === 'nutrition' ? <ScanSkeleton label="Syncing your nutrition…"/> : <>
-    <div className="sn-alerts">
-    {error && <p className="k-notice is-danger" role="alert">{error}</p>}
-    {pendingSave && <section className="k-notice sn-stack" aria-label="Meal save recovery"><p><strong>Previous meal save needs checking</strong><br/>Its outcome is unknown. Check it before saving another scan.</p><button className="pq-button" type="button" disabled={recovering} onClick={()=>void recoverSave()}>{recovering?'Checking…':'Check and recover'}</button></section>}
-    {recoveryError && <p className="k-notice is-danger" role="alert">{recoveryError}</p>}
-    {preview && (view!=='review'||sampleReview) && <div className="k-notice sn-row-split">Sample preview · not your saved nutrition data <button type="button" className="k-text" onClick={()=>{setPreviewRequested(false);setSampleReview(false);setNotice('');setActionError('');setView('nutrition');}}>Start my log</button></div>}
-    {!preview && previewEligible && !loading && !error && meals.length===0 && water===0 && view==='nutrition' && <button type="button" className="k-text" onClick={()=>{setPreviewSnapshot(createNutritionPreview());setPreviewRequested(true);}}>View sample nutrition</button>}
-    {error&&<button type="button" className="k-text" onClick={()=>void refresh()}>Retry nutrition</button>}
-    </div>
-    {view==='nutrition'&&<NutritionDashboard day={day} dayPicker={<DayPicker day={day} onDay={setDay} loggedDays={loggedDays}/>} mealsHeading={day===formatLocalDate()?"Today's meals":`Meals on ${new Date(`${day}T12:00:00`).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})}`} targets={targets} onPlan={()=>setView('plan')} onSupplements={()=>setView('supplements')} meals={todayMeals} historyMeals={displayMeals} water={displayWater} onWater={setWater} onScan={scan} onLabel={preview?undefined:()=>{scanMode.current='label';setCameraOpen(true);}} onUpload={()=>{scanMode.current='meal';uploadInput.current?.click();}} onSearch={()=>add(selectedMeal)} onAdd={add} onEdit={edit} onHistory={openHistory} highlightedMeal={highlightedMeal}/>}
+    {view!=='nutrition'&&<div className="sn-alerts">{alerts}</div>}
+    {view==='nutrition'&&<NutritionDashboard alerts={alerts} failed={Boolean(error)&&!displayMeals.length} day={day} dayPicker={<DayPicker day={day} onDay={setDay} loggedDays={loggedDays}/>} mealsHeading={day===formatLocalDate()?"Today's meals":`Meals on ${new Date(`${day}T12:00:00`).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})}`} targets={targets} onPlan={()=>setView('plan')} onSupplements={()=>setView('supplements')} meals={todayMeals} historyMeals={displayMeals} water={displayWater} onWater={setWater} onScan={scan} onLabel={preview?undefined:()=>{scanMode.current='label';setCameraOpen(true);}} onUpload={()=>{scanMode.current='meal';uploadInput.current?.click();}} onSearch={()=>add(selectedMeal)} onAdd={add} onEdit={edit} onHistory={openHistory} highlightedMeal={highlightedMeal}/>}
     {view==='supplements'&&<SupplementGuide profile={profile} onBack={()=>setView('nutrition')}/>}
     {view==='plan'&&<DietaryPlan saved={dietaryPlan} profile={profile} meals={todayMeals} onBack={()=>setView('nutrition')}/>}
     {view==='review'&&<ReviewEstimate mode={scanMode.current} imageUrl={imageUrl} preview={sampleReview} status={scanStatus} analysis={analysis} error={scanError} onBack={()=>{cancelAnalysis();setView('nutrition');}} onRetake={retake} onRetry={retryScan} onAddManual={add} onSave={saveScan}/>}

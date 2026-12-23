@@ -63,7 +63,7 @@ export function TrendLine({ points, label, unit, height = 160 }: { points: LineP
   const axis = measurementAxis(points.map(point => point.value));
   if (!axis) return null;
   return <Plot label={label} ticks={points.map(point => point.tick)} tips={points.map(point => <><b>{Number(point.value.toFixed(2)).toLocaleString()} {unit}</b><span>{point.tip}</span></>)} height={height} inset={EDGE}>
-    {(width, axisWidth) => <LineMarks width={width} height={height} axisWidth={axisWidth} axis={axis} format={compact} lines={[points.map(point => point.value)]} colors={['var(--green)']} area dots={points.length <= 31}/>}
+    {(width, axisWidth) => <LineMarks width={width} height={height} axisWidth={axisWidth} axis={axis} format={compact} lines={[points.map(point => point.value)]} colors={['var(--green)']} dots={points.length <= 31}/>}
   </Plot>;
 }
 
@@ -78,7 +78,7 @@ export function MultiLine({ ticks, series, height = 200 }: { ticks: string[]; se
 /** Shape of a trend only; the numbers beside it carry the values. */
 export function Spark({ values, width = 112, height = 40 }: { values: number[]; width?: number; height?: number }) {
   const low = Math.min(...values), high = Math.max(...values);
-  return <span className="ch-spark" style={{ width, height: height + 8 }} aria-hidden="true"><LineMarks bare dots={false} width={width} height={height} axisWidth={0} axis={{ low: low === high ? low - 1 : low, high: low === high ? high + 1 : high, ticks: [1, 0] }} format={compact} lines={[values]} colors={['var(--green)']} area/></span>;
+  return <span className="ch-spark" style={{ width, height: height + 8 }} aria-hidden="true"><LineMarks bare dots={false} width={width} height={height} axisWidth={0} axis={{ low: low === high ? low - 1 : low, high: low === high ? high + 1 : high, ticks: [1, 0] }} format={compact} lines={[values]} colors={['var(--green)']}/></span>;
 }
 
 /** An axis from zero with three or four whole-number steps. */

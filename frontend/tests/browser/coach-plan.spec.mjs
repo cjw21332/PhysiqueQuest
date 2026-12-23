@@ -14,7 +14,7 @@ const prescribed = [
 const plan = { goal: 'Build muscle', weekLabel: 'Week 3 · 4 sessions planned', duration: '45 min', libraryReady: true, sets: '3 × 10', days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((name, index) => ({ index, label: name.slice(0, 3), name, isWorkoutDay: [0, 2, 4, 5].includes(index), title: index === 0 ? 'Upper Body — Push' : 'Recovery day', exercises: index === 0 ? prescribed : [], equipmentLabel: 'Dumbbell + Bodyweight', formTip: index === 0 ? { exerciseName: 'Dumbbell bench press', text: 'Keep your wrists stacked over your elbows.' } : null })) };
 
 test('personal exercises fit the library and offer manual or video options without live tracking', async ({ page }) => {
-  const item = { _id: 'personal-test', name: 'Machine Pec Deck Fly With An Extra Long Exercise Name', targetMuscle: 'Chest', equipment: 'Machine', pose: 'missing' };
+  const item = { _id: 'personal-test', name: 'Machine Pec Deck Fly With An Extra Long Exercise name', targetMuscle: 'Chest', equipment: 'Machine', pose: 'missing' };
   let started;
   await page.addInitScript(value => {
     const key = `physiquequest-personal-exercises:${encodeURIComponent(location.origin + '/api')}:choice-user`;
@@ -54,13 +54,13 @@ test('personal exercises fit the library and offer manual or video options witho
   expect(await card.locator('h4').evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(150);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   await card.screenshot({ path: test.info().outputPath('personal-exercise-card.png') });
-  await page.getByRole('searchbox', { name: 'Search Exercise' }).fill('not a match');
+  await page.getByRole('searchbox', { name: 'Search exercises' }).fill('not a match');
   await expect(page.getByText('No personal exercises match these filters.')).toBeVisible();
-  await page.getByRole('searchbox', { name: 'Search Exercise' }).fill('pec');
+  await page.getByRole('searchbox', { name: 'Search exercises' }).fill('pec');
   await card.getByRole('button', { name: /Review a video/ }).click();
   await expect(page.getByRole('heading', { name: 'Review a video' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Enable camera' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Back to AI Coach' }).click();
+  await page.getByRole('button', { name: 'Back to Coach' }).click();
   await expect(page.getByRole('heading', { name: 'My exercises' })).toBeVisible();
   await card.getByRole('button', { name: /Log .* manually/ }).click();
   await expect(page).toHaveURL(/\/coach\/session$/);

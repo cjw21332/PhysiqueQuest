@@ -1,0 +1,43 @@
+<!-- The open card: the same four numbers with their targets. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/card" android:layoutDirection="ltr" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:layout_marginBottom="10dp">
+    <FrameLayout android:layout_width="48dp" android:layout_height="48dp">
+      <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/card_ticks" android:importantForAccessibility="no"/>
+      <ProgressBar android:id="@+id/dial" style="@style/CardProgress" android:layout_width="match_parent" android:layout_height="match_parent" android:progressDrawable="@drawable/card_dial"/>
+      <TextView android:id="@+id/kcal" style="@style/CardWord" android:layout_gravity="center" android:textSize="11sp" android:text="kcal"/>
+    </FrameLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+      <TextView android:id="@+id/above" style="@style/CardWord" android:textSize="13sp"/>
+      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:id="@+id/calories" style="@style/CardNumber" android:textSize="28sp" android:letterSpacing="-0.01"/>
+        <TextView android:id="@+id/below" style="@style/CardWord" android:layout_marginStart="4dp" android:textSize="14sp"/>
+      </LinearLayout>
+    </LinearLayout>
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+      <FrameLayout android:layout_width="match_parent" android:layout_height="24sp"><TextView android:id="@+id/protein_name" style="@style/CardWord" android:layout_gravity="center_vertical" android:textSize="13sp" android:text="Protein"/></FrameLayout>
+      <FrameLayout android:layout_width="match_parent" android:layout_height="24sp"><TextView android:id="@+id/carbs_name" style="@style/CardWord" android:layout_gravity="center_vertical" android:textSize="13sp" android:text="Carbs"/></FrameLayout>
+      <FrameLayout android:layout_width="match_parent" android:layout_height="24sp"><TextView android:id="@+id/fats_name" style="@style/CardWord" android:layout_gravity="center_vertical" android:textSize="13sp" android:text="Fats"/></FrameLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:orientation="vertical">
+      <FrameLayout android:layout_width="match_parent" android:layout_height="24sp"><ProgressBar android:id="@+id/protein_level" style="@style/CardProgress" android:layout_width="match_parent" android:layout_height="5dp" android:layout_gravity="center_vertical" android:progressDrawable="@drawable/card_bar" android:progressTint="@color/card_green"/></FrameLayout>
+      <FrameLayout android:layout_width="match_parent" android:layout_height="24sp"><ProgressBar android:id="@+id/carbs_level" style="@style/CardProgress" android:layout_width="match_parent" android:layout_height="5dp" android:layout_gravity="center_vertical" android:progressDrawable="@drawable/card_bar" android:progressTint="@color/card_carbs"/></FrameLayout>
+      <FrameLayout android:layout_width="match_parent" android:layout_height="24sp"><ProgressBar android:id="@+id/fats_level" style="@style/CardProgress" android:layout_width="match_parent" android:layout_height="5dp" android:layout_gravity="center_vertical" android:progressDrawable="@drawable/card_bar" android:progressTint="@color/card_fats"/></FrameLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+      <LinearLayout android:layout_width="match_parent" android:layout_height="24sp" android:gravity="center_vertical|end" android:orientation="horizontal">
+        <TextView android:id="@+id/protein" style="@style/CardNumber" android:textSize="13sp"/>
+        <TextView android:id="@+id/protein_unit" style="@style/CardWord" android:layout_marginStart="3dp" android:textSize="13sp"/>
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="24sp" android:gravity="center_vertical|end" android:orientation="horizontal">
+        <TextView android:id="@+id/carbs" style="@style/CardNumber" android:textSize="13sp"/>
+        <TextView android:id="@+id/carbs_unit" style="@style/CardWord" android:layout_marginStart="3dp" android:textSize="13sp"/>
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="24sp" android:gravity="center_vertical|end" android:orientation="horizontal">
+        <TextView android:id="@+id/fats" style="@style/CardNumber" android:textSize="13sp"/>
+        <TextView android:id="@+id/fats_unit" style="@style/CardWord" android:layout_marginStart="3dp" android:textSize="13sp"/>
+      </LinearLayout>
+    </LinearLayout>
+  </LinearLayout>
+</LinearLayout>

@@ -132,10 +132,11 @@ async function emptyAccount(page, { failMeal = false, failWater = false } = {}) 
 
 test('empty account saves its first real manual meal and restores it after reload', async ({ page }, info) => {
   const state = await emptyAccount(page);
+  await page.clock.setFixedTime(new Date().setHours(19, 0, 0, 0)); // Search food suggests the meal for the time of day
   await page.goto('/scan');
   await expect(page.getByRole('heading', { name: 'Nutrition', exact: true })).toBeVisible();
   await expect(page.getByText('Sample preview · not your saved nutrition data')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Manual entry' }).click();
+  await page.getByRole('button', { name: 'Search food' }).click();
   await page.getByRole('textbox', { name: 'Search food' }).fill('banana');
   await page.getByRole('button', { name: /Test banana/i }).click();
   await page.getByRole('button', { name: 'Save to Dinner' }).click();
@@ -218,8 +219,9 @@ test('recovery preserves request errors and advances OTP stages with focus', asy
 
 test('failed first meal keeps selected food and portion for retry', async ({ page }) => {
   await emptyAccount(page, { failMeal: true });
+  await page.clock.setFixedTime(new Date().setHours(19, 0, 0, 0));
   await page.goto('/scan');
-  await page.getByRole('button', { name: 'Manual entry' }).click();
+  await page.getByRole('button', { name: 'Search food' }).click();
   await page.getByRole('textbox', { name: 'Search food' }).fill('banana');
   await page.getByRole('button', { name: /Test banana/i }).click();
   await page.getByRole('spinbutton', { name: 'Quantity' }).fill('200');

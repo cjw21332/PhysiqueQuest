@@ -93,7 +93,7 @@ export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile:
     <section className="k-block" aria-labelledby="ch-mine-heading">
       <div className="k-head"><h3 id="ch-mine-heading">My programs</h3>{programs.length > 0 && <span>{programs.length}</span>}</div>
       {loading && <span className="k-skel" role="status" aria-label="Loading your programs"/>}
-      {error && !loading && <p className="k-notice is-danger" role="alert">Could not load your programs. <button type="button" className="k-text is-danger" onClick={() => void refresh()}>Retry</button></p>}
+      {error && !loading && <p className="k-notice is-danger" role="alert">Could not load your programs. <button type="button" className="k-text is-danger" onClick={() => void refresh()}>Try again</button></p>}
       {(plan || programs.length > 0) && <div className="k-group">
         {plan && <button type="button" className="k-row" onClick={onOpenPlan}>
           <span className="k-grow"><strong>Your weekly plan</strong><small>{plan.goal || profile.goal || 'General fitness'}{plan.sessionCount ? ` · ${plan.sessionCount} sessions a week` : ''} · {plan.duration}</small><WeekDots days={plan.days.filter(day => day.isWorkoutDay).map(day => day.index)} label={`${plan.sessionCount} training days`}/></span>
@@ -150,7 +150,7 @@ function useDayDelete(base: SavedProgram, onDone: () => void) {
 }
 
 /** Page 1: the whole split, one row per weekday, with actions per day and for the whole program. */
-function ProgramOverview({ program, base, template, owned, planVersion, swaps, equipment, notice, onStart, onEdit, onBack, onOpenDay, onApplied, onDeleted }: Shared & { swaps: { from: string; to: string }[]; equipment: string; notice: string; onBack: () => void; onOpenDay: (dayId: string) => void; onApplied: () => void; onDeleted: () => void }) {
+function ProgramOverview({ program, base, template, owned, planVersion, swaps, equipment, notice, onEdit, onBack, onOpenDay, onApplied, onDeleted }: Shared & { swaps: { from: string; to: string }[]; equipment: string; notice: string; onBack: () => void; onOpenDay: (dayId: string) => void; onApplied: () => void; onDeleted: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(notice);
@@ -161,7 +161,6 @@ function ProgramOverview({ program, base, template, owned, planVersion, swaps, e
   const byWeekday = new Map(week.map(item => [item.dayIndex, item.day]));
   const exercises = programExerciseCount(program);
   const avgMinutes = week.length ? Math.round(week.reduce((sum, item) => sum + sessionMinutes(item.day.exercises), 0) / week.length / 5) * 5 : 0;
-  const dayDelete = useDayDelete(base, () => setSaved('Day deleted.'));
   const summary = week.map(item => `${weekdayShort[item.dayIndex]} ${item.day.title}`).join(', ');
   const run = async (action: () => Promise<unknown>, fallback: string) => {
     setBusy(true); setError('');
@@ -179,7 +178,7 @@ function ProgramOverview({ program, base, template, owned, planVersion, swaps, e
   return <div>
     <PageBar title={pageLabel(template, program)} backLabel="Back to programs" onBack={onBack}/>
     <h2 className="ch-title">{program.name}</h2>
-    <p className="ch-focus">{template?.athlete ? `Inspired by ${template.athlete}` : sourceLabel[program.source]}</p>
+    {template?.athlete && <p className="ch-focus">Inspired by {template.athlete}</p>}
     {(template?.detail || program.notes) && <p className="ch-about">{template?.detail || program.notes}</p>}
     <dl className="ch-stats is-large">
       <div><dt>Training days</dt><dd>{week.length}</dd></div>
@@ -202,11 +201,6 @@ function ProgramOverview({ program, base, template, owned, planVersion, swaps, e
             <span className="k-grow"><strong>{day.title}</strong><small>{day.exercises.length} exercises · {setCount(day)} sets · ≈ {sessionMinutes(day.exercises)} min</small>{muscles(day) && <small>{muscles(day)}</small>}</span>
             <Icon name="chevron-right" size={18}/>
           </button>
-          <div className="k-actions">
-            <button type="button" className="k-text" onClick={() => onStart(dayToSession(day), `${program.name} · ${day.title}`.slice(0, 80))} disabled={day.exercises.length > 50} aria-label={`Start ${day.title}`}>Start</button>
-            <button type="button" className="k-text" onClick={() => onEdit(day.id)} aria-label={`Edit ${day.title}`}>Edit</button>
-            {owned && <button type="button" className="k-text is-danger" onClick={() => dayDelete.ask(day)} disabled={!dayDelete.canDelete(day)} aria-label={`Delete ${day.title}`}>Delete</button>}
-          </div>
         </li>;
       })}</ol>
     </section>
@@ -214,14 +208,13 @@ function ProgramOverview({ program, base, template, owned, planVersion, swaps, e
     {template?.athlete && <p className="k-note ch-after">Exercise selection, sets and loads are PhysiqueQuest suggestions, not the athlete&apos;s own program.</p>}
     {saved && <p className="k-notice ch-after" role="status">{saved}</p>}
     {error && !confirm && <p className="k-error ch-after" role="alert">{error}</p>}
-    <div className="k-pair ch-after">{owned ? <button type="button" className="pq-button is-quiet-danger" onClick={() => { setError(''); setConfirm('delete'); }} disabled={busy}><Icon name="trash" size={18}/>Delete program</button> : <>
+    <div className="k-pair ch-after">{owned ? <><button type="button" className="pq-button" onClick={() => onEdit()} disabled={busy}>Edit program</button><button type="button" className="pq-button is-quiet-danger" onClick={() => { setError(''); setConfirm('delete'); }} disabled={busy}><Icon name="trash" size={18}/>Delete</button></> : <>
       <button type="button" className="pq-button" onClick={() => void save()} disabled={busy || Boolean(saved)}>{saved ? 'Saved' : busy ? 'Saving…' : 'Save program'}</button>
       <button type="button" className="pq-button" onClick={() => onEdit()} disabled={busy}>Customize</button>
     </>}</div>
     <div className="k-dock"><button type="button" className="pq-button is-primary" disabled={busy || !week.length || !online} title={online ? undefined : 'Needs an internet connection'} onClick={() => { setError(''); setConfirm('apply'); }}>Use as my weekly plan</button></div>
     {confirm === 'apply' && <DeleteConfirmation tone="primary" icon="calendar" title="Replace your weekly plan?" description={`Your Today tab will follow ${program.name}: ${summary}. Every other day becomes a rest day. Logged workouts are kept. Changing your goal, training days or equipment later builds a new plan.`} confirmLabel="Replace weekly plan" busyLabel="Updating…" busy={busy} error={error} onCancel={() => setConfirm(null)} onConfirm={() => void apply()}/>}
     {confirm === 'delete' && <DeleteConfirmation title="Delete this program?" description={`${program.name} will be removed from My programs. Logged workouts and your weekly plan are kept.`} confirmLabel="Delete program" busy={busy} error={error} onCancel={() => setConfirm(null)} onConfirm={() => void remove()}/>}
-    {dayDelete.dialog}
   </div>;
 }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Icon } from '../Home/icons';
+import Switch from '../../components/Switch';
 import BottomNav from '../Home/BottomNav';
 import TabHeader from '../../components/TabHeader';
 import { api, deviceCache } from '../../lib/api';
@@ -24,10 +25,6 @@ import { updateNutritionForProfile } from '../../lib/weightUpdate';
 import { useRouter } from 'next/navigation';
 
 type MeView = 'settings' | 'personal-exercises' | 'edit-personal' | 'edit-goals' | 'edit-training' | 'edit-health' | 'edit-emergency' | 'app-feedback';
-
-function Switch({ label, checked, onChange, disabled = false }: { label: string; checked: boolean; onChange: () => void; disabled?: boolean }) {
-  return <button className="pf-switch" type="button" role="switch" aria-label={label} aria-checked={checked} disabled={disabled} onClick={onChange}><i/></button>;
-}
 
 function SettingRow({ icon, title, detail, onClick, disabled = false }: { icon: string; title: string; detail?: string; onClick: () => void; disabled?: boolean }) {
   return <button className="k-row" type="button" disabled={disabled} onClick={onClick}>
@@ -55,19 +52,19 @@ export default function MeSection({ profile, onLogoutRequest }: { profile: Profi
   useEffect(() => { setCurrentProfile(profile); }, [profile]);
 
   const toggle = async (key: 'inactivity' | 'alarmVolume' | 'showLeaderboard') => { setSaveError(''); try { await updateSettings({ [key]: !settings[key] }); } catch (error) { setSaveError(error instanceof Error ? error.message : 'Could not save settings.'); } };
-  const equipment = currentProfile.equipment?.length ? currentProfile.equipment.join(', ') : '—';
+  const equipment = currentProfile.equipment?.length ? currentProfile.equipment.join(', ') : 'Bodyweight';
   const selectedTrainingDays = normalizeTrainingDays(currentProfile.days || []);
   const daysPerWeek = selectedTrainingDays.length;
   const conditionCount = currentProfile.conditions?.includes('None of these') ? 0 : (currentProfile.conditions?.length ?? 0);
   const weightUnit = currentProfile.weightUnit || '';
-  const goalWeight = currentProfile.targetWeight ? `${currentProfile.targetWeight} ${weightUnit}`.trim() : '—';
+  const goalWeight = currentProfile.targetWeight ? `${currentProfile.targetWeight} ${weightUnit}`.trim() : '';
   const memberSince = currentProfile.createdAt
     ? new Date(currentProfile.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
-    : '—';
+    : '';
   const targetDate = currentProfile.targetDate
     ? new Date(currentProfile.targetDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
-    : '—';
-  const goalDetail = [currentProfile.goal || 'Set your goal', currentProfile.targetWeight ? goalWeight : '', currentProfile.targetDate ? `by ${targetDate}` : ''].filter(Boolean).join(' · ');
+    : '';
+  const goalDetail = [currentProfile.goal || 'Set your goal', goalWeight, targetDate && `by ${targetDate}`].filter(Boolean).join(' · ');
 
   // Persist a partial profile update to the database (MongoDB via the
   // JWT-guarded PUT /api/profile endpoint), then refresh the cached copy
@@ -105,29 +102,29 @@ export default function MeSection({ profile, onLogoutRequest }: { profile: Profi
 
   return <section className="k-screen" aria-label="Account and settings">
     <div className="k-scroll"><div className="k-page">
-      <TabHeader title="Account & settings"/>
+      <TabHeader title="Profile"/>
       <div className="pf-person">
         <span className="pf-avatar" aria-hidden="true">{currentProfile.photo ? <img src={currentProfile.photo} alt=""/> : <Icon name="user" size={32}/>}</span>
-        <div><b>{currentProfile.name || '—'}</b><small>{[level !== null ? `Level ${level}` : '', memberSince !== '—' ? `Member since ${memberSince}` : ''].filter(Boolean).join(' · ')}</small><button type="button" className="k-text f-flush" disabled={!connected} onClick={() => setPhotoOpen(true)}>Change photo</button></div>
+        <div><b>{currentProfile.name || 'Your name'}</b><small>{[level !== null ? `Level ${level}` : '', memberSince && `Since ${memberSince}`].filter(Boolean).join(' · ')}</small><button type="button" className="k-text f-flush" disabled={!connected} onClick={() => setPhotoOpen(true)}>Change photo</button></div>
       </div>
       {connected && (settingsError || saveError) && <p className="k-notice is-danger" role="alert">{settingsError || saveError}</p>}
 
       <div className="pf-cols">
-        <section><div className="k-head"><h3>Profile</h3></div><div className="k-group">
+        <section><div className="k-head"><h3>About you</h3></div><div className="k-group">
           <SettingRow icon="user" title="Personal data" onClick={() => setView('edit-personal')}/>
           <SettingRow icon="flag" title="Goals" detail={goalDetail} onClick={() => setView('edit-goals')}/>
           <SettingRow icon="health" title="Health profile" detail={conditionCount ? `${conditionCount} condition${conditionCount === 1 ? '' : 's'} logged` : ''} onClick={() => setView('edit-health')}/>
         </div></section>
 
         <section><div className="k-head"><h3>Training</h3></div><div className="k-group">
-          <SettingRow icon="library-dumbbells" title="Training preference" detail={`${equipment} · ${daysPerWeek} day${daysPerWeek === 1 ? '' : 's'} · ${currentProfile.duration || '—'}`} onClick={() => { setSaveError(''); setView('edit-training'); }}/>
+          <SettingRow icon="library-dumbbells" title="Training preference" detail={[equipment, daysPerWeek && `${daysPerWeek} day${daysPerWeek === 1 ? '' : 's'}`, currentProfile.duration].filter(Boolean).join(' · ')} onClick={() => { setSaveError(''); setView('edit-training'); }}/>
           <SettingRow icon="clipboard" title="My exercises" onClick={() => setView('personal-exercises')}/>
         </div></section>
 
         <section><div className="k-head"><h3>Safety</h3></div><div className="k-group">
-          <SettingRow icon="phone" title="Emergency contact" detail={currentProfile.contactName || '—'} onClick={() => setView('edit-emergency')}/>
-          {settingsLoading ? <p className="k-row" role="status">Loading saved settings…</p> : settingsError ? (connected ? <button type="button" className="k-row" onClick={() => void retrySettings()}>Retry settings</button> : <p className="k-row" role="status">Settings are not saved on this device yet.</p>) : <>
-            <div className="k-row"><span className="k-grow"><strong>Inactivity monitoring</strong><small>Armed during every session</small></span><Switch label="Inactivity monitoring" checked={settings.inactivity} disabled={!connected} onChange={() => void toggle('inactivity')}/></div>
+          <SettingRow icon="phone" title="Emergency contact" detail={currentProfile.contactName || 'Not set'} onClick={() => setView('edit-emergency')}/>
+          {settingsLoading ? <p className="k-row" role="status">Loading saved settings…</p> : settingsError ? (connected ? <button type="button" className="k-row" onClick={() => void retrySettings()}>Settings did not load. Try again</button> : <p className="k-row" role="status">Settings are not saved on this device yet.</p>) : <>
+            <div className="k-row"><span className="k-grow"><strong>Inactivity monitoring</strong><small>Not active in manual workouts</small></span><Switch label="Inactivity monitoring" checked={settings.inactivity} disabled={!connected} onChange={() => void toggle('inactivity')}/></div>
             <div className="k-row pf-threshold"><span className="k-grow"><strong>Inactivity threshold</strong><small>Time without movement before we check on you</small></span>
               <div className="k-seg" role="group" aria-label="Inactivity threshold">
                 {([30, 45, 60] as const).map(value => <button type="button" key={value} disabled={!connected} aria-pressed={settings.threshold === value} onClick={() => { setSaveError(''); void updateSettings({ threshold: value }).catch(error => setSaveError(error instanceof Error ? error.message : 'Could not save threshold.')); }}>{value} s</button>)}
@@ -138,7 +135,7 @@ export default function MeSection({ profile, onLogoutRequest }: { profile: Profi
         <p className="k-note pf-note"><b>Emergency alarm volume</b> Android uses maximum available volume. On other devices, your volume settings apply; system restrictions may limit sound.</p></section>
 
         <section><div className="k-head"><h3>Privacy &amp; account</h3></div><div className="k-group">
-          {!settingsLoading && !settingsError && <div className="k-row"><span className="k-grow"><strong>Show me on leaderboard</strong><small>Friends can see your rank and points</small></span><Switch label="Show me on leaderboard" checked={settings.showLeaderboard} disabled={!connected} onChange={() => void toggle('showLeaderboard')}/></div>}
+          {!settingsLoading && !settingsError && <div className="k-row"><span className="k-grow"><strong>Show me on leaderboard</strong><small>Other members can see your rank and points</small></span><Switch label="Show me on leaderboard" checked={settings.showLeaderboard} disabled={!connected} onChange={() => void toggle('showLeaderboard')}/></div>}
           <SettingRow icon="bell" title="Notifications" onClick={() => router.push('/home/notifications')}/>
           <SettingRow icon="key" title="Change password" disabled={!connected} onClick={() => setPasswordOpen(true)}/>
           <SettingRow icon="star" title="Send feedback" disabled={!connected} onClick={() => setView('app-feedback')}/>

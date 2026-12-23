@@ -83,14 +83,14 @@ test('starts all four reads before the profile finishes and deduplicates Home co
 test('Me shows saved information offline and prevents edits until reconnecting', async ({ page }) => {
   const fixture = await setup(page);
   await page.goto('/me');
-  await expect(page.getByRole('heading', { name: 'Account & settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
   await expect(page.getByRole('switch', { name: 'Inactivity monitoring' })).toBeVisible();
   fixture.offline();
   await page.evaluate(() => window.dispatchEvent(new Event('offline')));
   const offlineDialog = page.getByRole('button', { name: 'Continue offline' });
   await expect(offlineDialog).toBeVisible();
   await offlineDialog.click();
-  await expect(page.getByRole('heading', { name: 'Account & settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
   await expect(page.getByText(profile.name)).toBeVisible();
   await expect(page.getByRole('switch', { name: 'Inactivity monitoring' })).toBeDisabled();
   await page.getByRole('button', { name: /Personal data/ }).click();
@@ -108,7 +108,7 @@ test('offline tabs open their own screens and personal exercises persist locally
   await page.goto('/scan');
   await expect(page.getByRole('heading', { name: 'Nutrition', exact: true })).toBeVisible();
   await page.goto('/me');
-  await expect(page.getByRole('heading', { name: 'Account & settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
   await page.goto('/home');
   await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await expect(page.locator('.td-top')).toContainText('Mon, Oct 19');
@@ -121,13 +121,13 @@ test('offline tabs open their own screens and personal exercises persist locally
   await page.evaluate(() => { window.offlineNavigationMarker = 'preserved'; });
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Profile, account and settings' }).click();
   await expect(page).toHaveURL(/\/me$/);
-  await expect(page.getByRole('heading', { name: 'Account & settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
   expect(await page.evaluate(() => window.offlineNavigationMarker)).toBe('preserved');
   await page.getByRole('button', { name: /My exercises/ }).click();
   await expect(page.getByText('Offline · your saved exercises are read-only.')).toHaveCount(0);
-  await page.getByRole('button', { name: 'New', exact: true }).click();
-  await page.getByLabel('Exercise Name').fill('Offline cable row');
-  await page.getByRole('button', { name: 'Save Exercise' }).click();
+  await page.getByRole('button', { name: /^(New|Add exercise)$/ }).click();
+  await page.getByLabel('Exercise name').fill('Offline cable row');
+  await page.getByRole('button', { name: 'Save exercise' }).click();
   await expect(page.getByText('Offline Cable Row', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Back to account settings' }).click();
   await page.getByRole('button', { name: /My exercises/ }).click();
@@ -152,7 +152,7 @@ test('programs saved to the account open offline even when only Home was visited
   await expect(page.getByText('Could not load your programs')).toHaveCount(0);
   // Every other tab still opens from saved data.
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  for (const [tab, heading] of [['Scan food and nutrition', 'Nutrition'], ['Profile, account and settings', 'Account & settings'], ['Home', 'Today']]) {
+  for (const [tab, heading] of [['Scan food and nutrition', 'Nutrition'], ['Profile, account and settings', 'Profile'], ['Home', 'Today']]) {
     await nav.getByRole('button', { name: tab, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
   }
@@ -181,15 +181,15 @@ test('a program saved offline shows in My programs and reaches the account after
 test('My exercises added offline upload to the account and account exercises come back to the device', async ({ page }) => {
   const fixture = await setup(page);
   await page.goto('/me');
-  await expect(page.getByRole('heading', { name: 'Account & settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
   await page.waitForTimeout(1000);
   fixture.offline();
   await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }); window.dispatchEvent(new Event('offline')); });
   await page.getByRole('button', { name: 'Continue offline' }).click();
   await page.getByRole('button', { name: /My exercises/ }).click();
-  await page.getByRole('button', { name: 'New', exact: true }).click();
-  await page.getByLabel('Exercise Name').fill('Offline cable row');
-  await page.getByRole('button', { name: 'Save Exercise' }).click();
+  await page.getByRole('button', { name: /^(New|Add exercise)$/ }).click();
+  await page.getByLabel('Exercise name').fill('Offline cable row');
+  await page.getByRole('button', { name: 'Save exercise' }).click();
   await expect(page.getByText('Offline Cable Row', { exact: true })).toBeVisible();
   expect(fixture.personal).toHaveLength(0);
   fixture.release();
@@ -206,9 +206,9 @@ test('an exercise the account refuses stays on the device and does not block lat
   await page.goto('/me');
   await page.getByRole('button', { name: /My exercises/ }).click();
   for (const name of ['Over the limit', 'Landmine press']) {
-    await page.getByRole('button', { name: 'New', exact: true }).click();
-    await page.getByLabel('Exercise Name').fill(name);
-    await page.getByRole('button', { name: 'Save Exercise' }).click();
+    await page.getByRole('button', { name: /^(New|Add exercise)$/ }).click();
+    await page.getByLabel('Exercise name').fill(name);
+    await page.getByRole('button', { name: 'Save exercise' }).click();
   }
   await expect.poll(() => fixture.personal.map(item => item.name)).toEqual(['Landmine press']);
   await page.reload();
@@ -286,6 +286,7 @@ test('page headings align the back icon and title consistently', async ({ page }
 
 test('Progress keeps the same sticky header as Goals while scrolling', async ({ page }) => {
   await setup(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // the page's entrance would move the header while it is measured
   await page.setViewportSize({ width: 390, height: 420 });
   const styles = [];
   for (const [url, title] of [['/goals', 'Goals'], ['/progress', 'Progress']]) {
@@ -309,7 +310,7 @@ test('dietary plan keeps its divided header visible while scrolling', async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/scan/plan');
   const header = page.locator('.k-bar');
-  await expect(header.getByRole('heading', { name: 'My Dietary Plan' })).toBeVisible();
+  await expect(header.getByRole('heading', { name: 'Dietary plan' })).toBeVisible();
   const before = await header.boundingBox();
   const styles = await header.evaluate(node => ({ position: getComputedStyle(node).position, border: getComputedStyle(node).borderBottomWidth }));
   await page.locator('.scan-content').evaluate(node => { node.scrollTop = 400; });
@@ -324,12 +325,12 @@ test('meal schedule displays calculated allocations in a compact mobile layout',
   await setup(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/scan/plan');
-  await page.getByRole('button', { name: 'Meal Schedule' }).click();
-  await expect(page.getByRole('heading', { name: 'Suggested Meal Schedule' })).toBeVisible();
+  await page.getByRole('button', { name: 'Meals' }).click();
+  await expect(page.getByRole('heading', { name: 'Suggested meals' })).toBeVisible();
   const meals = page.locator('.sn-meal-time');
   await expect(meals).toHaveCount(4);
-  await expect(meals.first()).toContainText('~506 kcal');
-  await expect(meals.first()).toContainText('38g P');
+  await expect(meals.first()).toContainText('506 kcal');
+  await expect(meals.first()).toContainText('38 g protein');
   for (const width of [320, 390, 844]) {
     await page.setViewportSize({ width, height: width === 844 ? 390 : 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

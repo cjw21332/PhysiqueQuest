@@ -3,4 +3,11 @@
   <color name="iconBackground">#ffffff</color>
   <color name="colorPrimary">#023c69</color>
   <color name="activityBackground">#0b0f15</color>
+  <color name="notice">#0b5d42</color>
+  <!-- The nutrition card. Dark phones: values-night. -->
+  <color name="card_green">#0b5d42</color>
+  <color name="card_carbs">#a9bf6a</color>
+  <color name="card_fats">#857a6a</color>
+  <color name="card_tick">#8ea298</color>
+  <color name="card_track">#408ea298</color>
 </resources>

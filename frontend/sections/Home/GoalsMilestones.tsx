@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Profile } from './types';
 import { Icon } from './icons';
-import PageBar, { AskPhiq } from '../../components/PageBar';
+import PageBar from '../../components/PageBar';
 import { goalPace } from '../../lib/goalProjection';
 import { useProgress } from '../../hooks/useProgress';
 import { useWorkoutSummary } from '../../hooks/useWorkoutSummary';
@@ -47,7 +47,7 @@ export default function GoalsMilestones({ profile, refreshProfile }: { profile: 
   const validDate = targetDate && !Number.isNaN(targetDate.getTime()) ? targetDate : null;
 
   return <div className="k-page">
-    <PageBar title="Goals" onBack={() => push('/home')} backLabel="Back to Home"><button type="button" className="k-text" onClick={() => push('/me/goals?from=goals')}>Edit</button><AskPhiq/></PageBar>
+    <PageBar title="Goals" onBack={() => push('/home')} backLabel="Back to Home"/>
 
     <section aria-labelledby="goal-primary">
       <h2 id="goal-primary" className="jn-goal-name">{profile.goal || 'Choose your goal'}</h2>
@@ -71,18 +71,16 @@ export default function GoalsMilestones({ profile, refreshProfile }: { profile: 
       <div className="k-head"><h2 id="training-heading">This week’s training</h2><button type="button" className="k-text" onClick={() => push('/me/training?from=goals')}>Schedule</button></div>
       {!workoutLoading && !workoutError && days.length > 0 && <p className="k-figure">{workouts}<small>of {days.length}</small></p>}
       {!workoutLoading && !workoutError && days.length > 0 && <span className="k-track jn-space" role="progressbar" aria-label="Weekly training days completed" aria-valuemin={0} aria-valuemax={days.length} aria-valuenow={Math.min(workouts, days.length)}><span style={{ width: `${percent}%` }}/></span>}
-      <p><strong>{days.length ? `${days.length} ${days.length === 1 ? 'day' : 'days'} planned` : 'Set your training days'}</strong></p>
-      <p className="jn-muted">{days.length ? days.map(day => day.slice(0, 3)).join(' · ') : 'Choose a weekly schedule that works for you.'}</p>
+      {!days.length && <p className="jn-muted">Set your training days to see your week here.</p>}
       {!workoutLoading && !workoutError && days.length > 0 && <>
         <div className="jn-week" aria-label="This week’s planned and completed training days">{TRAINING_DAYS.map((day, index) => { const date = new Date(weekStart); date.setDate(date.getDate() + index); const completed = !!summary?.trainingDates.includes(formatLocalDate(date)); const planned = days.includes(day.value); const today = formatLocalDate(date) === formatLocalDate(); return <div key={day.value} className={`jn-day${completed ? ' is-complete' : planned ? ' is-planned' : ''}${today ? ' is-today' : ''}`} aria-label={`${day.value}${today ? ' (today)' : ''}: ${completed ? 'workout completed' : planned ? 'planned' : 'not planned'}`}><i>{completed && <Icon name="check" size={16}/>}</i><span>{day.label.slice(0, 1)}</span></div>; })}</div>
-        <p className="jn-legend"><span><i className="is-complete"/> Completed</span><span><i className="is-planned"/> Planned</span></p>
       </>}
-      {workoutLoading && <p role="status" className="k-note">Loading training activity…</p>}{workoutError && <p role="alert" className="k-notice is-danger">Training activity couldn’t be loaded. <button type="button" className="k-text" onClick={() => void refreshWorkouts()}>Retry</button></p>}
+      {workoutLoading && <p role="status" className="k-note">Loading training activity…</p>}{workoutError && <p role="alert" className="k-notice is-danger">Training activity couldn’t be loaded. <button type="button" className="k-text" onClick={() => void refreshWorkouts()}>Try again</button></p>}
     </section>
 
     <section className="k-block" aria-labelledby="checkins-heading">
       <div className="k-head"><h2 id="checkins-heading">Recent check-ins</h2><button type="button" className="k-text" onClick={() => push('/progress?from=goals')}>View all</button></div>
-      <div aria-busy={loading}>{loading ? <p role="status" className="k-note">Loading your check-ins…</p> : error ? <p role="alert" className="k-notice is-danger">Your check-ins couldn’t be loaded. <button type="button" className="k-text" onClick={() => void refresh()}>Retry</button></p> : ordered.length ? <ol className="jn-timeline">{ordered.slice(0, 3).map((entry, index) => <li key={entry._id}><div><strong>{index === 0 ? 'Latest check-in' : 'Weight check-in'}</strong><small>{shortDate(entry.measuredAt ?? entry.date)}</small></div><b>{Number(Number(entry.value).toFixed(1))} <small>{entry.unit}</small></b></li>)}</ol> : <div className="k-empty"><strong>Your first check-in starts here</strong><button type="button" className="k-text" onClick={() => setWeightOpen(true)}>Log weight</button></div>}</div>
+      <div aria-busy={loading}>{loading ? <p role="status" className="k-note">Loading your check-ins…</p> : error ? <p role="alert" className="k-notice is-danger">Your check-ins couldn’t be loaded. <button type="button" className="k-text" onClick={() => void refresh()}>Try again</button></p> : ordered.length ? <ol className="jn-timeline">{ordered.slice(0, 3).map((entry, index) => <li key={entry._id}><div><strong>{index === 0 ? 'Latest check-in' : 'Weight check-in'}</strong><small>{shortDate(entry.measuredAt ?? entry.date)}</small></div><b>{Number(Number(entry.value).toFixed(1))} <small>{entry.unit}</small></b></li>)}</ol> : <div className="k-empty"><strong>Your first check-in starts here</strong><button type="button" className="k-text" onClick={() => setWeightOpen(true)}>Log weight</button></div>}</div>
     </section>
     {weightOpen && <WeightModal profile={profile} onClose={() => setWeightOpen(false)} onSaved={message => { setWeightOpen(false); setWeightNotice(message); void refresh(); void refreshProfile(); }}/>}
   </div>;

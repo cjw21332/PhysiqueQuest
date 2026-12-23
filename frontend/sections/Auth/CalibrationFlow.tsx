@@ -31,7 +31,6 @@ type CalibrationData = {
   days: string[];
   split: string;
   duration: string;
-  placementConfirmed: boolean;
   conditions: string[];
   healthNotes: string;
   contactName: string;
@@ -41,7 +40,7 @@ type CalibrationData = {
 const initialData: CalibrationData = {
   age: '', height: '', heightInches: '', heightUnit: 'cm', weight: '', weightUnit: 'kg', gender: '', chest: '', chestUnit: 'cm', waist: '', waistUnit: 'cm', arms: '', armsUnit: 'cm', activity: '',
   goal: '', targetWeight: '', targetDate: '',
-  equipment: [], days: [], split: '', duration: '', placementConfirmed: false,
+  equipment: [], days: [], split: '', duration: '',
   conditions: [], healthNotes: '', contactName: '', contactPhone: '',
 };
 
@@ -191,7 +190,7 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
   };
 
   const clearSessionInfo = () => {
-    setData((current) => ({ ...current, duration: '', placementConfirmed: false }));
+    setData((current) => ({ ...current, duration: '' }));
   };
 
   const clearHealthInfo = () => {
@@ -309,12 +308,6 @@ export default function CalibrationFlow({ name, email, onComplete, submitError =
             </div>
             <DurationPicker value={data.duration} onChange={(value) => setField('duration', value)} />
             {errorAt('duration')}
-            <div className="f-title"><b>Camera guidance</b><small>Optional</small></div>
-            <button type="button" className="k-text f-flush" onClick={()=>skipped.includes('camera') ? restore('camera') : skip('camera', { placementConfirmed: false })}>{skipped.includes('camera') ? 'Show camera guidance' : 'Skip camera guidance'}</button>
-            {!skipped.includes('camera') && <div className="k-group is-pad ob-camera">
-              <div><b>Camera preview setup</b><p>Prop your phone at waist height, around 2.5–3.0 m away. Tracking availability varies by exercise.</p></div>
-              <label className="f-check"><input type="checkbox" checked={data.placementConfirmed} onChange={(event) => setField('placementConfirmed', event.target.checked)} />I understand this camera setup guidance</label>
-            </div>}
           </>}
 
           {step === 4 && <>
@@ -391,8 +384,8 @@ function ChoiceGroup({ label, options, value, onChange }: { label: string; optio
 
 function activityDescription(activity: string) {
   if (activity === 'Sedentary') return 'Little or no regular exercise.';
-  if (activity === 'Light') return '1–2 workouts a week with light movement.';
-  if (activity === 'Active') return '5–6 workouts a week with regular movement.';
+  if (activity === 'Light') return '1 to 2 workouts a week with light movement.';
+  if (activity === 'Active') return '5 to 6 workouts a week with regular movement.';
   if (activity === 'Athlete') return 'Frequent, high-intensity training.';
-  return '3–4 workouts a week at a steady effort.';
+  return '3 to 4 workouts a week at a steady effort.';
 }

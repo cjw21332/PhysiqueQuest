@@ -89,7 +89,7 @@ test('meal cards display source, edited flag and original time, with an edit act
   assert.match(html, /Scanned · 07:20/);
   assert.match(html, /Scanned · edited · 12:40/);
   assert.match(html, /Manual · 15:10/);
-  assert.match(html, /No foods logged yet/);
+  assert.match(html, /aria-label="Add food to Dinner"/);
   assert.match(html, /aria-label="Edit Oats And Eggs in Breakfast"/i);
   assert.doesNotMatch(html, /aria-label="Edit .* in Dinner/);
 });

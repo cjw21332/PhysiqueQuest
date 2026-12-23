@@ -68,14 +68,13 @@ export default function CoachPlan({ profile, checking, resumable, onStart }: { p
         <section className="ch-hero">
           <div className="k-head"><span>{selectedDay === todayIndex ? 'Today' : currentDay?.name ?? 'Selected day'}</span>{editButton}</div>
           <h3 className="ch-title">{titleCase(currentDay.title)}</h3>
-          {focus.length > 0 && <p className="ch-focus" aria-label="Muscle focus">{focus.map(muscle => titleCase(muscle)).join(', ')}</p>}
+          {focus.length > 0 && focus.join().toLowerCase() !== currentDay.title.toLowerCase() && <p className="ch-focus" aria-label="Muscle focus">{focus.map(muscle => titleCase(muscle)).join(', ')}</p>}
           <dl className="ch-stats">
             <div><dt>Time</dt><dd>{plan.duration}</dd></div>
             <div><dt>Exercises</dt><dd>{rows.length}</dd></div>
             {totalSets > 0 && <div><dt>Sets</dt><dd>{totalSets}</dd></div>}
           </dl>
           <button type="button" className={`pq-button ${resumable ? '' : 'is-primary'}`} disabled={checking || !rows.length || !plan.libraryReady} onClick={() => onStart(rows.map(row => row.session), currentDay.title)}>{checking ? 'Checking saved workout…' : 'Start session'}</button>
-          {currentDay.equipmentLabel && <p className="k-note ch-equipment">{currentDay.equipmentLabel}</p>}
         </section>
         {catchUp && <section className="k-group ch-catchup" aria-labelledby="ch-catchup-title">
           <details>
@@ -97,7 +96,7 @@ export default function CoachPlan({ profile, checking, resumable, onStart }: { p
             <div>
               <strong>{titleCase(exercise.name)}</strong>
               <small>{[exercise.targetMuscle, exercise.equipment && equipmentLabel(exercise.equipment)].filter(Boolean).map(tag => titleCase(tag as string)).join(' · ')}{exercise.tracking === 'AI tracked' && ' · AI tracked'}</small>
-              <p className="ch-dose"><b>{convertWeightsInText(exercise.prescription || plan.sets, weights)}</b>{!hasLoad(exercise.prescription) && hint.weight !== undefined && <span className="ch-suggested">{convertWeightsInText(formatLoad(hint), weights)}</span>}<span className="ch-rest" aria-label={`Rest ${formatRest(rest.restSets)} between sets${rest.restNext !== rest.restSets ? `, ${formatRest(rest.restNext)} before next exercise` : ''}`}><Icon name="clock" size={14}/>{formatRest(rest.restSets)}{rest.restNext !== rest.restSets ? ` · ${formatRest(rest.restNext)} next` : ''}</span></p>
+              <p className="ch-dose"><b>{convertWeightsInText(exercise.prescription || plan.sets, weights)}</b>{!hasLoad(exercise.prescription) && hint.weight !== undefined && <span className="ch-suggested">{convertWeightsInText(formatLoad(hint), weights)}</span>}<span className="ch-rest" aria-label={`Rest ${formatRest(rest.restSets)} between sets${rest.restNext !== rest.restSets ? `, ${formatRest(rest.restNext)} before next exercise` : ''}`}>Rest {formatRest(rest.restSets)}</span></p>
               {exercise.feedbackTip && <details className="ch-tip"><summary>{convertWeightsInText(exercise.feedbackTip, weights)}</summary></details>}
             </div>
           </li>)}</ol>}

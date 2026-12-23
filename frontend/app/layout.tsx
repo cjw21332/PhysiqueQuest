@@ -11,7 +11,7 @@ import HardwareBack from '../components/HardwareBack';
 import InputModality from '../components/InputModality';
 
 export const metadata: Metadata = {
-  title: 'PhysiqueQuest — Training that fits you',
+  title: 'PhysiqueQuest: training that fits you',
   description: 'Your personal, AI-assisted fitness journey starts here.',
   manifest: '/manifest.webmanifest',
   icons: {

@@ -1587,10 +1587,6 @@ body{min-height:100dvh}
 }
 
 /* Today’s Log follows the compact nutrition reference while retaining the shared back target. */
-.profile-load-state { width: 100%; max-width: 520px; margin: auto; padding: 28px var(--gutter); background: none; text-align: left; }
-.profile-load-state h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
-.profile-load-state p { margin: 8px 0 0; color: var(--muted); font-size: var(--t-body); line-height: 1.5; }
-.profile-load-state .primary { width: 100%; min-height: 52px; margin: 20px 0 0; font-size: var(--t-body); }
 
 /* Hide browser notification badge and development indicators */
 [data-notification-badge],
@@ -2416,9 +2412,6 @@ button, input, select, textarea { max-width: 100%; }
 .coach-dark-theme.coach-dark-theme .coach-header { flex: 0 0 60px; position: sticky; top: 0; z-index: 3; width: calc(100% + 40px); height: 60px; min-height: 60px; margin: 0 -20px 18px; padding: 0 22px; border: 0; border-bottom: 1px solid var(--line); background: var(--surface); }
 .coach-dark-theme.coach-dark-theme .coach-header h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 500; letter-spacing: 0; color: var(--ink); }
 .coach-dark-theme.coach-dark-theme .coach-section :is(button, input, select) { font-family: inherit; }
-.coach-dark-theme.coach-dark-theme .coach-section :is(.profile-load-state) { background: none; color: var(--ink); border-color: var(--line); box-shadow: none; }
-.coach-dark-theme.coach-dark-theme .coach-section :is(.profile-load-state p) { color: var(--muted); }
-.coach-dark-theme.coach-dark-theme .coach-section :is(.profile-load-state) :is(h2, h3) { color: var(--ink); }
 .coach-dark-theme.coach-dark-theme .coach-section .secondary { border: 1px solid var(--line); background: var(--soft); color: var(--ink); }
 .coach-dark-theme.coach-dark-theme .coach-section .primary { min-height: 54px; height: 54px; border: 0; border-radius: var(--r); background: var(--green); color: var(--surface); font-size: 15px; font-weight: 600; box-shadow: none; }
 .coach-dark-theme.coach-dark-theme .coach-section :is(.primary):disabled { background: var(--line); color: var(--muted); opacity: 1; cursor: not-allowed; }
@@ -2471,8 +2464,6 @@ button, input, select, textarea { max-width: 100%; }
 .coach-dark-theme.coach-dark-theme :is(.inactivity-ok, .alarm-finish) { background: var(--green); color: var(--surface); border-color: var(--green); }
 .coach-dark-theme.coach-dark-theme .inactivity-ring svg circle:first-child { stroke: var(--red-line); }
 .coach-dark-theme.coach-dark-theme .pose-analysis-result { border: 1px solid var(--line); border-radius: var(--r); background: var(--soft); color: var(--ink); }
-.coach-dark-theme.coach-dark-theme .profile-load-state { background: var(--surface); color: var(--ink); }
-.coach-dark-theme.coach-dark-theme .profile-load-state p { color: var(--muted); }
 
 @media (max-width: 350px) {
   .coach-dark-theme.coach-dark-theme .coach-section > .coach-scroll { padding-inline: 16px; }
@@ -2698,9 +2689,6 @@ button, input, select, textarea { max-width: 100%; }
 /* Saved API data remains visible while independent sections refresh. */
 .signed-in-layout { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 .signed-in-layout > .scene { height: auto; min-height: 0; flex: 1; }
-.section-placeholder { width: min(100%, 320px); height: 80px; margin: 24px auto; border-radius: var(--r); background: linear-gradient(90deg, var(--soft) 25%, var(--line) 50%, var(--soft) 75%); background-size: 200% 100%; animation: section-placeholder-pulse 1.5s ease-in-out infinite; }
-@keyframes section-placeholder-pulse { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-@media (prefers-reduced-motion: reduce) { .section-placeholder { animation: none; } }
 
 /* Touch-first shared navigation: grows with text instead of clipping labels. */
 @media (pointer: coarse) {
@@ -2766,7 +2754,7 @@ body:has(.admin-reference-form) .signed-in-layout :is(.home-content, .scan-conte
 .goal-progress-summary b { color: var(--ink); font-size: 15px; }
 .goal-progress-summary p { grid-column: 1 / -1; margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .goal-progress-summary p.is-warning { color: var(--amber); }
-.coach-chat-dialog { position: fixed; inset: auto max(16px, calc((100vw - 480px) / 2 + 16px)) max(16px, calc(var(--sab, 0px) + 16px)) auto; box-sizing: border-box; display: none; flex-direction: column; width: min(440px, calc(100vw - 32px)); height: min(760px, calc(100dvh - var(--sat, 0px) - var(--sab, 0px) - 32px)); max-height: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); overflow: hidden; box-shadow: 0 20px 56px rgb(25 34 51 / 22%); }
+.coach-chat-dialog { position: fixed; inset: auto 0 max(16px, calc(var(--sab, 0px) + 16px)); box-sizing: border-box; display: none; flex-direction: column; width: min(440px, calc(100vw - 32px)); height: min(760px, calc(100dvh - var(--sat, 0px) - var(--sab, 0px) - 32px)); max-height: none; margin: 0 auto; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); overflow: hidden; box-shadow: 0 20px 56px rgb(25 34 51 / 22%); }
 .coach-chat-dialog::backdrop { background: rgb(31 36 33 / .48); }
 .coach-chat-dialog[open] { display: flex; }
 .coach-chat-header { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; min-height: 72px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
@@ -2971,14 +2959,10 @@ body:has(.admin-reference-form) .signed-in-layout :is(.home-content, .scan-conte
 /* iPhone SE/mini (375px) and narrower: tighter gaps keep all seven day buttons at the 44px touch minimum. */
 
 /* Session restore failed (SessionBoundary): full-screen, centred, app font and primary button. */
-.pq-session-error { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 100dvh; padding: 24px max(24px, var(--sab, 0px)); background: #0b0f15; color: #f8fafc; font-family: Inter, system-ui, sans-serif; text-align: center; }
-.pq-session-error-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r); background: #3b2914; color: #fbbf24; }
-.pq-session-error h1 { margin: 4px 0 0; font-size: 20px; font-weight: 700; }
-.pq-session-error p { max-width: 320px; margin: 0; color: #94a3b8; font-size: 15px; line-height: 1.5; }
-.pq-session-error .primary { width: min(320px, 100%); margin-top: 8px; color: #0b0f15; font: 600 15px/1 Inter, system-ui, sans-serif; }
 
 /* Connection status toast (SessionBoundary): one at a time, top of screen, dismiss by close button or swipe. */
-.pq-toast { position: fixed; z-index: 200; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 12px); left: 50%; display: flex; align-items: flex-start; gap: 12px; width: min(420px, calc(100% - 24px)); padding: 12px 6px 12px 14px; border: var(--hairline); border-radius: var(--r); background: var(--raised); color: var(--ink); box-shadow: 0 8px 24px rgb(31 36 33 / .16); touch-action: none; user-select: none; transition: transform .18s ease, opacity .18s ease; animation: pq-toast-in .22s ease-out; }
+/* Below the header, so Back and the page's own actions stay in reach while it shows. */
+.pq-toast { position: fixed; z-index: 200; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 64px); left: 50%; display: flex; align-items: flex-start; gap: 12px; width: min(420px, calc(100% - 24px)); padding: 12px 6px 12px 14px; border: var(--hairline); border-radius: var(--r); background: var(--raised); color: var(--ink); box-shadow: 0 8px 24px rgb(31 36 33 / .16); touch-action: none; user-select: none; transition: transform .18s ease, opacity .18s ease; animation: pq-toast-in .22s ease-out; }
 .pq-toast.is-dragging { transition: none; }
 .pq-toast-offline { --toast-accent: var(--red-line); }
 .pq-toast-connecting { --toast-accent: var(--orange-mid); }
@@ -3077,11 +3061,10 @@ dialog[open]::backdrop { animation: pq-fade-in .22s ease-out; }
 .coach-chat-dialog.coach-chat-dialog .coach-chat-retry { padding: 12px 0; border: 0; border-top: 2px solid var(--red-line); border-radius: 0; background: none; }
 .coach-chat-dialog.coach-chat-dialog .coach-chat-retry .coach-chat-error { margin: 0 0 10px; color: var(--red-line); font-size: var(--t-sub); }
 .coach-chat-dialog.coach-chat-dialog .coach-chat-retry button:not(:disabled) { border-color: var(--line); color: var(--ink); }
-.coach-chat-dialog.coach-chat-dialog .coach-chat-dock { border-top: var(--hairline); background: var(--surface); }
-.coach-chat-dialog.coach-chat-dialog .coach-chat-access { margin: 0; padding: 4px var(--gutter) 8px; border: 0; border-bottom: var(--hairline); border-radius: 0; background: none; }
-.coach-chat-dialog.coach-chat-dialog .coach-chat-access .coach-chat-consent svg { color: var(--muted); }
-.coach-chat-dialog.coach-chat-dialog .coach-chat-access-state { padding: 0; background: none; color: var(--muted); font-size: var(--t-cap); font-weight: 600; }
-.coach-chat-dialog.coach-chat-dialog .coach-chat-access.is-enabled :is(.coach-chat-access-state, .coach-chat-consent svg) { color: var(--green); }
+.coach-chat-dialog.coach-chat-dialog .coach-chat-dock { padding-inline: 0; border-top: var(--hairline); background: var(--surface); }
+.coach-chat-dialog.coach-chat-dialog .coach-chat-access { margin: 0; padding: 4px var(--gutter) 0; border: 0; border-radius: 0; background: none; }
+.coach-chat-dialog.coach-chat-dialog .coach-chat-consent { font-size: var(--t-sub); }
+.coach-chat-dialog.coach-chat-dialog .coach-chat-consent-note { margin-left: 0; font-size: var(--t-cap); }
 .coach-chat-dialog.coach-chat-dialog .coach-chat-access-details summary { color: var(--muted); font-size: var(--t-cap); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .coach-chat-dialog.coach-chat-dialog .coach-chat-composer { padding: 12px var(--gutter); border-top: 0; }
 .coach-chat-dialog.coach-chat-dialog .coach-chat-composer input { min-height: 48px; border-color: var(--line); border-radius: var(--r); background: var(--soft); color: var(--ink); font-size: var(--t-body); }

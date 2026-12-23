@@ -20,7 +20,7 @@ export default function WeightModal({ profile, onClose, onSaved }: { profile: Pr
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not save your weight.'); }
     finally { setBusy(false); }
   };
-  return <Sheet title="Update your weight" busy={busy} onClose={onClose} description={<>Weigh in the morning, before eating, on the same scale. Day-to-day weight can fluctuate; look at the trend over time. <a href="https://elht.nhs.uk/services/dietetics/body-measuring-techniques" target="_blank" rel="noreferrer">Weighing guidance</a></>} footer={<div className="k-pair"><button type="button" className="pq-button" onClick={onClose} disabled={busy}>Cancel</button><button type="button" className="pq-button is-primary" onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save weight'}</button></div>}>
+  return <Sheet title="Update your weight" busy={busy} onClose={onClose} description="Weigh in the morning, before eating, on the same scale. Daily changes are normal; the trend matters." footer={<div className="k-pair"><button type="button" className="pq-button" onClick={onClose} disabled={busy}>Cancel</button><button type="button" className="pq-button is-primary" onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save weight'}</button></div>}>
     <label className="k-field"><span className="k-label">Current weight ({profile.weightUnit || 'kg'})</span><input className="k-input" type="number" inputMode="decimal" step="0.1" min="0" value={value} onChange={e => setValue(e.target.value)} autoFocus/></label>
     {error && <p className="k-error" role="alert">{error}</p>}
   </Sheet>;

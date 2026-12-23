@@ -1,42 +1,44 @@
-/* Shared scrollbar tokens can be overridden on any scroll container. */
-:root {
-  --pq-scrollbar-size: 6px;
-  --pq-scrollbar-track: #faf7f1;
-  --pq-scrollbar-thumb: #c9c2b3;
-  --pq-scrollbar-hover: #8b9189;
-  --pq-scrollbar-active: #5f665f;
-  scrollbar-color: var(--pq-scrollbar-thumb) var(--pq-scrollbar-track);
-  scrollbar-width: thin;
-  /* Reserve the bar's width so short pages don't shift wider than long ones. */
-  scrollbar-gutter: stable;
-}
+/* Styled scrollbars are for a mouse. On touch screens they would take width and never fade, so phones keep their own. */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --pq-scrollbar-size: 6px;
+    --pq-scrollbar-track: #faf7f1;
+    --pq-scrollbar-thumb: #c9c2b3;
+    --pq-scrollbar-hover: #8b9189;
+    --pq-scrollbar-active: #5f665f;
+    scrollbar-color: var(--pq-scrollbar-thumb) var(--pq-scrollbar-track);
+    scrollbar-width: thin;
+    /* Reserve the bar's width so short pages don't shift wider than long ones. */
+    scrollbar-gutter: stable;
+  }
 
-/* This theme policy replaces older per-screen light scrollbar colors.
-   Existing intentionally hidden filter-strip scrollbars remain hidden. */
-:root :is(body, body *) {
-  scrollbar-color: var(--pq-scrollbar-thumb) var(--pq-scrollbar-track) !important;
-}
-:where(body, body *) { scrollbar-width: thin; }
+  /* This theme policy replaces older per-screen light scrollbar colors.
+     Existing intentionally hidden filter-strip scrollbars remain hidden. */
+  :root :is(body, body *) {
+    scrollbar-color: var(--pq-scrollbar-thumb) var(--pq-scrollbar-track) !important;
+  }
+  :where(body, body *) { scrollbar-width: thin; }
 
-:root :is(body, body *)::-webkit-scrollbar {
-  width: var(--pq-scrollbar-size);
-  height: var(--pq-scrollbar-size);
+  :root :is(body, body *)::-webkit-scrollbar {
+    width: var(--pq-scrollbar-size);
+    height: var(--pq-scrollbar-size);
+  }
+  :root :is(body, body *)::-webkit-scrollbar-track,
+  :root :is(body, body *)::-webkit-scrollbar-corner {
+    background: var(--pq-scrollbar-track);
+  }
+  :root :is(body, body *)::-webkit-scrollbar-thumb {
+    min-height: 32px;
+    min-width: 32px;
+    border: 1px solid var(--pq-scrollbar-track);
+    border-radius: 999px;
+    background: var(--pq-scrollbar-thumb);
+    background-clip: padding-box;
+  }
+  :root :is(body, body *)::-webkit-scrollbar-thumb:hover { background-color: var(--pq-scrollbar-hover); }
+  :root :is(body, body *)::-webkit-scrollbar-thumb:active { background-color: var(--pq-scrollbar-active); }
+  :root :is(body, body *)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 }
-:root :is(body, body *)::-webkit-scrollbar-track,
-:root :is(body, body *)::-webkit-scrollbar-corner {
-  background: var(--pq-scrollbar-track);
-}
-:root :is(body, body *)::-webkit-scrollbar-thumb {
-  min-height: 32px;
-  min-width: 32px;
-  border: 1px solid var(--pq-scrollbar-track);
-  border-radius: 999px;
-  background: var(--pq-scrollbar-thumb);
-  background-clip: padding-box;
-}
-:root :is(body, body *)::-webkit-scrollbar-thumb:hover { background-color: var(--pq-scrollbar-hover); }
-:root :is(body, body *)::-webkit-scrollbar-thumb:active { background-color: var(--pq-scrollbar-active); }
-:root :is(body, body *)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 
 /* Opt in from any existing or future screen, including previously hidden areas. */
 :root .pq-scrollbar { scrollbar-width: thin !important; }

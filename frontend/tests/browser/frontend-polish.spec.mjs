@@ -49,7 +49,7 @@ test('profile save stays successful when only the optional local cache fails',as
   await page.getByLabel('Name',{exact:true}).fill('Maria Cruz');
   await page.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='physiquequest-profile')throw new DOMException('Full','QuotaExceededError');return original.call(this,key,value);};});
   await page.getByRole('button',{name:'Save changes',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Account & settings'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Profile'})).toBeVisible();
   await expect(page.getByRole('status').filter({hasText:'saved'})).toBeVisible();
   expect(state.writes).toBe(1);expect(state.profile.contactName).toBe('Maria Cruz');
 });

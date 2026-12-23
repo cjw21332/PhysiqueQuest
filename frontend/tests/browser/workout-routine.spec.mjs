@@ -250,7 +250,8 @@ test('manual redesign supports numeric keypad, ordinary added sets and persisten
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
-test('PoseTracker options in an active workout preserve manual draft values',async({page})=>{
+// Workouts no longer offer camera tracking (docs/checklist.md); re-enable with the entry point.
+test.skip('PoseTracker options in an active workout preserve manual draft values',async({page})=>{
   const state=await fixture(page);await resume(page);
   await page.getByLabel('Reps, set 1',{exact:true}).fill('17');
   await page.route('**/exercises/push',route=>route.fulfill({json:{_id:'push',name:'Push-up',equipments:['bodyweight'],targetMuscles:['pectorals'],instructions:['Bend elbows']},headers}));
@@ -314,15 +315,19 @@ test('report saves a shareable workout card image', async ({ page }, info) => {
   await sessionMenu(page, 'End workout');
   await page.getByRole('button', { name: 'Save and end workout' }).click();
   await expect(page.getByRole('heading', { name: 'Workout report' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Share workout card/ })).toBeEnabled();
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  const sheet = page.locator('dialog.pq-sheet');
+  await expect.poll(() => sheet.getByRole('img', { name: 'Preview of the image to share' }).evaluate(image => image.naturalHeight).catch(() => 0), { timeout: 15_000 }).toBe(1920);
+  await sheet.getByRole('button', { name: 'Post', exact: true }).click();
+  await expect.poll(() => sheet.getByRole('img', { name: 'Preview of the image to share' }).evaluate(image => image.naturalHeight).catch(() => 0), { timeout: 15_000 }).toBe(1350);
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Save image', exact: true }).click();
+  await sheet.getByRole('button', { name: 'Save', exact: true }).click();
   const file = await download;
   await file.saveAs(info.outputPath('workout-card.png'));
-  expect(file.suggestedFilename()).toMatch(/^PhysiqueQuest-workout-\d{4}-\d{2}-\d{2}\.png$/);
+  expect(file.suggestedFilename()).toMatch(/^PhysiqueQuest-workout-\d{4}-\d{2}-\d{2}-post\.png$/);
   const bytes = await (await file.createReadStream()).toArray();
   expect(Buffer.concat(bytes).subarray(1, 4).toString()).toBe('PNG');
-  await expect(page.getByText('Your workout card is downloading.')).toBeVisible();
+  await expect(sheet.getByText('Your image is downloading.')).toBeVisible();
 });
 test('lost completion response recovers the completed report',async({page})=>{
   const state=await fixture(page,{loseCompletionReply:true});
@@ -345,7 +350,7 @@ test('report shows in-session exercise answers instead of asking again and saves
   await expect(page.getByText('How did Push-Up feel?')).toHaveCount(0);
   await expect(page.getByText('How did Plank feel?')).toBeVisible();
   await expect(page.getByText('How was this session overall?')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Back to home' }).click();
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
   const popup = page.getByRole('dialog', { name: 'How was this session overall?' });
   await expect(popup).toBeVisible();
   await popup.getByRole('radio', { name: /^4 stars/ }).check();
@@ -521,10 +526,11 @@ test('Phiq drops an in-flight response when consent changes', async ({ page }) =
 });
 test('Phiq resets consent and history when a refreshed session belongs to another account', async ({ page }) => {
   await fixture(page);
-  await page.route('**/api/auth/session/refresh', route => route.fulfill({ headers, json: { access_token: 'other-token', expires_in: 3600, user: { id: 'other-account', name: 'Other user', email: 'other@example.test', emailVerified: true } } }));
+  let switched = false; // once the chat request is refused, the refresh answers for somebody else
+  await page.route('**/api/auth/session/refresh', route => !switched ? route.fallback() : route.fulfill({ headers, json: { access_token: 'other-token', expires_in: 3600, user: { id: 'other-account', name: 'Other user', email: 'other@example.test', emailVerified: true } } }));
   let calls = 0;
   await page.route('**/api/chat', route => {
-    calls++;
+    calls++; switched = true;
     return route.fulfill(calls === 1 ? { status: 401, headers, json: { message: 'Refresh session' } } : { headers, json: { reply: 'Late account response', sources: [], privacy: { personalDataIncluded: true, historyStored: false, provider: 'self-hosted' } } });
   });
   await page.goto('/coach');
@@ -693,22 +699,14 @@ test('reopen restores server sets and unsaved device inputs; ending early confir
   expect(state.workout.sets.filter(s => s.status === 'skipped')).toHaveLength(3);
 });
 
-test('camera denial never blocks routine logging and controls meet phone target sizes', async ({page},info)=>{
+test('a denied camera never blocks logging and controls meet phone target sizes', async ({page},info)=>{
   const state=await fixture(page);
   await page.addInitScript(()=>{Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{throw new DOMException('Denied','NotAllowedError');}}});});
   await resume(page);
-  await page.route('**/exercises/push',route=>route.fulfill({json:{_id:'push',name:'Push-up',equipments:['bodyweight'],targetMuscles:['pectorals'],instructions:['Bend elbows']},headers}));
-  await page.route('**/pose-tracker/exercises/push',route=>route.fulfill({status:503,json:{message:'Configuration unavailable'},headers}));
-  await page.route('**/pose-tracker/exercises/push/launch',route=>route.fulfill({json:{config:{exerciseId:'push',name:'Push-up',trackingMode:'builtin',providerExerciseId:'push_up',validationStatus:'documentation-mapped',cameraOrientation:'side',targetMuscles:['pectorals'],equipment:['bodyweight'],capabilities:['repetitions'],limitations:[]},token:'mock-only',developerOutputs:false},headers}));
-  await page.route('https://app.posetracker.com/pose_tracker/tracking?**',route=>route.fulfill({contentType:'text/html',body:'<script>parent.postMessage(JSON.stringify({type:"error",error:"NotAllowedError",message:"Camera permission denied"}),"*")</script>'}));
-  await page.getByRole('button',{name:'PoseTracker options for Push-up'}).click();
-  await page.getByRole('button',{name:'Start tracking',exact:true}).click();
-  await expect(page.locator('.pose-tracker-session [role=alert]')).toContainText('Camera permission denied');
-  await page.getByRole('button',{name:'Back to exercise',exact:true}).click();
   for(const width of [320,390,768,1440]){
     await page.setViewportSize({width,height:844});
     for(const button of await page.locator('.routine-current button').all()) { const box=await button.boundingBox();expect(box.height).toBeGreaterThanOrEqual(44); }
-    await expect(page.getByLabel('Reps, set 1',{exact:true})).toHaveAttribute('inputmode','numeric');
+    await expect(page.getByLabel('Reps, set 1',{exact:true})).toHaveAttribute('inputmode','none'); // the app's own number pad opens instead
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.screenshot({path:info.outputPath(`routine-camera-off-${width}.png`),animations:'disabled'});
   }
@@ -755,12 +753,12 @@ test('ending a workout clears recovery after report Back and after reload, even 
   await sessionMenu(page, 'End workout');
   await page.getByRole('button', { name: 'Save and end workout' }).click();
   await expect(page.getByRole('heading', { name: 'Workout report' })).toBeVisible();
-  await page.getByRole('button', { name: 'Back to AI Coach', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to Coach', exact: true }).click();
   await page.getByRole('dialog', { name: 'How was this session overall?' }).getByRole('button', { name: 'Not now' }).click();
-  await expect(page.getByRole('heading', { name: 'AI Coach', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Coach', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Workout in progress' })).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'AI Coach', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Coach', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Resume saved workout' })).toHaveCount(0);
 });
 test('returning focus removes a workout completed on another screen', async ({ page }) => {

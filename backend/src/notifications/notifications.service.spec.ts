@@ -26,13 +26,21 @@ describe('notifications', () => {
     expect(enqueue).toHaveBeenCalledTimes(1);
     expect(updateOne).toHaveBeenCalledWith(expect.objectContaining({ 'items.id': { $ne: 'workout:1' } }), expect.anything());
   });
+  it('lists a reminder in the inbox without pushing it, because the phone reminds by itself', async () => {
+    const model = { findOneAndUpdate: vi.fn().mockResolvedValue({ items: [] }), updateOne: vi.fn().mockResolvedValue({ modifiedCount: 1 }) };
+    const enqueue = vi.fn();
+    const service = new NotificationsService(lifecycleModel(model as never), { enqueue } as never);
+    await service.addOnce('507f1f77bcf86cd799439011', 'reminder:2026-10-28', { icon: 'bell', title: 'Daily check-in', subtitle: '', body: '', time: 'now', group: 'Today', unread: true }, false);
+    expect(model.updateOne).toHaveBeenCalledOnce();
+    expect(enqueue).not.toHaveBeenCalled();
+  });
   it('creates reminders at the selected local time and uses a date-based key', async () => {
     const records = [{ userId: '507f1f77bcf86cd799439011', reminder: { generation: 0, enabled: true, hour: 20, minute: 30, timezone: 'Asia/Singapore' } }];
     const model = { find: () => ({ select: () => ({ lean: () => ({ cursor: async function* () { yield* records; } }) }) }) };
     const service = new NotificationsService(lifecycleModel(model as never));
     const add = vi.spyOn(service, 'addOnce').mockResolvedValue();
     await service.sendReminders(new Date('2026-10-28T12:30:00Z'));
-    expect(add).toHaveBeenCalledWith(records[0].userId, 'reminder:2026-10-28', expect.objectContaining({ title: 'Daily check-in' }));
+    expect(add).toHaveBeenCalledWith(records[0].userId, 'reminder:2026-10-28', expect.objectContaining({ title: 'Daily check-in' }), false);
     await service.sendReminders(new Date('2026-10-28T12:45:00Z'));
     expect(add).toHaveBeenCalledTimes(1);
   });

@@ -38,7 +38,7 @@ test('offline reopen uses the public shell and saved exercise catalog', async ()
     expect(gifRequests).toBe(0);
     const cachedPaths = await page.evaluate(async () => { const keys = await caches.keys(); return (await Promise.all(keys.map(async key => (await (await caches.open(key)).keys()).map(request => new URL(request.url).pathname)))).flat(); });
     expect(cachedPaths.every(path => ['/offline-exercises.html', '/offline-exercises.js', '/offline-exercises.css', '/physiquequest-icon.png'].includes(path))).toBe(true);
-    await page.getByRole('searchbox', { name: 'Search Exercise' }).fill('upward facing dog');
+    await page.getByRole('searchbox', { name: 'Search exercises' }).fill('upward facing dog');
     await page.getByRole('button', { name: /upward facing dog/i }).first().click();
     await expect(page.getByText('Demonstration available offline.')).toBeVisible({ timeout: 30000 });
     await page.getByRole('button', { name: 'Close exercise details' }).click();

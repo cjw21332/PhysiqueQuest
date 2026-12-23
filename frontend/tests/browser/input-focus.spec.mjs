@@ -69,7 +69,7 @@ test('shared focus survives section themes, wrappers, standalone fields and redu
 
 for (const route of ['/login', '/register']) test(`${route} password visibility stays transparent inside the textbox with an inset keyboard focus ring`, async ({ page }) => {
   await page.goto(route);
-  const password = page.getByPlaceholder('At least 8 characters');
+  const password = page.locator('#auth-password');
   await password.fill('SyntheticPass12');
   const wrapper = password.locator('..');
   const bounds = await wrapper.boundingBox();

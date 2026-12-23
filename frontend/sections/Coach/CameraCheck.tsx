@@ -63,7 +63,7 @@ export default function CameraCheck({ onBack, onStart }: { onBack: () => void; o
   return (
     <>
       <div hidden={reportOpen && Boolean(analysis)}>
-        <PageBar title="Review a video" backLabel="Back to AI Coach" onBack={onBack}/>
+        <PageBar title="Review a video" backLabel="Back to Coach" onBack={onBack}/>
         <section className="ch-stack" aria-label="Review recording">
           <input ref={videoInputRef} hidden type="file" aria-label="Choose a recorded exercise video" accept="video/mp4,video/quicktime,.mp4,.mov" onChange={e => { chooseFile(e.target.files?.[0]); e.target.value = ''; }}/>
           {fileUrl ? <>

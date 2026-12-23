@@ -18,7 +18,7 @@ test('goals use saved data, update weight and fit mobile widths', async ({ page 
   await page.goto('/goals');
   await expect(page.getByRole('heading', { name: 'Build muscle' })).toBeVisible();
   await expect(page.getByText('5 kg below your target')).toBeVisible();
-  await expect(page.getByText('3 days planned')).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Weekly training days completed' })).toHaveAttribute('aria-valuemax', '3');
   await expect(page.getByLabel('Monday: planned')).toBeVisible();
   await expect(page.getByLabel('Tuesday: not planned')).toBeVisible();
   await page.getByRole('button', { name: 'Update weight' }).click();
@@ -31,7 +31,7 @@ test('goals use saved data, update weight and fit mobile widths', async ({ page 
     await page.setViewportSize({ width, height: 760 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   }
-  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit goal', exact: true }).click();
   await expect(page).toHaveURL(/\/me\/goals(\?from=goals)?$/);
 });
 
@@ -51,6 +51,6 @@ test('shows empty and recoverable error states', async ({ page }) => {
   const checkinsError = page.getByRole('alert').filter({ hasText: 'check-ins couldn’t be loaded' });
   await expect(checkinsError).toBeVisible();
   failHistory = false;
-  await checkinsError.getByRole('button', { name: 'Retry' }).click();
+  await checkinsError.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('Your first check-in starts here')).toBeVisible();
 });

@@ -6,13 +6,13 @@
   "designScore": "A",
   "slopScore": "A",
   "categories": {
-    "navigation": "A-",
+    "navigation": "B",
     "screenAnatomy": "A",
     "typography": "A",
-    "color": "B",
+    "color": "A-",
     "surfaces": "A",
     "states": "A",
-    "interaction": "A-",
+    "interaction": "B",
     "forms": "A",
     "performance": "A",
     "copy": "A-"
@@ -30,7 +30,7 @@
       "impact": "medium",
       "category": "color",
       "summary": "The exported workout share image still uses the old dark design",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-003",
@@ -87,16 +87,104 @@
       "category": "copy",
       "summary": "Hand-drawn and text-glyph icons across web, admin and native",
       "status": "fixed"
+    },
+    {
+      "id": "FINDING-011",
+      "impact": "high",
+      "category": "states",
+      "summary": "Line charts animated from a built-in demo path, showing a trend that was not in the data (live in 1.9.6)",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-012",
+      "impact": "high",
+      "category": "states",
+      "summary": "Failed loads showed 0 kcal, \"Not ranked yet\" and \"Add your first measurement\" as facts",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-013",
+      "impact": "high",
+      "category": "copy",
+      "summary": "Profile said inactivity monitoring was armed in every session; it is off in manual workouts",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-014",
+      "impact": "medium",
+      "category": "states",
+      "summary": "\"Can't reach PhysiqueQuest\", \"Continue setup\" and the crash page still had the old design or none",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-015",
+      "impact": "medium",
+      "category": "states",
+      "summary": "Error notices looked the same as information notices",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-016",
+      "impact": "medium",
+      "category": "surfaces",
+      "summary": "Badges mixed stock crests and flat icons, with no family or rarity",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-017",
+      "impact": "medium",
+      "category": "interaction",
+      "summary": "Badge and workout share images were one size, dark, and full of slogans",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-018",
+      "impact": "medium",
+      "category": "navigation",
+      "summary": "Per-day Start, Edit and Delete repeated the day page; Progress tabs opened on empty pickers",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-019",
+      "impact": "medium",
+      "category": "screenAnatomy",
+      "summary": "Scrollbars took width on phones and the tab bar left a gap above the edge",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-020",
+      "impact": "medium",
+      "category": "typography",
+      "summary": "At double text size the tab bar, segments and headers split words",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-021",
+      "impact": "medium",
+      "category": "copy",
+      "summary": "Setup asked members to accept camera guidance for tracking they cannot open",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-022",
+      "impact": "medium",
+      "category": "interaction",
+      "summary": "The inactivity switch and threshold have no effect: no member workout starts the monitor",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-023",
+      "impact": "medium",
+      "category": "navigation",
+      "summary": "The in-app exercise editor for admins has no entry point (also true before)",
+      "status": "open"
     }
   ],
   "unverified": [
-    "Android phone or emulator",
     "iPhone and iPad",
-    "real keyboard on a device",
-    "splash to first screen",
-    "scroll performance",
     "native camera and pose tracking",
     "live backend, notifications and emergency alerts",
-    "native screens after the icon change"
+    "Android phones other than the one connected",
+    "version 1.9.7 on a real phone: how smoothly the launch film plays, the lock screen card on Android 15 and on the phone maker's own lock screen, alerts"
   ]
 }

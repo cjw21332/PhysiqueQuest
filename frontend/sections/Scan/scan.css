@@ -7,6 +7,9 @@
 .sn-alerts { display: grid; gap: 8px; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 var(--gutter); box-sizing: border-box; }
 .sn-alerts:not(:empty) { padding-block: 8px; }
 .sn-alerts p { margin: 0; }
+.sn-notices { display: grid; gap: 8px; margin-bottom: 12px; }
+.sn-notices:empty { display: none; }
+.sn-notices > .k-text { justify-self: start; }
 .k-page.sn-has-dock { padding-bottom: 0; }
 .k-dock.sn-dock-col { flex-direction: column; margin-top: auto; }
 .sn-dock-row { display: flex; gap: 8px; }
@@ -14,6 +17,7 @@
 .sn-warn-text { color: var(--amber); font-weight: 600; }
 .k-page p.sn-small { color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
 .sn-stack { display: grid; gap: 12px; }
+.sn-stack > .k-head { margin-bottom: 0; }
 .sn-row-split { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 
 /* Day strip */
@@ -31,6 +35,10 @@
 .sn-day.today b { text-decoration: underline; text-underline-offset: 3px; }
 .sn-day[aria-pressed="true"] { border-color: var(--green); background: var(--green-light); color: var(--green); }
 .sn-day:disabled { opacity: .35; }
+:root[data-large-text=true] .sn-day small { font-size: 15px; }
+:root[data-large-text=true] .sn-day b { font-size: 20px; }
+:root[data-large-text=true] .sn-stepper { flex-wrap: wrap; justify-content: center; }
+:root[data-large-text=true] .sn-stepper .k-figure { order: -1; flex-basis: 100%; }
 
 /* Calories and macros */
 .sn-summary { margin-top: 20px; }
@@ -62,6 +70,9 @@
 .sn-chevron { display: grid; flex: none; color: var(--muted); transition: transform .2s ease-out; }
 .sn-chevron.open { transform: rotate(180deg); }
 .sn-meal-head .sn-add { min-width: 56px; margin-right: 8px; }
+span.sn-add { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: var(--t-sub); font-weight: 650; }
+.sn-method { color: var(--muted); font-size: var(--t-cap); }
+.sn-method summary { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 .sn-foods { border-top: var(--hairline); background: var(--bg); }
 .sn-foods .k-row { min-height: 56px; }
 .sn-foods .k-row + .k-row { border-top: var(--hairline); }
@@ -88,8 +99,9 @@
 .sn-bars.is-dense { gap: 2px; }
 .sn-bar-col { display: grid; grid-template-rows: 1fr auto; gap: 6px; height: 100%; min-width: 0; }
 .sn-bar-col > span { position: relative; }
-.sn-bar-col i { position: absolute; right: 20%; bottom: 0; left: 20%; border-radius: 3px 3px 0 0; background: var(--gray-mid); }
-.sn-bar-col.is-current i { background: var(--green); }
+.sn-bar-col i { position: absolute; right: 20%; bottom: 0; left: 20%; border-radius: 3px 3px 0 0; background: var(--chart-rest); }
+/* One accent: the current day or month, or every bar when none is current. */
+.sn-bar-col.is-current i, .sn-bars:not(:has(.is-current)) i { background: var(--green); }
 .sn-bar-col small { min-height: 1.2em; color: var(--muted); font-size: var(--t-cap); line-height: 1.2; text-align: center; white-space: nowrap; }
 .sn-bars.is-dense small { margin-inline: -8px; }
 .sn-sources li { display: grid; grid-template-columns: minmax(84px, 38%) 1fr auto; align-items: center; gap: 12px; min-height: 40px; border-top: var(--hairline); font-size: var(--t-sub); }
@@ -139,20 +151,23 @@
 .sn-split i { min-width: 0; background: var(--green); }
 .sn-split i:nth-child(2) { background: var(--chart-carbs); }
 .sn-split i:nth-child(3) { background: var(--chart-fat); }
-.sn-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; color: var(--muted); font-size: var(--t-cap); }
-.sn-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--green); }
-.sn-legend span:nth-child(2)::before { background: var(--chart-carbs); }
-.sn-legend span:nth-child(3)::before { background: var(--chart-fat); }
+:is(.sn-macro-row strong, .sn-grams small)::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--green); }
+[data-macro=carbs] :is(strong, small)::before { background: var(--chart-carbs); }
+[data-macro=fat] :is(strong, small)::before { background: var(--chart-fat); }
+.sn-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sn-presets .k-chip { justify-content: center; padding: 0 4px; }
 .sn-grams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .sn-grams small { display: block; color: var(--muted); font-size: var(--t-cap); }
 .sn-grams strong { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .sn-stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sn-stepper .k-figure { justify-content: center; text-align: center; }
 .sn .k-icon.sn-round { border: 1px solid var(--line); background: var(--raised); }
-.sn-macro-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 16px; }
-.sn-macro-row > span { flex: 1; min-width: 7rem; }
+.sn-macro-row { display: flex; align-items: center; gap: 4px; padding: 12px 12px 12px 16px; }
+.sn-macro-row > span { flex: 1; min-width: 0; }
 .sn-macro-row small { display: block; color: var(--muted); font-size: var(--t-cap); }
-.sn-macro-row input.k-input { width: 4.5rem; padding-inline: 8px; text-align: center; }
+.sn-macro-row input.k-input { width: 3.75rem; padding-inline: 4px; text-align: center; }
+:root[data-large-text=true] .sn-macro-row { flex-wrap: wrap; }
+:root[data-large-text=true] .sn-macro-row > span { flex-basis: 100%; }
 .sn-macro-row + .sn-macro-row { border-top: var(--hairline); }
 .sn-pad { display: grid; gap: 12px; padding: 16px; }
 
@@ -231,7 +246,7 @@
 
 @media (min-width: 900px) { .sn-log .k-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 760px) { .sn-dialog { inset: auto 0 0; } }
-:root[data-large-text=true] :is(.sn-macros, .sn-grams, .sn-grid, .sn-log .k-tiles, .sn-cam-review > div:last-child) { grid-template-columns: minmax(0, 1fr); }
+:root[data-large-text=true] :is(.sn-macros, .sn-grams, .sn-presets, .sn-grid, .sn-log .k-tiles, .sn-cam-review > div:last-child) { grid-template-columns: minmax(0, 1fr); }
 :root[data-large-text=true] .sn-meal-head { flex-wrap: wrap; justify-content: flex-end; }
 :root[data-large-text=true] .sn-meal-head .k-row { flex-basis: 100%; }
 :root[data-large-text=true] .sn-sources li { grid-template-columns: minmax(0, 1fr) auto; }

@@ -53,10 +53,10 @@ const shot = (page, info, name) => page.screenshot({ path: info.outputPath(`${na
 test('Today shows personalised loads and rest, and the Programs tab lists splits and athlete programs', async ({ page }, info) => {
   await fixture(page);
   await page.goto('/coach');
-  await expect(page.getByRole('heading', { name: 'AI Coach', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Coach', exact: true })).toBeVisible();
   await expect(page.locator('.ch-exercise')).toHaveCount(3);
   await expect(page.locator('.ch-exercise').first()).toContainText(/kg each/);
-  await expect(page.locator('.ch-exercise').first()).toContainText(/\d:\d\d · \d:\d\d next/);
+  await expect(page.locator('.ch-exercise').first()).toContainText(/Rest \d:\d\d/);
   expect(await noOverflow(page)).toBe(true);
   await shot(page, info, '01-today');
   await page.getByRole('navigation', { name: 'Coach sections' }).getByRole('button', { name: 'Programs' }).click();
@@ -135,6 +135,7 @@ test('a custom program keeps optional reps and weight blank, saves rests, and st
   expect(saved.days[0].exercises[0].restSets).toBe(135);
   expect(saved.days[0].exercises[1].weight).toBe(60);
   await shot(page, info, '06-custom-detail');
+  await page.getByRole('button', { name: /Heavy upper, 2 exercises\. Open day/ }).click();
   await page.getByRole('button', { name: /Start Heavy upper/ }).click();
   await page.getByRole('dialog', { name: 'Choose how to train' }).getByRole('button', { name: /Log manually/ }).click();
   await expect(page).toHaveURL(/\/coach\/session$/);

@@ -7,7 +7,7 @@ import { appVersionHeaders, session } from '../../lib/session';
 export default function VerifyEmailPage() {
   const [token, setToken] = useState('');
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('Open the verification link from your email, then confirm below.');
+  const [message, setMessage] = useState('Enter your account email and we will send a link that confirms it.');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     const readToken = () => {
@@ -39,7 +39,7 @@ export default function VerifyEmailPage() {
   }
   return <main className="scene"><div className="app-shell"><section className="k-screen"><div className="k-scroll"><div className="k-page au-page">
     <div className="au-brand"><img src="/physiquequest-icon.png" width={32} height={32} alt=""/><span>PhysiqueQuest</span></div>
-    <div className="au-heading"><h1>Verify your email</h1><p>Send a verification email, open its link, then select Confirm email.</p></div>
+    <div className="au-heading"><h1>Verify your email</h1></div>
     <p className="k-notice" role="status">{message}</p>
     {token && <button type="button" className="pq-button is-primary" disabled={busy} onClick={() => void submit(true)}>Confirm email</button>}
     <form className="f-form" onSubmit={event => { event.preventDefault(); void submit(false); }}>

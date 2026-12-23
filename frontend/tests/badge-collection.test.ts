@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { existsSync } from 'node:fs';
 import { buildBadgeCollection } from '../sections/Quests Section/badgeProgress.ts';
 import { BADGE_CATEGORIES, badgeMeta } from '../sections/Quests Section/badgeCatalog.ts';
 
@@ -21,6 +22,13 @@ test('every badge belongs to a real category and Best Form is gone', () => {
   const categories = new Set(BADGE_CATEGORIES.map(c => c.id));
   for (const badge of badges) assert.ok(categories.has(badgeMeta(badge.id).category), badge.id);
   assert.equal(badges.filter(b => badgeMeta(b.id).category === 'personal').length, 7);
+});
+
+test('every badge has its medal in both sizes and its blank, and says what earning it means', () => {
+  for (const badge of buildBadgeCollection({ ...base, workouts: [], profile: { weight: '80', weightUnit: 'kg' } })) {
+    for (const kind of ['', '-s', '-locked']) assert.ok(existsSync(new URL(`../public/badges/${badge.id}${kind}.webp`, import.meta.url)), `${badge.id}${kind}`);
+    assert.notEqual(badgeMeta(badge.id).feat, 'Earned in PhysiqueQuest', badge.id);
+  }
 });
 
 test('new badges are earned from real data', () => {

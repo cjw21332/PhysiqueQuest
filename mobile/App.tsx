@@ -11,13 +11,14 @@ import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import * as Network from 'expo-network';
 import * as Notifications from 'expo-notifications';
+import { NUTRITION_ID, noticePath } from './notices.mjs';
+import { NOTICE_MESSAGES, clearNotices, handleNotice } from './phoneNotices';
 import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, Linking, NativeModules, Platform, ToastAndroid, TurboModuleRegistry } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import {
   ActivityIndicator,
-  Modal,
   Keyboard,
   Pressable,
   ScrollView,
@@ -40,7 +41,6 @@ import type { NativePoseSummary } from '../shared/poseSessionSummary';
 import { readinessMessageLimit, readinessScript, validateNativeReadinessContext, validateReadinessCheck, type NativeReadinessContext, type ReadinessCheck } from '../shared/cameraReadiness';
 import type { ExerciseConfigOverride } from '../shared/exerciseEngine';
 
-Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }) });
 
 declare const process: { env: { EXPO_PUBLIC_WEB_APP_URL?: string; EXPO_PUBLIC_API_URL?: string; EXPO_PUBLIC_PQ_LOCAL_DEV?: string } };
 type RuntimeExtra = { EXPO_PUBLIC_WEB_APP_URL?: string; EXPO_PUBLIC_API_URL?: string; googleWebClientId?: string; googleIosClientId?: string };
@@ -198,31 +198,33 @@ function buildCameraScript(detail: {
   return `(function(){window.dispatchEvent(new CustomEvent('physiquequest-camera',{detail:${payload}}));})();true;`;
 }
 
-function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
+function AppContent() {
   const insets = useSafeAreaInsets();
   const webRef = useRef<WebView<object>>(null);
   const webHistory = useRef({ canGoBack: false, url: '' });
   const googleConfigured = useRef(false);
   const googleSignin = useRef<typeof GoogleSigninApi | null>(null);
-  const pendingNotificationOpen = useRef(false);
+  const pendingNotificationOpen = useRef<ReturnType<typeof noticePath> | null>(null);
   const requestPush = useCallback(async () => {
-    let detail: { token?: string; error?: string };
+    // The check-in and the lock screen card need only the permission. A push token also needs Google services and a
+    // connection, so a phone without one still has working alerts.
+    const detail: { granted: boolean; canAsk: boolean; token?: string } = { granted: false, canAsk: false };
     try {
-      if (!Device.isDevice) throw new Error('Phone notifications require a physical device.');
+      Object.assign(detail, await handleNotice({ type: 'notice-status', ask: true }));
       const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
-      if (!projectId) throw new Error('Phone notifications are not configured for this build.');
-      if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('default', { name: 'Notifications', importance: Notifications.AndroidImportance.DEFAULT });
-      const existing = await Notifications.getPermissionsAsync();
-      const permission = existing.granted ? existing : await Notifications.requestPermissionsAsync();
-      if (!permission.granted) throw new Error('Notification permission is off. Enable it in your phone settings.');
-      detail = { token: (await Notifications.getExpoPushTokenAsync({ projectId })).data };
-    } catch (error) { detail = { error: error instanceof Error ? error.message : 'Could not enable phone notifications.' }; }
+      if (detail.granted && Device.isDevice && projectId) detail.token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+    } catch (error) { console.warn('Push token unavailable:', error instanceof Error ? error.message : 'unknown'); }
     webRef.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('physiquequest-push-registration',{detail:${JSON.stringify(detail).replace(/</g, '\\u003c')}}));true;`);
   }, []);
   useEffect(() => {
-    const received = Notifications.addNotificationReceivedListener(() => webRef.current?.injectJavaScript("window.dispatchEvent(new Event('physiquequest-notification-received'));true;"));
-    const opened = Notifications.addNotificationResponseReceivedListener(() => { pendingNotificationOpen.current = true; Notifications.clearLastNotificationResponse(); webRef.current?.injectJavaScript("window.location.assign('/home/notifications');true;"); });
-    void Notifications.getLastNotificationResponseAsync().then(response => { if (response) { pendingNotificationOpen.current = true; Notifications.clearLastNotificationResponse(); webRef.current?.injectJavaScript("window.location.assign('/home/notifications');true;"); } });
+    const received = Notifications.addNotificationReceivedListener(({ request }) => { if (request.identifier !== NUTRITION_ID) webRef.current?.injectJavaScript("window.dispatchEvent(new Event('physiquequest-notification-received'));true;"); });
+    const open = (response: Notifications.NotificationResponse) => {
+      const path = noticePath(response.notification.request.identifier);
+      pendingNotificationOpen.current = path; Notifications.clearLastNotificationResponse();
+      webRef.current?.injectJavaScript(`window.location.assign('${path}');true;`);
+    };
+    const opened = Notifications.addNotificationResponseReceivedListener(open);
+    void Notifications.getLastNotificationResponseAsync().then(response => { if (response) open(response); });
     return () => { received.remove(); opened.remove(); };
   }, []);
   const { width, fontScale } = useWindowDimensions();
@@ -247,6 +249,7 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
   const [address, setAddress] = useState(inferredAddress ?? '');
   const [loadedAddress, setLoadedAddress] = useState(inferredAddress);
   const [manualApiUrl, setManualApiUrl] = useState<string | null>(null);
+  const [darkPage, setDarkPage] = useState(false); // the badge poster: the clock above it must be light
   const apiUrl = useMemo(() => {
     if (!loadedAddress) return null;
     let configured = manualApiUrl ?? selectConfiguredUrl(process.env.EXPO_PUBLIC_PQ_LOCAL_DEV === '1', process.env.EXPO_PUBLIC_API_URL, extra?.EXPO_PUBLIC_API_URL);
@@ -545,7 +548,7 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
   return (
     <View style={styles.root}>
       {/* The web screens are light; the camera, tracker and connection screens are dark. */}
-      <StatusBar barStyle={error || cameraPreview || providerSession || foodCamera ? 'light-content' : 'dark-content'} />
+      <StatusBar barStyle={error || cameraPreview || providerSession || foodCamera || darkPage ? 'light-content' : 'dark-content'} />
       {loadedAddress ? <WebView<object>
         ref={webRef}
         onNavigationStateChange={state => { webHistory.current = { canGoBack: state.canGoBack, url: state.url }; }}
@@ -624,6 +627,7 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
               name?: string;
               pattern?: string;
               on?: boolean;
+              ask?: boolean;
               support?: string;
               contactName?: string;
               age?: unknown;
@@ -631,7 +635,7 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
               status?: string;
               image?: string;
             };
-            if (message.type === 'auth-success') { onAuthenticated(); return; }
+            if (message.type === 'auth-success') return;
             if (message.type === 'badge-export' && typeof message.requestId === 'string' && /^[a-zA-Z0-9-]{8,100}$/.test(message.requestId) && typeof message.image === 'string' && message.image.startsWith('data:image/png;base64,') && typeof message.name === 'string' && (message.intent === 'save' || message.intent === 'share')) {
               const requestId = message.requestId, origin = new URL(loadedAddress).origin;
               const respond = (error?: string) => { const detail = JSON.stringify({ requestId, error }); webRef.current?.injectJavaScript(`if(location.origin===${JSON.stringify(origin)})window.dispatchEvent(new CustomEvent('physiquequest:badge-export',{detail:${detail}}));true;`); };
@@ -651,7 +655,7 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
             if (apiUrl && ['remember-offline-account','forget-offline-account','restore-offline-account'].includes(message.type ?? '') &&
                 typeof message.requestId === 'string' && /^[a-zA-Z0-9-]{8,120}$/.test(message.requestId)) {
               const origin = new URL(loadedAddress).origin;
-              if (message.type === 'forget-offline-account') { forgetCount.current++; void forgetDeviceSession(apiUrl); }
+              if (message.type === 'forget-offline-account') { forgetCount.current++; void forgetDeviceSession(apiUrl); void clearNotices().catch(() => undefined); }
               const forgetsAtStart = forgetCount.current;
               void handleOfflineAccount(message.type!,origin,apiUrl,message.token).catch(()=>null).then(grant => {
                 // Signed in: keep this device's own login so reopening the app restores it without a cookie.
@@ -705,7 +709,12 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
             if (message.type === 'food-camera-capture') setFoodCamera(current => current && current.requestId === message.requestId && current.mode === 'photo' ? { ...current, capture: current.capture + 1 } : current);
             if (message.type === 'food-camera-stop') setFoodCamera(current => current?.requestId === message.requestId ? null : current);
             if (message.type === 'request-camera-permission') { setCameraNoticeWanted(true); void requestCameraPermission(); }
+            if (message.type === 'dark-page') setDarkPage(message.on === true);
+            if (message.type === 'page-ready') NativeModules.PQShell?.appReady?.();
             if (message.type === 'request-push-permission') void requestPush();
+            if (NOTICE_MESSAGES.includes(message.type ?? '')) void handleNotice(message).catch(() => ({ granted: false, canAsk: false })).then(status => {
+              if (status && message.type === 'notice-status') webRef.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('physiquequest:notice-status',{detail:${JSON.stringify(status)}}));true;`);
+            });
             if (message.type === 'request-device-readiness') void publishReadiness();
             // Workout session: keep the screen on and buzz when rest ends. Fixed tag; no page-supplied values reach native APIs.
             if (message.type === 'keep-awake') { if (message.on === true) void activateKeepAwakeAsync('workout-session').catch(() => undefined); else deactivateKeepAwake('workout-session'); }
@@ -756,13 +765,14 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
         }}
         onLoadStart={() => {
           setFoodCamera(null);
+          setDarkPage(false);
           monitor.current?.stop();
           stopNativeCamera();
           console.log('WebView load started:', loadedAddress);
         }}
         onLoadEnd={(e) => {
           console.log('WebView load ended:', e.nativeEvent.url);
-          if (pendingNotificationOpen.current && isTrustedWebViewUrl(e.nativeEvent.url, loadedAddress)) { pendingNotificationOpen.current = false; webRef.current?.injectJavaScript("if(!location.pathname.startsWith('/home/notifications')) location.assign('/home/notifications');true;"); }
+          if (pendingNotificationOpen.current && isTrustedWebViewUrl(e.nativeEvent.url, loadedAddress)) { const path = pendingNotificationOpen.current; pendingNotificationOpen.current = null; webRef.current?.injectJavaScript(`if(!location.pathname.startsWith('${path}')) location.assign('${path}');true;`); }
           pushInsets();
           checkBackend();
           void publishReadiness();
@@ -953,55 +963,24 @@ function AppContent({ onAuthenticated }: { onAuthenticated: () => void }) {
 }
 
 export default function App() {
+  // Our Android app plays the 3D intro itself, from before this code runs (IntroOverlay.kt). Everywhere else BrandIntro is drawn here.
+  const nativeIntro = Platform.OS === 'android' && NativeModules.PQShell?.standalone === true;
   const [intro, setIntro] = useState(true);
   const finishIntro = useCallback(() => setIntro(false), []);
-  const [showUpdate, setShowUpdate] = useState(false);
-  const updateRequested = useRef(false);
-  const onAuthenticated = useCallback(() => {
-    if (updateRequested.current) return;
-    updateRequested.current = true;
-    void SecureStore.getItemAsync('pq_update_notice_1_5_1').then(value => {
-      if (value !== 'seen') setShowUpdate(true);
-    }).catch(() => setShowUpdate(true));
-  }, []);
-  const dismissUpdate = () => {
-    setShowUpdate(false);
-    void SecureStore.setItemAsync('pq_update_notice_1_5_1', 'seen').catch(() => {});
-  };
+  useEffect(() => {
+    if (!nativeIntro) return;
+    NativeModules.PQShell.introShown();
+    void NativeModules.PQShell.introDone().then(finishIntro, finishIntro);
+  }, [nativeIntro, finishIntro]);
   return (
     <SafeAreaProvider>
-      <AppContent onAuthenticated={onAuthenticated} />
-      {intro && <><StatusBar barStyle="light-content" /><BrandIntro onAnimationComplete={finishIntro}/></>}
-      <Modal visible={showUpdate} transparent animationType="fade" onRequestClose={dismissUpdate}>
-        <View style={styles.updateBackdrop} accessibilityViewIsModal>
-          <View style={styles.updateCard}>
-            <ScrollView contentContainerStyle={styles.updateContent}>
-              <Text style={styles.updateVersion}>Version 1.5.1</Text>
-              <Text accessibilityRole="header" style={styles.updateTitle}>What's new in this update?</Text>
-              <Text style={styles.updateItem}>• The weekly day picker on Coach shows all seven days on one row again.</Text>
-              <Text style={styles.updateItem}>• The Phiq button no longer sits on top of the last item on a screen.</Text>
-              <Text style={styles.updateItem}>• Small labels throughout the app are larger and easier to read.</Text>
-              <Text style={styles.updateItem}>• Links to outside pages now open in your browser instead of doing nothing.</Text>
-              <Text style={styles.updateItem}>• The log out prompt closes with the back gesture and works with screen readers.</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="Close update notice" onPress={dismissUpdate} style={styles.updateButton}>
-                <Text style={styles.buttonText}>Got it</Text>
-              </Pressable>
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+      <AppContent />
+      {intro && <><StatusBar barStyle="light-content" />{!nativeIntro && <BrandIntro onAnimationComplete={finishIntro}/>}</>}
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  updateBackdrop: { flex: 1, backgroundColor: '#000000b3', justifyContent: 'flex-end' },
-  updateCard: { backgroundColor: '#161d27', borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: StyleSheet.hairlineWidth, borderColor: '#94a3b8', maxHeight: '85%' },
-  updateContent: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40, gap: 12 },
-  updateVersion: { color: '#94a3b8', fontSize: 14 },
-  updateTitle: { color: '#f8fafc', fontSize: 26, letterSpacing: -0.8, fontWeight: '800' },
-  updateItem: { color: '#cbd5e1', fontSize: 16, lineHeight: 24 },
-  updateButton: { minHeight: 52, marginTop: 8, borderRadius: 10, backgroundColor: '#22c55e', alignItems: 'center', justifyContent: 'center' },
   root: { flex: 1, backgroundColor: '#0b0f15' },
   webContainer: { flex: 1, backgroundColor: '#0b0f15' },
   nativeCameraPreview: {

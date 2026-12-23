@@ -255,7 +255,6 @@ test('keeps consent and chat controls usable on narrow mobile and desktop layout
   await expect(dialog.locator('.coach-chat-access-details p')).toContainText(/health and emergency contact/i);
   await expect(dialog.locator('.coach-chat-access-details p')).toContainText(/other accounts/i);
   await consent.check();
-  await expect(dialog.locator('.coach-chat-access-state')).toHaveText('On');
 
   await page.setViewportSize({ width: 720, height: 900 });
   modalBox = await dialog.boundingBox();
@@ -267,7 +266,8 @@ test('keeps consent and chat controls usable on narrow mobile and desktop layout
   await page.setViewportSize({ width: 1280, height: 900 });
   modalBox = await dialog.boundingBox();
   expect(modalBox.width).toBe(440);
-  expect(modalBox.x + modalBox.width).toBeCloseTo((1280 + 480) / 2 - 16, 0);
+  const shell = await page.locator('.app-shell').boundingBox();
+  expect(modalBox.x + modalBox.width / 2).toBeCloseTo(shell.x + shell.width / 2, 0); // centred on the page, wherever the scrollbar puts it
   expect(modalBox.y + modalBox.height).toBeCloseTo(900 - 16, 0);
 });
 

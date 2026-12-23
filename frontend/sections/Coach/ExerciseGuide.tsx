@@ -48,7 +48,7 @@ export default function ExerciseGuide({ exerciseId, name, equipment, onClose }: 
       {(error || (sources.length > 0 && !source)) && <button type="button" className="pq-button" onClick={() => setRetry(value => value + 1)}>Try again</button>}
       {detail && <><h3>How to do it</h3>{detail.instructions?.length ? <ol>{detail.instructions.map((step, index) => <li key={index}>{step.replace(/^Step\s*\d+\s*[:.\-]?\s*/i, '')}</li>)}</ol> : <p>No instructions are available for this exercise.</p>}</>}
       {!!detail?.checks?.length && <><h3>Form cues</h3><ul>{detail.checks.map((cue, index) => <li key={index}>{cue}</li>)}</ul></>}
-      {detail && <p className="wo-guide-note">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a>.</p>}
+      {detail && <p className="wo-guide-note">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a></p>}
     </div>
   </Sheet>;
 }

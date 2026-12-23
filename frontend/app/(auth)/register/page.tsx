@@ -183,7 +183,7 @@ export default function RegisterPage() {
     }
   };
 
-  if (checkingAccount || recoveryFailed) return <main className="scene"><div className="app-shell"><section className="wizard"><h1>Continue setup</h1>{checkingAccount ? <p role="status">Checking your saved profile…</p> : <><p role="alert">Could not check your profile. Your device draft is unchanged.</p><button type="button" className="primary" onClick={()=>void recover()}>Retry setup recovery</button><Link href="/login">Sign in again</Link></>}</section></div></main>;
+  if (checkingAccount || recoveryFailed) return <main className="scene"><div className="app-shell"><section className="k-screen"><div className="k-scroll"><div className="k-page">{checkingAccount ? <div className="k-outline" role="status" aria-busy="true" aria-label="Checking your saved profile…">{[0, 1, 2, 3].map(i => <i key={i} className="k-skel" aria-hidden="true"/>)}</div> : <div className="k-message" role="alert"><h1>Continue setup</h1><p>Could not check your profile. What you entered is still saved on this device.</p><button type="button" className="pq-button is-primary" onClick={()=>void recover()}>Try again</button><Link className="pq-button" href="/login">Log in again</Link></div>}</div></div></section></div></main>;
 
   if (calibrating) {
     return (

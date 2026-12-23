@@ -1,4 +1,5 @@
 import { api, ApiRequestError, getApiBaseUrl } from './api';
+import { forgetPushDevice } from './notices';
 import { clearAuthSession, markSignedOut, session } from './session';
 
 // Authentication utilities
@@ -117,12 +118,8 @@ export async function registerWithGoogle(data: {
 }
 
 export async function logout() {
-  const deviceId = typeof window === 'undefined' ? null : localStorage.getItem('physiquequest-push-device');
   try {
-    if (deviceId) {
-      await api.revokePushDevice(deviceId);
-      localStorage.removeItem('physiquequest-push-device');
-    }
+    await forgetPushDevice();
     await api.logout();
   } catch {
     // The local session must still end when the server cannot be reached.

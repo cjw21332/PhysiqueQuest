@@ -114,13 +114,13 @@ export default function HomeDashboard({ profile, onNotify }: {
       <ol>{week.map(day => <li key={day.index} className={`is-${day.state}`} aria-current={day.index === todayIndex ? 'date' : undefined}>
         <span aria-hidden="true">{day.letter}</span><i aria-hidden="true">{day.state === 'trained' && <Icon name="check" size={16}/>}</i><span className="visually-hidden">{day.name}: {day.state}</span>
       </li>)}</ol>
-      <p>{trainedCount} {trainedCount === 1 ? 'day' : 'days'} trained this week{plannedCount ? `, ${plannedCount} still planned` : ''}</p>
+      <p>{trainedCount + plannedCount ? `${trainedCount} of ${trainedCount + plannedCount} workouts done this week` : 'No workouts planned this week'}</p>
     </section>
 
     <section className="td-block" aria-labelledby="td-goal-title">
       <div className="td-head"><h2 id="td-goal-title">Goal and progress</h2></div>
       <button type="button" className="td-weight" onClick={() => navigate('/progress')} aria-label={`Weight ${currentWeight === null ? 'not recorded' : `${currentWeight} ${profile.weightUnit}`}. Open progress`}>
-        <span><small>Current weight</small><strong>{currentWeight === null ? '–' : currentWeight}<em> {profile.weightUnit}</em></strong>
+        <span><small>Current weight</small><strong>{currentWeight === null ? 'Not set' : <>{currentWeight}<em> {profile.weightUnit}</em></>}</strong>
           <small>{weightError ? 'Weight history did not load' : weightLoading && !weights.length ? 'Loading weight history…' : weightChange === null ? 'Log your weight to see a trend' : weightChange === 0 ? 'No change since your first entry' : `${weightChange > 0 ? 'Up' : 'Down'} ${Math.abs(weightChange)} ${profile.weightUnit} since ${new Date(weightLog[0].at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}</small></span>
         {weightLog.length > 1 && <Spark values={weightLog.map(entry => entry.value)}/>}
       </button>
@@ -131,9 +131,9 @@ export default function HomeDashboard({ profile, onNotify }: {
       <section className="td-block" aria-labelledby="td-nutrition-title">
         <div className="td-head"><h2 id="td-nutrition-title">Nutrition today</h2><button type="button" className="td-link" onClick={() => navigate('/scan')}>Log food</button></div>
         {nutritionError ? <p role="alert" className="td-note">{nutritionError} <button type="button" onClick={() => void refreshNutrition()}>Try again</button></p> : nutritionLoading ? <p role="status" className="td-note">Loading your nutrition…</p> : <>
-          <p className="td-figure"><strong>{remaining === null ? '–' : Math.abs(remaining).toLocaleString()}</strong> kcal {remaining !== null && remaining < 0 ? 'over' : 'left'}</p>
+          {remaining !== null && <p className="td-figure"><strong>{Math.abs(remaining).toLocaleString()}</strong> kcal {remaining < 0 ? 'over' : 'left'}</p>}
           <CalorieProgress line calories={calories} target={targets.calories} partial={partialCalories}/>
-          <p className="td-note">{calories === null ? 'Calories incomplete' : `${Math.round(calories).toLocaleString()} of ${targets.calories.toLocaleString()} kcal`}</p>
+          <p className="td-note">{calories === null ? 'Calories incomplete' : calories === 0 ? 'Nothing logged yet' : `${Math.round(calories).toLocaleString()} of ${targets.calories.toLocaleString()} kcal`}</p>
           <div className="td-macros">
             {(Object.keys(macroTargets) as (keyof typeof macroTargets)[]).map(label => <MacroProgress key={label} label={label} value={totals[label]} known={knownTotals[label]} target={macroTargets[label]} />)}
           </div>
@@ -147,22 +147,24 @@ export default function HomeDashboard({ profile, onNotify }: {
         <div className="td-head"><h2 id="td-quests-title">Today’s quests</h2><button type="button" className="td-link" onClick={() => navigate('/quests')}>View all</button></div>
         {activityError ? <p role="alert" className="td-note">{activityError} <button type="button" onClick={() => void refreshActivity()}>Try again</button></p> : activityLoading ? <p role="status" className="td-note">Loading your quests…</p> : <>
           {dailyMissions.length ? <><p className="td-note">{completed} of {required.length} done</p><ul className="td-quests">{dailyMissions.map(mission => <MissionRow key={mission.key} title={mission.title} current={mission.progress} total={mission.target} complete={mission.complete} />)}</ul></> : <p className="td-note">No quests available right now.</p>}
-          <p className="td-level"><b>Level {activity.level}</b><span>{activity.dayStreak}-day streak</span><span>{activity.earnedPoints.toLocaleString()} points today</span></p>
+          <p className="td-level"><b>Level {activity.level}</b>{activity.dayStreak > 0 && <span>{activity.dayStreak}-day streak</span>}{activity.earnedPoints > 0 && <span>{activity.earnedPoints.toLocaleString()} points today</span>}</p>
         </>}
       </section>
 
       {!nutritionLoading && !nutritionError && (() => {
         const insight = weeklyInsight({ today, meals, water: waterLog, trainingDates: workoutSummary?.trainingDates ?? [], recordDates: (workoutSummary?.personalRecords ?? []).flatMap(record => !record.date ? [] : record.date.includes('T') ? [formatLocalDate(new Date(record.date))] /* timestamps count on the user's local day */ : [record.date.slice(0, 10)]), calorieTarget: targets.calories, proteinTarget: targets.protein });
+        // A week with nothing in it has nothing to say.
+        if (insight.avgCalories === null && insight.avgProtein === null && !insight.trainingDays && !insight.waterGoalDays) return null;
         return <section className="td-block" aria-labelledby="td-average-title">
           <div className="td-head"><h2 id="td-average-title">Last 7 days</h2></div>
 
           <dl>
-            <div><dt>Average calories</dt><dd>{insight.avgCalories === null ? '–' : insight.avgCalories.toLocaleString()}<small> of {insight.calorieTarget.toLocaleString()} kcal</small></dd></div>
-            <div><dt>Average protein</dt><dd>{insight.avgProtein === null ? '–' : insight.avgProtein}<small> of {insight.proteinTarget} g</small></dd></div>
+            {insight.avgCalories !== null && <div><dt>Average calories</dt><dd>{insight.avgCalories.toLocaleString()}<small> of {insight.calorieTarget.toLocaleString()} kcal</small></dd></div>}
+            {insight.avgProtein !== null && <div><dt>Average protein</dt><dd>{insight.avgProtein}<small> of {insight.proteinTarget} g</small></dd></div>}
             <div><dt>Training days</dt><dd>{insight.trainingDays}<small> of 7</small></dd></div>
             <div><dt>Water goal met</dt><dd>{insight.waterGoalDays}<small> of 7 days</small></dd></div>
           </dl>
-          <p className="td-note">Averages use days with logged food.</p>
+          {insight.avgCalories !== null && <p className="td-note">Averages use days with logged food.</p>}
         </section>;
       })()}
     </div>

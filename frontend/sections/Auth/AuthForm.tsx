@@ -72,7 +72,7 @@ export default function AuthForm({ mode, onModeChange, name, email, onNameChange
             <input
               id={`auth-${key}`}
               type={visible ? 'text' : 'password'}
-              placeholder={confirm ? 'Re-enter password' : 'At least 8 characters'}
+              placeholder={confirm ? 'Re-enter password' : register ? 'At least 8 characters' : undefined}
               value={value}
               onChange={e => { onChange(e.target.value); clearField(key); }}
               onKeyUp={e => setCapsLock(e.getModifierState('CapsLock'))}

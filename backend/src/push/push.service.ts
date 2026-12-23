@@ -114,6 +114,8 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
             if (job.attempts >= 6) await this.finish(job._id, true, 'retry-exhausted');
             else await this.defer(job._id, job.attempts);
           } else {
+            // Without the code a missing FCM key (InvalidCredentials) looks like any other failure. Codes are fixed words, never tokens.
+            this.logger.warn({ event: 'push_rejected', code: /^[A-Za-z]{1,60}$/.test(result.error) ? result.error : 'ProviderError' });
             await this.finish(job._id, true, 'provider-rejected');
           }
         } catch {

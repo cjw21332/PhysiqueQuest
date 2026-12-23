@@ -24,8 +24,11 @@ public class PQShellPackage implements ReactPackage {
     return Collections.singletonList(new ReactContextBaseJavaModule(context) {
       @Override public String getName() { return "PQShell"; }
       @Override public Map<String,Object> getConstants() { return Collections.singletonMap("standalone", BuildConfig.PQ_STANDALONE); }
-      // The brand intro has mounted: release the launch splash that MainActivity is holding.
+      // The first React view has mounted: release the launch splash, if MainActivity is holding it.
       @ReactMethod public void introShown() { MainActivity.Companion.releaseSplash(getCurrentActivity()); }
+      // The 3D intro (IntroOverlay) plays over the app. It leaves once the first page is on screen, and tells JavaScript when it is gone.
+      @ReactMethod public void appReady() { IntroOverlay.Companion.appReady(); }
+      @ReactMethod public void introDone(Promise promise) { IntroOverlay.Companion.whenDone(() -> { promise.resolve(null); return kotlin.Unit.INSTANCE; }); }
       @ReactMethod public void exportBadge(String encoded, String name, String action, Promise promise) {
         Uri uri = null;
         try {

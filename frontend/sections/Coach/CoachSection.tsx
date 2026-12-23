@@ -106,7 +106,7 @@ export default function CoachSection({ profile }: { profile: Profile }) {
   };
   const chooseSession = () => { void startSession(); };
   const openChoice = (selected: CoachExercise[], title?: string) => {
-    if (checking || checkFailed || recoverable) { setActionError(recoverable ? 'Resume your existing workout before starting another.' : 'Wait for workout recovery or retry the check before starting.'); return; }
+    if (checking || checkFailed || recoverable) { setActionError(recoverable ? 'Finish your open workout before starting another.' : 'Still checking for an open workout. Try again in a moment.'); return; }
     startAttempt.current = null; setSessionExercises(selected); setSessionTitle(title || 'Workout session'); setChoiceOpen(true);
   };
   const hub = view === 'plan' || view === 'programs' || view === 'library';
@@ -114,7 +114,7 @@ export default function CoachSection({ profile }: { profile: Profile }) {
   return (
     <section className={view === 'session' ? 'coach-section coach-view-session' : 'k-screen'}>
       <div className={view === 'session' ? 'coach-scroll' : 'k-scroll'}><div className={view === 'session' ? 'ch-session' : 'k-page'}>
-        {hub && <TabHeader title="AI Coach"/>}
+        {hub && <TabHeader title="Coach"/>}
         {hub && <nav className="k-seg ch-seg" aria-label="Coach sections">{TABS.map(tab => <button type="button" key={tab.view} aria-label={tab.name} aria-current={view === tab.view ? 'page' : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>}
         {view === 'plan' && <>
           {recoverable && !checking && <section className="k-group is-pad ch-resume"><h2>Workout in progress</h2><p className="k-note">Saved sets are kept. It reopens paused. Unsaved inputs come back only on this device.</p><button type="button" disabled={starting.current} onClick={async()=>{
@@ -125,12 +125,12 @@ export default function CoachSection({ profile }: { profile: Profile }) {
               setWorkout(saved);setView('session');setSessionTitle(saved.routineName || 'Workout session');
             }catch(err){setActionError(err instanceof Error?err.message:'Could not restore workout. Try again.');}finally{starting.current=false;}
           }} className="pq-button is-primary">Resume saved workout</button></section>}
-          {checkFailed && <p className="k-notice is-danger ch-resume" role="alert">Could not check for an existing workout. <button type="button" className="k-text is-danger" onClick={()=>void refreshRecovery()}>Retry workout recovery</button></p>}
+          {checkFailed && <p className="k-notice is-danger ch-resume" role="alert">Could not check for an open workout. <button type="button" className="k-text is-danger" onClick={()=>void refreshRecovery()}>Try again</button></p>}
           <CoachPlan profile={profile} checking={checking} resumable={!!recoverable} onStart={openChoice}/>
         </>}
         {view === 'programs' && <ProgramsHub profile={profile} onStart={openChoice} onOpenPlan={() => setView('plan')}/>}
         {view === 'library' && <>
-          <ExerciseLibrary embedded selectedEquipment={profile.equipment ?? []} onBack={() => setView('plan')} onStartPersonal={(item, mode) => { if(checking || checkFailed || recoverable){setActionError(recoverable?'Resume your existing workout before starting another.':'Wait for workout recovery or retry the check before starting.');return;} startAttempt.current=null; const selected: CoachExercise[] = [{ exerciseId:item._id, name:item.name, group:item.targetMuscle, targetMuscle:item.targetMuscle, equipment:item.equipment, tracking:'Manual', prescription:'1 × 10' }]; setSessionExercises(selected); setSessionTitle(item.name); if (mode === 'upload') setView('review'); else void startSession(selected, item.name); }}/>
+          <ExerciseLibrary embedded selectedEquipment={profile.equipment ?? []} onBack={() => setView('plan')} onStartPersonal={(item, mode) => { if(checking || checkFailed || recoverable){setActionError(recoverable?'Finish your open workout before starting another.':'Still checking for an open workout. Try again in a moment.');return;} startAttempt.current=null; const selected: CoachExercise[] = [{ exerciseId:item._id, name:item.name, group:item.targetMuscle, targetMuscle:item.targetMuscle, equipment:item.equipment, tracking:'Manual', prescription:'1 × 10' }]; setSessionExercises(selected); setSessionTitle(item.name); if (mode === 'upload') setView('review'); else void startSession(selected, item.name); }}/>
         </>}
         {view === 'review' && <CameraCheck onBack={() => setView('library')} onStart={() => void startSession()}/>}
         {view === 'session' && workout?.status === 'active' && <RoutineSession title={sessionTitle} onCancel={() => { setWorkout(null); setRecoverable(null); setView('plan'); }} mode={sessionMode} workout={workout} thresholdSeconds={settings.threshold} contactName={profile.contactName??''} contactPhone={profile.contactPhone??''} onSaved={setWorkout} onComplete={saved=>{setWorkout(saved);setRecoverable(null);try { sessionStorage.setItem('physiquequest-last-workout-report', saved._id); } catch {} setView('report');}}/>}

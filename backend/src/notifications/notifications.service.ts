@@ -48,7 +48,8 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
           const minutesLate = Number(part('hour')) * 60 + Number(part('minute')) - reminder.hour * 60 - reminder.minute;
           if (minutesLate < 0 || minutesLate >= 15) continue;
           const day = `${part('year')}-${part('month')}-${part('day')}`;
-          await lifecycleContext.run({ userId: String(record.userId), generation: reminder.generation! }, () => this.addOnce(String(record.userId), `reminder:${day}`, { icon: 'bell', title: 'Daily check-in', subtitle: '', body: 'Review your workout, meals and daily goals in PhysiqueQuest.', time: 'now', group: 'Today', unread: true }));
+          await lifecycleContext.run({ userId: String(record.userId), generation: reminder.generation! }, () => this.addOnce(String(record.userId), `reminder:${day}`, { icon: 'bell', title: 'Daily check-in', subtitle: '', body: 'Review your workout, meals and daily goals in PhysiqueQuest.', time: 'now', group: 'Today', unread: true },
+            false)); // the phone reminds by itself (mobile/phoneNotices.ts); a push as well would arrive twice
         } catch { this.logger.warn('Could not create a daily reminder'); }
       }
     } catch { this.logger.warn('Reminder worker unavailable'); }
@@ -60,9 +61,9 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     if (this.push) await this.push.enqueue(userId, id).catch(() => this.logger.warn({ event: 'push_enqueue_failed' }));
     return saved;
   }
-  async addOnce(userId: string, id: string, item: Omit<Notifications['items'][number], 'id'>) {
+  async addOnce(userId: string, id: string, item: Omit<Notifications['items'][number], 'id'>, push = true) {
     await this.get(userId);
     const result = await new AccountLifecycleFence(this.model.db).withActiveWrite(userId, async session => this.model.updateOne({ userId: new Types.ObjectId(userId), 'items.id': { $ne: id } }, { $push: { items: { ...item, id, createdAt: new Date() } } }).session(session));
-    if (result.modifiedCount && this.push) await this.push.enqueue(userId, id).catch(() => this.logger.warn({ event: 'push_enqueue_failed' }));
+    if (result.modifiedCount && push && this.push) await this.push.enqueue(userId, id).catch(() => this.logger.warn({ event: 'push_enqueue_failed' }));
   }
 }

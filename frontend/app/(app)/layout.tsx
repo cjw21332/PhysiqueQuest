@@ -11,6 +11,7 @@ import { ConnectionContext } from '../../hooks/useBackendConnection';
 import CoachChat from '../../components/CoachChat';
 import OfflineLeaderboard from '../../sections/Quests Section/OfflineLeaderboard';
 import BadgeCelebrations from '../../components/BadgeCelebrations';
+import PhoneNotices from '../../components/PhoneNotices';
 import WhatsNew from '../../components/WhatsNew';
 
 export default function AppLayout({
@@ -103,5 +104,5 @@ export default function AppLayout({
         ? 'journey-dark-theme'
         : 'system-dark-theme';
   const offlineLeaderboard = !connected && pathname === '/quests/leaderboard';
-  return <ConnectionContext.Provider value={connected}><div className={`${theme} signed-in-layout`}> {offlineLeaderboard ? <OfflineLeaderboard /> : children}{isClient && isAuthenticated() && <WhatsNew onClose={() => setWhatsNewDone(true)} />}{isClient && isAuthenticated() && <><CoachChat offline={!connected} />{connected && whatsNewDone && <BadgeCelebrations />}</>}</div></ConnectionContext.Provider>;
+  return <ConnectionContext.Provider value={connected}><div className={`${theme} signed-in-layout`}> {offlineLeaderboard ? <OfflineLeaderboard /> : children}{isClient && isAuthenticated() && <WhatsNew onClose={() => setWhatsNewDone(true)} />}{isClient && isAuthenticated() && <><CoachChat offline={!connected} />{whatsNewDone && <BadgeCelebrations offline={!connected} />}<PhoneNotices ready={whatsNewDone} /></>}</div></ConnectionContext.Provider>;
 }

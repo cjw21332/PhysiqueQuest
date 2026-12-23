@@ -9,11 +9,11 @@ import { titleCase } from '../../lib/titleCase';
 import { effortLabel, readEffortScale } from './WorkoutKeypad';
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
-import { canvasToPng, exportImage, loadImage } from '../../lib/shareImage';
+import { workoutCard, type CardFormat } from '../../lib/shareCard';
+import ShareSheet from '../../components/ShareSheet';
 
 export default function WorkoutReport({ workout, title = 'Workout session', exercises = [], onBack, onHome }: { workout: WorkoutSessionRecord; title?: string; exercises?: CoachExercise[]; onBack: () => void; onHome: () => void }) {
-  const [shareBusy, setShareBusy] = useState(false);
-  const [shareStatus, setShareStatus] = useState<{ error: boolean; text: string } | null>(null);
+  const [sharing, setSharing] = useState(false);
   const [insight, setInsight] = useState<{ summary: string; suggestion: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -66,65 +66,25 @@ export default function WorkoutReport({ workout, title = 'Workout session', exer
   const finished = expected > 0 && completed.length < expected ? 'Workout saved' : 'Workout complete';
   const dateLabel = startedAt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
-  const makeCard = async () => {
-    const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
-    const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Could not create the image.');
-    ctx.fillStyle = '#0b5d42'; ctx.fillRect(0, 0, 1080, 1350);
-    ctx.fillStyle = '#c4e84b'; ctx.fillRect(84, 90, 8, 50);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = 'bold 32px sans-serif'; ctx.fillText('PHYSIQUEQUEST', 112, 126);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#e3eee5'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(finished.toUpperCase(), 996, 126);
-    ctx.strokeStyle = '#3d7d68'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(84, 175); ctx.lineTo(996, 175); ctx.stroke();
-    ctx.textAlign = 'left'; ctx.fillStyle = '#c4e84b'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(dateLabel.toUpperCase(), 84, 240);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 72px sans-serif';
-    let line = '', y = 330;
-    for (const word of title.split(/\s+/)) { const next = line ? `${line} ${word}` : word; if (ctx.measureText(next).width > 900 && line) { ctx.fillText(line, 84, y); y += 84; line = word; } else line = next; }
-    if (line) ctx.fillText(line, 84, y);
-    const stats: [string, string, string][] = [['DURATION', elapsed, 'min'], ['SETS', String(completed.length), 'logged'], ['VOLUME', hasVolume ? Math.round(volume).toLocaleString() : '—', hasVolume ? 'kg' : 'no load']];
-    stats.forEach(([label, value, unit], index) => {
-      const x = 84 + index * 312, top = y + 70;
-      ctx.fillStyle = '#094b35'; ctx.fillRect(x, top, 288, 170);
-      ctx.fillStyle = '#c4e84b'; ctx.font = 'bold 22px sans-serif'; ctx.fillText(label, x + 24, top + 46);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 56px sans-serif'; ctx.fillText(value, x + 24, top + 112);
-      ctx.fillStyle = '#e3eee5'; ctx.font = '22px sans-serif'; ctx.fillText(unit, x + 24, top + 148);
-    });
-    let rowY = y + 320;
-    ctx.fillStyle = '#c4e84b'; ctx.font = 'bold 24px sans-serif'; ctx.fillText('BEST SETS', 84, rowY); rowY += 56;
-    for (const row of rows.filter(item => item.sets.some(set => set.status === 'completed')).slice(0, 6)) {
-      if (rowY > 1150) break;
-      const best = row.sets.filter(set => set.status === 'completed').sort((a, b) => (b.loadKg ?? 0) * b.reps - (a.loadKg ?? 0) * a.reps)[0];
-      const detail = best.durationSeconds ? `${best.durationSeconds} sec` : best.loadKg === undefined ? `${best.reps} reps` : `${best.reps} × ${best.loadValue ?? Math.round(best.loadKg * 100) / 100} ${best.loadUnit ?? 'kg'}`;
-      ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = '32px sans-serif';
-      let name = titleCase(row.name); while (ctx.measureText(name).width > 560 && name.length > 4) name = `${name.slice(0, -2)}…`;
-      ctx.fillText(name, 84, rowY);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = 'bold 32px sans-serif'; ctx.fillText(detail, 996, rowY);
-      rowY += 54;
-    }
-    ctx.textAlign = 'left'; ctx.strokeStyle = '#3d7d68'; ctx.beginPath(); ctx.moveTo(84, 1190); ctx.lineTo(996, 1190); ctx.stroke();
-    const logo = await loadImage('/physiquequest-icon.png'); ctx.save(); ctx.beginPath(); ctx.arc(126, 1262, 40, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(logo, 86, 1222, 80, 80); ctx.restore();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('PHYSIQUEQUEST', 184, 1257); ctx.fillStyle = '#e3eee5'; ctx.font = '24px sans-serif'; ctx.fillText('BUILD YOUR LEGACY', 184, 1292);
-    return canvasToPng(canvas);
-  };
-  const shareCard = async (action: 'share' | 'save') => {
-    setShareBusy(true); setShareStatus(null);
-    try {
-      const result = await exportImage(await makeCard(), `PhysiqueQuest-workout-${startedAt.toISOString().slice(0, 10)}.png`, action, 'PhysiqueQuest workout');
-      setShareStatus({ error: false, text: result === 'device' ? (action === 'save' ? 'Saved to Pictures / PhysiqueQuest.' : 'Choose an app to share your workout. A copy was saved to Pictures / PhysiqueQuest.') : result === 'shared' ? 'Your workout card was handed to the sharing app.' : 'Your workout card is downloading.' });
-    } catch (cause) { if (!(cause instanceof DOMException && cause.name === 'AbortError')) setShareStatus({ error: true, text: cause instanceof Error ? cause.message : 'Could not create the image. Please try again.' }); }
-    finally { setShareBusy(false); }
-  };
+  const best = (row: typeof rows[number]) => row.sets.filter(set => set.status === 'completed').sort((a, b) => (b.loadKg ?? 0) * b.reps - (a.loadKg ?? 0) * a.reps)[0];
+  const card = (format: CardFormat) => workoutCard({
+    title: titleCase(title), date: dateLabel,
+    stats: [[elapsed, 'minutes'], [String(completed.length), completed.length === 1 ? 'set' : 'sets'], ...(hasVolume ? [[Math.round(volume).toLocaleString('en-US'), 'kg lifted'] as [string, string]] : [])],
+    sets: rows.filter(row => best(row)).map(row => { const set = best(row); return [titleCase(row.name), set.durationSeconds ? `${set.durationSeconds} sec` : set.loadKg === undefined ? `${set.reps} reps` : `${set.reps} × ${set.loadValue ?? Math.round(set.loadKg * 100) / 100} ${set.loadUnit ?? 'kg'}`]; }),
+  }, format);
 
   return <>
-    <PageBar title="Workout report" backLabel="Back to AI Coach" onBack={() => close(onBack)}/>
+    <PageBar title="Workout report" backLabel="Back to Coach" onBack={() => close(onBack)}/>
     <section className="ch-report-lead">
       <p className="ch-done"><Icon name="check" size={18}/> {finished}</p>
       <h1 className="ch-title">{title}</h1>
       <p className="k-note">{dateLabel} · {startedAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</p>
-      {local && <p className="k-note" role="status">{sync?.pending === 0 ? 'Synchronized with your account.' : sync?.error ? 'Saved on this device. Sync failed: ' + sync.error : 'Saved on this device. Awaiting synchronization.'}</p>}
+      {local && <p className="k-note" role="status">{sync?.pending === 0 ? 'Synced with your account.' : sync?.error ? 'Saved on this device. Sync failed: ' + sync.error : 'Saved on this device. Waiting to sync.'}</p>}
     </section>
     <section aria-label="Workout summary"><dl className="ch-stats is-large">
       <div><dt>Duration</dt><dd>{elapsed}<small>min</small></dd></div>
       <div><dt>Sets logged</dt><dd>{completed.length}{expected > 0 && <small>/ {expected}</small>}</dd>{skipped > 0 && <dd className="ch-skipped">{skipped} skipped</dd>}</div>
-      <div><dt>Volume</dt><dd>{hasVolume ? Math.round(volume).toLocaleString() : '—'}{hasVolume && <small>kg</small>}</dd>{!hasVolume && <dd className="ch-skipped">no load logged</dd>}</div>
+      {hasVolume && <div><dt>Volume</dt><dd>{Math.round(volume).toLocaleString()}<small>kg</small></dd></div>}
     </dl></section>
     <section className="k-block" aria-label="Confirmed results">
       <div className="k-head"><h3>Exercise breakdown</h3></div>
@@ -139,11 +99,8 @@ export default function WorkoutReport({ workout, title = 'Workout session', exer
       {insight ? <><p>{insight.summary}</p><p>{insight.suggestion}</p></> : <><p className="k-note">Requesting an insight sends this workout&apos;s exercises and sets to an external AI service.</p><button type="button" className="k-text ch-flush" disabled={busy || Boolean(local && sync?.pending !== 0)} onClick={async () => { setBusy(true); setError(''); try { setInsight(await api.getWorkoutAiSummary(workout._id)); } catch { setError('AI insight is unavailable. Please try again.'); } finally { setBusy(false); } }}>{busy ? 'Preparing insight…' : 'Get workout insight'}</button></>}
       {error && <p className="k-error" role="alert">{error}</p>}
     </section>
-    <section className="k-block" aria-label="Share workout">
-      <div className="k-pair"><button type="button" className="pq-button" disabled={shareBusy || completed.length === 0} onClick={() => void shareCard('share')}><Icon name="share" size={18}/> {shareBusy ? 'Preparing card…' : 'Share workout card'}</button><button type="button" className="pq-button" disabled={shareBusy || completed.length === 0} onClick={() => void shareCard('save')}>Save image</button></div>
-      {shareStatus && <p className={shareStatus.error ? 'k-error' : 'k-note'} role={shareStatus.error ? 'alert' : 'status'}>{shareStatus.text}</p>}
-    </section>
-    <div className="k-dock"><button type="button" className="pq-button is-primary" onClick={() => close(onHome)}>Back to home</button></div>
+    <div className="k-dock"><button type="button" className="pq-button" disabled={completed.length === 0} onClick={() => setSharing(true)}><Icon name="share" size={18}/> Share</button><button type="button" className="pq-button is-primary" onClick={() => close(onHome)}>Done</button></div>
+    {sharing && <ShareSheet title="Share workout" fileName={`PhysiqueQuest-workout-${startedAt.toISOString().slice(0, 10)}`} draw={card} onClose={() => setSharing(false)}/>}
     {leaving && workout._id && <SessionFeedbackDialog sessionRef={workout._id} onDone={finishClose}/>}
   </>;
 }

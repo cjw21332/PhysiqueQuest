@@ -26,7 +26,7 @@ test('every nested section header places its back control before the page headin
     const content = await source(`sections/${page}.tsx`);
     // PageBar puts Back before the h2 for every screen that uses it.
     if (/<PageBar\b/.test(content)) continue;
-    const back = content.search(/<button\b[^>]*(?:className="(?:coach-back|leaderboard-back|ghost back-btn|pq-progress-back)"|aria-label="Back to AI Coach")/);
+    const back = content.search(/<button\b[^>]*(?:className="(?:coach-back|leaderboard-back|ghost back-btn|pq-progress-back)"|aria-label="Back to Coach")/);
     assert.ok(back >= 0, `${page} has a back control`);
     const headerStart = content.lastIndexOf('<header', back);
     const headerEnd = content.indexOf('</header>', back);
@@ -65,6 +65,6 @@ test('Me alert log and Coach workout report return to their section roots', asyn
   const coach = await source('sections/Coach/CoachSection.tsx');
 
   assert.match(alerts, /aria-label="Back to account settings"[^>]*><Icon name="arrow"/);
-  assert.match(report, /backLabel="Back to AI Coach"/);
+  assert.match(report, /backLabel="Back to Coach"/);
   assert.match(coach, /<WorkoutReport[^>]*onBack=\{\(\) => setView\('plan'\)\}/);
 });

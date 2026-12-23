@@ -39,9 +39,9 @@ spacing:
 
 # PhysiqueQuest Design System
 
-Direction: **Daylight**. It replaces the dark "Training log" system of 1.9.6.
+Direction: **Daylight**. It replaced the dark "Training log" system.
 
-Status, December 22, 2026: tokens and shared components are being introduced with Welcome, Home and the active workout. Other screens follow after the user approves the direction, so until then some of them only inherit the new colours.
+Status, December 23, 2026: every member screen uses it, including loading, error, offline and crash states. The native camera and alarm screens in `mobile/` still use older dark surfaces.
 
 Runtime tokens live in `frontend/app/theme.css`. Data truth, safety, persistence and accessibility rules also live in [.agents/rules/DESIGN.md](.agents/rules/DESIGN.md). Where that guide describes a dark palette, older panels or older geometry, this file wins.
 
@@ -51,6 +51,18 @@ A training log and coach for Gen Z lifters, used one-handed between sets, often 
 
 - Posture: one brand look on iOS and Android, with platform behaviour (safe areas, back, text scaling, reduced motion) left alone.
 - Expression 5, motion 3, density 4. The active workout runs at density 6.
+
+## Navigation
+
+| Tab | Title | Below it |
+|:--|:--|:--|
+| Home | Today | Notifications, Goals, Progress (Overview, Exercises, Muscles, Records) |
+| Coach | Coach | Today, Programs, Library, then a workout and its report |
+| Scan | Nutrition | Add food, Dietary plan, Supplement guide, Food history |
+| Quests | Quests | Leaderboard (Quests, Strength), Badges, Personal quests |
+| Profile | Profile | Personal data, Goals, Training, Health, Emergency contact, My exercises, Feedback |
+
+A back button names the tab or page it returns to, in the same words as that page's title. An action lives in one place: a list row opens the item, and the item's page holds Start, Edit and Delete. Progress tabs open on what was trained last instead of an empty picker.
 
 ## Principles
 
@@ -92,7 +104,7 @@ Inter, already bundled. Sizes are in `rem` so OS text scaling works. Weights: 70
 - From 760px wide, Home and other dashboards become two columns: the next action and the week on the left, details on the right.
 - Landscape phones keep the header and primary action reachable; content scrolls beneath.
 - Pad with `--sat`, `--sar`, `--sab` and `--sal`. Never hard-code a status bar height.
-- At `data-large-text` (1.5 and above), rows stack and buttons wrap. Nothing becomes a fixed height.
+- At `data-large-text` (1.5 and above), rows stack and buttons wrap. Nothing becomes a fixed height. A word is never split: headers send their action to a second line, segments wrap, and tab columns follow their label. Only the seven-day strips and initials stop growing early.
 - Touch targets are 48px. 44px is the floor for compact, repeated controls.
 
 ## Components
@@ -111,7 +123,9 @@ Inter, already bundled. Sizes are in `rem` so OS text scaling works. Weights: 70
 - **Sheet**: rises from the bottom, `--r-sheet` top corners, visible title and Close, scrolls inside, stays above the keyboard. From 760px it centres.
 - **Set row** (active workout): set number, weight, reps, Done. *Suggested* values are muted with a dashed underline. *Edited* values are charcoal. *Logged* rows have an emerald tint and a filled check. Warm-up sets sit in their own group labelled Warm-up.
 - **Rest bar**: docked at the bottom of the workout, never a blocking dialog. Shows time left, +1 min and End rest.
-- **Notice**: icon, sentence, action. **Empty**: title, one line, the action that fills it. **Loading**: shapes that match the final layout. **Error**: what failed, what was kept, Try again.
+- **Notice** (`.k-notice`): a sentence, with its one action at the end of the line. `is-danger` is coral tint with coral text.
+- **Empty** (`.k-empty`): title, one line, the action that fills it. **Loading** (`.k-outline`, `.k-skel`): shapes that match the final layout.
+- **Failed screen** (`.k-message`, `ProfileLoadState`): what failed, what was kept, Try again. The tab bar stays. A failed load never shows a zero, "not ranked" or "add your first": hide the figure instead.
 
 ## Charts
 
@@ -120,6 +134,7 @@ Inter, already bundled. Sizes are in `rem` so OS text scaling works. Weights: 70
 - One emerald series and at most muted tones beside it. Dashed horizontal guides, no box, no vertical grid. Axis numbers are short (`12.4k`) and tabular.
 - Press or hover shows the exact value. The chart's accessible label states every value.
 - Gaps stay gaps: a day without a lift has no strength point. Volume and set counts are zero on rest days.
+- Lines are drawn with `lineSegments`. Without it the library animates every new line from a built-in demo path, which shows a trend that is not in the data.
 - `components/BodyMap.tsx` draws the `react-native-body-highlighter` artwork, light to dark in emerald. It shows sets logged and never claims recovery or fatigue.
 
 ## Safety controls
@@ -128,6 +143,30 @@ Inter, already bundled. Sizes are in `rem` so OS text scaling works. Weights: 70
 - When a safety check starts it replaces the workout, and every sheet or dialog above it closes. Nothing may cover it or make it inert.
 - "Hold to stop alarm" is solid red with a dark fill that shows the hold. "I'm okay" is solid emerald.
 - Safety text is never dimmed, animated in or shortened.
+
+## Badges
+
+Each badge is a small enamel medal: raised metal lines around flat colour, like a real pin. The outline says which family it belongs to, the metal says how rare it is, and every picture is its own.
+
+| Family | Outline | Colour | About |
+|:--|:--|:--|:--|
+| Rhythm | Circle | Ember red | Streaks. One flame that grows from a match to the sun |
+| The Forge | Shield | Forest | Workouts finished |
+| Iron | Hexagon | Night blue | Lifts and records |
+| Fuel | Drop | Deep teal | Food and water |
+| Questline | Rosette | Brown leather | Finished quests, told as a journey |
+| Ascension | Arch | Navy | Levels and rankings |
+| Yours alone | Diamond | Plum | Personal quests |
+
+Metal: copper is common, silver is rare, gold is epic, gold with mother-of-pearl is legendary. A locked badge is a blank pressing of the same medal, never a padlock.
+
+- Art lives in `frontend/scripts/badges/art.mjs`, the lighting in `enamel.py`. From `frontend/`: `node --no-warnings scripts/badges/raster.mjs ../output/redesign/br all 1536`, then `python scripts/badges/enamel.py ../output/redesign/br public/badges 1024`.
+- Every id needs three files: `<id>.webp` (1024), `<id>-s.webp` (288) and `<id>-locked.webp` (400). `tests/badge-collection.test.ts` checks that they exist.
+- Names say what was done ("50 workouts", "100 kg Dominator"). `badgeMeta(id).feat` is the one line under it, in the past tense.
+- The vault shows the medal and its name; a locked one also shows its progress. Rarity, description and Share are on its sheet.
+- Earning one fills the screen with the family colour, rings in the badge's own outline, and the medal. Share, Done, or Next badge.
+
+**Share images** (`lib/shareCard.ts`, `components/ShareSheet.tsx`) are made on the device in two sizes: Story, 1080 by 1920 with the top 240px left clear, and Post, 1080 by 1350. Family colour, the outline as rings, the medal, the name, what was done, the logo. No slogans, dates, stats the person did not choose, or links. Workouts use the same layout with their sets.
 
 ## Icons and imagery
 
@@ -156,25 +195,35 @@ Press 100ms, tabs and sheets 200 to 260ms, progress 400ms, all ease-out. Only tr
 
 A field shows one indicator: its own emerald border, or its wrapper's. No halo on top. Focus outlines appear for keyboard use only: `InputModality` sets `html[data-keyboard]` on Tab or arrow keys and clears it on tap.
 
-## Words
-
-Say what the button does. Use the same word through a flow. Keep: "Working set", "Suggested", "Logged", "Skipped", "Estimate". No filler, no exclamation marks, no guilt about streaks. Do not call an estimate a measurement.
-
 ## Behaviour that stays
 
-- **Connection.** One toast at a time: connected, back online, sign in to sync, offline (Try again, Continue offline), slow connection, reconnecting. "Slow connection" appears after 6 seconds for any request except chat and photo scans and says nothing entered is lost. A 401 reads "Your session expired. Sign in again." and a 403 "You don't have permission to do that."; specific server messages are shown as written.
+- **Connection.** The toast sits below the header, so Back always works. One toast at a time: connected, back online, sign in to sync, offline (Try again, Continue offline), slow connection, reconnecting. "Slow connection" appears after 6 seconds for any request except chat and photo scans and says nothing entered is lost. A 401 reads "Your session expired. Sign in again." and a 403 "You don't have permission to do that."; specific server messages are shown as written.
+- **Inactivity monitoring.** It is not active in manual workouts, and the app says so wherever the setting or the emergency contact appears.
+- **The lock screen card.** All four numbers are readable while the card is closed; opening it only adds the macro targets. A 48dp dial shows calories: green is eaten, the engraved ticks are what is left. The figure beside it is the largest thing on the card. Protein, carbs and fats follow in that order, each with its name, its app colour and a small gauge that fills from the bottom. If space is short the gauges go first, then the dial, never a number. Unknown values say "At least" and "66+"; after midnight the card shows the day's targets, because a zero would be a guess. Over target is a full dial, never red. Text uses the phone's own notification colours; only the marks have ours, one set for light and one for dark. Android 16 and newer use the system's live update instead, which stays open by itself: calories in the title, three large macros below, today's calories beside the clock.
+- **On the phone.** The card makes no sound and never pops up. It is offered once, in plain words that say who can see it, before the phone's own prompt. The Notifications page shows the real state: on, off, or blocked with a way to the phone's settings. See `docs/PUSH_NOTIFICATIONS.md`.
 - **Permissions.** Ask only at the feature that needs it. Denied camera never blocks manual logging. Denied notifications explain how to enable them. Denied location still sends an emergency alert without a location.
 - **Workout.** Loads are stored in kilograms; the chosen unit is display only. Keep draft recovery, save feedback and conflict handling. The manual view does not show the camera.
 - **Nutrition.** An empty account starts at zero. "View sample nutrition" is explicit and "Start my log" leaves it. A failed request never shows sample data. Show every day in long periods while thinning date labels.
 - **Dietary plan.** Estimates and logged totals are labelled. AI recommendations are reviewed before saving and say which profile data is sent.
-- **Leaderboard.** Quests and Strength stay separate. Strength uses self-reported sets with an estimated one-rep maximum, never presented as verified.
-- **Quests.** Missions, records, badges and streaks come from account records. Personal quests are labelled by slot (record, routine, volume); a finished quest is replaced in the same slot and keeps its label.
+- **Leaderboard.** Quests and Strength stay separate. Only people with points or a lift get a place; the podium needs three of them, and the rest are counted in one line. A movement arrow appears only when the place changed. Strength uses self-reported sets with an estimated one-rep maximum, never presented as verified.
+- **Quests.** Missions, records, badges and streaks come from account records. Personal quests keep their order (record, routine, volume); a finished quest is replaced in the same place.
 - **Auth.** Forms submit with Enter and keep values after failure. Recovery and outcomes use native modal dialogs, support Escape and restore focus. Policy links open in new tabs.
 - **Phiq.** Saved-data access is off by default and explicit.
 
 ## App icon
 
 The round logo on white, never on black. Android adaptive icons place the logo circle across the 72-unit visible area of the 108-unit canvas on white. iOS uses the same logo on an opaque white square.
+
+## Launch film
+
+Opening the app loads the bar. The app icon is a medal; it is tossed like a coin, three plates drop onto a steel post, and the medal threads back on and locks upright. Its ring lights, then daylight opens into the app's own background. 3.2 seconds, silent.
+
+- **It hides the wait.** On Android it plays natively from the first moment, over the loading app (`IntroOverlay.kt`), so on most phones it takes the place of a blank screen. A faster phone still gets the 3.2 seconds, unless the person skips. If the app is not ready the locked medal's ring breathes; as soon as the page the person will use is on screen, the film leaves. It always leaves: after 6 seconds of waiting, on an error, and when the person looks away.
+- **It never stands in the way.** "Skip intro" is there from the start. It plays only when the app is opened from its icon, once per start. A tapped alert, a link and people with animations off go straight to their page.
+- **No cut.** The phone's start screen shows the film's first picture at the same size.
+- **Look.** Real materials only: brushed and polished steel, hard enamel, rubber, chalk. The logo is traced from `frontend/media/logo.jpg`, given height, and never redrawn. Green ring light is the one glow. Each landing is felt as a light vibration, if the phone allows touch feedback.
+- **Making it.** `python mobile/intro/prepare.py`, then Blender with `mobile/intro/intro.py` (once with `--only ring`), then `mobile/intro/finish.py film` and `start`. Everything is built by those scripts; nothing is downloaded. `mobile/intro.test.mjs` keeps the player and the film in step.
+- iPhone and Expo Go show the earlier drawn intro (`BrandIntro.tsx`).
 
 ## Rules for changes
 
@@ -196,6 +245,10 @@ The round logo on white, never on black. Android adaptive icons place the logo c
 ## Words
 
 Show only what a person needs for the next action on this screen.
+
+- Say what the button does. Use the same word through a flow: "Try again", never also "Retry". Keep "Working set", "Suggested", "Logged", "Skipped", "Estimate".
+- No filler, no exclamation marks, no guilt about streaks. Do not call an estimate a measurement.
+- No dashes in place of a value: leave the line out. Ranges read "3 to 5 g". Dates read "Dec 23". Equal sets read "4 × 8 at 60 kg".
 
 - One heading per section. No eyebrow or kicker above it, and no subtitle that repeats it.
 - Remove intros, tips and descriptions of how the app works. If a control needs explaining, rename it.

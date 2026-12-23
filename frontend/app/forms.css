@@ -8,7 +8,7 @@
 .f-bar .f-title { justify-content: flex-start; }
 .f-flush { justify-content: flex-start; width: fit-content; padding-inline: 0; }
 .f-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 16px 12px; }
-.f-grid.is-three { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+.f-grid.is-three { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
 .f-box { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 52px; border: 1px solid var(--line); border-radius: var(--r); background: var(--raised); color: var(--ink); transition: border-color .15s ease-out; }
 .f-box:focus-within { border-color: var(--green); }
 .f-box:has([aria-invalid="true"]) { border-color: var(--red-text); }
@@ -87,6 +87,7 @@
 .au-google svg { flex: none; width: 20px; height: 20px; }
 .au-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; }
 .au-consent { align-items: flex-start; font-size: var(--t-sub); }
+.au-consent > div { display: grid; justify-items: start; }
 .au-outcome { display: grid; gap: 8px; padding: 28px var(--gutter) max(20px, var(--sab, 0px)); }
 .au-outcome :is(h2, p) { margin: 0; }
 .au-outcome h2 { font-size: var(--t-title); font-weight: 700; letter-spacing: -.035em; line-height: 1.1; }
@@ -102,8 +103,6 @@
 .ob-progress .is-on { background: var(--green); }
 .ob-title { margin: 12px 0 20px !important; font-size: clamp(2rem, 9vw, 2.75rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.02; text-wrap: balance; }
 .ob-title:focus { outline: none; }
-.ob-camera p { margin-top: 4px; color: var(--muted); font-size: var(--t-sub); }
-.ob-camera .f-check { margin-top: 12px; font-size: var(--t-sub); }
 .ob-foot { display: flex; flex: none; gap: 8px; width: 100%; padding: 12px max(var(--gutter), calc((100% - 760px) / 2 + var(--gutter))) max(12px, var(--sab, 0px)); border-top: var(--hairline); background: var(--bg); }
 .ob-foot .pq-button:not(.is-primary) { flex: 0 1 112px; }
 
@@ -151,6 +150,7 @@
 /* Legal text */
 .policy-page { height: 100dvh; overflow-y: auto; }
 .policy-page > .k-page { padding-top: max(32px, var(--sat, 0px)); }
+.policy-page h2 { display: none; }
 .policy-page h1 { font-size: var(--t-title); font-weight: 700; letter-spacing: -.035em; line-height: 1.1; }
 .k-prose { max-width: 65ch; font-size: var(--t-body); line-height: 1.6; }
 .k-prose h2 { margin: 28px 0 4px !important; font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; }

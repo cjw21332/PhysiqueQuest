@@ -64,6 +64,6 @@ test('photo source offers a nutrition label scan', async ({ page }) => {
 test('a formula estimate is labelled when AI recommendations are unavailable', async ({ page }) => {
   await mockApi(page, { plan: null, recommend: { goal: 'Maintenance', calories: 2510, protein: 30, carbs: 45, fat: 25, source: 'formula' } });
   await page.goto('/scan/plan');
-  await page.getByRole('button', { name: /Reset to AI recommendation/ }).click();
+  await page.getByRole('button', { name: 'Suggest with AI' }).click();
   await expect(page.getByText(/formula estimate \(Mifflin-St Jeor\)/)).toBeVisible();
 });

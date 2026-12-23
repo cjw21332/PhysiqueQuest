@@ -199,13 +199,13 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
   return <div className="lib k-enter" ref={libraryRef}>
     {/* Inside the Coach tabs the Library tab already names the page, so its own back/title header and intro are dropped. */}
     {embedded ? <h2 ref={headingRef} tabIndex={-1} className="visually-hidden">Exercise library</h2> : <>
-      <PageBar title="Exercise library" headingRef={headingRef} backLabel="Back to AI Coach" onBack={onBack}/>
+      <PageBar title="Exercise library" headingRef={headingRef} backLabel="Back to Coach" onBack={onBack}/>
     </>}
     {catalog && offline && <p className="k-notice" role="status">Offline: showing saved exercises.</p>}
     {storageUnavailable && <p className="k-note" role="status">Offline saving is unavailable.</p>}
     <label className="ch-search">
       <Icon name="search" size={20}/>
-      <input className="k-input" type="search" aria-label="Search Exercise" placeholder="Search Exercise" maxLength={100} value={searchTerm} onChange={event => { setSearchTerm(event.target.value); setPage(1); }}/>
+      <input className="k-input" type="search" aria-label="Search exercises" placeholder="Search exercises" maxLength={100} value={searchTerm} onChange={event => { setSearchTerm(event.target.value); setPage(1); }}/>
       {searchTerm && <button type="button" className="k-icon" onClick={() => { setSearchTerm(''); setPage(1); }} aria-label="Clear search"><Icon name="close" size={18}/></button>}
     </label>
     <div className="lib-quick">
@@ -224,7 +224,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
       <FilterPicker label="Equipment type" value={equipment} options={[...equipmentOptions, ...filters.equipments, equipment].filter((value, index, all) => all.findIndex(other => titleCase(equipmentLabel(other)).toLowerCase() === titleCase(equipmentLabel(value)).toLowerCase()) === index).map(value => ({ value, label: titleCase(equipmentLabel(value)) }))} onChange={value => { setEquipment(value); setPage(1); }}/>
       <FilterPicker label="Target muscle" value={target} options={[{ value: '', label: 'All target muscles' }, ...filters.targetMuscles.map(value => ({ value, label: titleCase(value) }))]} onChange={value => { setTarget(value); setPage(1); }}/>
       <FilterPicker label="Secondary muscle" value={secondary} options={[{ value: '', label: 'All secondary muscles' }, ...filters.secondaryMuscles.map(value => ({ value, label: titleCase(value) }))]} onChange={value => { setSecondary(value); setPage(1); }}/>
-      <FilterPicker label="Sort by" value={sort || ''} options={[{ value: '', label: 'Default order' }, { value: 'name-asc', label: 'Name A–Z' }, { value: 'name-desc', label: 'Name Z–A' }, { value: 'body-part', label: 'Body part' }, { value: 'equipment', label: 'Equipment' }]} onChange={value => { setSort((value || undefined) as ExerciseDiscoveryQuery['sort']); setPage(1); }}/>
+      <FilterPicker label="Sort by" value={sort || ''} options={[{ value: '', label: 'Default order' }, { value: 'name-asc', label: 'Name A to Z' }, { value: 'name-desc', label: 'Name Z to A' }, { value: 'body-part', label: 'Body part' }, { value: 'equipment', label: 'Equipment' }]} onChange={value => { setSort((value || undefined) as ExerciseDiscoveryQuery['sort']); setPage(1); }}/>
       {(searchTerm || equipment !== 'Any equipment' || bodyPart || target || secondary || sort) && <button type="button" className="k-row lib-clear" onClick={reset}>Clear filters</button>}
     </div>
     {personal.length > 0 && <section className="k-block" aria-labelledby="personal-library-title"><div className="k-head"><h3 id="personal-library-title">My exercises</h3><span>{personalMatches.length}</span></div>{personalMatches.length ? <div className="k-group">{personalMatches.map(item => <article className="k-entry" key={item._id}><h4>{titleCase(item.name)}</h4><p>{titleCase(item.targetMuscle)} · {titleCase(item.equipment)}</p>{onStartPersonal && <div className="k-actions is-flush"><button type="button" className="k-text" aria-label={`Log ${item.name} manually`} onClick={() => onStartPersonal(item, 'manual')}>Log manually</button><button type="button" className="k-text" aria-label={`Review a video for ${item.name}`} disabled={!online} onClick={() => onStartPersonal(item, 'upload')}>Review a video</button></div>}</article>)}</div> : <p className="k-note">No personal exercises match these filters.</p>}</section>}
@@ -244,7 +244,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
       </div>
       {catalog.pages > 1 && <nav className="lib-pages" aria-label="Exercise pages"><button type="button" className="k-text" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous page</button><span>Page {page} of {catalog.pages}</span><button type="button" className="k-text" disabled={page >= catalog.pages} onClick={() => setPage(value => value + 1)}>Next page</button></nav>}
       {catalog.coverageNote && <p className="k-note lib-credit">{catalog.coverageNote}</p>}
-      <p className="k-note lib-credit">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a>.</p>
+      <p className="k-note lib-credit">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a></p>
     </>}
     {selected && <dialog ref={dialogRef} className="pq-sheet lib-sheet" aria-labelledby="library-exercise-title" onCancel={() => setSelected(null)} onClick={event => { if (event.target === event.currentTarget) setSelected(null); }}>
       <article className="pq-sheet-body">
@@ -270,7 +270,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
           <section className="lib-steps"><h4>How to do it</h4>{detail.instructions?.length ? <ol>{detail.instructions.map((step, index) => <li key={index}><span aria-hidden="true">{index + 1}</span><p>{step.replace(/^Step\s*\d+\s*[:.\-]?\s*/i, '')}</p></li>)}</ol> : <p>No instructions are available for this exercise.</p>}</section>
           {!!detail.checks?.length && <section className="lib-cues"><h4>Form cues</h4><ul>{detail.checks.map((cue, index) => <li key={index}>{cue}</li>)}</ul></section>}
           </ExerciseInsights>
-          <p className="k-note lib-credit">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a>.</p>
+          <p className="k-note lib-credit">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a></p>
         </>}
         </div>
       </article>

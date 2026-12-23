@@ -133,7 +133,7 @@ export default function ExercisePicker({ busy, error, excluded, replacing, onPic
           {loading ? <ul className="xp-list is-loading" aria-hidden="true">{[0, 1, 2, 3].map(index => <li key={index}><span/></li>)}</ul>
             : library.length ? <ul className="xp-list">{library.map(item => row({ _id: item._id, name: item.name, equipment: item.equipment || item.equipments?.join(', ') || '' }, titleCase(item.name), subtitle(libraryMuscle(item), item.equipment || item.equipments?.join(', ')), null))}</ul>
             : !searchError && <p className="xp-note">No exercises found.{filtered && <> <button type="button" className="xp-link" onClick={reset}>Clear search and filter</button></>}</p>}
-          {searchError && <p className="xp-note is-error" role="alert">{searchError} <button type="button" className="xp-link" onClick={() => setRetry(value => value + 1)}>Retry</button></p>}
+          {searchError && <p className="xp-note is-error" role="alert">{searchError} <button type="button" className="xp-link" onClick={() => setRetry(value => value + 1)}>Try again</button></p>}
         </section>
       </div>
       <footer className="xp-foot">

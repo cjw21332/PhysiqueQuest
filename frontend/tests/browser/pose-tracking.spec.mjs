@@ -12,7 +12,7 @@ test('camera counting beta is hidden and old tracking links do not start workout
     return route.fulfill({ json, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
   });
   await page.goto('/coach?track=camera-curl');
-  await expect(page.getByRole('heading', { name: 'AI Coach', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Coach', exact: true })).toBeVisible();
   await expect(page.getByText(/Camera rep counting/)).toHaveCount(0);
   await page.getByRole('button', { name: /Exercise library/ }).click();
   await expect(page.getByText(/Camera rep counting/)).toHaveCount(0);

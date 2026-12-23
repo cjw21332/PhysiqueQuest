@@ -1,0 +1,7 @@
+<resources>
+  <color name="card_green">#4fb58c</color>
+  <color name="card_carbs">#bdd17e</color>
+  <color name="card_fats">#b0a28c</color>
+  <color name="card_tick">#61736b</color>
+  <color name="card_track">#558ea298</color>
+</resources>

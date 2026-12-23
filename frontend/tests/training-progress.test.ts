@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { exerciseAnalytics, exerciseHistory, nextTrainingSuggestion, suggestedWorkingSet } from '../lib/trainingProgress.ts';
+import { exerciseAnalytics, exerciseHistory, nextTrainingSuggestion, suggestedWorkingSet, groupSets } from '../lib/trainingProgress.ts';
 import type { WorkoutSessionRecord } from '../lib/api';
 
 const workout = (reps: number[], options: { status?: 'active' | 'completed'; type?: 'normal' | 'warmup' } = {}): WorkoutSessionRecord => ({
@@ -94,4 +94,9 @@ test('breaks ease load, sets and reps by length, then build back up', () => {
   assert.equal(suggestedWorkingSet([before, firstBack, secondBack], 'row', 'Barbell row', '2026-04-21T10:00:00Z')!.weightKg, 40);
   // Bodyweight work eases sets and reps but never invents a load.
   assert.deepEqual((({ weightKg, sets, reps }) => [weightKg, sets, reps])(suggestedWorkingSet([before], 'row', 'Body weight', '2026-04-15T10:00:00Z')!), [undefined, 2, 8]);
+});
+
+test('equal sets in a row are written once', () => {
+  assert.equal(groupSets(['8 at 60 kg', '8 at 60 kg', '6 at 60 kg', '8 at 60 kg']), '2 × 8 at 60 kg, 1 × 6 at 60 kg, 1 × 8 at 60 kg');
+  assert.equal(groupSets([]), '');
 });

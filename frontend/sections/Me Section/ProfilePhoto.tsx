@@ -33,7 +33,7 @@ export default function ProfilePhoto({ photo, onClose, onSaved }: { photo?: stri
     <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp" capture="user" className="visually-hidden" onChange={event => { void select(event.target.files?.[0]); event.target.value = ''; }}/>
     <button type="button" className="pq-action" disabled={busy} onClick={() => library.current?.click()}><Icon name="image" size={20}/>Choose from library</button>
     <button type="button" className="pq-action" disabled={busy} onClick={() => camera.current?.click()}><Icon name="camera" size={20}/>Take a photo</button>
-    <button type="button" className="pq-action is-danger" disabled={busy || !preview} onClick={() => setPreview('')}><Icon name="trash" size={20}/>Remove photo</button>
+    {preview && <button type="button" className="pq-action is-danger" disabled={busy} onClick={() => setPreview('')}><Icon name="trash" size={20}/>Remove photo</button>}
     <p className="k-note">JPEG, PNG or WebP · up to 5 MB</p>
     {error && <p role="alert" className="k-error">{error}</p>}
   </Sheet>;

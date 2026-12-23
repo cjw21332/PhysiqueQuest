@@ -20,7 +20,7 @@ export default function LogoutModal({ isOpen, onClose, onConfirm }: LogoutModalP
   };
   if (!isOpen) return null;
 
-  return <Sheet title="Log out of PhysiqueQuest?" description="Your plan, streak and history stay saved. Inactivity monitoring stops on this device until you log back in." busy={busy} onClose={onClose} footer={<>
+  return <Sheet title="Log out of PhysiqueQuest?" description="Your plan, streak and history stay saved." busy={busy} onClose={onClose} footer={<>
     <button type="button" className="pq-button is-danger" onClick={() => void confirm()} disabled={busy}>{busy ? 'Logging out…' : 'Log out'}</button>
     <button type="button" className="pq-button" onClick={onClose} disabled={busy}>Cancel</button>
   </>}>{error && <p className="k-error" role="alert">{error}</p>}</Sheet>;

@@ -32,7 +32,7 @@ export default function SupplementGuide({ profile, onBack }: { profile: Profile;
     {audience.over50 && <p className="k-notice sn-note" role="note"><Icon name="lightbulb" size={18}/><span>From age 50, vitamin B12, vitamin D and calcium needs often change. Ask your doctor about a blood test.</span></p>}
 
     <details className="k-group">
-      <summary><Icon name="shield" size={18}/><strong className="k-grow">How to check a product is safe</strong><Icon name="chevron-down" size={16}/></summary>
+      <summary><Icon name="shield" size={18}/><strong className="k-grow">Check a product is safe</strong><Icon name="chevron-down" size={16}/></summary>
       <div><p>{US_FDA_NOTE.text} <a className="k-text sn-ext" href={US_FDA_NOTE.url} target="_blank" rel="noreferrer">FDA guidance<span className="visually-hidden"> (opens in a new tab)</span></a></p>
       <ul className="sn-certs">{CERTIFICATIONS.map(cert => <li key={cert.mark}>
         <strong><Icon name="check-circle" size={16}/>{cert.mark}</strong>
@@ -51,7 +51,7 @@ export default function SupplementGuide({ profile, onBack }: { profile: Profile;
         <span className="k-grow">
           <strong>{item.name}</strong>
           <span>{item.summary}</span>
-          <span className="sn-tags"><span>{item.category}</span><EvidencePill evidence={item.evidence}/>{audience.fits(item) && <span className="fit">Fits your profile</span>}{audience.minor && item.adultsOnly && <span className="warn">Not for under 18</span>}</span>
+          <span className="sn-tags"><span>{item.category} · {item.evidence.toLowerCase()} evidence</span>{filter !== 'For you' && audience.fits(item) && <span className="fit">Fits your profile</span>}{audience.minor && item.adultsOnly && <span className="warn">Not for under 18</span>}</span>
           <small>{item.dose.split('. ')[0].replace(/\.$/, '')}</small>
         </span>
         <Icon name="chevron-right" size={18}/>
@@ -63,10 +63,6 @@ export default function SupplementGuide({ profile, onBack }: { profile: Profile;
   </div>;
 }
 
-function EvidencePill({ evidence }: { evidence: Supplement['evidence'] }) {
-  return <span>{evidence} evidence</span>;
-}
-
 function SupplementDetail({ item, minor, fits }: { item: Supplement; minor: boolean; fits: boolean }) {
   const rows = (items: string[]) => <ul className="sn-list">{items.map(row => <li key={row}>{row}</li>)}</ul>;
   // Benefits stay open; the rest fold so the page reads as a summary first.
@@ -74,7 +70,7 @@ function SupplementDetail({ item, minor, fits }: { item: Supplement; minor: bool
     <details className="k-group"><summary><Icon name={icon} size={18}/><strong className="k-grow">{title}</strong>{count !== null && <span className="k-note">{count}</span>}<Icon name="chevron-down" size={18}/></summary><div>{body}</div></details>;
   return <>
     <section className="sn-stack">
-      <div className="sn-tags"><span>{item.category}</span><EvidencePill evidence={item.evidence}/>{fits && <span className="fit">Fits your profile</span>}</div>
+      <div className="sn-tags"><span>{item.category} · {item.evidence.toLowerCase()} evidence</span>{fits && <span className="fit">Fits your profile</span>}</div>
       <p>{item.summary}</p>
       {minor && item.adultsOnly && <p className="k-notice sn-note warn" role="note"><Icon name="warning" size={18}/><span>Not suggested for anyone under 18 without a doctor.</span></p>}
       <dl className="sn-dose">

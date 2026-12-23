@@ -126,7 +126,7 @@ test('saved exercises survive reload and remain searchable when catalog requests
   offline = true;
   await page.reload();
   await expect(page.getByText(/Offline: showing saved exercises/)).toBeVisible();
-  await page.getByRole('searchbox', { name: 'Search Exercise' }).fill('seated');
+  await page.getByRole('searchbox', { name: 'Search exercises' }).fill('seated');
   await expect(page.getByRole('button', { name: /Backend seated press/i })).toBeVisible();
 });
 
@@ -156,7 +156,7 @@ test('Coach library loads API records, searches, filters, pages and opens real d
   await expect(page.locator('.lib-demo canvas')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Play exercise demonstration' })).toBeVisible();
   await page.getByRole('button', { name: 'Close exercise details' }).click();
-  await page.getByRole('searchbox', { name: 'Search Exercise' }).fill('seated');
+  await page.getByRole('searchbox', { name: 'Search exercises' }).fill('seated');
   await expect.poll(() => queries.at(-1)?.search).toBe('seated');
   await pickEquipment(page, 'Dumbbells?');
   await expect.poll(() => queries.at(-1)?.equipment).toBe('Dumbbells');
@@ -256,10 +256,10 @@ test('filters and repeated detail navigation remain usable on slow mobile and ta
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('button', { name: 'Close exercise details' }).click();
   }
-  await page.getByRole('searchbox', { name: 'Search Exercise' }).fill('x'.repeat(100));
-  await expect(page.getByRole('searchbox', { name: 'Search Exercise' })).toHaveValue('x'.repeat(100));
+  await page.getByRole('searchbox', { name: 'Search exercises' }).fill('x'.repeat(100));
+  await expect(page.getByRole('searchbox', { name: 'Search exercises' })).toHaveValue('x'.repeat(100));
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(page.getByRole('searchbox', { name: 'Search Exercise' })).toHaveValue('');
+  await expect(page.getByRole('searchbox', { name: 'Search exercises' })).toHaveValue('');
 });
 
 test('storage quota failures leave the library usable', async ({ page }) => {

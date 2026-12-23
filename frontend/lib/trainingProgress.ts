@@ -114,3 +114,6 @@ export function nextTrainingSuggestion(workouts: WorkoutSessionRecord[], exercis
   const suggested = unit === 'lbs' ? Number(((weight + increment - (last.barWeightKg ?? 0)) * 2.2046226218).toFixed(1)) : Number((weight + increment - (last.barWeightKg ?? 0)).toFixed(2));
   return `You reached ${range[1]} reps in all working sets. Consider ${suggested} ${unit} next time (${last.barWeightKg !== undefined ? 'added plates, excluding the estimated bar' : /dumbbell/i.test(equipment) ? 'per dumbbell if logged per hand' : 'total bar load'}), starting around ${range[0]} reps. Use the smallest available increment.`;
 }
+
+/** Repeats of the same set read as one: "4 × 8 at 60 kg, 1 × 6 at 60 kg". */
+export const groupSets = (sets: string[]) => sets.reduce<[number, string][]>((runs, set) => { const last = runs.at(-1); if (last?.[1] === set) last[0]++; else runs.push([1, set]); return runs; }, []).map(([times, set]) => `${times} × ${set}`).join(', ');

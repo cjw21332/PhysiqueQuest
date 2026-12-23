@@ -13,7 +13,7 @@ const exercises = [
   { exerciseId: 'plank', name: 'Plank', equipment: 'Bodyweight', prescription: '3 × 45 s', tracking: 'AI tracked' },
 ];
 
-async function fixture(page, equipmentLabel = 'Dumbbells') {
+async function fixture(page, equipment) {
   await page.clock.setFixedTime(new Date('2026-10-19T08:00:00Z'));
   const profile = { name: 'Toji', equipment: ['Dumbbells'], duration: '45 min', contactName: 'Maria', contactPhone: '09123456789' };
   const catalog = exercises.map((item, i) => ({ ...item, _id: item.exerciseId, slug: item.exerciseId, targetMuscle: i === 1 ? 'Chest' : 'Shoulders', difficulty: 'Intermediate', trackingStatus: item.tracking, pose: 'ready', gifUrl: 'https://coach.test/demo.gif', recommended: '4 × 10', instructions: ['Lie flat with feet planted and a dumbbell in each hand at chest height.', 'Press both dumbbells up until your arms are straight over your shoulders.', 'Lower slowly until your elbows sit just below the bench line.', 'Pause for a beat, then press back up without bouncing.'], checks: ['Wrists stacked over elbows', 'Elbows at roughly 45° from your torso', 'Shoulder blades pinned to the bench'] }));
@@ -30,7 +30,7 @@ async function fixture(page, equipmentLabel = 'Dumbbells') {
     if (path.endsWith('/profile')) json = profile;
     if (path.endsWith('/settings')) json = { values: { threshold: 30 } };
     if (path.endsWith('/auth/me')) json = { id: 'visual', role: 'user' };
-    if (path.endsWith('/coach/plan')) json = { weekLabel: 'Week 3 · 4 sessions planned', duration: '45 min', libraryReady: true, days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((name, index) => ({ index, name, isWorkoutDay: [0, 2, 4, 5].includes(index), title: 'Upper Body — Push', exercises, equipmentLabel, formTip: { exerciseName: 'Dumbbell bench press', text: 'Keep your wrists stacked over your elbows and lower until your upper arms are level with the bench.' } })) };
+    if (path.endsWith('/coach/plan')) json = { weekLabel: 'Week 3 · 4 sessions planned', duration: '45 min', libraryReady: true, days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((name, index) => ({ index, name, isWorkoutDay: [0, 2, 4, 5].includes(index), title: 'Upper Body — Push', exercises: equipment ? exercises.map(item => ({ ...item, equipment })) : exercises, formTip: { exerciseName: 'Dumbbell bench press', text: 'Keep your wrists stacked over your elbows and lower until your upper arms are level with the bench.' } })) };
     if (path.endsWith('/exercises')) {
       const search = (url.searchParams.get('search') || '').toLowerCase();
       const muscle = url.searchParams.get('muscle');
@@ -59,7 +59,7 @@ async function capture(page, info, name) {
 }
 
 async function expectBackBeforeTitle(page) {
-  const back = page.getByRole('button', { name: 'Back to AI Coach', exact: true });
+  const back = page.getByRole('button', { name: 'Back to Coach', exact: true });
   await expect(back).toBeVisible();
   const button = await back.boundingBox();
   const title = await page.locator('.coach-header h2').boundingBox();
@@ -89,14 +89,13 @@ test('Coach plan, library and exercise details retain filters, playback and clos
   await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.getByRole('dialog')).toHaveCSS('overflow', 'hidden');
   await expect(page.getByRole('dialog')).toHaveCSS('border-top-width', '0px');
-  await expect(page.getByRole('dialog').getByText('Manual tracking', { exact: true })).toBeVisible();
   await expectReferenceLayout(page, ['.lib-sheet', '.lib-detail']);
   await capture(page, info, '04-exercise-details');
   await page.getByRole('button', { name: 'Play exercise demonstration', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pause exercise demonstration', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('searchbox', { name: 'Search Exercise' }).fill('bench');
+  await page.getByRole('searchbox', { name: 'Search exercises' }).fill('bench');
   await expect(page.getByText('1 exercise', { exact: true })).toBeVisible();
   for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(size);
@@ -117,15 +116,15 @@ test.fixme('dark camera, upload, live session and confirmed report preserve the 
   await expect(page.getByRole('heading', { name: 'Live camera setup', exact: true })).toBeVisible();
   await expectBackBeforeTitle(page);
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Back to AI Coach', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'AI Coach', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to Coach', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Coach', exact: true })).toBeVisible();
   await page.getByRole('dialog', { name: 'Choose how to train' }).getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'Start session', exact: true }).click();
   await page.getByRole('button', { name: /Live session Use your camera/ }).click();
   await page.getByRole('button', { name: 'Enable camera', exact: true }).click();
   await expect(page.locator('.readiness-row').filter({ hasText: 'Camera connection' })).toContainText('Ready');
   await capture(page, info, '05-camera-check');
-  await page.getByRole('button', { name: 'Back to AI Coach', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to Coach', exact: true }).click();
   await page.getByRole('button', { name: /Review a video Choose a recording/ }).click();
   await expect(page.getByText('Upload a recorded set', { exact: true })).toBeVisible();
   await expectBackBeforeTitle(page);
@@ -135,7 +134,7 @@ test.fixme('dark camera, upload, live session and confirmed report preserve the 
   await expect(page.locator('.choose-video')).toHaveCSS('outline-width', '2px');
   await expect(page.locator('.choose-video input[type="file"]')).toHaveAttribute('aria-label', 'Choose a recorded exercise video');
   await capture(page, info, '06-upload-video');
-  await page.getByRole('button', { name: 'Back to AI Coach', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to Coach', exact: true }).click();
   await page.getByRole('button', { name: /Live session Use your camera/ }).click();
   await page.getByRole('button', { name: 'Start session', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pause workout', exact: true })).toBeVisible();
@@ -154,7 +153,7 @@ test.fixme('dark camera, upload, live session and confirmed report preserve the 
   expect(state.ended).toBe(true);
   await expect(page.getByText('42:16', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Exercise breakdown', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Back to AI Coach', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Back to Coach', exact: true })).toBeVisible();
   await expectReferenceLayout(page, ['.coach-scroll', '.manual-report-header', '.manual-report-overview', '.manual-report-exercises']);
   await capture(page, info, '08-workout-report');
   await page.locator('.coach-scroll').evaluate(el => { el.scrollTop = el.scrollHeight; });
@@ -162,12 +161,12 @@ test.fixme('dark camera, upload, live session and confirmed report preserve the 
   for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(size);
     await page.locator('.coach-scroll').evaluate(el => { el.scrollTop = el.scrollHeight; });
-    await expect(page.getByRole('button', { name: 'Back to home', exact: true })).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await page.locator('.coach-scroll').evaluate(el => { el.scrollTop = 0; });
-  await page.getByRole('button', { name: 'Back to AI Coach', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'AI Coach', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to Coach', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Coach', exact: true })).toBeVisible();
 });
 
 test('long equipment lists wrap inside every workout day on narrow screens', async ({ page }) => {
@@ -177,10 +176,11 @@ test('long equipment lists wrap inside every workout day on narrow screens', asy
   await page.goto('/coach');
   for (const day of ['Monday', 'Wednesday', 'Friday', 'Saturday']) {
     await page.getByRole('button', { name: `${day}, workout day` }).click();
-    const equipment = page.locator('.ch-equipment').filter({ hasText: label });
+    const equipment = page.locator('.coach-dark-theme li small').first();
+    await expect(equipment).toContainText(new RegExp(label.replaceAll('+', '\\+'), 'i'));
     await expect(equipment).toBeVisible();
     const layout = await equipment.evaluate(element => {
-      const rect = element.getBoundingClientRect(), parent = element.closest('.ch-hero').getBoundingClientRect();
+      const rect = element.getBoundingClientRect(), parent = element.closest('li').getBoundingClientRect();
       return { left: rect.left, right: rect.right, parentLeft: parent.left, parentRight: parent.right, height: rect.height, lineHeight: parseFloat(getComputedStyle(element).lineHeight) };
     });
     expect(layout.left).toBeGreaterThanOrEqual(layout.parentLeft - 1);

@@ -4,11 +4,12 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import Sheet from './Sheet';
 
-export const WHATS_NEW_VERSION = '1.9.6';
+export const WHATS_NEW_VERSION = '1.9.7';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'dumbbell', title: 'A new look', text: 'Every screen is redesigned: bigger numbers, simpler lists, less clutter.' },
-  { icon: 'shield', title: 'Safety buttons stay in reach', text: 'The button that cancels or stops the alarm stays on screen, even on small or sideways phones.' },
-  { icon: 'trophy', title: 'Tidier leaderboard', text: 'Your rank, the top three and the standings are easier to read.' },
+  { icon: 'meal', title: 'Nutrition on your lock screen', text: 'See today’s calories, protein, carbs and fats without opening the app.' },
+  { icon: 'bell', title: 'Alerts that arrive', text: 'Your daily check-in now comes from your phone, even offline. Send yourself a test in Notifications.' },
+  { icon: 'trophy', title: 'New badges', text: 'All 62 are now enamel medals. Open one to share it as a story or a post.' },
+  { icon: 'pulse', title: 'Line charts corrected', text: 'Some could draw the wrong shape. They now follow your numbers.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).

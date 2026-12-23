@@ -29,3 +29,30 @@
   .pq-sheet[open] { animation: pq-sheet-in .24s cubic-bezier(.2, .8, .2, 1); }
   @keyframes pq-sheet-in { from { transform: translateY(32px); opacity: 0; } }
 }
+
+/* Share sheet: the real image, as large as the screen allows. */
+.share-stage { display: grid; justify-items: center; gap: 16px; }
+.share-stage > .k-seg { width: min(100%, 240px); }
+.share-stage > p { margin: 0; text-align: center; }
+.share-preview { width: auto; height: min(52dvh, 520px); max-width: 100%; overflow: hidden; border-radius: var(--r-lg); background: var(--soft); }
+.share-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* How the card looks on a lock screen: the phone draws the real one. */
+/* The lock screen card, in the colours a dark phone gives it. */
+.lock-preview { --track: #61736b; --mark: #4fb58c; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 4px 0 12px; padding: 14px 16px; border-radius: 26px; background: var(--ink); color: #cac4d0; font-size: .75rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.lock-preview b { color: #faf7f1; font-weight: 700; }
+.lock-app { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff; }
+.lock-dial { position: relative; display: grid; place-items: center; width: 48px; height: 48px; font-size: 11px; }
+:root[data-large-text=true] .lock-dial { font-size: 8px; } /* the phone enlarges it again; the dial stays 48px */
+.lock-dial svg { position: absolute; inset: 0; fill: none; stroke: var(--track); }
+.lock-dial circle + circle { stroke: var(--mark); }
+.lock-preview > p { flex: 1; margin: 0; }
+.lock-preview > p b { display: block; font-size: 1.5rem; line-height: 1.1; letter-spacing: -.01em; }
+.lock-preview dl { margin: 0; }
+.lock-preview dl > div { display: flex; justify-content: space-between; gap: 10px; }
+.lock-preview dt { display: flex; align-items: center; gap: 6px; }
+.lock-preview dt > i { display: flex; align-items: flex-end; width: 4px; height: 11px; overflow: hidden; border-radius: 1.5px; background: color-mix(in srgb, var(--track) 60%, transparent); }
+.lock-preview dt > i > i { width: 100%; background: var(--mark); }
+.lock-preview dd { margin: 0; }
+.lock-preview [data-macro=carbs] { --mark: #bdd17e; }
+.lock-preview [data-macro=fats] { --mark: #b0a28c; }

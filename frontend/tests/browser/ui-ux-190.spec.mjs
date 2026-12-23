@@ -55,7 +55,7 @@ test('goals show where you stand, the implied pace and no commitment question', 
 test('quests label points and open where a mission is done', async ({ page }) => {
   await mockApi(page);
   await page.goto('/quests');
-  await expect(page.getByText('+60 pts')).toBeVisible();
+  await expect(page.getByText(/· 60 pts$/).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /Drink 8 glasses/ })).toHaveCount(0); // finished missions stay plain rows
   await page.getByRole('button', { name: /Log 3 Meals.*Opens Scan/ }).click();
   await expect(page).toHaveURL(/\/scan$/);
@@ -68,8 +68,8 @@ test('leaderboard says nobody has points yet instead of ranking a week of zeros'
   await page.goto('/quests/leaderboard');
   await expect(page.getByRole('heading', { name: 'Nobody has points yet' })).toBeVisible();
   await expect(page.getByText(/to pass/)).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Your standing' })).toContainText('#2'); // distinct places from the server, never a shared #1
-  await expect(page.locator('.qx-rank-row .qx-rank')).toHaveText(['1', '2', '3']);
+  await expect(page.getByRole('region', { name: 'Your standing' })).toContainText('Not ranked yet');
+  await expect(page.locator('.qx-rank-row')).toHaveCount(0); // no points, no places
   await expect(page.locator('.qx-podium')).toHaveCount(0);
   await expect(page.locator('.qx-move')).toHaveCount(0); // movement means nothing until someone scores
 });

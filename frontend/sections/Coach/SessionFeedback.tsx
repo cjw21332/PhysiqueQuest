@@ -50,7 +50,7 @@ export default function SessionFeedback({ sessionRef, saved, onSaved, compact = 
     <fieldset className="session-stars" onChange={touch}>
       <legend>Rate this session from 1 to 5 stars</legend>
       {[1, 2, 3, 4, 5].map(value => <label key={value} className={value <= rating ? 'is-on' : ''}>
-        <input type="radio" name="session-rating" value={value} checked={rating === value} onChange={() => setRating(value)} aria-label={`${value} ${value === 1 ? 'star' : 'stars'} – ${RATING_WORDS[value]}`}/>
+        <input type="radio" name="session-rating" value={value} checked={rating === value} onChange={() => setRating(value)} aria-label={`${value} ${value === 1 ? 'star' : 'stars'}: ${RATING_WORDS[value]}`}/>
         <Icon name="rating" weight={value <= rating ? 'fill' : 'regular'} size={34}/>
       </label>)}
       <span className="session-stars-word" aria-hidden="true">{rating ? RATING_WORDS[rating] : ''}</span>

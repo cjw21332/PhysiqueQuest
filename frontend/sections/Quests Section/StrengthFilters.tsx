@@ -44,10 +44,10 @@ export default function StrengthFilters({ exercises, selected, onSelect, loading
     const classified = exercises.map(exercise => {
       const targets = catalog[exercise.id]?.targetMuscles;
       const match = resolveProgressMuscles(exercise.name, targets?.length ? targets : metadata.get(exercise.id) ?? []);
-      return { ...exercise, muscles: match.muscles.length ? match.muscles : ['Unclassified'] };
+      return { ...exercise, muscles: match.muscles.length ? match.muscles : ['Other'] };
     });
     const groups: string[] = [...muscleNames].sort((a, b) => a.localeCompare(b)).filter(group => classified.some(item => item.muscles.includes(group)));
-    if (classified.some(item => item.muscles.includes('Unclassified'))) groups.push('Unclassified');
+    if (classified.some(item => item.muscles.includes('Other'))) groups.push('Other');
     const options = classified.filter(item => muscle === 'All muscles' || item.muscles.includes(muscle)).sort((a, b) => a.name.localeCompare(b.name));
     return { options, groups };
   }, [exercises, plan, catalog, muscle]);

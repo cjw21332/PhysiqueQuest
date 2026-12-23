@@ -1,0 +1,10 @@
+type Words = { title: string; body: string; subtitle?: string };
+export const NUTRITION_ID: string;
+export const CHECK_IN_ID: string;
+export const CHECK_IN: Words;
+export const NEW_DAY: Words;
+export const TEST_ALERT: Words;
+type Amounts = { calories: number; protein: number; carbs: number; fats: number };
+export function nutritionCard(message: unknown): Words & { data: Amounts & { day: string; partial: boolean; targets: Amounts } } | null;
+export function checkInTime(message: unknown): { hour: number; minute: number } | null;
+export function noticePath(identifier: string): '/scan' | '/home/notifications';

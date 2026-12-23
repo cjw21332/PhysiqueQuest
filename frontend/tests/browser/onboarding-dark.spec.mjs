@@ -32,7 +32,9 @@ test('dark reference onboarding preserves registration, calibration, scrolling, 
 
   await page.goto('/launch');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByText('Check this device').click();
   await expect(page.getByText('2 of 3 confirmed')).toBeVisible();
+  await page.getByText('Check this device').click();
   await expect(page.locator('.welcome')).toHaveCSS('background-color', 'rgb(250, 247, 241)');
   await capture(page, testInfo, '01-launch');
   for (const [width, height] of [[320, 480], [390, 844], [768, 1024], [1440, 900]]) {
@@ -108,7 +110,6 @@ test('dark reference onboarding preserves registration, calibration, scrolling, 
   await page.getByRole('button', { name: '45 min', exact: true }).click();
   await page.locator('.ob-form .k-scroll').evaluate(el => { el.scrollTop = 0; });
   await capture(page, testInfo, '07-training');
-  await page.getByRole('checkbox', { name: 'I understand this camera setup guidance' }).check();
   await page.locator('.ob-form .k-scroll').evaluate(el => { el.scrollTop = el.scrollHeight; });
   await capture(page, testInfo, '08-training-scrolled');
   await page.getByRole('button', { name: 'Next: Health info', exact: true }).click();

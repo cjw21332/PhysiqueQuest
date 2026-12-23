@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, type ExerciseRecord, type WorkoutSessionRecord } from '../../lib/api';
-import { exerciseAnalytics } from '../../lib/trainingProgress';
+import { exerciseAnalytics, groupSets } from '../../lib/trainingProgress';
 import { titleCase } from '../../lib/titleCase';
 import { useCoachPlan } from '../../hooks/useCoachPlan';
 import { muscleNames, resolveProgressMuscles } from '../../lib/progressMuscles';
@@ -18,7 +18,7 @@ function ExerciseAnalytics({ workouts, id, name }: { workouts: WorkoutSessionRec
   const [volumeView, setVolumeView] = useState<'total' | 'set'>('total');
   const volumeMenu = useRef<HTMLDetailsElement>(null);
   const history = exerciseAnalytics(workouts, id);
-  if (!history.length) return <p>No completed working sets logged for this exercise yet.</p>;
+  if (!history.length) return <p className="k-empty">No completed working sets logged for this exercise yet.</p>;
   const latest = history[history.length - 1];
   const recordedSets = history.flatMap(row => row.sets).filter(set => (set.loadKg ?? 0) > 0);
   const recentUnits = [...recordedSets].reverse().map(set => set.loadUnit).filter((value): value is 'kg' | 'lbs' => value === 'kg' || value === 'lbs');
@@ -54,7 +54,7 @@ function ExerciseAnalytics({ workouts, id, name }: { workouts: WorkoutSessionRec
       {useVolume && missingLoad && <p className="jn-muted">Sets without a recorded weight are excluded.</p>}
       {series.length < 2 ? <><strong>{fmt(current.value)} {measure}</strong><p className="jn-muted">Log more sessions to see a trend.</p></> : <><p className="jn-delta">{change === 0 ? 'No change' : `${change! > 0 ? '+' : '−'}${fmt(Math.abs(change!))} ${measure}`} <span>from previous {useLoad ? 'weighted session' : 'session'}</span></p><TrendLine unit={measure} label={`${titleCase(name)}, ${useVolume ? chartTitle.toLowerCase() : useLoad ? 'heaviest working load by session' : 'most reps by session'}: ${series.map(point => `${pointLabel(point)}, ${fmt(point.value)} ${measure}`).join('; ')}.`} points={series.map(point => ({ value: point.value, tick: new Date(point.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), tip: pointLabel(point) }))}/></>}
     </div>
-    <div className="jn-sessions"><h5>Recent sessions</h5>{history.slice(-5).reverse().map((point, index) => <div className="jn-session" key={`${point.date}-${index}`}><strong>{date(point.date)}</strong><span>{point.sets.map(set => `${set.loadValue != null ? `${fmt(set.loadValue)} ${set.loadUnit ?? 'kg'} × ` : set.loadKg != null && set.loadKg > 0 ? `${fmt(set.loadKg)} kg × ` : ''}${set.reps} reps`).join(' · ')}</span>{point.sets.some(set => set.barWeightKg !== undefined) && <small>Loads include an estimated bar.</small>}{point.volumeKg !== null && <small>Recorded-load volume: {fmt(convert(point.volumeKg))} {unit} × reps</small>}</div>)}</div>
+    <div className="jn-sessions"><h5>Recent sessions</h5>{history.slice(-5).reverse().map((point, index) => <div className="jn-session" key={`${point.date}-${index}`}><strong>{date(point.date)}</strong><span>{groupSets(point.sets.map(set => `${set.reps}${set.loadValue != null ? ` at ${fmt(set.loadValue)} ${set.loadUnit ?? 'kg'}` : set.loadKg != null && set.loadKg > 0 ? ` at ${fmt(set.loadKg)} kg` : ' reps'}`))}</span>{point.sets.some(set => set.barWeightKg !== undefined) && <small>Loads include an estimated bar.</small>}{point.volumeKg !== null && <small>Volume {fmt(convert(point.volumeKg))} {unit}</small>}</div>)}</div>
   </div>;
 }
 
@@ -85,7 +85,11 @@ export default function TrainingProgress({ workouts, tab }: { workouts: WorkoutS
     }
     return groups.filter(day => day.exercises.length);
   }, [plan, workouts]);
-  const day = days.find(item => item.index === dayIndex);
+  // Opens on what was trained last, so there is progress to see before anything is picked.
+  const recent = useMemo(() => [...workouts].filter(workout => workout.status === 'completed').sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt)).flatMap(workout => (workout.sets ?? []).filter(set => set.status === 'completed').map(set => set.exerciseId)), [workouts]);
+  const lastTrained = (ids: string[]) => recent.find(id => ids.includes(id)) ?? ids[0] ?? '';
+  const latestId = lastTrained(days.flatMap(item => item.exercises.map(exercise => exercise.exerciseId)));
+  const day = days.find(item => item.index === dayIndex) ?? days.find(item => item.exercises.some(exercise => exercise.exerciseId === latestId));
   const exerciseIds = useMemo(() => [...new Set(days.flatMap(item => item.exercises.map(exercise => exercise.exerciseId)))].filter(id => !id.startsWith('personal-')).sort(), [days]);
   const idsKey = JSON.stringify(exerciseIds);
   useEffect(() => {
@@ -118,24 +122,25 @@ export default function TrainingProgress({ workouts, tab }: { workouts: WorkoutS
     const targets = detail?.targetMuscles?.length ? detail.targetMuscles : [row.muscles];
     return { ...row, ...resolveProgressMuscles(row.name, targets) };
   });
-  const matching = classified.filter(row => muscle === 'Unclassified' ? !row.muscles.length : row.muscles.includes(muscle as typeof muscleNames[number]));
+  const group = muscle || classified.find(row => row.id === latestId)?.muscles[0] || (classified.length ? 'Other' : '');
+  const matching = classified.filter(row => group === 'Other' ? !row.muscles.length : row.muscles.includes(group as typeof muscleNames[number]));
   const visible = tab === 'muscle' ? matching : (day?.exercises ?? []).map(exercise => ({ id: exercise.exerciseId, name: exercise.name }));
-  const chosen = visible.find(row => row.id === selected);
-  const options: Option[] = picker === 'day' ? days.map(item => ({ value: String(item.index), label: `${titleCase(item.name)} – ${titleCase(item.title)}`, detail: `${item.exercises.length} ${item.exercises.length === 1 ? 'Exercise' : 'Exercises'}` })) : picker === 'muscle' ? [...([...muscleNames].sort((a, b) => a.localeCompare(b)) as string[]), 'Unclassified'].filter(name => classified.some(row => name === 'Unclassified' ? !row.muscles.length : row.muscles.includes(name as typeof muscleNames[number]))).map(name => ({ value: name, label: name })) : (picker === 'exercise' ? day?.exercises.map(item => ({ value: item.exerciseId, label: titleCase(item.name) })) : matching.map(item => ({ value: item.id, label: titleCase(item.name), detail: item.estimated ? 'Estimated muscle group' : undefined }))) ?? [];
+  const chosen = visible.find(row => row.id === selected) ?? visible.find(row => row.id === lastTrained(visible.map(item => item.id)));
+  const chosenName = chosen ? titleCase(chosen.name) : 'Choose an exercise', dayName = day ? `${titleCase(day.name)}: ${titleCase(day.title)}` : 'Choose a workout day';
+  const options: Option[] = picker === 'day' ? days.map(item => ({ value: String(item.index), label: `${titleCase(item.name)}: ${titleCase(item.title)}`, detail: `${item.exercises.length} ${item.exercises.length === 1 ? 'Exercise' : 'Exercises'}` })) : picker === 'muscle' ? [...([...muscleNames].sort((a, b) => a.localeCompare(b)) as string[]), 'Other'].filter(name => classified.some(row => name === 'Other' ? !row.muscles.length : row.muscles.includes(name as typeof muscleNames[number]))).map(name => ({ value: name, label: name })) : (picker === 'exercise' ? day?.exercises.map(item => ({ value: item.exerciseId, label: titleCase(item.name) })) : matching.map(item => ({ value: item.id, label: titleCase(item.name), detail: item.estimated ? 'Estimated muscle group' : undefined }))) ?? [];
   function choose(value: string) {
     if (picker === 'day') { setDayIndex(Number(value)); setSelected(''); setPicker(null); }
     else if (picker === 'muscle') { setMuscle(value); setSelected(''); setPicker(null); }
     else { setSelected(value); setPicker(null); }
   }
   return <section className="jn-training" aria-label="Training progress">
-    <div className="k-head"><h3>{tab === 'exercise' ? 'Exercise Progress' : 'Muscle Progress'}</h3></div>
+    <div className="k-head"><h3>{tab === 'exercise' ? 'Exercise progress' : 'Muscle progress'}</h3></div>
     {planError && <p role="alert">Your current program could not be loaded. Showing available workout history. <button type="button" className="k-text" onClick={() => void refreshPlan()}>Try again</button></p>}
     {loading && !plan && !days.length ? <p>Loading your program…</p> : !days.length ? <p>No exercises are available in your program or workout history yet.</p> : <>
-      {tab === 'exercise' ? <><span className="k-label jn-label">Workout Day</span><button type="button" className="k-input jn-select" onClick={() => setPicker('day')}><span>{day ? `${titleCase(day.name)} – ${titleCase(day.title)}` : 'Choose a Workout Day'}</span><Icon name="chevron-down" size={18}/></button><span className="k-label jn-label">Exercise</span><button type="button" className="k-input jn-select" disabled={!day} onClick={() => setPicker('exercise')}><span>{chosen ? titleCase(chosen.name) : 'Choose an Exercise'}</span><Icon name="chevron-down" size={18}/></button></> : <><span className="k-label jn-label">Muscle Group</span><button type="button" className="k-input jn-select" onClick={() => setPicker('muscle')}><span>{muscle || 'Choose a Muscle Group'}</span><Icon name="chevron-down" size={18}/></button><span className="k-label jn-label">Exercise</span><button type="button" className="k-input jn-select" disabled={!matching.length} onClick={() => setPicker('muscleExercise')}><span>{chosen ? titleCase(chosen.name) : 'Choose an Exercise'}</span><Icon name="chevron-down" size={18}/></button>{muscle && !matching.length && <p className="k-note">No exercises for this muscle are assigned in your current program.</p>}</>}
+      {tab === 'exercise' ? <><span className="k-label jn-label">Workout day</span><button type="button" className="k-input jn-select" aria-label={`Workout day: ${dayName}`} onClick={() => setPicker('day')}><span>{dayName}</span><Icon name="chevron-down" size={18}/></button><span className="k-label jn-label">Exercise</span><button type="button" className="k-input jn-select" disabled={!day} aria-label={`Exercise: ${chosenName}`} onClick={() => setPicker('exercise')}><span>{chosenName}</span><Icon name="chevron-down" size={18}/></button></> : <><span className="k-label jn-label">Muscle group</span><button type="button" className="k-input jn-select" aria-label={`Muscle group: ${group || 'Choose a muscle group'}`} onClick={() => setPicker('muscle')}><span>{group || 'Choose a muscle group'}</span><Icon name="chevron-down" size={18}/></button><span className="k-label jn-label">Exercise</span><button type="button" className="k-input jn-select" disabled={!matching.length} aria-label={`Exercise: ${chosenName}`} onClick={() => setPicker('muscleExercise')}><span>{chosenName}</span><Icon name="chevron-down" size={18}/></button>{group && !matching.length && <p className="k-note">No exercises for this muscle are assigned in your current program.</p>}</>}
       {chosen && <ExerciseAnalytics key={chosen.id} workouts={workouts} id={chosen.id} name={chosen.name} />}
     </>}
-    <p className="k-note jn-gap">Records count completed normal working sets only.</p>
-    {tab === 'muscle' && <p className="k-note">Some muscle groups are estimated from exercise names.</p>}
-    {picker && <SelectionDialog key={picker} title={picker === 'day' ? 'Choose a Workout Day' : picker === 'muscle' ? 'Choose a Muscle Group' : 'Choose an Exercise'} options={options} onSelect={choose} onClose={() => setPicker(null)} />}
+    {recent.length > 0 && <p className="k-note jn-gap">Counts completed working sets only.{tab === 'muscle' && ' Some muscle groups are estimated from exercise names.'}</p>}
+    {picker && <SelectionDialog key={picker} title={picker === 'day' ? 'Choose a workout day' : picker === 'muscle' ? 'Choose a muscle group' : 'Choose an exercise'} options={options} onSelect={choose} onClose={() => setPicker(null)} />}
   </section>;
 }

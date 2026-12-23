@@ -78,7 +78,7 @@ function NumberPad({ field, value, unit, onApply, onClose }: {
     const number = Number(text);
     if (field === 'weight' && text === '') { onApply('', selectedUnit); onClose(); return; }
     if (field === 'reps' ? !text || !Number.isInteger(number) || number < 1 || number > 1000 : !Number.isFinite(number) || number < 0 || number > (selectedUnit === 'kg' ? 1000 : 2204.62)) {
-      setError(field === 'reps' ? 'Enter 1–1000 whole reps.' : 'Enter a weight up to 1000 kg / 2204.62 lbs.'); return;
+      setError(field === 'reps' ? 'Enter 1 to 1000 whole reps.' : 'Enter a weight up to 1000 kg / 2204.62 lbs.'); return;
     }
     onApply(text, selectedUnit); onClose();
   };

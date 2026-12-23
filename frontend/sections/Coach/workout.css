@@ -127,3 +127,4 @@
 /* Connection messages sit below the header so Pause and the session menu stay tappable, except during the safety check, where they stay at the top. */
 body:has(.wo-head):not(:has(.inactivity-view)) .pq-toast { top: calc(var(--sat, 0px) + 7.75rem); }
 @media (max-height: 480px) { body:has(.wo-head):not(:has(.inactivity-view)) .pq-toast { top: calc(var(--sat, 0px) + 4.25rem); } }
+:root[data-large-text=true] .manual-session.manual-session .wo-head .session-time { font-size: 32px; }

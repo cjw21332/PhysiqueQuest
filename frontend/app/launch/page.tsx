@@ -117,7 +117,8 @@ export default function LaunchPage() {
           <div className="welcome-copy"><h1>Your next workout, already planned.</h1></div>
           <div className="welcome-actions"><Link className="primary" href="/register">Get started</Link><Link className="secondary" href="/login">Log in</Link></div>
           <details className="welcome-device">
-            <summary>Device checks, {readyCount} of 3 confirmed<Icon name="chevron-down" size={18}/></summary>
+            <summary>Check this device<Icon name="chevron-down" size={18}/></summary>
+            <p className="welcome-count">{readyCount} of 3 confirmed</p>
             <ReadinessRow ready={osStatus.ready} icon="smartphone" title={osStatus.title} detail={deviceLabel} />
             <ReadinessRow ready={readiness.wifiConnected} icon="pulse" title="Network connection" detail={networkLabel} />
             <ReadinessRow ready={readiness.cameraPermission === 'granted'} icon="camera" title="Camera permission" detail={cameraLabel}>
@@ -147,7 +148,7 @@ const SCREENS = [
   { file: 'food', title: 'Scan your food', detail: 'Snap a plate or label, then check the estimate.', alt: 'Fried chicken, rice and a fried egg on a hot plate' },
   { file: 'workout', title: 'Log every set', detail: 'Suggested weights are ready to tap.', alt: 'Workout with two of four bench press sets done' },
   { file: 'phiq', title: 'Ask Phiq', detail: 'Answers on training and food.', alt: 'Phiq answering a question about a stalled bench press' },
-  { file: 'badges', title: 'Earn badges', detail: 'Finish quests and keep your streak.', alt: 'Badge vault with earned streak badges' },
+  { file: 'badges', title: 'Earn badges', detail: 'Finish quests and keep your streak.', alt: 'Six earned streak badges, from a match to a torch' },
 ];
 const SLIDES = ['What PhysiqueQuest does', ...SCREENS.map(screen => screen.title)];
 

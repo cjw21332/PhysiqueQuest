@@ -185,8 +185,7 @@ export default function CoachChat({ offline = false }: { offline?: boolean }) {
       <footer className="coach-chat-dock">
           <div className={`coach-chat-access ${includePersonalData ? 'is-enabled' : ''}`}>
           <div className="coach-chat-access-row">
-            <label className="coach-chat-consent"><input type="checkbox" checked={includePersonalData} onChange={event => { if (messages.length && !window.confirm('Changing this clears the current chat. Your unsent message stays. Continue?')) return; clearChat(true); setIncludePersonalData(event.target.checked); }} aria-describedby="coach-chat-consent-note" /><Icon name="shield" size={17}/><span>Use my saved fitness data</span></label>
-            <span className="coach-chat-access-state" aria-live="polite">{includePersonalData ? 'On' : 'Off'}</span>
+            <label className="coach-chat-consent"><input type="checkbox" checked={includePersonalData} onChange={event => { if (messages.length && !window.confirm('Changing this clears the current chat. Your unsent message stays. Continue?')) return; clearChat(true); setIncludePersonalData(event.target.checked); }} aria-describedby="coach-chat-consent-note" /><span>Use my saved fitness data</span></label>
           </div>
           <p className="coach-chat-consent-note" id="coach-chat-consent-note">{includePersonalData ? 'Only relevant records from your account' : 'Turn on to ask about your saved records'}</p>
           <details className="coach-chat-access-details">

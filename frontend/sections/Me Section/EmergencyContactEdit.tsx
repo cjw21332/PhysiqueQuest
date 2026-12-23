@@ -40,7 +40,7 @@ export default function EmergencyContactEdit({ profile, onBack, onSave, error }:
   return (
     <MeEditLayout
       title="Emergency contact"
-      description={'Optional'}
+      description="Optional. Saved privately with your profile."
       onBack={onBack}
       onDiscard={onBack}
       onSave={handleSave}
@@ -49,7 +49,7 @@ export default function EmergencyContactEdit({ profile, onBack, onSave, error }:
       error={error}
     >
       <div className="k-notice">
-        <p>Saved privately with your profile. Automatic inactivity alerts are not active during manual workouts, so PhysiqueQuest will not contact this person on its own. PhysiqueQuest is not an emergency service.</p>
+        <p>PhysiqueQuest will not contact this person on its own: inactivity alerts are not active during manual workouts. It is not an emergency service.</p>
       </div>
 
       <label className="k-field">
