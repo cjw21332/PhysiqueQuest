@@ -285,7 +285,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
       load={bodyweight ? 'Bodyweight' : values.weight === '' ? '' : `${values.weight} ${unit}${usesEstimatedBar ? ' + bar' : ''}`} needsLoad={!bodyweight && values.weight === ''}
       target={{ reps: prescribed.reps, seconds: prescribed.durationSeconds }} result={draft.results?.[setId]} energy={draft.energy} disabled={paused || saving || historyLoading}
       onEnergy={energy => changeDraft({ ...draftRef.current, energy })} onEditLoad={() => setKeypad({ setId, field: 'weight', values })}
-      onResult={result => changeDraft({ ...draftRef.current, results: { ...draftRef.current.results, [setId]: result }, ...(totalReps(result) > 0 ? { values: { ...draftRef.current.values, [setId]: { ...(draftRef.current.values[setId] ?? values), reps: String(totalReps(result)) } } } : {}) })}
+      onResult={result => changeDraft({ ...draftRef.current, results: { ...draftRef.current.results, [setId]: result }, ...(totalReps(result) > 0 ? { units: { ...draftRef.current.units, [exercise.exerciseId]: unit }, values: { ...draftRef.current.values, [setId]: { ...(draftRef.current.values[setId] ?? values), reps: String(totalReps(result)) } } } : {}) })}
       onSave={() => { if (index !== undefined) void save(index); }}/>;
   };
 

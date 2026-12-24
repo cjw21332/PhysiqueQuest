@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { exerciseAnalytics, exerciseHistory, nextTrainingSuggestion, progressedWorkingSet, suggestedWorkingSet, groupSets } from '../lib/trainingProgress.ts';
@@ -128,4 +129,10 @@ test('tracked sets ease the next load and reject damaged drafts', () => {
 
 test('the log gets every repetition, full or partial', () => {
   assert.equal(totalReps({ full: 7, partial: 3 }), 10);
+});
+
+test('a camera result keeps the unit its weight was shown in', () => {
+  // Without it 40 kg came back as 40 lbs and would have been logged as 18 kg.
+  const session = readFileSync(new URL('../sections/Coach/RoutineSession.tsx', import.meta.url), 'utf8');
+  assert.match(session, /onResult=\{result => changeDraft\([^\n]*units: \{ \.\.\.draftRef\.current\.units, \[exercise\.exerciseId\]: unit \}, values:/);
 });
