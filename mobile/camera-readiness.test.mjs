@@ -24,7 +24,7 @@ function nativeModule({available=true,react={},asset={downloadAsync:()=>Promise.
     'expo-asset':{Asset:{fromModule:()=>asset}}, react,
     'react-native':{AppState:{currentState:'active',addEventListener:(type,fn)=>{const entry={type,fn,removed:false};listeners.push(entry);return {remove:()=>entry.removed=true};}},Text:'Text',View:'View'},
     'react/jsx-runtime':{jsx:(type,props)=>({type,props})},'expo-mediapipe-pose':{PoseCameraView:'PoseCamera'},
-    '../shared/repCounter':rep,'../shared/cameraReadiness':shared,'../shared/poseConfig':poseConfig,'../shared/poseSubject':poseSubject,'./assets/pose_landmarker_lite.task':'asset','./assets/pose_landmarker_full.task':'asset',
+    '../shared/repCounter':rep,'../shared/cameraReadiness':shared,'../shared/poseConfig':poseConfig,'../shared/poseSubject':poseSubject,'./assets/pose_landmarker_lite.task':'asset',
   },{setInterval,clearInterval,...globals});
 }
 const context={mode:'readiness',sessionId:'native-test',geometryGeneration:7,previewWidth:300,previewHeight:400,active:true};
@@ -417,11 +417,23 @@ test('live tracking surfaces opt in to recovery without a hidden-page stop overr
   assert.match(fs.readFileSync('frontend/hooks/useGenericRepTracking.ts','utf8'),/stopped=true; counter.suspend\(\)/);
 });
 
-test('a phone that stays too slow for the full pose model asks once for the lite one',()=>{
-  const slow=[];let time=0;
-  const camera=nativeModule().createNativeCameraCallbacks({mode:'tracking',requestId:'r',kind:'squat',side:'left',active:true,fullLandmarks:true},'front',()=>{},()=>{},()=>{},()=>true,()=>time,()=>slow.push(time));
-  camera.configured();
-  const run=(count,inferenceDurationMs)=>{for(let i=0;i<count;i++){time+=200;camera.frame(frame(time,{inferenceDurationMs}));}};
-  run(11,120);run(1,20);run(11,120);assert.equal(slow.length,0,'a brief stall is not a slow phone');
-  run(20,120);assert.equal(slow.length,1);
+test('a camera frame that arrives after finishing cannot bring the alarm back',()=>{
+  const view=fs.readFileSync('mobile/PoseTrackerNative.tsx','utf8');
+  const finish=view.slice(view.indexOf('const finishSession'),view.indexOf('close(result'));
+  assert.match(finish,/alive\.current = false/);
+  assert.match(view,/const onFrame = [^\n]*\n\s*if \(!alive\.current\) return;/);
+  assert.match(view,/safety\.current\.start\(ts\); if \(safetyPhaseRef\.current === 'unavailable'\)/);
+});
+test('nothing during a set can restart the camera',()=>{
+  const view=fs.readFileSync('mobile/PoseTrackerNative.tsx','utf8'), camera=fs.readFileSync('mobile/NativeTrackingCamera.tsx','utf8');
+  // Android restarts the camera whenever its view changes size, so the on/off notice has to sit on top of it.
+  assert.ok(view.indexOf('{notice &&')>view.indexOf('styles.hudBottom}') && view.indexOf('{notice &&')<view.indexOf('styles.tools}'));
+  assert.match(camera,/maxPoses: 1,/);
+  const sent=[];let time=0;
+  const native=nativeModule().createNativeCameraCallbacks({mode:'tracking',requestId:'r',kind:'squat',side:'left',active:true,fullLandmarks:true},'front',detail=>sent.push(detail.type),()=>{},()=>{},()=>true,()=>time);
+  native.configured();
+  for(let i=0;i<70;i++){time+=200;native.frame(frame(time,{inferenceDurationMs:i<30?20:300}));}
+  assert.doesNotMatch(camera,/pose_landmarker_full/,'one model, so a slow phone never has to restart the camera to change it');
+  assert.equal(sent.filter(type=>type==='frame').length,70);
+  assert.ok(!sent.includes('geometry-changed'));
 });

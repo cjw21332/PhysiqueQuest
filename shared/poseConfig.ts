@@ -392,19 +392,21 @@ export const SPECS: Record<PatternId, PatternSpec> = {
 
 
 export const TRACKING_FRAME_RATES = { fast: 15, normal: 10, fastDegraded: 10, normalDegraded: 5, slowInferenceMs: 80, preview: 30, readiness: 5, readinessDegraded: 2.5 } as const;
-export const FRAME_GUIDANCE = { bodyVisibility: 0.5, bodyPoints: 6, visibility: 0.4, minHeight: 0.35, maxHeight: 0.95 } as const;
-export const POSE_HOLD_MS = 350;
-export const DRAW_VISIBILITY = 0.25;
+export const FRAME_GUIDANCE = { bodyVisibility: 0.5, bodyPoints: 6, visibility: 0.4, armSpan: 0.12, minHeight: 0.35, maxHeight: 0.95 } as const;
+export const POSE_HOLD_MS = 600;
+/** A bone appears once both ends are clearly seen and stays until one is really lost, so it cannot blink at the edge. */
+export const DRAW_VISIBILITY = 0.4;
+export const DRAW_APPEAR = 0.55;
 export const CAMERA_CONFIDENCE = 0.35;
 export const TRACKING_UI_UPDATE_MS = 200;
 export const POSE_CUE_TIMING = { minimumDisplayMs: 1500, repeatSpeechMs: 4000 } as const;
-export const GATE_TIMING = { startMs: 3000, flickerMs: 750, lostMs: 3000, countdownSteps: 3, stepMs: 1000 } as const;
+export const GATE_TIMING = { startMs: 3000, resumeMs: 700, flickerMs: 2000, lostMs: 3000, countdownSteps: 3, stepMs: 1000 } as const;
 export const MIN_DRAW_LANDMARKS = 29;
 export const CUE_PRIORITY = { alignment: 3, depth: 2, tempo: 1 } as const;
 export const FILTER_RESET_MS = 1500;
-export const ENGINE_THRESHOLDS = { lostMs: 3000, partialRomShare: 0.3, frontRatio: 0.4, jointSeenShare: 0.6, leastRomShare: 0.5, fastestShare: 0.7, slowestShare: 2, sameRepMs: 180, sameRepShare: 0.35, glitchTrust: 0.7, kneeValgusTorso: 0.375, kneeToeTorso: 0.667, bodyLineDegrees: 155, spineDegrees: 150, torsoLeanRatio: 0.28, barTiltDegrees: 30 } as const;
+export const ENGINE_THRESHOLDS = { lostMs: 3000, catchUpMs: 700, partialRomShare: 0.3, frontRatio: 0.4, jointSeenShare: 0.6, leastRomShare: 0.5, fastestShare: 0.7, slowestShare: 2, sameRepMs: 180, sameRepShare: 0.35, glitchTrust: 0.7, kneeValgusTorso: 0.375, kneeToeTorso: 0.667, bodyLineDegrees: 155, spineDegrees: 150, torsoLeanRatio: 0.28, barTiltDegrees: 30 } as const;
 export const LANDMARK_FILTER_DEFAULTS = {
-  slow: { minCutoff: 1, beta: 0.007 },
+  slow: { minCutoff: 1.5, beta: 3 },
   fast: { minCutoff: 1.5, beta: 0.05 },
   derivativeCutoff: 1,
 } as const;

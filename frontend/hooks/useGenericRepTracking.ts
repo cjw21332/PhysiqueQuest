@@ -82,7 +82,7 @@ export function useGenericRepTracking(config: GeneratedAngleConfig, active: bool
       }
     };
     worker.onerror = () => fail('Pose tracking failed. Stop and retry.');
-    worker.postMessage({type:'init',baseUrl:window.location.origin});
+    worker.postMessage({type:'init',people:1,baseUrl:window.location.origin});
     setStatus('Loading local pose model…');
     const timeout = window.setTimeout(() => { if (!ready) fail('Pose model initialization timed out.'); }, 30000);
     const timer = window.setInterval(async () => {

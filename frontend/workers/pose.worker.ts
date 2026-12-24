@@ -2,7 +2,7 @@ import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
 import { createPoseSubjectSelector } from '../../shared/poseSubject';
 import { jointIndices, type TrackingKind, type TrackingSide } from '../../shared/repCounter';
 
-type Command = { type: 'init'; baseUrl: string; model?: 'lite' | 'full' } | { type: 'dispose' } |
+type Command = { type: 'init'; baseUrl: string; people?: 1; model?: 'lite' | 'full' } | { type: 'dispose' } |
   { type: 'frame'; bitmap: ImageBitmap; timestamp: number; kind: TrackingKind; side: TrackingSide } |
   { type: 'generic-frame'; bitmap: ImageBitmap; timestamp: number } |
   { type: 'readiness-frame'; bitmap: ImageBitmap; timestamp: number; sessionId: string; frameId: number };
@@ -21,7 +21,7 @@ scope.onmessage = async event => {
       const files = await FilesetResolver.forVisionTasks(`${command.baseUrl}/pose/wasm`);
       const created = await PoseLandmarker.createFromOptions(files, {
         baseOptions: { modelAssetPath: `${command.baseUrl}/pose/pose_landmarker_${command.model ?? 'lite'}.task`, delegate: 'CPU' },
-        runningMode: 'VIDEO', numPoses: command.model === 'full' ? 1 : 3, outputSegmentationMasks: false,
+        runningMode: 'VIDEO', numPoses: command.model === 'full' || command.people === 1 ? 1 : 3, outputSegmentationMasks: false,
         // A review reads one lifter from stored frames, so it can afford the phone tracker's looser limits.
         minPoseDetectionConfidence: command.model === 'full' ? 0.35 : 0.6, minPosePresenceConfidence: command.model === 'full' ? 0.35 : 0.6, minTrackingConfidence: command.model === 'full' ? 0.35 : 0.6,
       });

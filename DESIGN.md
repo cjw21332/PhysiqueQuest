@@ -41,7 +41,7 @@ spacing:
 
 Direction: **Daylight**. It replaced the dark "Training log" system.
 
-Status, December 24, 2026: every member screen uses it, including loading, error, offline and crash states. The native camera and alarm screens in `mobile/` still use older dark surfaces.
+Status, December 24, 2026: every member screen uses it, including loading, error, offline and crash states. The native camera in `mobile/` still uses older dark surfaces; the alarm screens keep a dark surface in Daylight colours.
 
 Runtime tokens live in `frontend/app/theme.css`. Data truth, safety, persistence and accessibility rules also live in [.agents/rules/DESIGN.md](.agents/rules/DESIGN.md). Where that guide describes a dark palette, older panels or older geometry, this file wins.
 
@@ -159,6 +159,8 @@ Inter, already bundled. Sizes are in `rem` so OS text scaling works. Weights: 70
 - When a safety check starts it replaces the workout, and every sheet or dialog above it closes. Nothing may cover it or make it inert.
 - "Hold to stop alarm" is solid red with a dark fill that shows the hold. "I'm okay" is solid emerald.
 - Safety text is never dimmed, animated in or shortened.
+- "Are you okay?" is also spoken every 10 seconds, because someone lying still is not looking at the screen. It never vibrates: the motion sensor could take that for the person moving and cancel a real alert.
+- The alarm screen is written for two readers: the lifter, and whoever hears it. It says whether the contact was reached, and what to do for the person, in that order.
 
 ## Badges
 

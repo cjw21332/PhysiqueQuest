@@ -14,11 +14,10 @@ export const nativePoseAvailable = !isRunningInExpoGo() && !!requireOptionalNati
 // Expo Go keeps the normal camera usable without loading an unavailable native view.
 const PoseCamera = nativePoseAvailable ? (require('expo-mediapipe-pose') as typeof import('expo-mediapipe-pose')).PoseCameraView : null;
 
-// The full model counts better than lite on the labelled clips (see ml/reports/REP_COUNTER_V3.md) but costs more
-// per frame. A phone that cannot keep up drops to lite for the rest of this app run.
-const MODELS = { full: () => require('./assets/pose_landmarker_full.task'), lite: () => require('./assets/pose_landmarker_lite.task') };
-const SLOW_FRAMES = 12, SPEED_FRAMES = 30;
-let fullTooSlow = false;
+// Always the light model. The full one counts no better in practice (ml/reports/REP_COUNTER_V3.md), and phones that found it too slow
+// had to restart the camera to change over, which lost the first reps of a set.
+const MODEL = () => require('./assets/pose_landmarker_lite.task');
+const SPEED_FRAMES = 30;
 
 export function poseScript(detail: Record<string, unknown>) {
   return `(function(){window.dispatchEvent(new CustomEvent('physiquequest-pose',{detail:${JSON.stringify(detail).replace(/</g, '\\u003c')}}));})();true;`;
@@ -27,9 +26,9 @@ export function poseScript(detail: Record<string, unknown>) {
 // Captures one camera job's identity; obsolete callbacks never read replacement options.
 export function createNativeCameraCallbacks(options: NativeTrackingOptions | NativeReadinessOptions, facing: 'front'|'back',
   emit: (detail:Record<string,unknown>)=>void, deactivate:()=>void, throttle:(fps:number)=>void, current:()=>boolean=()=>true,
-  now:()=>number=()=>performance.now(), tooSlow:()=>void=()=>{}, onSpeed:(ms:number)=>void=()=>{}) {
+  now:()=>number=()=>performance.now(), onSpeed:(ms:number)=>void=()=>{}) {
   let disposed=false, lastFrame=-1, lastAt=-Infinity, geometry='', configured=false;
-  let inferenceErrors = 0, slowFrames = 0, timed = 0, timedMs = 0;
+  let inferenceErrors = 0, timed = 0, timedMs = 0;
   let lastFrameAt = now();
   const subject = createPoseSubjectSelector();
   const readiness=options.mode==='readiness';
@@ -60,8 +59,7 @@ export function createNativeCameraCallbacks(options: NativeTrackingOptions | Nat
       inferenceErrors = 0;
       const data=frame.additionalData, at=now();
       if(data.thermalState==='critical'){fail('interrupted',true);return;}
-      if(!readiness){ slowFrames=data.inferenceDurationMs>TRACKING_FRAME_RATES.slowInferenceMs?slowFrames+1:0; if(slowFrames===SLOW_FRAMES)tooSlow();
-        if(timed<SPEED_FRAMES){ timedMs+=data.inferenceDurationMs; if(++timed===SPEED_FRAMES)onSpeed(timedMs/timed); } }
+      if(!readiness && timed<SPEED_FRAMES){ timedMs+=data.inferenceDurationMs; if(++timed===SPEED_FRAMES)onSpeed(timedMs/timed); }
       if(data.thermalState==='serious' || data.inferenceDurationMs>TRACKING_FRAME_RATES.slowInferenceMs){const fps=readiness?TRACKING_FRAME_RATES.readinessDegraded:fast?TRACKING_FRAME_RATES.fastDegraded:TRACKING_FRAME_RATES.normalDegraded;interval=1000/fps;throttle(fps);}
       if(!Number.isFinite(at) || !Number.isFinite(data.inferenceDurationMs) || data.inferenceDurationMs<0 ||
         !['front','back'].includes(data.cameraFacing) || data.cameraFacing!==facing || !['wide','ultraWide'].includes(data.cameraLens) ||
@@ -78,7 +76,7 @@ export function createNativeCameraCallbacks(options: NativeTrackingOptions | Nat
         lastFrame=-1;lastAt=-Infinity;send({type:'geometry-changed'});
       }
       geometry=identity;
-      if(data.frameNumber<=lastFrame || at-lastAt<interval)return;
+      if(data.frameNumber<=lastFrame || at-lastAt<interval*(readiness?1:.7))return; // The camera already keeps the pace; arriving a few ms early is not a reason to drop a frame.
       if(readiness) {
         const observation={platform:'native' as const,sessionId:options.sessionId,geometryGeneration:options.geometryGeneration,
           frameId:data.frameNumber,sourceWidth:data.width,sourceHeight:data.height,previewWidth:options.previewWidth,previewHeight:options.previewHeight,
@@ -91,7 +89,7 @@ export function createNativeCameraCallbacks(options: NativeTrackingOptions | Nat
       } else {
         // Exercise engine patterns need all 33 points; legacy preview modes keep the four joints.
         const selected = subject.select(frame.poses?.map(pose => pose.landmarks) ?? [frame.landmarks]);
-        if (selected.changed) send({type:'geometry-changed'});
+        if (selected.changed) send({type:'subject-changed'});
         const joints = options.fullLandmarks ? selected.landmarks : selected.landmarks.length ? jointIndices(options.kind,options.side).map(index=>selected.landmarks[index]) : [];
         send({type:'frame',frame:{joints,aspect:data.width/data.height,width:data.width,height:data.height,timestamp:at}});
       }
@@ -104,20 +102,19 @@ export function createNativeCameraCallbacks(options: NativeTrackingOptions | Nat
 export default function NativeTrackingCamera({ options, facing, style, emit, ready }: { options: NativeTrackingOptions | NativeReadinessOptions; facing: 'front' | 'back'; style: ViewStyle[]; emit: (detail: Record<string, unknown>) => void; ready: () => void }) {
   const [modelPath,setModelPath]=useState<string|null>(null), [failed,setFailed]=useState(false);
   const [limit,setLimit]=useState(options.mode==='readiness'?TRACKING_FRAME_RATES.readiness:(options.targetFps ?? TRACKING_FRAME_RATES.normal));
-  const [model,setModel]=useState<'full'|'lite'>(options.mode==='readiness' || fullTooSlow ? 'lite' : 'full');
-  const identity=JSON.stringify([options,facing,model]);
+  const identity=JSON.stringify([options,facing]);
   const liveIdentity=useRef(identity);liveIdentity.current=identity;
   const emitRef=useRef(emit);emitRef.current=emit;
   const startupTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const clearStartup=()=>{if(startupTimer.current!==null){clearTimeout(startupTimer.current);startupTimer.current=null;}};
-  const callbacks=useMemo(()=>createNativeCameraCallbacks(options,facing,detail=>emitRef.current(detail),()=>{clearStartup();setFailed(true);},setLimit,()=>liveIdentity.current===identity,undefined,()=>{if(model==='full'){fullTooSlow=true;setLimit(options.mode==='readiness'?TRACKING_FRAME_RATES.readiness:(options.targetFps ?? TRACKING_FRAME_RATES.normal));setModel('lite');console.log('Pose model: full is too slow on this phone, using lite');}},ms=>console.log(`Pose model: ${model}, ${Math.round(ms)} ms per frame`)),[identity]);
+  const callbacks=useMemo(()=>createNativeCameraCallbacks(options,facing,detail=>emitRef.current(detail),()=>{clearStartup();setFailed(true);},setLimit,()=>liveIdentity.current===identity,undefined,ms=>console.log(`Pose model: ${Math.round(ms)} ms per frame`)),[identity]);
   useEffect(()=>{
     let active=true;
     setModelPath(null);setFailed(false);
     if(!nativePoseAvailable){callbacks.fail('unsupported');return ()=>callbacks.dispose();}
     const timeout=setTimeout(()=>{active=false;callbacks.fail('model-error',false,true);},readinessPolicy.initializationMs);
     startupTimer.current=timeout;
-    Asset.fromModule(MODELS[model]()).downloadAsync().then(asset=>{
+    Asset.fromModule(MODEL()).downloadAsync().then(asset=>{
       if(!active || liveIdentity.current!==identity)return;
       if(!asset.localUri)throw new Error('Model unavailable');
       setModelPath(asset.localUri);
@@ -134,8 +131,10 @@ export default function NativeTrackingCamera({ options, facing, style, emit, rea
   const isActive=options.active && !failed;
   if (!PoseCamera || !modelPath || failed) return <View style={style}><Text>{failed ? 'Camera tracking unavailable. Continue manually.' : 'Loading camera tracking…'}</Text></View>;
   const props: PoseCameraViewProps = {
-    cameraFacing: facing, isActive, poseModelVariant: model, poseModelAssetPath: modelPath,
-    previewFps: TRACKING_FRAME_RATES.preview, frameLimit: limit, callbackFps: limit, maxPoses: options.mode === 'readiness' ? 1 : 3,
+    cameraFacing: facing, isActive, poseModelVariant: 'lite', poseModelAssetPath: modelPath,
+    previewFps: TRACKING_FRAME_RATES.preview, frameLimit: limit, callbackFps: limit,
+    // Asking for more people turns off the model's own smoothing and nearly doubles its work: the skeleton shook and slow phones restarted the camera.
+    maxPoses: 1,
     segmentationEnabled: false, skeleton: false,
     minPoseDetectionConfidence: CAMERA_CONFIDENCE, minPosePresenceConfidence: CAMERA_CONFIDENCE, minTrackingConfidence: CAMERA_CONFIDENCE,
     onLandmark:callbacks.frame, onPerformanceMetrics:callbacks.metrics,

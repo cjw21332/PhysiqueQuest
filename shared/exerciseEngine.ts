@@ -1,5 +1,6 @@
 import { LM, SPECS, TRACKING_FRAME_RATES, ENGINE_THRESHOLDS } from './poseConfig';
 import { createBodyCounter } from './bodyCount';
+import { createMotionMeter } from './bodyMotion';
 import { CYCLE_TUNING, createCycleDetector, createGlitchFilter, fullShare, GLITCH, usualRange, type RepCycle } from './repCycle';
 export { LM, TRACKING_FRAME_RATES } from './poseConfig';
 /**
@@ -112,6 +113,8 @@ export function targetFps(id: PatternId): number {
 export function patternSpec(id: PatternId): PatternSpec {
   return SPECS[id];
 }
+/** Measured at the shoulder or elbow, so the legs need not be in view. */
+export const usesArms = (spec: Pick<PatternSpec, 'joints'>) => (spec.joints.left as readonly number[]).includes(LM.leftElbow);
 export function isPatternId(value: unknown): value is PatternId {
   return typeof value === 'string' && value in SPECS;
 }
@@ -384,13 +387,17 @@ class PatternCounter {
   /** Every repetition of the set with its range per side. `readable` is false when the camera angle hides depth. */
   private record: { peakAt: number; rom: Partial<Record<SideName, number>>; readable: boolean }[] = [];
   private lastFull = true;
-  private body = createBodyCounter();
+  private meter = createMotionMeter(0.05, 60);
+  private movedAt = -Infinity;
+  private body: ReturnType<typeof createBodyCounter>;
   /** Share of recent frames in which the working joint could be measured. */
   private seen = { frames: 0, joint: 0 };
   private reps = 0;
   private leftReps = 0;
   private rightReps = 0;
   private partials = 0;
+  /** The numbers on screen and in the log. A set is judged again after every rep, but a shown number never goes down. */
+  private shown = { total: 0, full: 0, left: 0, right: 0, behindSince: -1 };
   private holdMs = 0;
   private lastHoldMs = 0;
   private longestHoldMs = 0;
@@ -415,12 +422,13 @@ class PatternCounter {
     this.view = options.view ?? resolved.camera;
     this.visibility = options.visibility ?? resolved.visibility;
     this.sides = { left: freshSide(this.spec), right: freshSide(this.spec) };
+    this.body = createBodyCounter(usesArms(this.spec));
   }
 
   reset() {
     this.faultSince.clear();
     this.record = [];
-    this.body = createBodyCounter();
+    this.body = createBodyCounter(usesArms(this.spec));
     this.seen = { frames: 0, joint: 0 };
     this.sides.left = freshSide(this.spec);
     this.sides.right = freshSide(this.spec);
@@ -428,6 +436,7 @@ class PatternCounter {
     this.leftReps = 0;
     this.rightReps = 0;
     this.partials = 0;
+    this.shown = { total: 0, full: 0, left: 0, right: 0, behindSince: -1 };
     this.holdMs = 0;
     this.lastHoldMs = 0;
     this.longestHoldMs = 0;
@@ -461,8 +470,8 @@ class PatternCounter {
         : side.phase === 'start' ? this.spec.cue.start
           : this.spec.cue.working;
     return {
-      patternId: this.spec.id, reps: this.reps, leftReps: this.leftReps, rightReps: this.rightReps,
-      partials: this.partials, phase: side.phase, progress, angle: angle === null ? null : Math.round(angle * 10) / 10,
+      patternId: this.spec.id, reps: this.shown.full, leftReps: this.shown.left, rightReps: this.shown.right,
+      partials: this.shown.total - this.shown.full, phase: side.phase, progress, angle: angle === null ? null : Math.round(angle * 10) / 10,
       rom: clamp(rom, 0, span * 2), holdMs: this.holdingSince >= 0 ? this.holdMs : this.lastHoldMs, holds: this.holds, visible, cue,
       faults: this.faults, counted: false, rangeVerified: this.rangeVerified(),
     };
@@ -490,13 +499,15 @@ class PatternCounter {
     this.faults = faults;
     if (this.spec.mode === 'hold') return { ...this.updateHold(frame, ts), faults };
 
-    const countedBefore = this.reps + this.partials;
+    const shownBefore = this.shown.total;
+    let ownJoint = false;
     const leftAngle = jointAngle(frame, this.spec.joints.left, this.visibility);
     const rightAngle = jointAngle(frame, this.spec.joints.right, this.visibility);
 
+    if (this.meter.moved(frame.landmarks, ts, frame.aspect) !== false) this.movedAt = ts;
     this.seen.frames += 1;
     if (leftAngle !== null || rightAngle !== null) this.seen.joint += 1;
-    const moved = this.spec.mode === 'bilateral' && this.body.update(frame);
+    const moved = this.spec.mode === 'bilateral' && this.body.update(frame, this.movedAt);
     for (const name of ['left', 'right'] as const) {
       const side = this.sides[name];
       side.trust += (sideScore(frame, this.spec, name, this.visibility) - side.trust) * 0.2;
@@ -506,12 +517,13 @@ class PatternCounter {
     if (this.sides[other].trust > this.sides[this.lead].trust + 0.1) this.lead = other;
     for (const [name, angle] of [['left', leftAngle], ['right', rightAngle]] as const) {
       const cycle = this.stepSide(name, angle, ts);
-      if (cycle && (this.spec.mode === 'per_side' || name === this.lead)) this.judge(name, cycle);
+      if (cycle && (this.spec.mode === 'per_side' || name === this.lead)) { this.judge(name, cycle); ownJoint = true; }
     }
     if (moved) this.tally();
+    this.settle(ts, ownJoint);
     this.lastTimestamp = ts;
     const snapshot = this.primarySnapshot(frame);
-    return { ...snapshot, faults, counted: this.reps + this.partials > countedBefore, feedback: this.feedback, rejection: this.rejection };
+    return { ...snapshot, faults, counted: this.shown.total > shownBefore, feedback: this.feedback, rejection: this.rejection };
   }
 
   private primarySnapshot(frame: PoseFrame): EngineSnapshot {
@@ -565,6 +577,8 @@ class PatternCounter {
   /** Record a movement cycle, then judge the whole set again with what is now known about this person. */
   private judge(name: SideName, cycle: RepCycle) {
     const duration = cycle.endedAt - cycle.startedAt;
+    // Someone resting or lying still must not collect reps from a jittery picture.
+    if (this.movedAt < cycle.startedAt) return;
     if (duration < this.spec.minRepMs * ENGINE_THRESHOLDS.fastestShare) {
       this.feedback = 'tempo';
       this.rejection = 'timing_failed';
@@ -598,11 +612,13 @@ class PatternCounter {
       const share = (name: SideName) => (rep.rom[name] === undefined ? 0 : rep.rom[name] / own[name]);
       // Shifting into position before the first real rep.
       if (Math.max(share('left'), share('right')) < CYCLE_TUNING.recentRangeShare) continue;
-      const full = (name: SideName) => share(name) >= needed[name] && (!rep.readable || rep.rom[name]! >= floor);
+      const deep = (name: SideName) => !rep.readable || (rep.rom[name] ?? 0) >= floor;
+      const full = (name: SideName) => share(name) >= needed[name] && deep(name);
       const left = full('left'), right = full('right');
       if (left) this.leftReps += 1;
       if (right) this.rightReps += 1;
-      this.lastFull = left || right;
+      // One joint can look short because of the camera angle or a hidden hand. It is short only if the rest of the body agrees.
+      this.lastFull = left || right || (this.spec.mode === 'bilateral' && (deep('left') || deep('right')) && this.body.reached(rep.peakAt) === true);
       if (this.lastFull) this.reps += 1; else this.partials += 1;
     }
     // One side at a time is not a whole-body rhythm, so those exercises stay with their own joint.
@@ -611,6 +627,17 @@ class PatternCounter {
     const body = this.body.count(clear ? lead : undefined);
     // The working joint is the better judge of range; the rest of the body only overrules it on a real miscount.
     if (body && (clear ? Math.abs(body.total - lead) > 1 : body.total > lead)) { this.reps = body.full; this.partials = body.total - body.full; }
+  }
+
+  /** Bring the shown numbers up to the judged ones, one rep at a time. The rest of the body must stay ahead of the working joint for a while before it adds a rep. */
+  private settle(ts: number, ownJoint: boolean) {
+    const total = this.reps + this.partials, shown = this.shown;
+    if (total <= shown.total) shown.behindSince = -1;
+    else if (shown.behindSince < 0) shown.behindSince = ts;
+    if (total > shown.total && (ownJoint || ts - shown.behindSince >= ENGINE_THRESHOLDS.catchUpMs)) { shown.total += 1; shown.behindSince = ts; }
+    shown.full = Math.min(shown.total, Math.max(shown.full, this.reps));
+    shown.left = Math.max(shown.left, this.leftReps);
+    shown.right = Math.max(shown.right, this.rightReps);
   }
 
   private updateHold(frame: PoseFrame, ts: number): EngineSnapshot {

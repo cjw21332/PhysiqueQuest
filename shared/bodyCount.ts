@@ -7,9 +7,11 @@ import type { PoseFrame } from './exerciseEngine';
  * the feet out of frame still counts from the hips, shoulders and head.
  */
 const ANGLES = [[11, 13, 15], [12, 14, 16], [23, 11, 13], [24, 12, 14], [11, 23, 25], [12, 24, 26], [23, 25, 27], [24, 26, 28]] as const;
-const POINTS = [0, 11, 12, 23, 24, 15, 16, 25, 26, 27, 28] as const;
+const POINTS = [0, 11, 12, 23, 24, 15, 16, 25, 26, 27, 28];
+/** Arm exercises only. Upper arm against its own shoulder: still readable in a row or press when the hand is hidden or out of frame, and unmoved by the body swaying. */
+const FROM = [[13, 11], [14, 12]] as const;
 /** `floor`: landmark confidence. `minSwing`: degrees, or percent of torso length. `loosest`: rep-to-rep variation at which a signal gets no vote. */
-export const BODY_COUNT = { floor: 0.5, minSwing: 12, smoothing: 0.6, lostMs: 3000, longestMs: 16000, shortestMs: 300, loosest: 0.6, seenShare: 0.6, minReps: 3 } as const;
+export const BODY_COUNT = { floor: 0.5, minSwing: 12, smoothing: 0.6, lostMs: 3000, longestMs: 16000, shortestMs: 300, loosest: 0.6, seenShare: 0.6, minReps: 3, samePeakMs: 500 } as const;
 
 type Cycle = { peakAt: number; rom: number };
 export type BodyCount = { total: number; full: number };
@@ -19,7 +21,7 @@ function channel(direction: 1 | -1) {
   let value: number | null = null, seenAt = 0, seen = 0, vote: { reps: Cycle[]; usual: number; weight: number } | null = null;
   return {
     /** True when a repetition ended on this frame. */
-    update(raw: number | null, now: number) {
+    update(raw: number | null, now: number, movedAt: number) {
       if (raw === null) return false;
       if (now - seenAt > BODY_COUNT.lostMs) { detector.restart(); filter.reset(); value = null; }
       seen++; seenAt = now;
@@ -27,7 +29,7 @@ function channel(direction: 1 | -1) {
       value = value === null ? raw : value + (raw - value) * BODY_COUNT.smoothing;
       const cycle = detector.update(value, now);
       if (!cycle) { if (detector.elapsed(now) > BODY_COUNT.longestMs) detector.restart(); return false; }
-      if (cycle.endedAt - cycle.startedAt <= BODY_COUNT.shortestMs) return false;
+      if (cycle.endedAt - cycle.startedAt <= BODY_COUNT.shortestMs || movedAt < cycle.startedAt) return false;
       cycles.push({ peakAt: cycle.peakAt, rom: cycle.rom });
       const usual = usualRange(cycles.map(rep => rep.rom)), reps = cycles.filter(rep => rep.rom >= usual * CYCLE_TUNING.recentRangeShare);
       const gaps = reps.slice(1).map((rep, i) => rep.peakAt - reps[i].peakAt), gap = middle(gaps), rom = middle(reps.map(rep => rep.rom));
@@ -40,12 +42,13 @@ function channel(direction: 1 | -1) {
   };
 }
 
-export function createBodyCounter() {
-  const channels = Array.from({ length: ANGLES.length + POINTS.length * 2 }, () => [channel(1), channel(-1)]);
+export function createBodyCounter(arms = false) {
+  const points = arms ? [...POINTS, 13, 14] : POINTS, from = arms ? FROM : [];
+  const channels = Array.from({ length: ANGLES.length + (points.length + from.length) * 2 }, () => [channel(1), channel(-1)]);
   let frames = 0, size = 0;
   return {
-    /** True when any signal finished a repetition, so the vote may have changed. */
-    update({ landmarks, aspect, timestamp }: PoseFrame) {
+    /** True when any signal finished a repetition, so the vote may have changed. `movedAt`: when the person last really moved. */
+    update({ landmarks, aspect, timestamp }: PoseFrame, movedAt = Infinity) {
       const point = (index: number) => { const p = landmarks[index]; return p && (p.visibility ?? 1) >= BODY_COUNT.floor && Number.isFinite(p.x) && Number.isFinite(p.y) ? [p.x * aspect, p.y] as const : null; };
       const torso = Math.max(...([[11, 23], [12, 24]] as const).map(([s, h]) => { const a = point(s), b = point(h); return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : 0; }));
       if (torso > 0.02) size = size ? size + (torso - size) * 0.02 : torso;
@@ -57,11 +60,12 @@ export function createBodyCounter() {
           const ux = a[0] - b[0], uy = a[1] - b[1], vx = c[0] - b[0], vy = c[1] - b[1], length = Math.hypot(ux, uy) * Math.hypot(vx, vy);
           return length ? Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / length))) * 180 / Math.PI : null;
         }),
-        ...POINTS.flatMap(index => { const p = point(index); return p ? [p[0] * scale, p[1] * scale] : [null, null]; }),
+        ...points.flatMap(index => { const p = point(index); return p ? [p[0] * scale, p[1] * scale] : [null, null]; }),
+        ...from.flatMap(([index, base]) => { const p = point(index), b = point(base); return p && b ? [(p[0] - b[0]) * scale, (p[1] - b[1]) * scale] : [null, null]; }),
       ];
       frames++;
       let ended = false;
-      values.forEach((value, index) => { for (const side of channels[index]) if (side.update(value, timestamp)) ended = true; });
+      values.forEach((value, index) => { for (const side of channels[index]) if (side.update(value, timestamp, movedAt)) ended = true; });
       return ended;
     },
     /** The count most signals agree on. `lead` is what the working joint counted, given a head start when it was visible. */
@@ -75,6 +79,17 @@ export function createBodyCounter() {
       }
       const judge = votes.filter(item => item.reps.length === total).sort((a, b) => b.weight - a.weight)[0];
       return { total, full: judge ? judge.reps.filter(rep => rep.rom >= judge.usual * fullShare(judge.reps.map(item => item.rom))).length : total };
+    },
+    /** Whether most of the steady signals saw the rep that peaked here reach the person's usual range. Null when none of them saw it. */
+    reached(peakAt: number): boolean | null {
+      let yes = 0, all = 0;
+      for (const { reps, usual, weight } of channels.flat().flatMap(item => item.vote(frames) ?? [])) {
+        const rep = reps.find(item => Math.abs(item.peakAt - peakAt) <= BODY_COUNT.samePeakMs);
+        if (!rep) continue;
+        all += weight;
+        if (rep.rom >= usual * fullShare(reps.map(item => item.rom))) yes += weight;
+      }
+      return all ? yes * 2 >= all : null;
     },
     restart() { for (const side of channels.flat()) side.restart(); },
   };

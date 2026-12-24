@@ -97,7 +97,7 @@ export default function CoachPlan({ profile, checking, resumable, onStart }: { p
               <strong>{titleCase(exercise.name)}</strong>
               <small>{[exercise.targetMuscle, exercise.equipment && equipmentLabel(exercise.equipment)].filter(Boolean).map(tag => titleCase(tag as string)).join(' · ')}{exercise.tracking === 'AI tracked' && ' · AI tracked'}</small>
               <p className="ch-dose"><b>{convertWeightsInText(exercise.prescription || plan.sets, weights)}</b>{!hasLoad(exercise.prescription) && hint.weight !== undefined && <span className="ch-suggested">{convertWeightsInText(formatLoad(hint), weights)}</span>}<span className="ch-rest" aria-label={`Rest ${formatRest(rest.restSets)} between sets${rest.restNext !== rest.restSets ? `, ${formatRest(rest.restNext)} before next exercise` : ''}`}>Rest {formatRest(rest.restSets)}</span></p>
-              {exercise.feedbackTip && <details className="ch-tip"><summary>{convertWeightsInText(exercise.feedbackTip, weights)}</summary></details>}
+              {exercise.feedbackTip && <details className="ch-advice"><summary>{convertWeightsInText(exercise.feedbackTip, weights)}</summary></details>}
             </div>
           </li>)}</ol>}
         </section>

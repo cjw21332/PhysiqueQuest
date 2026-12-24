@@ -65,3 +65,54 @@ Share of clips within 1 rep, and mean miss. "Logged" is what the app would have 
 | Working joint hidden: independent (79 two-sided) | not counted | 63%, 3.14 |
 
 With the full model the independent score is 58%, 2.63. The 70% gate is still **not met**, so the user confirms the count before saving. Full/partial labels have no independent ground truth. Someone who does every rep equally short is counted as full.
+
+## Update 2026-12-24 (evening): a real phone set of rows
+
+Reported: 20 dumbbell bent-over rows counted as 19 total, 14 full. The camera flickered, the number moved up and down, and counting
+seemed to need the whole body.
+
+| Cause | Fix |
+|---|---|
+| The app asked the pose model for 3 people. On ten clips that was 1.8x slower, about twice as shaky, and mistook the person for someone else more often. | One person. The benchmark already used one, so earlier scores did not describe the phone. |
+| A notice under the camera resized it, and Android restarts the camera on every resize | Notice sits on top of the camera |
+| Every rep re-judged the set, so the total went down in 26 of 52 and 62 of 113 clips | Shown and saved numbers only go up, one at a time: 0 of 165 clips go down |
+| A lost hand or a shifted reading restarted the 3 second countdown | Short gaps keep the countdown; a running set resumes without one |
+| Rows hide the hands, so the elbow angle is unreadable | Elbow travel counts too; arm exercises need one shoulder and elbow in view |
+| One poorly seen joint decided full or partial | Most of the steady signals have to agree that a rep was short |
+
+| Clips | Before | After |
+|---|---|---|
+| Development (52) | 77%, 1.42 | 77%, 1.35 |
+| Independent, lite (113) | 61%, 3.07 | 60%, 2.87 |
+| Row demo loops, whole body (5) | 40%, 2.60 | 60%, 1.20 |
+| Row demo loops, cut at the waist (5) | 40%, 3.60 | 100%, 0.80 |
+
+The row loops are animated demos repeated 12 times, not people training. They were used while choosing the fix, so they show direction, not accuracy.
+On loops with three deliberately half-height rows, the counter missed most of the half reps or called them full: telling partial rows apart is still weak.
+Following one person means a passer-by can take over the tracking if the user leaves the picture. The 70% gate is still **not met**.
+
+### Checked on the phone (HONOR X8c, Snapdragon 685), with a recorded 10-rep pull-up clip played into the live tracker
+
+- The phone was hot (fast cores capped from 2.8 to 1.3 to 1.8 GHz) with another app using one or more cores. The light model took 125 to 415 ms a frame, so 2 to 6 frames a second.
+- Raising the tracker's thread priority or using the graphics chip did not make it faster. The library is unchanged.
+- At 4 to 5 frames a second strength exercises score the same as at 15 (independent clips: 60 to 61% within 1). Fast moves do not: development clips drop from 77% to 60 to 67%.
+- The tracker now uses only the light model. Trying the full one first cost a camera restart and the first reps of the set.
+- Result on that clip: 6 of 10 before this, 10 of 10 after, all full. One clip, not a measure of accuracy.
+
+### Stillness check ("Are you okay?") and reps while still
+
+Found on the emulator: a frozen picture kept adding reps, and the check did not appear. Hidden joints are guesses that wander even in a still picture.
+The old check also needed a hip in view, so a set filmed from the waist up looked motionless.
+`shared/bodyMotion.ts` now judges movement from clearly seen joints only. A rep needs real movement, and for the check a counted rep stands in for movement for at most three times the stillness window.
+
+Simulated with the real timers. Still people: one frame of a real clip held with camera noise (21). Training: 225 sets, 93 of them cut at the waist or row demos.
+
+| | Before | After |
+|---|---|---|
+| Still people for whom the alarm goes off | 13 of 21 | 17 of 21 |
+| Training sets wrongly interrupted, 30 s setting | 41 of 225 | 0 of 225 |
+| Training sets wrongly interrupted, 20 s setting | 53 of 225 | 1 of 225 |
+| Still people who collect three or more reps in 40 s (rows) | 10 of 21 | 5 of 21 |
+
+At 4 frames a second the 20 s setting wrongly interrupts 4 of 225. The settings were chosen on these clips. The phone's own motion sensor also counts as movement and is not part of this test.
+**The check still misses some still people. It is a backup, not protection to rely on.**

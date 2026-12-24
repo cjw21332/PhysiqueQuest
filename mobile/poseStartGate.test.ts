@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodyInView, createPoseStartGate, frameStatus, requiredLandmarks } from './poseStartGate';
+import { bodyInView, createPoseStartGate, framingHint, frameStatus, requiredLandmarks, trackingView } from './poseStartGate';
 
 describe('framing guidance', () => {
   const points = () => Array.from({ length: 33 }, (_, i) => ({ x: 0.5, y: i < 23 ? 0.2 : i < 25 ? .45 : i < 27 ? .65 : .85, visibility: 1 }));
@@ -27,6 +27,18 @@ describe('framing guidance', () => {
     const missing = points(); missing[27].visibility = 0; missing[28].visibility = 0;
     expect(frameStatus('squat', missing)).toBe('NOT_VISIBLE');
   });
+  it('tracks a row from the shoulders and elbows alone, without legs, hips or hands', () => {
+    const close = points().map((p, i) => (i >= 15 ? { ...p, y: 1.2, visibility: 0.05 } : i >= 13 ? { ...p, y: .6 } : p));
+    expect(trackingView('horizontal_pull', close)).toBe('OK');
+    expect(trackingView('horizontal_pull', close, 'per_side')).not.toBe('OK');
+    expect(trackingView('squat', close)).not.toBe('OK');
+    expect(trackingView('horizontal_pull', close.map(p => ({ ...p, visibility: 0.1 })))).toBe('NOT_VISIBLE');
+    expect(trackingView('horizontal_pull', close.map(p => ({ ...p, y: .5 + (p.y - .5) * .1 })))).toBe('TOO_FAR');
+  });
+  it('asks only for the body parts the exercise uses', () => {
+    expect(framingHint('horizontal_pull', 'NOT_VISIBLE')).toBe('Keep your shoulders and elbows in view');
+    expect(framingHint('squat', 'NOT_VISIBLE')).toMatch(/shoulders and feet/);
+  });
   it('allows a bench press with legs and the far arm hidden', () => {
     const p = points();
     p.forEach(point => { point.visibility = 0; });
@@ -47,16 +59,27 @@ describe('pose start gate', () => {
     for (let t = 0; t <= 1000; t += 100) gate.update(t, true);
     gate.update(1100, false);
     expect(gate.update(1500, true).countdown).toBe(2);
-    expect(gate.update(2400, true).countdown).toBe(3);
+    expect(gate.update(2400, true).countdown).toBe(2);
+    expect(gate.update(4500, true).countdown).toBe(3);
   });
-  it('tolerates a brief lost frame during tracking but restarts after sustained loss', () => {
+  it('keeps showing the same number through a bad frame', () => {
+    const gate = createPoseStartGate();
+    for (let t = 0; t <= 1500; t += 100) gate.update(t, true);
+    expect(gate.update(1600, false).countdown).toBe(2);
+    expect(gate.update(1700, true).countdown).toBe(2);
+  });
+  it('tolerates a brief lost frame, and resumes a running set without a new countdown', () => {
     const gate = createPoseStartGate();
     for (let t = 0; t <= 3000; t += 100) gate.update(t, true);
     expect(gate.update(3100, false).active).toBe(true);
     expect(gate.update(3200, true).active).toBe(true);
     expect(gate.update(4000, false).active).toBe(true);
     expect(gate.update(6301, false).active).toBe(false);
-    expect(gate.update(6400, true).countdown).toBe(3);
+    expect(gate.update(6400, true)).toEqual({ active: false, countdown: null });
+    for (let t = 6500; t <= 7000; t += 100) expect(gate.update(t, true).active).toBe(false);
+    expect(gate.update(7100, true)).toEqual({ active: true, countdown: null });
+    gate.reset();
+    expect(gate.update(7200, true).countdown).toBe(3);
   });
   it('keeps the gate active through a two-second loss and resets after four seconds', () => {
     const gate = createPoseStartGate();
@@ -64,6 +87,6 @@ describe('pose start gate', () => {
     expect(gate.update(5000, false).active).toBe(true);
     expect(gate.update(5000, true)).toEqual({ active: true, countdown: null });
     expect(gate.update(9001, false).active).toBe(false);
-    expect(gate.update(9100, true).countdown).toBe(3);
+    expect(gate.update(9100, true)).toEqual({ active: false, countdown: null });
   });
 });

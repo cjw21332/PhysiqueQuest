@@ -1,6 +1,6 @@
-import { DRAW_VISIBILITY, MIN_DRAW_LANDMARKS, TRACKING_UI_UPDATE_MS } from '../shared/poseConfig';
+import { DRAW_APPEAR, DRAW_VISIBILITY, MIN_DRAW_LANDMARKS, TRACKING_UI_UPDATE_MS } from '../shared/poseConfig';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Camera } from 'expo-camera';
 import * as Speech from 'expo-speech';
 import * as Haptics from 'expo-haptics';
@@ -18,7 +18,7 @@ import Wrench from 'lucide-react-native/icons/wrench';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { cancelAnimation, useAnimatedProps, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import NativeTrackingCamera, { type NativeTrackingOptions } from './NativeTrackingCamera';
-import { bodyInView, createPoseStartGate, frameStatus } from './poseStartGate';
+import { createPoseStartGate, framingHint, trackingView } from './poseStartGate';
 import { createCameraRecovery, cameraRecoveryMessage, type CameraRecoveryState } from '../shared/cameraRecovery';
 import { createPoseSessionClock, POSE_ISSUES, repSlowdown, type NativePoseSummary, type PoseIssueId, type TrackedSetPlan } from '../shared/poseSessionSummary';
 import { createLandmarkFilter } from '../shared/landmarkFilter';
@@ -31,7 +31,7 @@ import { createRiskMonitor, type RiskAlert } from './poseRisk';
 import { exerciseIntensity, SAFETY_PROFILE } from '../shared/exerciseIntensity';
 import { startNativeAlarm, stopNativeAlarm } from './inactivity/nativeAlarm';
 import { createMovementDetector } from './inactivity/movement.mjs';
-import PoseAlarmScreen from './PoseAlarmScreen';
+import PoseAlarmScreen, { SafetyCheckScreen } from './PoseAlarmScreen';
 import {
   createExerciseCounter,
   isPatternId,
@@ -70,6 +70,7 @@ const mapPoint = (landmark: { x: number; y: number } | undefined, width: number,
 
 // Backward capture-clock jumps larger than this are a camera restart, not a late frame.
 const CAPTURE_CLOCK_RESET_MS = 2000;
+const STATUS_HOLD_MS = 1200;
 
 export default function PoseTrackerNative({ name, pattern, support, contactName, age, override, set, close, onSafetyAlarm, onSafetyStop, deliveryStatus }: Props) {
   const intensity = exerciseIntensity(name, pattern, isPatternId(pattern) && patternSpec(pattern).mode === 'hold');
@@ -102,7 +103,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
   const targetReached = useRef(false);
   const [cadence, setCadence] = useState<number | null>(null);
   const lastCaptureTime = useRef<number | null>(null);
-  const stableSegments = useRef(createStablePoseSegments(bones, DRAW_VISIBILITY, POSE_HOLD_MS + 150));
+  const stableSegments = useRef(createStablePoseSegments(bones, DRAW_VISIBILITY, 300, DRAW_APPEAR));
   const animatedSkeleton = useAnimatedProps(() => ({ d: skeletonPath.value, opacity: skeletonOpacity.value }));
   const animatedFault = useAnimatedProps(() => ({ d: faultPath.value, opacity: skeletonOpacity.value }));
   const animatedTrace = useAnimatedProps(() => ({ d: tracePath.value }));
@@ -134,10 +135,10 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
   const lastUi = useRef(0);
   const visibilityGate = useRef(createPoseStartGate());
   const counting = useRef(false);
+  const lostSince = useRef<number | null>(null);
+  const said = useRef(-Infinity);
   const systemPromptPending = useRef(false);
   const patternId: PatternId = isPatternId(pattern) ? pattern : 'squat';
-  // The pose model finds people by head and shoulders; framing only the legs loses them (17% vs 80% of sets within one rep).
-  const legWork = patternSpec(patternId).joints.left.includes(27);
   const landmarkFilter = useMemo(() => createLandmarkFilter(['horizontal_push', 'jumping_jack', 'high_knees', 'mountain_climber'].includes(patternId)), [patternId]);
   const liftTrace = useMemo(() => createLiftTrace(patternId), [patternId]);
   const lifecycle = useRef({paused,permission,blurred:false});
@@ -153,6 +154,8 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
   });
   const cameraTicket=nativeTicket.current;
   const finishSession = () => {
+    // A camera frame can still arrive before this screen closes. It must not switch the safety watch, or a stopped alarm, back on.
+    alive.current = false;
     safetyEnabled.current = false;
     deactivateKeepAwake('pose-safety');
     stopNativeAlarm();
@@ -168,10 +171,18 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
       const next = safety.current.tick(performance.now());
       if (next.phase !== safetyPhaseRef.current) {
         if (next.phase === 'alarm') { speechGeneration.current++; void Speech.stop(); setAlarmSound(startNativeAlarm()); onSafetyAlarm(); }
+        if (safetyPhaseRef.current === 'countdown' && next.phase === 'monitoring') void Speech.stop();
         safetyPhaseRef.current = next.phase;
         setSafetyPhase(next.phase);
       }
-      if (next.phase === 'countdown') setSafetySeconds(next.seconds);
+      if (next.phase === 'countdown') {
+        setSafetySeconds(next.seconds);
+        // Never a vibration: the motion sensor could take it for the person moving and cancel a real alert.
+        if (next.ask) {
+          void Speech.stop();
+          Speech.speak(`Are you okay? Move, or tap I’m okay. Alarm in ${next.seconds} seconds.`);
+        }
+      }
     }, 250);
     return () => { clearInterval(timer); stopNativeAlarm(); deactivateKeepAwake('pose-safety'); };
   }, [onSafetyAlarm]);
@@ -291,9 +302,27 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
   backPress.current = () => { if (!paused && safetyPhaseRef.current !== 'alarm') togglePause(); };
   useEffect(() => { const back = BackHandler.addEventListener('hardwareBackPress', () => { backPress.current(); return true; }); return () => back.remove(); }, []);
 
+  /** Frame-by-frame text stays up long enough to read instead of flipping with every reading. */
+  const say = (message: string, ts: number) => { if (Math.abs(ts - said.current) < STATUS_HOLD_MS) return; said.current = ts; setStatus(message); };
+  /** A frame without the working joints. Short gaps are normal, so nothing on screen changes until one lasts. */
+  const missed = (ts: number, message: string) => {
+    lostSince.current ??= ts;
+    const gate = visibilityGate.current.update(ts, false);
+    if (counting.current && !gate.active) { console.log('Pose tracking: lost the working joints, waiting'); counter.current?.suspend(); counting.current = false; }
+    setCountdown(gate.countdown);
+    if (!gate.active || ts - lostSince.current > STATUS_HOLD_MS) say(message, ts);
+  };
+
   const onFrame = (detail: Record<string, unknown>) => {
     if (!alive.current) return;
-    if (detail.type === 'geometry-changed') { suspendCounting(true); setStatus('Camera view changed. Reposition to continue.'); return; }
+    if (detail.type === 'geometry-changed') { console.log('Pose tracking: camera picture changed size'); suspendCounting(true); setStatus('Camera view changed. Reposition to continue.'); return; }
+    if (detail.type === 'subject-changed') {
+      // Someone else, or a moved phone. Drop the rep in progress, keep the count and carry on without a new countdown.
+      console.log('Pose tracking: person moved or changed');
+      landmarkFilter.reset(); stableSegments.current.reset(); liftTrace.reset();
+      if (counting.current) counter.current?.suspend();
+      return;
+    }
     if (detail.type === 'error') {
       suspendCounting(true);
       setCameraReady(false);
@@ -323,10 +352,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     }
     const ts = typeof captureTime === 'number' && Number.isFinite(captureTime) ? captureTime : performance.now();
     if (!frame || !counter.current || !Array.isArray(frame.joints) || frame.joints.length < MIN_DRAW_LANDMARKS) {
-      const gate = visibilityGate.current.update(ts, false);
-      if (counting.current && !gate.active) { counter.current?.suspend(); counting.current = false; }
-      setCountdown(null);
-      setStatus('Show the working joints clearly.');
+      missed(ts, framingHint(patternId, 'NOT_VISIBLE', override?.mode));
       return;
     }
     // Smooth only the drawing and framing guidance. Filtering joint positions
@@ -351,28 +377,25 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
       }
     }
     const aspect = typeof frame.aspect === 'number' && frame.aspect > 0 ? frame.aspect : 1;
-    const framing = frameStatus(patternId, frame.joints);
-    const countable = framing === 'OK' || bodyInView(patternId, frame.joints, override?.mode);
-    if (!countable) {
-      const gate = visibilityGate.current.update(ts, false);
-      if (counting.current && !gate.active) { counter.current.suspend(); counting.current = false; }
-      setCountdown(null);
-      setStatus(framing === 'TOO_CLOSE' ? 'Keep the working joints inside the view' : framing === 'TOO_FAR' ? 'Move closer' : legWork ? 'Step back so your shoulders and feet are both in view' : 'Show a clear working limb');
+    const view = trackingView(patternId, frame.joints, override?.mode);
+    if (view !== 'OK') {
+      missed(ts, framingHint(patternId, view, override?.mode));
       // Feed missing evidence into the counter too, so stale cycles expire.
-      counter.current.update({ landmarks: measurementJoints, timestamp: ts, aspect });
+      if (counting.current) counter.current.update({ landmarks: measurementJoints, timestamp: ts, aspect });
       return;
     }
+    lostSince.current = null;
     const gate = visibilityGate.current.update(ts, true);
     if (!gate.active) {
       if (counting.current) { counter.current.suspend(); counting.current = false; }
       setCountdown(gate.countdown);
-      setStatus('Hold your position. Tracking starts soon.');
+      say(gate.countdown === null ? 'Found you. Carry on.' : 'Get into position. Counting starts soon.', ts);
       return;
     }
     setCountdown(null);
     counting.current = true;
     hasTracked.current = true;
-    if (!safetyEnabled.current) { safety.current.start(ts); void activateKeepAwakeAsync('pose-safety').catch(() => {}); }
+    if (!safetyEnabled.current) { safety.current.start(ts); if (safetyPhaseRef.current === 'unavailable') { safetyPhaseRef.current = 'monitoring'; setSafetyPhase('monitoring'); } void activateKeepAwakeAsync('pose-safety').catch(() => {}); }
     safetyEnabled.current = true;
     safety.current.observe(frame.joints, ts);
     clock.current.start();
@@ -382,6 +405,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     cranePath.value = trace.crane;
     torsoPath.value = trace.torso;
     if (next.counted) {
+      safety.current.rep(ts);
       recentRepTimes.current = [...recentRepTimes.current.filter(time => ts - time <= 20000), ts].slice(-4);
       setRepTimes.current.push(ts);
       slowdown.current = repSlowdown(setRepTimes.current) ?? slowdown.current;
@@ -419,7 +443,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
       activeCue.current = cueResult.cue;
       setCue(cueResult.cue);
     }
-    if (cueResult.speak && cueResult.cue && safetyPhaseRef.current !== 'alarm') {
+    if (cueResult.speak && cueResult.cue && safetyPhaseRef.current === 'monitoring') {
       const message = cueResult.cue.message;
       speechGeneration.current++;
       void Speech.stop();
@@ -434,9 +458,8 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     setCadence(times.length >= 3 && ts - lastRep < 10000 ? Math.round(60000 * (times.length - 1) / (lastRep - times[0])) : null);
     setSnapshot(next);
     setTorsoAngle(trace.torsoAngle);
-    setStatus(next.visible
-      ? (next.phase === 'lost' ? 'Body partially out of frame' : next.rangeVerified ? next.cue : 'Counting. Turn side-on to the camera so depth can be checked.')
-      : 'Counting from the parts of you I can see.');
+    say(!next.visible || next.phase === 'lost' ? 'Counting from the parts of you I can see.'
+      : next.rangeVerified ? next.cue : 'Counting. Turn side-on to the camera so depth can be checked.', ts);
   };
 
   const repTimes = setRepTimes.current;
@@ -516,10 +539,12 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
           </View>
         </View>
 
-        {cue && !riskAlert && <View style={styles.cueBanner} accessibilityLiveRegion="assertive"><Text style={styles.cueText}>{cue.message}</Text></View>}
+        {cue && !riskAlert && <View style={[styles.cueBanner, landscape && styles.cueBeside]} accessibilityLiveRegion="assertive"><Text style={styles.cueText}>{cue.message}</Text></View>}
         {countdown !== null && <View style={styles.countdown} accessibilityLiveRegion="polite"><Text style={styles.countdownText}>{countdown}</Text></View>}
 
-        <View style={styles.hudBottom} pointerEvents="none">
+        {/* Inside the camera on purpose: a line appearing below it would resize the camera, and Android restarts it on every resize. */}
+        <View style={[styles.hudBottom, landscape && styles.hudBeside]} pointerEvents="none">
+          {notice && <Text style={styles.notice} accessibilityLiveRegion="polite">{notice}</Text>}
           <View style={styles.hudRow}>
             <View style={styles.safetyPill} accessibilityLiveRegion="polite">
               <View style={[styles.dot, { backgroundColor: monitoring ? C.green : C.muted }]} />
@@ -534,8 +559,6 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
           <Text style={[styles.status, snapshot?.faults.length ? styles.statusFault : null]} numberOfLines={2}>{snapshot?.faults[0]?.message ?? status}</Text>
         </View>
       </View>
-
-      {notice && <Text style={styles.notice} accessibilityLiveRegion="polite">{notice}</Text>}
 
       <View style={styles.tools}>
         {tools.map(tool => <Pressable key={tool.icon + tool.label} accessibilityRole="button" accessibilityLabel={tool.label} accessibilityHint={tool.hint} accessibilityState={tool.checked === undefined ? undefined : { checked: tool.checked }} style={({ pressed }) => [styles.tool, pressed && styles.pressed]} onPress={tool.onPress}>
@@ -575,16 +598,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
         </View>
       </View>}
 
-      {safetyPhase === 'countdown' && <View style={styles.safetyOverlay} accessibilityViewIsModal>
-          <ScrollView style={styles.safetyBody} contentContainerStyle={styles.safetyContent}>
-          <View style={[styles.safetyRing, height < 720 && styles.safetyRingSmall]}><Text style={[styles.safetyNumber, height < 720 && styles.safetyNumberSmall]} maxFontSizeMultiplier={1}>{safetySeconds}</Text><Text style={styles.safetySmall}>seconds</Text></View>
-          <Text style={styles.safetyKicker}>Emergency check</Text><Text style={styles.safetyTitle}>Are you okay?</Text>
-          <Text style={styles.safetyCopy}>No body or phone movement detected for {stillSeconds} seconds during your {name}.</Text>
-          <Text style={styles.safetyCopy}>When the countdown ends, an alarm will sound and we will try to notify your emergency contact. No location is shared.</Text>
-          </ScrollView>
-          <Pressable style={styles.safetyButton} accessibilityRole="button" onPress={() => { safety.current.okay(performance.now()); safetyPhaseRef.current = 'monitoring'; setSafetyPhase('monitoring'); }}><Text style={styles.primaryText}>I’m okay</Text></Pressable>
-          <Text style={styles.safetySmall}>Also cancels when body or phone movement is detected</Text>
-      </View>}
+      {safetyPhase === 'countdown' && <SafetyCheckScreen exercise={name} contactName={contactName} stillSeconds={stillSeconds} seconds={safetySeconds} total={safetyProfile.countdownMs / 1000} onOkay={() => { speechGeneration.current++; void Speech.stop(); safety.current.okay(performance.now()); safetyPhaseRef.current = 'monitoring'; setSafetyPhase('monitoring'); }}/>}
       {safetyPhase === 'alarm' && <PoseAlarmScreen exercise={name} contactName={contactName} deliveryStatus={deliveryStatus} alarmSound={alarmSound} onStop={() => { onSafetyStop(); finishSession(); }}/>}
     </View>
   );
@@ -616,6 +630,8 @@ const styles = StyleSheet.create({
   countdown: { position: 'absolute', alignSelf: 'center', top: '36%', borderRadius: 72, width: 144, height: 144, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b0f15dd' },
   countdownText: { color: C.text, fontSize: 96, lineHeight: 104, letterSpacing: -4, fontWeight: '800' },
   hudBottom: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 12, gap: 6, backgroundColor: '#0b0f15b3' },
+  cueBeside: { top: 12, left: '42%' },
+  hudBeside: { left: '42%', borderTopLeftRadius: 10 },
   hudRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   safetyPill: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
@@ -643,16 +659,4 @@ const styles = StyleSheet.create({
   fixBox: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.muted, paddingTop: 14, gap: 4 },
   fixLabel: { color: C.green, fontSize: 14, fontWeight: '600' },
   fixText: { color: C.text, fontSize: 16, lineHeight: 23, fontWeight: '600' },
-  safetyOverlay: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, zIndex: 100, elevation: 100, backgroundColor: '#121a25', alignItems: 'center', paddingHorizontal: 20, paddingTop: 40, paddingBottom: 36, gap: 12 },
-  safetyBody: { flex: 1, alignSelf: 'stretch' },
-  safetyContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
-  safetyRingSmall: { width: 120, height: 120, borderRadius: 60 },
-  safetyNumberSmall: { fontSize: 52, lineHeight: 58, letterSpacing: -2 },
-  safetyRing: { width: 200, height: 200, borderRadius: 100, borderWidth: 6, borderColor: '#f87171', alignItems: 'center', justifyContent: 'center' },
-  safetyNumber: { color: C.text, fontSize: 96, lineHeight: 104, letterSpacing: -4, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  safetyKicker: { color: '#f87171', fontSize: 16, fontWeight: '600', marginTop: 12 },
-  safetyTitle: { color: C.text, fontSize: 40, lineHeight: 44, letterSpacing: -1.2, fontWeight: '800', textAlign: 'center' },
-  safetyCopy: { color: '#d9e1ed', fontSize: 16, lineHeight: 24, textAlign: 'center' },
-  safetySmall: { color: '#aab9ca', fontSize: 13, textAlign: 'center' },
-  safetyButton: { backgroundColor: C.green, width: '100%', minHeight: 72, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
 });
