@@ -59,11 +59,11 @@ function Plot({ label, ticks, tips, height, inset, children }: { label: string; 
 }
 
 export type LinePoint = { tick: string; tip: string; value: number };
-export function TrendLine({ points, label, unit, height = 160 }: { points: LinePoint[]; label: string; unit: string; height?: number }) {
+export function TrendLine({ points, label, unit, height = 160, dots = points.length <= 31 }: { points: LinePoint[]; label: string; unit: string; height?: number; dots?: boolean }) {
   const axis = measurementAxis(points.map(point => point.value));
   if (!axis) return null;
   return <Plot label={label} ticks={points.map(point => point.tick)} tips={points.map(point => <><b>{Number(point.value.toFixed(2)).toLocaleString()} {unit}</b><span>{point.tip}</span></>)} height={height} inset={EDGE}>
-    {(width, axisWidth) => <LineMarks width={width} height={height} axisWidth={axisWidth} axis={axis} format={compact} lines={[points.map(point => point.value)]} colors={['var(--green)']} dots={points.length <= 31}/>}
+    {(width, axisWidth) => <LineMarks width={width} height={height} axisWidth={axisWidth} axis={axis} format={compact} lines={[points.map(point => point.value)]} colors={['var(--green)']} dots={dots}/>}
   </Plot>;
 }
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { exerciseAnalytics, exerciseHistory, nextTrainingSuggestion, suggestedWorkingSet, groupSets } from '../lib/trainingProgress.ts';
+import { exerciseAnalytics, exerciseHistory, nextTrainingSuggestion, progressedWorkingSet, suggestedWorkingSet, groupSets } from '../lib/trainingProgress.ts';
+import { easeLoad, fatigueOf, readResults, totalReps } from '../lib/trackedSet.ts';
 import type { WorkoutSessionRecord } from '../lib/api';
 
 const workout = (reps: number[], options: { status?: 'active' | 'completed'; type?: 'normal' | 'warmup' } = {}): WorkoutSessionRecord => ({
@@ -99,4 +100,32 @@ test('breaks ease load, sets and reps by length, then build back up', () => {
 test('equal sets in a row are written once', () => {
   assert.equal(groupSets(['8 at 60 kg', '8 at 60 kg', '6 at 60 kg', '8 at 60 kg']), '2 × 8 at 60 kg, 1 × 6 at 60 kg, 1 × 8 at 60 kg');
   assert.equal(groupSets([]), '');
+});
+test('progressive overload raises the weight only when every planned set hit the target', () => {
+  const session = (date: string, reps: number[], extra = {}) => ({ ...workout(reps), startedAt: date, sets: workout(reps).sets!.map(set => ({ ...set, ...extra })) });
+  const target = { reps: 10, sets: 3 }, first = session('2025-12-29T00:00:00Z', [10, 10, 10]);
+  const load = (rows: WorkoutSessionRecord[], unit: 'kg' | 'lbs' = 'kg', equipment = 'barbell', when = at) => progressedWorkingSet(rows, 'bench', equipment, when, false, target, unit)?.weightKg;
+  assert.equal(load([]), undefined);
+  assert.equal(load([workout([10, 10, 10])]), 40, 'one session repeats the weight');
+  assert.equal(load([first, workout([10, 10, 10])]), 42.5);
+  assert.equal(load([first, workout([10, 10, 10])], 'kg', 'dumbbell'), 41);
+  assert.equal(Math.round(load([first, workout([10, 10, 10])], 'lbs')! * 2.2046226218), Math.round(40 * 2.2046226218 + 5));
+  assert.equal(load([first, workout([10, 10, 8])]), 40, 'a missed set holds the weight');
+  assert.equal(load([first, workout([10, 10])]), 40, 'a skipped set holds the weight');
+  assert.equal(load([first, session('2026-01-01T00:00:00Z', [10, 10, 10], { rpe: 10 })]), 40, 'an all-out session holds the weight');
+  assert.equal(load([first, workout([10, 10, 10])], 'kg', 'barbell', '2026-01-02T00:00:00Z'), 40, 'under 48 hours holds the weight');
+  assert.equal(load([first, workout([10, 10, 10])], 'kg', 'barbell', '2026-01-20T00:00:00Z'), 32, 'a break still eases the load');
+});
+test('tracked sets ease the next load and reject damaged drafts', () => {
+  assert.equal(easeLoad(40, 'good', 'some'), 40);
+  assert.equal(easeLoad(40, 'low', 'fresh'), 36);
+  assert.equal(easeLoad(40, 'low', 'high'), 32);
+  assert.equal(fatigueOf({ slowdownPct: 45, issues: [] }), 'high');
+  assert.equal(fatigueOf({ issues: ['fatigue'] }), 'high');
+  assert.equal(fatigueOf({ slowdownPct: 25, issues: [] }), 'some');
+  assert.deepEqual(Object.keys(readResults({ ok: { full: 8, partial: 1, issues: [] }, bad: { full: -1, partial: 0, issues: [] }, worse: null })), ['ok']);
+});
+
+test('the log gets every repetition, full or partial', () => {
+  assert.equal(totalReps({ full: 7, partial: 3 }), 10);
 });

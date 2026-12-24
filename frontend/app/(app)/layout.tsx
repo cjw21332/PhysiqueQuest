@@ -13,6 +13,7 @@ import OfflineLeaderboard from '../../sections/Quests Section/OfflineLeaderboard
 import BadgeCelebrations from '../../components/BadgeCelebrations';
 import PhoneNotices from '../../components/PhoneNotices';
 import WhatsNew from '../../components/WhatsNew';
+import AppTour from '../../components/AppTour';
 
 export default function AppLayout({
   children,
@@ -24,6 +25,8 @@ export default function AppLayout({
   const [isClient, setIsClient] = useState(false);
   // Badge celebrations wait until the what's-new popup is closed so two dialogs never stack.
   const [whatsNewDone, setWhatsNewDone] = useState(false);
+  // The tour comes after What's New, and every other pop-up after the tour.
+  const [tourSettled, setTourSettled] = useState(false);
 
   const [connected,setConnected] = useState(true);
   useEffect(() => {
@@ -104,5 +107,5 @@ export default function AppLayout({
         ? 'journey-dark-theme'
         : 'system-dark-theme';
   const offlineLeaderboard = !connected && pathname === '/quests/leaderboard';
-  return <ConnectionContext.Provider value={connected}><div className={`${theme} signed-in-layout`}> {offlineLeaderboard ? <OfflineLeaderboard /> : children}{isClient && isAuthenticated() && <WhatsNew onClose={() => setWhatsNewDone(true)} />}{isClient && isAuthenticated() && <><CoachChat offline={!connected} />{whatsNewDone && <BadgeCelebrations offline={!connected} />}<PhoneNotices ready={whatsNewDone} /></>}</div></ConnectionContext.Provider>;
+  return <ConnectionContext.Provider value={connected}><div className={`${theme} signed-in-layout`}> {offlineLeaderboard ? <OfflineLeaderboard /> : children}{isClient && isAuthenticated() && <><WhatsNew onClose={() => setWhatsNewDone(true)} /><AppTour ready={whatsNewDone} onSettled={setTourSettled} /></>}{isClient && isAuthenticated() && <><CoachChat offline={!connected} />{tourSettled && <BadgeCelebrations offline={!connected} />}<PhoneNotices ready={tourSettled} /></>}</div></ConnectionContext.Provider>;
 }

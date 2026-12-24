@@ -1,6 +1,6 @@
 import { DRAW_VISIBILITY, MIN_DRAW_LANDMARKS, TRACKING_UI_UPDATE_MS } from '../shared/poseConfig';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Camera } from 'expo-camera';
 import * as Speech from 'expo-speech';
 import * as Haptics from 'expo-haptics';
@@ -18,12 +18,13 @@ import Wrench from 'lucide-react-native/icons/wrench';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { cancelAnimation, useAnimatedProps, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import NativeTrackingCamera, { type NativeTrackingOptions } from './NativeTrackingCamera';
-import { createPoseStartGate, frameStatus } from './poseStartGate';
+import { bodyInView, createPoseStartGate, frameStatus } from './poseStartGate';
 import { createCameraRecovery, cameraRecoveryMessage, type CameraRecoveryState } from '../shared/cameraRecovery';
-import { createPoseSessionClock, POSE_ISSUES, type NativePoseSummary, type PoseIssueId } from '../shared/poseSessionSummary';
+import { createPoseSessionClock, POSE_ISSUES, repSlowdown, type NativePoseSummary, type PoseIssueId, type TrackedSetPlan } from '../shared/poseSessionSummary';
 import { createLandmarkFilter } from '../shared/landmarkFilter';
 import { POSE_HOLD_MS } from './poseOverlay';
 import { createStablePoseSegments } from './poseSegments';
+import { createLiftTrace } from './liftTrace';
 import { createPoseCueController, type PoseCue } from './poseCue';
 import { createPoseSafety, type SafetyPhase } from './poseSafety';
 import { createRiskMonitor, type RiskAlert } from './poseRisk';
@@ -41,7 +42,7 @@ import {
   type PatternId,
 } from '../shared/exerciseEngine';
 
-type Props = { token?: string; exercise: string; name: string; pattern: string; support?: string; contactName?: string; age?: number; override?: ExerciseConfigOverride; close: (summary?: NativePoseSummary) => void; onSafetyAlarm: () => void; onSafetyStop: () => void; deliveryStatus: 'idle' | 'pending' | 'delivered' | 'failed' };
+type Props = { token?: string; exercise: string; name: string; pattern: string; support?: string; contactName?: string; age?: number; override?: ExerciseConfigOverride; set?: TrackedSetPlan; close: (summary?: NativePoseSummary) => void; onSafetyAlarm: () => void; onSafetyStop: () => void; deliveryStatus: 'idle' | 'pending' | 'delivered' | 'failed' };
 
 const supportLabel = (support?: string) => {
   if (support === 'FULLY_SUPPORTED') return 'Camera tracking available';
@@ -60,7 +61,7 @@ const bones = [
   [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28],
 ] as const;
 const faultJoints: Record<string, readonly number[]> = {
-  body_line: [11, 12, 23, 24, 27, 28], spine_neutral: [11, 12, 23, 24],
+  uneven_bar: [11, 12, 13, 14, 15, 16], body_line: [11, 12, 23, 24, 27, 28], spine_neutral: [11, 12, 23, 24],
   knee_valgus: [23, 24, 25, 26, 27, 28], knee_over_toe: [25, 26, 27, 28], torso_swing: [11, 12, 23, 24],
 };
 
@@ -70,7 +71,7 @@ const mapPoint = (landmark: { x: number; y: number } | undefined, width: number,
 // Backward capture-clock jumps larger than this are a camera restart, not a late frame.
 const CAPTURE_CLOCK_RESET_MS = 2000;
 
-export default function PoseTrackerNative({ name, pattern, support, contactName, age, override, close, onSafetyAlarm, onSafetyStop, deliveryStatus }: Props) {
+export default function PoseTrackerNative({ name, pattern, support, contactName, age, override, set, close, onSafetyAlarm, onSafetyStop, deliveryStatus }: Props) {
   const intensity = exerciseIntensity(name, pattern, isPatternId(pattern) && patternSpec(pattern).mode === 'hold');
   const safetyProfile = SAFETY_PROFILE[intensity];
   const insets = useSafeAreaInsets();
@@ -89,12 +90,24 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
   const skeletonPath = useSharedValue('');
   const skeletonOpacity = useSharedValue(0);
   const faultPath = useSharedValue('');
+  const tracePath = useSharedValue('');
+  const cranePath = useSharedValue('');
+  const torsoPath = useSharedValue('');
+  const screenPoints = useRef<({ x: number; y: number; visibility?: number } | undefined)[]>([]);
+  const [torsoAngle, setTorsoAngle] = useState<number | null>(null);
   const recentRepTimes = useRef<number[]>([]);
+  // Whole set, for the fatigue reading. Pausing or losing the camera starts a new run.
+  const setRepTimes = useRef<number[]>([]);
+  const slowdown = useRef<number | undefined>(undefined);
+  const targetReached = useRef(false);
   const [cadence, setCadence] = useState<number | null>(null);
   const lastCaptureTime = useRef<number | null>(null);
   const stableSegments = useRef(createStablePoseSegments(bones, DRAW_VISIBILITY, POSE_HOLD_MS + 150));
   const animatedSkeleton = useAnimatedProps(() => ({ d: skeletonPath.value, opacity: skeletonOpacity.value }));
   const animatedFault = useAnimatedProps(() => ({ d: faultPath.value, opacity: skeletonOpacity.value }));
+  const animatedTrace = useAnimatedProps(() => ({ d: tracePath.value }));
+  const animatedCrane = useAnimatedProps(() => ({ d: cranePath.value }));
+  const animatedTorso = useAnimatedProps(() => ({ d: torsoPath.value, opacity: skeletonOpacity.value }));
   const cueController = useRef(createPoseCueController());
   const activeCue = useRef<PoseCue | null>(null);
   const [cue, setCue] = useState<PoseCue | null>(null);
@@ -123,7 +136,10 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
   const counting = useRef(false);
   const systemPromptPending = useRef(false);
   const patternId: PatternId = isPatternId(pattern) ? pattern : 'squat';
+  // The pose model finds people by head and shoulders; framing only the legs loses them (17% vs 80% of sets within one rep).
+  const legWork = patternSpec(patternId).joints.left.includes(27);
   const landmarkFilter = useMemo(() => createLandmarkFilter(['horizontal_push', 'jumping_jack', 'high_knees', 'mountain_climber'].includes(patternId)), [patternId]);
+  const liftTrace = useMemo(() => createLiftTrace(patternId), [patternId]);
   const lifecycle = useRef({paused,permission,blurred:false});
   lifecycle.current.paused=paused; lifecycle.current.permission=permission;
   const nativeTicket = useRef(0);
@@ -143,7 +159,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     clock.current.pause();
     const result = hasTracked.current ? counter.current?.snapshot() : null;
     const issues = Object.entries(issueCounts.current).map(([id, count]) => ({ id: id as PoseIssueId, count: count! }));
-    close(result ? { completeReps: result.reps, partialReps: result.partials, durationSeconds: clock.current.seconds(), holdMs: patternSpec(patternId).mode === 'hold' ? Math.round(result.holdMs) : null, issues } : undefined);
+    close(result ? { completeReps: result.reps, partialReps: result.partials, durationSeconds: clock.current.seconds(), holdMs: patternSpec(patternId).mode === 'hold' ? Math.round(result.holdMs) : null, ...(slowdown.current === undefined ? {} : { slowdownPct: slowdown.current }), issues } : undefined);
   };
 
   useEffect(() => {
@@ -239,6 +255,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     setCue(null);
     landmarkFilter.reset();
     recentRepTimes.current = [];
+    setRepTimes.current = [];
     setCadence(null);
     lastCaptureTime.current = null;
     stableSegments.current.reset();
@@ -246,6 +263,9 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     skeletonOpacity.value = 0;
     skeletonPath.value = '';
     faultPath.value = '';
+    liftTrace.reset();
+    tracePath.value = cranePath.value = torsoPath.value = '';
+    setTorsoAngle(null);
     if (counting.current) counter.current?.suspend();
     counting.current = false;
     visibilityGate.current.reset();
@@ -265,6 +285,11 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     setPaused(value => !value);
     setStatus(paused ? 'Getting your camera ready…' : 'Tracking paused');
   };
+
+  // Android Back must not navigate the page hidden behind the camera; it pauses, like the Pause button.
+  const backPress = useRef(() => {});
+  backPress.current = () => { if (!paused && safetyPhaseRef.current !== 'alarm') togglePause(); };
+  useEffect(() => { const back = BackHandler.addEventListener('hardwareBackPress', () => { backPress.current(); return true; }); return () => back.remove(); }, []);
 
   const onFrame = (detail: Record<string, unknown>) => {
     if (!alive.current) return;
@@ -313,6 +338,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
       const ox = (viewSize.width - frame.width * scale) / 2, oy = (viewSize.height - frame.height * scale) / 2;
       const points = frame.joints;
       const mapped = points.map(point => { const mappedPoint = mapPoint(point, frame.width!, frame.height!, scale, ox, oy); return mappedPoint && point ? { ...mappedPoint, visibility: point.visibility } : undefined; });
+      screenPoints.current = mapped;
       const paths = stableSegments.current.update(mapped, ts);
       const path = paths.join('');
       if (path) {
@@ -326,12 +352,12 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     }
     const aspect = typeof frame.aspect === 'number' && frame.aspect > 0 ? frame.aspect : 1;
     const framing = frameStatus(patternId, frame.joints);
-    const fullBodyVisible = framing === 'OK';
-    if (!fullBodyVisible) {
+    const countable = framing === 'OK' || bodyInView(patternId, frame.joints, override?.mode);
+    if (!countable) {
       const gate = visibilityGate.current.update(ts, false);
       if (counting.current && !gate.active) { counter.current.suspend(); counting.current = false; }
       setCountdown(null);
-      setStatus(framing === 'TOO_CLOSE' ? 'Keep the working joints inside the view' : framing === 'TOO_FAR' ? 'Move closer' : 'Show a clear working limb');
+      setStatus(framing === 'TOO_CLOSE' ? 'Keep the working joints inside the view' : framing === 'TOO_FAR' ? 'Move closer' : legWork ? 'Step back so your shoulders and feet are both in view' : 'Show a clear working limb');
       // Feed missing evidence into the counter too, so stale cycles expire.
       counter.current.update({ landmarks: measurementJoints, timestamp: ts, aspect });
       return;
@@ -351,8 +377,19 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     safety.current.observe(frame.joints, ts);
     clock.current.start();
     const next = counter.current.update({ landmarks: measurementJoints, timestamp: ts, aspect });
+    const trace = liftTrace.update(screenPoints.current, next.phase, next.counted);
+    tracePath.value = trace.path;
+    cranePath.value = trace.crane;
+    torsoPath.value = trace.torso;
     if (next.counted) {
       recentRepTimes.current = [...recentRepTimes.current.filter(time => ts - time <= 20000), ts].slice(-4);
+      setRepTimes.current.push(ts);
+      slowdown.current = repSlowdown(setRepTimes.current) ?? slowdown.current;
+    }
+    if (set && !targetReached.current && (set.targetSeconds ? next.holdMs >= set.targetSeconds * 1000 : set.targetReps > 0 && next.reps + next.partials >= set.targetReps)) {
+      targetReached.current = true;
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      if (!muted && !riskAlertRef.current && safetyPhaseRef.current !== 'alarm') Speech.speak(set.targetSeconds ? 'Target time reached.' : `${set.targetReps} reps. Target reached.`);
     }
     const candidateCues: PoseCue[] = next.faults.map(fault => ({ id: fault.rule, message: fault.message, priority: 'alignment' }));
     if (next.feedback === 'depth') candidateCues.push({ id: 'depth', message: 'Reach a comfortable full range.', priority: 'depth' });
@@ -396,14 +433,17 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     const lastRep = times[times.length - 1];
     setCadence(times.length >= 3 && ts - lastRep < 10000 ? Math.round(60000 * (times.length - 1) / (lastRep - times[0])) : null);
     setSnapshot(next);
+    setTorsoAngle(trace.torsoAngle);
     setStatus(next.visible
-      ? (next.phase === 'lost' ? 'Body partially out of frame' : next.cue)
-      : 'Working joints obscured. Adjust the camera for a clearer view.');
+      ? (next.phase === 'lost' ? 'Body partially out of frame' : next.rangeVerified ? next.cue : 'Counting. Turn side-on to the camera so depth can be checked.')
+      : 'Counting from the parts of you I can see.');
   };
 
+  const repTimes = setRepTimes.current;
+  const lastRepSeconds = repTimes.length > 1 ? (repTimes[repTimes.length - 1] - repTimes[repTimes.length - 2]) / 1000 : null;
   const spec = patternSpec(patternId);
   const hold = spec.mode === 'hold';
-  const primary = hold ? (snapshot?.holdMs ?? 0) : (snapshot?.reps ?? 0);
+  const primary = hold ? (snapshot?.holdMs ?? 0) : ((snapshot?.reps ?? 0) + (snapshot?.partials ?? 0));
   const primaryValue = hold ? `${(primary / 1000).toFixed(1)}s` : String(primary);
   const monitoring = safetyPhase === 'monitoring' || safetyPhase === 'countdown';
   const stillSeconds = Math.round(safetyProfile.stillMs / 1000);
@@ -433,8 +473,8 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     <View style={[styles.root, { paddingTop: Math.max(10, insets.top + 6), paddingBottom: Math.max(10, insets.bottom + 6), paddingLeft: Math.max(14, insets.left + 14), paddingRight: Math.max(14, insets.right + 14) }]}>
       <View style={styles.header}>
         <View style={styles.headerText}>
-          <Text style={styles.title} numberOfLines={1} accessibilityRole="header">{name}</Text>
-          <Text style={styles.subtitle} numberOfLines={1}>{supportLabel(support)}</Text>
+          <Text style={styles.title} numberOfLines={2} accessibilityRole="header">{name}</Text>
+          <Text style={styles.subtitle} numberOfLines={1}>{set ? [set.label, set.load].filter(Boolean).join(' · ') : supportLabel(support)}</Text>
         </View>
         <View style={[styles.chip, intensity === 'high' ? styles.chipHigh : intensity === 'low' ? styles.chipLow : styles.chipModerate]} accessibilityLabel={`${safetyProfile.label}. Safety checks adjust to this level.`}>
           <Text style={styles.chipText}>{safetyProfile.label}</Text>
@@ -457,19 +497,22 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
         </View>}
         <Svg pointerEvents="none" width={viewSize.width} height={viewSize.height} style={StyleSheet.absoluteFill}>
           <AnimatedPath animatedProps={animatedSkeleton} fill="none" stroke="#22e9c0" strokeWidth={3} />
+          <AnimatedPath animatedProps={animatedCrane} fill="none" stroke="#ffffffcc" strokeWidth={1.5} strokeDasharray="7 6" />
+          <AnimatedPath animatedProps={animatedTorso} fill="none" stroke="#ff9a3d" strokeWidth={4} strokeLinecap="round" />
+          <AnimatedPath animatedProps={animatedTrace} fill="none" stroke="#ffd23f" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
           <AnimatedPath animatedProps={animatedFault} fill="none" stroke={C.red} strokeWidth={6} />
         </Svg>
 
         <View style={styles.counter} accessible accessibilityRole="summary" accessibilityLiveRegion="polite"
-          accessibilityLabel={`${hold ? 'Longest hold' : 'Detected repetitions'}: ${primaryValue}. ${snapshot?.faults[0]?.message ?? snapshot?.cue ?? 'Waiting for tracking'}`}>
+          accessibilityLabel={`${hold ? 'Longest hold' : 'Total repetitions'}: ${primaryValue}.${hold ? '' : ` Full: ${snapshot?.reps ?? 0}.`} ${snapshot?.faults[0]?.message ?? snapshot?.cue ?? 'Waiting for tracking'}`}>
           <View style={styles.counterColumn}>
-            <Text style={styles.counterValue} adjustsFontSizeToFit numberOfLines={1}>{snapshot ? primaryValue : '—'}</Text>
-            <Text style={styles.counterLabel}>{hold ? 'Longest hold' : 'Reps'}</Text>
+            <Text style={styles.counterValue} adjustsFontSizeToFit numberOfLines={1}>{primaryValue}</Text>
+            <Text style={styles.counterLabel}>{hold ? set?.targetSeconds ? `of ${set.targetSeconds} sec` : 'Longest hold' : set?.targetReps ? `of ${set.targetReps} reps` : 'Total reps'}</Text>
           </View>
           <View style={styles.counterDivider} />
           <View style={styles.counterColumn}>
-            <Text style={styles.counterMinor} adjustsFontSizeToFit numberOfLines={1}>{snapshot ? (hold ? snapshot.holds : snapshot.partials) : '—'}</Text>
-            <Text style={styles.counterLabel}>{hold ? 'Holds ≥ min' : 'Partial'}</Text>
+            <Text style={styles.counterMinor} adjustsFontSizeToFit numberOfLines={1}>{(hold ? snapshot?.holds : snapshot?.reps) ?? 0}</Text>
+            <Text style={styles.counterLabel}>{hold ? 'Holds ≥ min' : 'Full'}</Text>
           </View>
         </View>
 
@@ -482,7 +525,11 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
               <View style={[styles.dot, { backgroundColor: monitoring ? C.green : C.muted }]} />
               <Text style={styles.safetyPillText}>{monitoring ? `Safety on · check after ${stillSeconds}s still` : paused ? 'Safety paused' : 'Safety starts with tracking'}</Text>
             </View>
-            {!hold && !paused && cadence !== null && <Text style={styles.pace}>{cadence} reps/min</Text>}
+            {!paused && torsoAngle !== null && <Text style={[styles.pace, { color: '#ff9a3d' }]}>Torso {torsoAngle}°</Text>}
+          </View>
+          <View style={styles.hudRow}>
+            {!hold && !paused && lastRepSeconds !== null && <Text style={styles.pace}>Last rep {lastRepSeconds.toFixed(1)} s</Text>}
+            {!hold && !paused && cadence !== null && <Text style={styles.pace}>{cadence} reps/min{(slowdown.current ?? 0) >= 20 ? ` · ${slowdown.current}% slower` : ''}</Text>}
           </View>
           <Text style={[styles.status, snapshot?.faults.length ? styles.statusFault : null]} numberOfLines={2}>{snapshot?.faults[0]?.message ?? status}</Text>
         </View>
@@ -498,7 +545,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
       </View>
       <View style={styles.primaryRow}>
         <Pressable accessibilityRole="button" style={({ pressed }) => [styles.primaryButton, styles.grow, pressed && styles.pressed]} onPress={togglePause}><ActionIcon name={paused ? 'play' : 'pause'}/><Text style={styles.primaryText}>{paused ? 'Resume' : 'Pause'}</Text></Pressable>
-        <Pressable accessibilityRole="button" style={({ pressed }) => [styles.endButton, styles.grow, pressed && styles.pressed]} onPress={finishSession}><ActionIcon name="stop" color={C.text}/><Text style={styles.endText}>End session</Text></Pressable>
+        <Pressable accessibilityRole="button" style={({ pressed }) => [styles.endButton, styles.grow, pressed && styles.pressed]} onPress={finishSession}><ActionIcon name="stop" color={C.text}/><Text style={styles.endText}>{set ? 'Finish set' : 'End session'}</Text></Pressable>
       </View>
       {!landscape && <Text style={styles.disclaimer}>Counts and form alerts are camera estimates. Stop if you feel pain, dizziness or sharp discomfort.</Text>}
 
@@ -548,7 +595,7 @@ const styles = StyleSheet.create({
   root: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, zIndex: 50, elevation: 50, backgroundColor: C.bg, gap: 10 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerText: { flex: 1, minWidth: 0 },
-  title: { color: C.text, fontSize: 20, letterSpacing: -0.4, fontWeight: '700' },
+  title: { color: C.text, fontSize: 19, lineHeight: 23, letterSpacing: -0.4, fontWeight: '700' },
   subtitle: { color: C.muted, fontSize: 13, marginTop: 2 },
   chip: { borderTopWidth: 2, paddingTop: 4 },
   chipLow: { borderColor: C.green },
@@ -558,9 +605,9 @@ const styles = StyleSheet.create({
   camera: { flex: 1, borderRadius: 10, overflow: 'hidden', backgroundColor: '#05080c' },
   cameraPlaceholder: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
   placeholderText: { color: C.muted, fontSize: 16, lineHeight: 23, textAlign: 'center' },
-  counter: { position: 'absolute', top: 12, left: 12, maxWidth: '90%', flexDirection: 'row', alignItems: 'center', backgroundColor: '#0b0f15cc', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 6, zIndex: 3 },
+  counter: { position: 'absolute', top: 12, left: 12, maxWidth: '90%', flexDirection: 'row', alignItems: 'flex-end', backgroundColor: '#0b0f15cc', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 6, zIndex: 3 },
   counterColumn: { alignItems: 'center', minWidth: 56, flexShrink: 1 },
-  counterDivider: { width: 1, height: 36, backgroundColor: '#ffffff26', marginHorizontal: 12 },
+  counterDivider: { width: 1, height: 36, marginBottom: 4, backgroundColor: '#ffffff26', marginHorizontal: 12 },
   counterValue: { color: C.text, fontSize: 72, lineHeight: 76, letterSpacing: -3, fontWeight: '800', fontVariant: ['tabular-nums'] },
   counterMinor: { color: C.muted, fontSize: 28, lineHeight: 34, fontWeight: '700', fontVariant: ['tabular-nums'] },
   counterLabel: { color: C.muted, fontSize: 13, fontWeight: '500' },

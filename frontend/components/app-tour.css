@@ -1,0 +1,29 @@
+/* App tour: the real page, dimmed, with one part lit and a card that explains it. See DESIGN.md. */
+.tour { position: fixed; inset: 0; display: flex; align-items: flex-end; justify-content: center; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: calc(var(--sat, 0px) + 12px) 12px max(12px, var(--sab, 0px)); overflow: hidden; border: 0; background: none; color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+.tour:not([open]) { display: none; }
+.tour::backdrop { background: rgb(31 36 33 / .66); transition: background-color .2s ease-out; }
+/* The light's own shadow dims the page, so the two never add up. */
+.tour.has-target::backdrop { background: none; }
+.tour.is-top { align-items: flex-start; }
+.tour.is-top .tour-card { max-height: calc(100% - 88px); }
+.tour-light { position: fixed; border-radius: 18px; box-shadow: 0 0 0 2px #fff, 0 0 0 200vmax rgb(31 36 33 / .66); pointer-events: none; }
+.tour-card { position: relative; display: grid; gap: 12px; width: min(100%, 440px); max-height: 60%; padding: 8px 20px 20px; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--r-sheet); background: var(--raised); }
+.tour-card :is(h2, p) { margin: 0; padding: 0; }
+.tour-top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-bottom: -8px; }
+.tour-top p { color: var(--muted); font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
+.tour-body { display: grid; gap: 8px; padding-top: 4px; }
+.tour-body h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; text-wrap: balance; outline: none; }
+.tour-body p { color: var(--muted); font-size: var(--t-body); line-height: 1.5; }
+.tour-never { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: var(--t-sub); font-weight: 500; cursor: pointer; }
+.tour-never input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--green); }
+.tour-never input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* Always in reach, also when large text makes the card scroll. */
+.tour-buttons { position: sticky; bottom: -20px; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 -20px -20px; padding: 4px 20px 20px; background: var(--raised); }
+.tour-buttons .pq-button { flex: 1 1 0; width: auto; min-width: min-content; padding-inline: 12px; }
+@media (min-width: 760px) { .tour { justify-content: flex-end; padding-inline: 24px; } .tour.is-left { justify-content: flex-start; } .tour-card { width: 380px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tour-light { animation: tour-in .24s ease-out; }
+  .tour-body { animation: tour-step .22s ease-out; }
+  @keyframes tour-in { from { opacity: 0; } }
+  @keyframes tour-step { from { opacity: 0; transform: translateY(6px); } }
+}

@@ -1,0 +1,81 @@
+import { createCycleDetector, createGlitchFilter, CYCLE_TUNING, fullShare, GLITCH, middle, usualRange } from './repCycle';
+import type { PoseFrame } from './exerciseEngine';
+
+/**
+ * Counts repetitions from everything the camera can see, not one joint. Each joint angle and body-part
+ * position runs its own cycle detector, and the count most of the steady ones agree on wins. A squat with
+ * the feet out of frame still counts from the hips, shoulders and head.
+ */
+const ANGLES = [[11, 13, 15], [12, 14, 16], [23, 11, 13], [24, 12, 14], [11, 23, 25], [12, 24, 26], [23, 25, 27], [24, 26, 28]] as const;
+const POINTS = [0, 11, 12, 23, 24, 15, 16, 25, 26, 27, 28] as const;
+/** `floor`: landmark confidence. `minSwing`: degrees, or percent of torso length. `loosest`: rep-to-rep variation at which a signal gets no vote. */
+export const BODY_COUNT = { floor: 0.5, minSwing: 12, smoothing: 0.6, lostMs: 3000, longestMs: 16000, shortestMs: 300, loosest: 0.6, seenShare: 0.6, minReps: 3 } as const;
+
+type Cycle = { peakAt: number; rom: number };
+export type BodyCount = { total: number; full: number };
+
+function channel(direction: 1 | -1) {
+  const detector = createCycleDetector(direction, BODY_COUNT.minSwing), filter = createGlitchFilter(GLITCH.fastDegreesPerSecond), cycles: Cycle[] = [];
+  let value: number | null = null, seenAt = 0, seen = 0, vote: { reps: Cycle[]; usual: number; weight: number } | null = null;
+  return {
+    /** True when a repetition ended on this frame. */
+    update(raw: number | null, now: number) {
+      if (raw === null) return false;
+      if (now - seenAt > BODY_COUNT.lostMs) { detector.restart(); filter.reset(); value = null; }
+      seen++; seenAt = now;
+      if (filter.update(raw, now) === null) return false;
+      value = value === null ? raw : value + (raw - value) * BODY_COUNT.smoothing;
+      const cycle = detector.update(value, now);
+      if (!cycle) { if (detector.elapsed(now) > BODY_COUNT.longestMs) detector.restart(); return false; }
+      if (cycle.endedAt - cycle.startedAt <= BODY_COUNT.shortestMs) return false;
+      cycles.push({ peakAt: cycle.peakAt, rom: cycle.rom });
+      const usual = usualRange(cycles.map(rep => rep.rom)), reps = cycles.filter(rep => rep.rom >= usual * CYCLE_TUNING.recentRangeShare);
+      const gaps = reps.slice(1).map((rep, i) => rep.peakAt - reps[i].peakAt), gap = middle(gaps), rom = middle(reps.map(rep => rep.rom));
+      const variation = gap && rom ? middle(gaps.map(g => Math.abs(g - gap))) / gap + middle(reps.map(rep => Math.abs(rep.rom - rom))) / rom : 1;
+      vote = reps.length < BODY_COUNT.minReps || variation >= BODY_COUNT.loosest ? null : { reps, usual, weight: (1 - variation / BODY_COUNT.loosest) ** 2 * Math.sqrt(rom / 60) };
+      return true;
+    },
+    vote: (frames: number) => (seen >= frames * BODY_COUNT.seenShare ? vote : null),
+    restart() { detector.restart(); filter.reset(); value = null; },
+  };
+}
+
+export function createBodyCounter() {
+  const channels = Array.from({ length: ANGLES.length + POINTS.length * 2 }, () => [channel(1), channel(-1)]);
+  let frames = 0, size = 0;
+  return {
+    /** True when any signal finished a repetition, so the vote may have changed. */
+    update({ landmarks, aspect, timestamp }: PoseFrame) {
+      const point = (index: number) => { const p = landmarks[index]; return p && (p.visibility ?? 1) >= BODY_COUNT.floor && Number.isFinite(p.x) && Number.isFinite(p.y) ? [p.x * aspect, p.y] as const : null; };
+      const torso = Math.max(...([[11, 23], [12, 24]] as const).map(([s, h]) => { const a = point(s), b = point(h); return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : 0; }));
+      if (torso > 0.02) size = size ? size + (torso - size) * 0.02 : torso;
+      const scale = 100 / (size || 0.25);
+      const values = [
+        ...ANGLES.map(([i, j, k]) => {
+          const a = point(i), b = point(j), c = point(k);
+          if (!a || !b || !c) return null;
+          const ux = a[0] - b[0], uy = a[1] - b[1], vx = c[0] - b[0], vy = c[1] - b[1], length = Math.hypot(ux, uy) * Math.hypot(vx, vy);
+          return length ? Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / length))) * 180 / Math.PI : null;
+        }),
+        ...POINTS.flatMap(index => { const p = point(index); return p ? [p[0] * scale, p[1] * scale] : [null, null]; }),
+      ];
+      frames++;
+      let ended = false;
+      values.forEach((value, index) => { for (const side of channels[index]) if (side.update(value, timestamp)) ended = true; });
+      return ended;
+    },
+    /** The count most signals agree on. `lead` is what the working joint counted, given a head start when it was visible. */
+    count(lead?: number): BodyCount | null {
+      const votes = channels.flat().flatMap(item => item.vote(frames) ?? []), all = votes.reduce((sum, item) => sum + item.weight, 0);
+      if (!all) return null;
+      let total = 0, best = -1;
+      for (const candidate of new Set([...(lead === undefined ? [] : [lead]), ...votes.map(item => item.reps.length)])) {
+        const support = votes.reduce((sum, item) => { const gap = Math.abs(item.reps.length - candidate); return sum + (gap === 0 ? item.weight : gap === 1 ? item.weight / 2 : 0); }, 0) / all + (lead !== undefined && Math.abs(candidate - lead) <= 1 ? 0.4 : 0);
+        if (support > best) { best = support; total = candidate; }
+      }
+      const judge = votes.filter(item => item.reps.length === total).sort((a, b) => b.weight - a.weight)[0];
+      return { total, full: judge ? judge.reps.filter(rep => rep.rom >= judge.usual * fullShare(judge.reps.map(item => item.rom))).length : total };
+    },
+    restart() { for (const side of channels.flat()) side.restart(); },
+  };
+}

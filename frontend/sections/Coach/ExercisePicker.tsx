@@ -53,8 +53,9 @@ const subtitle = (...parts: (string | undefined)[]) => parts.filter(Boolean).map
  * Replace or add an exercise: your weekly split first (same muscle on top), then the library. Tapping a row selects it;
  * the footer button confirms, so a tap while scrolling never swaps an exercise by accident.
  */
-export default function ExercisePicker({ busy, error, excluded, replacing, onPick, onClose }: {
+export default function ExercisePicker({ busy, error, excluded, replacing, identify = false, onPick, onClose }: {
   busy: boolean; error: string; excluded: { exerciseId: string; name: string }[]; replacing?: { exerciseId: string; name: string };
+  /** Naming the exercise in a video, not changing a workout. */ identify?: boolean;
   onPick: (exercise: PickedExercise) => void; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -107,7 +108,7 @@ export default function ExercisePicker({ busy, error, excluded, replacing, onPic
     <div className="xp-sheet">
       <span className="xp-grip" aria-hidden="true"/>
       <header className="xp-head">
-        <div><h2 id="exercise-picker-title">{replacing ? 'Replace exercise' : 'Add exercise'}</h2><p id="exercise-picker-sub">{replacing ? <>Swapping out <b>{titleCase(replacing.name)}</b>. The new one starts with fresh sets.</> : 'It goes to the end of this workout.'}</p></div>
+        <div><h2 id="exercise-picker-title">{identify ? 'Which exercise is this?' : replacing ? 'Replace exercise' : 'Add exercise'}</h2><p id="exercise-picker-sub">{identify ? 'Pick the one in your video.' : replacing ? <>Swapping out <b>{titleCase(replacing.name)}</b>. The new one starts with fresh sets.</> : 'It goes to the end of this workout.'}</p></div>
         <button type="button" className="xp-close" disabled={busy} onClick={onClose} aria-label="Close exercise picker"><Icon name="close" size={20}/></button>
       </header>
       <div className="xp-search">
@@ -138,7 +139,7 @@ export default function ExercisePicker({ busy, error, excluded, replacing, onPic
       </div>
       <footer className="xp-foot">
         {error && <p className="xp-note is-error" role="alert">{error}</p>}
-        <button type="button" className="xp-confirm" disabled={busy || !selected} onClick={() => selected && onPick(selected)}>{busy ? 'Saving…' : selected ? `${replacing ? 'Replace with' : 'Add'} ${titleCase(selected.name)}` : 'Choose an exercise'}</button>
+        <button type="button" className="xp-confirm" disabled={busy || !selected} onClick={() => selected && onPick(selected)}>{busy ? 'Saving…' : selected ? `${identify ? 'Use' : replacing ? 'Replace with' : 'Add'} ${titleCase(selected.name)}` : 'Choose an exercise'}</button>
       </footer>
     </div>
   </dialog>;

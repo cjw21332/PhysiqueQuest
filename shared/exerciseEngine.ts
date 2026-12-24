@@ -1,4 +1,6 @@
 import { LM, SPECS, TRACKING_FRAME_RATES, ENGINE_THRESHOLDS } from './poseConfig';
+import { createBodyCounter } from './bodyCount';
+import { CYCLE_TUNING, createCycleDetector, createGlitchFilter, fullShare, GLITCH, usualRange, type RepCycle } from './repCycle';
 export { LM, TRACKING_FRAME_RATES } from './poseConfig';
 /**
  * PhysiqueQuest on-device exercise analysis engine.
@@ -51,6 +53,15 @@ export type PatternId =
   | 'front_raise'
   | 'calf_raise'
   | 'core_flexion'
+  | 'crunch'
+  | 'leg_curl'
+  | 'leg_extension'
+  | 'hip_extension'
+  | 'reverse_fly'
+  | 'pullover'
+  | 'upright_row'
+  | 'leg_abduction'
+  | 'hip_adduction'
   | 'core_isometric'
   | 'jumping_jack'
   | 'mountain_climber'
@@ -64,7 +75,8 @@ export type FormRuleId =
   | 'body_line'
   | 'spine_neutral'
   | 'torso_swing'
-  | 'knee_over_toe';
+  | 'knee_over_toe'
+  | 'uneven_bar';
 
 export type PatternSpec = {
   id: PatternId;
@@ -74,18 +86,18 @@ export type PatternSpec = {
   joints: { left: readonly [number, number, number]; right: readonly [number, number, number] };
   startAngle: number;
   peakAngle: number;
-  /** Progress (0..1) below which the movement is considered back at the start. */
-  startThreshold: number;
-  /** Progress (0..1) that must be sustained to register the peak. */
+  /** Progress (0..1) the deepest point must reach for a full repetition. */
   peakThreshold: number;
   /** Minimum observed excursion, in degrees, for a rep to count. */
   minRom: number;
   minRepMs: number;
   maxRepMs: number;
-  /** Time the peak must be sustained. */
+  /** Unused since cycles are confirmed by the return swing; kept so stored overrides stay valid. */
   dwellMs: number;
   visibility: number;
   mode: CountingMode;
+  /** The end positions depend on the person or setup, so only the range moved is judged. */
+  ownRange?: boolean;
   hold?: { minAngle: number; maxAngle: number; minHoldMs: number; maxDriftDeg: number };
   form: readonly FormRuleId[];
   cue: { start: string; working: string; peak: string; lost: string };
@@ -93,9 +105,9 @@ export type PatternSpec = {
 
 
 export const PATTERN_IDS = Object.keys(SPECS) as PatternId[];
+/** Holds barely move. Everything else needs 15: on labelled clips, 5 frames a second nearly triples the miscounts. */
 export function targetFps(id: PatternId): number {
-  return (['horizontal_push', 'jumping_jack', 'high_knees', 'mountain_climber'] as PatternId[]).includes(id)
-    ? TRACKING_FRAME_RATES.fast : TRACKING_FRAME_RATES.normal;
+  return SPECS[id].mode === 'hold' ? TRACKING_FRAME_RATES.normal : TRACKING_FRAME_RATES.fast;
 }
 export function patternSpec(id: PatternId): PatternSpec {
   return SPECS[id];
@@ -170,6 +182,8 @@ export type EngineSnapshot = {
   /** True only on the update that counted a repetition/hold. */
   counted: boolean;
   feedback?: 'depth' | 'tempo';
+  /** False when the camera angle hides true depth; range is then compared with the person's own reps. */
+  rangeVerified: boolean;
   /** A completed candidate rejected on this frame; never a counted rep. */
   rejection?: 'timing_failed';
 };
@@ -197,30 +211,26 @@ export type CounterOptions = {
   view?: CameraView;
   /** Override the visibility threshold (e.g. uploaded video with small subjects). */
   visibility?: number;
-  /** EMA smoothing factor, 0..1. Higher reacts faster. */
-  smoothing?: number;
   /** Per-exercise catalog-derived adjustments. */
   override?: ExerciseConfigOverride;
 };
 
+type SideName = 'left' | 'right';
 type SideState = {
   phase: Phase;
-  smoothed: number | null;
+  detector: ReturnType<typeof createCycleDetector>;
+  filter: ReturnType<typeof createGlitchFilter>;
   lastAngle: number | null;
   lastRom: number;
-  armed: boolean;
-  repStartAt: number;
-  peakSince: number;
-  peakReached: boolean;
-  minAngle: number;
-  maxAngle: number;
-  lastTimestamp: number;
   lastVisibleAt: number | null;
+  /** Recent visibility of the whole joint triplet, 0..1. */
+  trust: number;
 };
 
-const freshSide = (): SideState => ({
-  phase: 'waiting', smoothed: null, lastAngle: null, lastRom: 0, armed: false, repStartAt: 0, peakSince: 0,
-  peakReached: false, minAngle: Infinity, maxAngle: -Infinity, lastTimestamp: -Infinity, lastVisibleAt: null,
+const freshSide = (spec: PatternSpec): SideState => ({
+  phase: 'waiting', lastAngle: null, lastRom: 0, lastVisibleAt: null, trust: 0,
+  filter: createGlitchFilter(spec.minRepMs <= 250 ? GLITCH.fastDegreesPerSecond : GLITCH.degreesPerSecond),
+  detector: createCycleDetector(spec.peakAngle < spec.startAngle ? -1 : 1, spec.minRom * ENGINE_THRESHOLDS.partialRomShare),
 });
 
 function visibilityOf(landmark: Landmark | undefined, floor: number) {
@@ -247,11 +257,22 @@ export function jointAngle(frame: Pick<PoseFrame, 'landmarks' | 'aspect'>, indic
   return (Math.acos(cosine) * 180) / Math.PI;
 }
 
-function sideScore(frame: PoseFrame, spec: PatternSpec, side: 'left' | 'right', floor: number) {
-  const indices = spec.joints[side];
-  if (!indices.every(index => visibilityOf(frame.landmarks[index], floor))) return -1;
-  const score = indices.reduce((total, index) => total + (frame.landmarks[index]?.visibility ?? 0), 0);
-  return visibilityOf(frame.landmarks[indices[1]], floor) ? score / indices.length : -1;
+/** Mean visibility of the triplet, or 0 when any of its joints is not usable. */
+function sideScore(frame: PoseFrame, spec: PatternSpec, side: SideName, floor: number) {
+  const joints = spec.joints[side].map(index => frame.landmarks[index]);
+  return joints.every(joint => visibilityOf(joint, floor))
+    ? joints.reduce((total, joint) => total + (joint.visibility ?? 1), 0) / joints.length : 0;
+}
+
+/** Shoulder (or hip) width against torso (or thigh) length: about 0.1 side-on, 0.6 facing the camera. */
+function facingRatio(frame: PoseFrame, floor: number): number | null {
+  const gap = (a: number, b: number) => visibilityOf(frame.landmarks[a], floor) && visibilityOf(frame.landmarks[b], floor)
+    ? Math.hypot((frame.landmarks[a].x - frame.landmarks[b].x) * frame.aspect, frame.landmarks[a].y - frame.landmarks[b].y) : 0;
+  const torso = Math.max(gap(LM.leftShoulder, LM.leftHip), gap(LM.rightShoulder, LM.rightHip));
+  if (torso > 0 && gap(LM.leftShoulder, LM.rightShoulder) > 0) return gap(LM.leftShoulder, LM.rightShoulder) / torso;
+  const thigh = Math.max(gap(LM.leftHip, LM.leftKnee), gap(LM.rightHip, LM.rightKnee));
+  // Hips are roughly 0.6 of shoulder width and a thigh is close to a torso length.
+  return thigh > 0 && gap(LM.leftHip, LM.rightHip) > 0 ? gap(LM.leftHip, LM.rightHip) / thigh / 0.6 : null;
 }
 
 function progressOf(spec: PatternSpec, angle: number) {
@@ -329,6 +350,14 @@ export function screenForm(
     }
   }
 
+  if (spec.form.includes('uneven_bar') && view === 'front' && has(LM.leftShoulder, LM.rightShoulder, LM.leftWrist, LM.rightWrist)) {
+    // Measured against the shoulders, so a tilted phone does not look like a tilted bar.
+    const slope = (a: number, b: number) => Math.atan2(lm[b].y - lm[a].y, Math.abs(lm[b].x - lm[a].x) * frame.aspect) * 180 / Math.PI;
+    if (Math.abs(slope(LM.leftWrist, LM.rightWrist) - slope(LM.leftShoulder, LM.rightShoulder)) > ENGINE_THRESHOLDS.barTiltDegrees) {
+      faults.push({ rule: 'uneven_bar', message: 'The bar is tilting. Rack it and check both sides match.' });
+    }
+  }
+
   if (spec.form.includes('torso_swing') && (view === 'front' || view === 'side')) {
     for (const [s, h] of [[LM.leftShoulder, LM.leftHip], [LM.rightShoulder, LM.rightHip]] as const) {
       if (!has(s, h)) continue;
@@ -348,9 +377,16 @@ class PatternCounter {
   private readonly spec: PatternSpec;
   private readonly view: CameraView;
   private readonly visibility: number;
-  private readonly smoothing: number;
-  private readonly sides: Record<'left' | 'right', SideState> = { left: freshSide(), right: freshSide() };
-  private bilateralSide: 'left' | 'right' | null = null;
+  private readonly sides: Record<SideName, SideState>;
+  private lead: SideName = 'left';
+  /** Smoothed facingRatio; null until the body has been seen well enough to tell. */
+  private facing: number | null = null;
+  /** Every repetition of the set with its range per side. `readable` is false when the camera angle hides depth. */
+  private record: { peakAt: number; rom: Partial<Record<SideName, number>>; readable: boolean }[] = [];
+  private lastFull = true;
+  private body = createBodyCounter();
+  /** Share of recent frames in which the working joint could be measured. */
+  private seen = { frames: 0, joint: 0 };
   private reps = 0;
   private leftReps = 0;
   private rightReps = 0;
@@ -372,19 +408,22 @@ class PatternCounter {
     const name = options.exerciseName?.toLowerCase() ?? '';
     // A bench/machine press does not have a push-up's shoulder-to-ankle line.
     // Likewise a supported or bent-over row can have an intentionally inclined torso.
-    this.spec = name ? { ...resolved, form: resolved.form.filter(rule =>
+    const barbell = /barbell|ez[ -]?bar/.test(name) && !/single|one arm|alternat/.test(name) && ['horizontal_push', 'vertical_push', 'curl', 'upright_row', 'horizontal_pull'].includes(resolved.id);
+    this.spec = name ? { ...resolved, form: [...resolved.form, ...(barbell ? ['uneven_bar' as const] : [])].filter(rule =>
       !(rule === 'body_line' && resolved.id === 'horizontal_push' && !/push[ -]?up/.test(name)) &&
       !(rule === 'torso_swing' && /seated|preacher|supported|t[ -]?bar|bent.over|incline|lying/.test(name))) } : resolved;
     this.view = options.view ?? resolved.camera;
     this.visibility = options.visibility ?? resolved.visibility;
-    this.smoothing = clamp(options.smoothing ?? 0.4, 0.05, 1);
+    this.sides = { left: freshSide(this.spec), right: freshSide(this.spec) };
   }
 
   reset() {
     this.faultSince.clear();
-    this.bilateralSide = null;
-    this.sides.left = freshSide();
-    this.sides.right = freshSide();
+    this.record = [];
+    this.body = createBodyCounter();
+    this.seen = { frames: 0, joint: 0 };
+    this.sides.left = freshSide(this.spec);
+    this.sides.right = freshSide(this.spec);
     this.reps = 0;
     this.leftReps = 0;
     this.rightReps = 0;
@@ -400,9 +439,12 @@ class PatternCounter {
 
   suspend() {
     this.faultSince.clear();
-    this.bilateralSide = null;
-    this.sides.left = freshSide();
-    this.sides.right = freshSide();
+    this.body.restart();
+    for (const side of [this.sides.left, this.sides.right]) {
+      side.detector.restart();
+      side.filter.reset();
+      Object.assign(side, { phase: 'waiting', lastAngle: null, lastVisibleAt: null });
+    }
     this.holdingSince = -1;
     this.holdMs = 0;
     this.lastTimestamp = -Infinity;
@@ -411,9 +453,7 @@ class PatternCounter {
 
   private sideSnapshot(side: SideState, angle: number | null): EngineSnapshot {
     const span = Math.abs(this.spec.peakAngle - this.spec.startAngle) || 1;
-    const rom = side.repStartAt > 0
-      ? Math.round((side.maxAngle - side.minAngle) * 10) / 10
-      : side.lastRom;
+    const rom = Math.round((side.detector.swing() || side.lastRom) * 10) / 10;
     const progress = angle === null ? 0 : progressOf(this.spec, angle);
     const visible = side.phase !== 'lost' && angle !== null;
     const cue = !visible ? this.spec.cue.lost
@@ -424,7 +464,7 @@ class PatternCounter {
       patternId: this.spec.id, reps: this.reps, leftReps: this.leftReps, rightReps: this.rightReps,
       partials: this.partials, phase: side.phase, progress, angle: angle === null ? null : Math.round(angle * 10) / 10,
       rom: clamp(rom, 0, span * 2), holdMs: this.holdingSince >= 0 ? this.holdMs : this.lastHoldMs, holds: this.holds, visible, cue,
-      faults: this.faults, counted: false,
+      faults: this.faults, counted: false, rangeVerified: this.rangeVerified(),
     };
   }
 
@@ -435,9 +475,11 @@ class PatternCounter {
     if (!Number.isFinite(ts) || ts <= this.lastTimestamp) {
       return this.primarySnapshot(frame);
     }
+    const ratio = facingRatio(frame, 0.5);
+    if (ratio !== null) this.facing = this.facing === null ? ratio : this.facing + (ratio - this.facing) * 0.1;
     // Require sustained, high-confidence evidence. Occlusion is not bad form.
     const measurable = jointAngle(frame, this.spec.joints.left, this.visibility) !== null || jointAngle(frame, this.spec.joints.right, this.visibility) !== null;
-    const candidates = measurable ? screenForm(this.spec, frame, this.view, Math.max(.8, this.visibility)) : [];
+    const candidates = measurable ? screenForm(this.spec, frame, this.actualView(), Math.max(.8, this.visibility)) : [];
     const present = new Set(candidates.map(fault => fault.rule));
     for (const rule of this.faultSince.keys()) if (!present.has(rule)) this.faultSince.delete(rule);
     const faults = candidates.filter(fault => {
@@ -448,40 +490,28 @@ class PatternCounter {
     this.faults = faults;
     if (this.spec.mode === 'hold') return { ...this.updateHold(frame, ts), faults };
 
-    const countedBefore = this.reps;
+    const countedBefore = this.reps + this.partials;
     const leftAngle = jointAngle(frame, this.spec.joints.left, this.visibility);
     const rightAngle = jointAngle(frame, this.spec.joints.right, this.visibility);
 
-    if (this.spec.mode === 'per_side') {
-      this.stepSide('left', leftAngle, ts);
-      this.stepSide('right', rightAngle, ts);
-    } else {
-      // Bilateral: one movement shared by both sides. Measure the side with the
-      // better visibility, but only choose while a repetition has not started.
-      const leftScore = sideScore(frame, this.spec, 'left', this.visibility);
-      const rightScore = sideScore(frame, this.spec, 'right', this.visibility);
-      const tracked = this.bilateralSide && this.sides[this.bilateralSide];
-      const chosen: 'left' | 'right' = tracked && (tracked.armed || tracked.repStartAt > 0)
-        ? this.bilateralSide! : leftScore >= rightScore ? 'left' : 'right';
-      this.bilateralSide = chosen;
-      const other: 'left' | 'right' = chosen === 'left' ? 'right' : 'left';
-      // Keep the cycle on its original side. A visible contralateral limb may
-      // supply a bilateral measurement only when it agrees with the last one;
-      // this avoids both dropped occluded reps and jumps between different arms.
-      let angle = chosen === 'left' ? leftAngle : rightAngle;
-      const alternate = chosen === 'left' ? rightAngle : leftAngle;
-      const previous = this.sides[chosen].lastAngle;
-      if (angle === null && alternate !== null && previous !== null && Math.abs(alternate - previous) <= 25) angle = alternate;
-      this.stepSide(chosen, angle, ts);
-      // Keep the untracked side from firing a duplicate rep when it becomes visible.
-      const otherState = this.sides[other];
-      otherState.armed = false;
-      otherState.peakReached = false;
-      otherState.repStartAt = 0;
+    this.seen.frames += 1;
+    if (leftAngle !== null || rightAngle !== null) this.seen.joint += 1;
+    const moved = this.spec.mode === 'bilateral' && this.body.update(frame);
+    for (const name of ['left', 'right'] as const) {
+      const side = this.sides[name];
+      side.trust += (sideScore(frame, this.spec, name, this.visibility) - side.trust) * 0.2;
     }
+    // Follow the clearer side; the margin stops the lead flickering between equals.
+    const other: SideName = this.lead === 'left' ? 'right' : 'left';
+    if (this.sides[other].trust > this.sides[this.lead].trust + 0.1) this.lead = other;
+    for (const [name, angle] of [['left', leftAngle], ['right', rightAngle]] as const) {
+      const cycle = this.stepSide(name, angle, ts);
+      if (cycle && (this.spec.mode === 'per_side' || name === this.lead)) this.judge(name, cycle);
+    }
+    if (moved) this.tally();
     this.lastTimestamp = ts;
     const snapshot = this.primarySnapshot(frame);
-    return { ...snapshot, faults, counted: this.reps > countedBefore, feedback: this.feedback, rejection: this.rejection };
+    return { ...snapshot, faults, counted: this.reps + this.partials > countedBefore, feedback: this.feedback, rejection: this.rejection };
   }
 
   private primarySnapshot(frame: PoseFrame): EngineSnapshot {
@@ -494,112 +524,93 @@ class PatternCounter {
       const angle = side.lastAngle ?? jointAngle(frame, this.spec.joints[side === left ? 'left' : 'right'], this.visibility);
       return this.sideSnapshot(side, angle);
     }
-    const side = this.bilateralSide ?? 'left';
-    const angle = jointAngle(frame, this.spec.joints[side], this.visibility);
-    return this.sideSnapshot(this.sides[side], angle);
+    const angle = jointAngle(frame, this.spec.joints[this.lead], this.visibility);
+    return this.sideSnapshot(this.sides[this.lead], angle);
   }
 
-  private stepSide(name: 'left' | 'right', angle: number | null, ts: number) {
+  private stepSide(name: SideName, angle: number | null, ts: number): RepCycle | null {
     const state = this.sides[name];
-    const gap = state.lastVisibleAt === null ? 0 : ts - state.lastVisibleAt;
-    if (gap > ENGINE_THRESHOLDS.lostMs) {
-      Object.assign(state, freshSide());
-    }
+    if (state.lastVisibleAt !== null && ts - state.lastVisibleAt > ENGINE_THRESHOLDS.lostMs) { state.detector.restart(); state.filter.reset(); }
     if (angle === null) {
       state.phase = 'lost';
-      state.lastTimestamp = ts;
-      return;
+      return null;
     }
     state.lastVisibleAt = ts;
-    state.lastTimestamp = ts;
-    // State transitions use the raw angle so live (≈15 fps) and uploaded
-    // (10 fps) sampling do not change the count; smoothing is display-only.
+    const steady = state.filter.update(angle, ts);
+    if (steady === null) {
+      // A limb whose landmarks keep jumping should not lead, however confident the model is.
+      state.trust *= ENGINE_THRESHOLDS.glitchTrust;
+      return null;
+    }
     state.lastAngle = angle;
-    state.smoothed = state.smoothed === null ? angle : state.smoothed * (1 - this.smoothing) + angle * this.smoothing;
-    const smoothed = state.smoothed;
-    state.minAngle = Math.min(state.minAngle, angle);
-    state.maxAngle = Math.max(state.maxAngle, angle);
-    const progress = progressOf(this.spec, angle);
+    const cycle = state.detector.update(angle, ts);
+    if (cycle) state.lastRom = cycle.rom;
+    else if (state.detector.elapsed(ts) > this.spec.maxRepMs * ENGINE_THRESHOLDS.slowestShare) state.detector.restart();
+    state.phase = !state.detector.swing() ? 'start'
+      : progressOf(this.spec, angle) >= this.spec.peakThreshold ? 'peak'
+        : state.detector.returning(angle) ? 'returning' : 'working';
+    return cycle;
+  }
 
-    // A fast repetition may expose the peak for only one inference sample.
-    // Confirm it on the following return sample, with duration and ROM still
-    // enforced below, instead of requiring two samples inside the peak zone.
-    if (state.peakSince > 0 && progress < this.spec.peakThreshold && ts - state.peakSince >= this.spec.dwellMs && ts - state.peakSince <= 250) {
-      state.peakReached = true;
-    }
+  /** The view the camera really has; a rule for one view must never judge the other. */
+  private actualView(): CameraView {
+    return this.facing === null ? this.view : this.facing > ENGINE_THRESHOLDS.frontRatio ? 'front' : 'side';
+  }
 
-    if (progress <= this.spec.startThreshold) {
-      if (!state.armed) {
-        state.armed = true;
-        state.repStartAt = 0;
-        state.peakReached = false;
-        state.peakSince = 0;
-        state.minAngle = angle;
-        state.maxAngle = angle;
-      }
-      if (state.peakReached && state.repStartAt > 0) {
-        const duration = ts - state.repStartAt;
-        const rom = state.maxAngle - state.minAngle;
-        if (duration >= this.spec.minRepMs && duration <= this.spec.maxRepMs && rom >= this.spec.minRom) {
-          this.reps += 1;
-          if (name === 'left') this.leftReps += 1; else this.rightReps += 1;
-          state.phase = 'start';
-          state.lastRom = Math.round(rom * 10) / 10;
-        } else if (duration < this.spec.minRepMs || duration > this.spec.maxRepMs) {
-          this.feedback = 'tempo';
-          this.rejection = 'timing_failed';
-          state.phase = 'start';
-        } else if (rom >= this.spec.minRom * 0.4) {
-          // PROVISIONAL minimum: not tuned or validated on recorded partials.
-          this.feedback = 'depth';
-          this.partials += 1;
-          state.phase = 'start';
-        }
-        state.peakReached = false;
-        state.repStartAt = 0;
-        state.minAngle = angle;
-        state.maxAngle = angle;
-        return;
-      }
-      // A return from a meaningful but shallow excursion ends a partial rep.
-      // Clear its cycle so the next full rep starts with fresh timing and range.
-      if (!state.peakReached && state.repStartAt > 0) {
-        const duration = ts - state.repStartAt;
-        const rom = state.maxAngle - state.minAngle;
-        if (rom >= this.spec.minRom * 0.4) {
-          if (duration >= this.spec.minRepMs && duration <= this.spec.maxRepMs) {
-            this.partials += 1;
-            this.feedback = 'depth';
-          } else {
-            this.feedback = 'tempo';
-          }
-        }
-        state.repStartAt = 0;
-        state.peakSince = 0;
-        state.minAngle = angle;
-        state.maxAngle = angle;
-      }
-      state.phase = 'start';
+  /** Side-view bends are foreshortened from the front, so their depth cannot be read there. */
+  private rangeVerified() {
+    return this.spec.ownRange === true || this.spec.camera !== 'side' || this.actualView() === 'side';
+  }
+
+  /** Record a movement cycle, then judge the whole set again with what is now known about this person. */
+  private judge(name: SideName, cycle: RepCycle) {
+    const duration = cycle.endedAt - cycle.startedAt;
+    if (duration < this.spec.minRepMs * ENGINE_THRESHOLDS.fastestShare) {
+      this.feedback = 'tempo';
+      this.rejection = 'timing_failed';
       return;
     }
+    const last = this.record[this.record.length - 1];
+    const together = last && last.rom[name] === undefined
+      && Math.abs(cycle.peakAt - last.peakAt) <= Math.max(ENGINE_THRESHOLDS.sameRepMs, duration * ENGINE_THRESHOLDS.sameRepShare);
+    // Both limbs moving together are one repetition, as good as its clearer side.
+    if (together) last.rom[name] = cycle.rom;
+    else this.record.push({ peakAt: cycle.peakAt, rom: { [name]: cycle.rom }, readable: this.rangeVerified() });
+    this.tally();
+    if (!together && this.partials > 0 && !this.lastFull) this.feedback = 'depth';
+    else if (duration < this.spec.minRepMs) this.feedback = 'tempo';
+  }
 
-    if (!state.armed) {
-      state.phase = 'waiting';
-      return;
+  /**
+   * People differ in build, mobility and camera angle, so range is compared with this person's own
+   * repetitions, never with a textbook angle. Early reps are judged again as more of the set is seen.
+   */
+  private tally() {
+    const usual = (name: SideName) => {
+      return usualRange(this.record.flatMap(rep => rep.rom[name] ?? []));
+    };
+    const own = { left: usual('left'), right: usual('right') };
+    const kept = (name: SideName) => this.record.flatMap(rep => rep.rom[name] ?? []).filter(rom => rom >= own[name] * CYCLE_TUNING.recentRangeShare);
+    const needed = { left: fullShare(kept('left')), right: fullShare(kept('right')) };
+    const floor = this.spec.ownRange === true ? 0 : this.spec.minRom * ENGINE_THRESHOLDS.leastRomShare;
+    this.reps = this.partials = this.leftReps = this.rightReps = 0;
+    for (const rep of this.record) {
+      const share = (name: SideName) => (rep.rom[name] === undefined ? 0 : rep.rom[name] / own[name]);
+      // Shifting into position before the first real rep.
+      if (Math.max(share('left'), share('right')) < CYCLE_TUNING.recentRangeShare) continue;
+      const full = (name: SideName) => share(name) >= needed[name] && (!rep.readable || rep.rom[name]! >= floor);
+      const left = full('left'), right = full('right');
+      if (left) this.leftReps += 1;
+      if (right) this.rightReps += 1;
+      this.lastFull = left || right;
+      if (this.lastFull) this.reps += 1; else this.partials += 1;
     }
-    if (state.repStartAt === 0) {
-      state.repStartAt = ts;
-    }
-    if (progress >= this.spec.peakThreshold) {
-      if (state.peakSince === 0) state.peakSince = ts;
-      if (!state.peakReached && (this.spec.dwellMs === 0 || ts - state.peakSince >= this.spec.dwellMs)) {
-        state.peakReached = true;
-        state.phase = 'peak';
-      }
-    } else {
-      state.peakSince = 0;
-      if (state.phase !== 'peak') state.phase = progress > 0.5 ? 'working' : 'returning';
-    }
+    // One side at a time is not a whole-body rhythm, so those exercises stay with their own joint.
+    if (this.spec.mode !== 'bilateral') return;
+    const lead = this.reps + this.partials, clear = this.seen.joint >= this.seen.frames * ENGINE_THRESHOLDS.jointSeenShare;
+    const body = this.body.count(clear ? lead : undefined);
+    // The working joint is the better judge of range; the rest of the body only overrules it on a real miscount.
+    if (body && (clear ? Math.abs(body.total - lead) > 1 : body.total > lead)) { this.reps = body.full; this.partials = body.total - body.full; }
   }
 
   private updateHold(frame: PoseFrame, ts: number): EngineSnapshot {
@@ -663,7 +674,7 @@ class PatternCounter {
       angle: angle === null ? null : Math.round(angle * 10) / 10, rom: 0,
       holdMs: this.holdingSince >= 0 ? this.holdMs : this.lastHoldMs, holds: this.holds, visible: angle !== null,
       cue: angle === null ? this.spec.cue.lost : holding ? this.spec.cue.peak : this.spec.cue.start,
-      faults: this.faults, counted: false,
+      faults: this.faults, counted: false, rangeVerified: true,
     };
   }
 
@@ -671,7 +682,7 @@ class PatternCounter {
   summary(): EngineSnapshot {
     if (this.spec.mode === 'hold') return this.holdSnapshot(this.sides.left.lastAngle);
     const rank = (side: SideState) => side.phase === 'peak' ? 4 : side.phase === 'working' ? 3 : side.phase === 'returning' ? 2 : side.phase === 'start' ? 1 : 0;
-    const side = this.spec.mode === 'bilateral' ? this.sides[this.bilateralSide ?? 'left'] : rank(this.sides.right) > rank(this.sides.left) ? this.sides.right : this.sides.left;
+    const side = this.spec.mode === 'bilateral' ? this.sides[this.lead] : rank(this.sides.right) > rank(this.sides.left) ? this.sides.right : this.sides.left;
     return this.sideSnapshot(side, side.lastAngle);
   }
 }
@@ -691,7 +702,7 @@ export function createExerciseCounter(patternId: PatternId, options: CounterOpti
   const counter = new PatternCounter(spec, options);
   let last: EngineSnapshot = {
     patternId, reps: 0, leftReps: 0, rightReps: 0, partials: 0, phase: 'waiting', progress: 0,
-    angle: null, rom: 0, holdMs: 0, holds: 0, visible: false, cue: spec.cue.start, faults: [], counted: false,
+    angle: null, rom: 0, holdMs: 0, holds: 0, visible: false, cue: spec.cue.start, faults: [], counted: false, rangeVerified: true,
   };
   return {
     patternId,

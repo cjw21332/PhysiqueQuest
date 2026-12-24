@@ -37,6 +37,7 @@ import { performanceGuardScript } from './performance-guard.mjs';
 import { createNativeMonitor } from './inactivity/nativeMonitor';
 import NativeTrackingCamera, { nativePoseAvailable, poseScript, type NativeTrackingOptions } from './NativeTrackingCamera';
 import PoseTrackerNative from './PoseTrackerNative';
+import { parseTrackedSetPlan, type TrackedSetPlan } from '../shared/poseSessionSummary';
 import type { NativePoseSummary } from '../shared/poseSessionSummary';
 import { readinessMessageLimit, readinessScript, validateNativeReadinessContext, validateReadinessCheck, type NativeReadinessContext, type ReadinessCheck } from '../shared/cameraReadiness';
 import type { ExerciseConfigOverride } from '../shared/exerciseEngine';
@@ -269,7 +270,7 @@ function AppContent() {
   // The blocked-camera notice shows only after a camera feature asked for access, not on every screen.
   const [cameraNoticeWanted, setCameraNoticeWanted] = useState(false);
   const [cameraPreview, setCameraPreview] = useState<NativeCameraPreview | null>(null);
-  const [providerSession, setProviderSession] = useState<{token?:string;exercise:string;name:string;pattern:string;support:string;contactName?:string;age?:number;override?:ExerciseConfigOverride}|null>(null);
+  const [providerSession, setProviderSession] = useState<{token?:string;exercise:string;name:string;pattern:string;support:string;contactName?:string;age?:number;override?:ExerciseConfigOverride;set?:TrackedSetPlan}|null>(null);
   const [poseDeliveryStatus, setPoseDeliveryStatus] = useState<'idle' | 'pending' | 'delivered' | 'failed'>('idle');
   const poseSafetyAlarm = useCallback(() => {
     setPoseDeliveryStatus('pending');
@@ -696,7 +697,7 @@ function AppContent() {
             if (message.type === 'posetracker-native-start' && typeof message.exercise === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(message.exercise) && typeof message.name === 'string' && message.name.length <= 160 && typeof message.pattern === 'string' && /^[a-z_]{1,40}$/.test(message.pattern) && ['FULLY_SUPPORTED','PARTIALLY_SUPPORTED','NOT_YET_VALIDATED'].includes(message.support ?? '')) {
               stopNativeCamera();
               setPoseDeliveryStatus('idle');
-              setProviderSession({token:typeof message.token === 'string' && message.token.length <= 200 ? message.token : undefined,exercise:message.exercise,name:message.name,pattern:message.pattern,support:message.support!,contactName:typeof message.contactName === 'string' && message.contactName.length <= 100 ? message.contactName : undefined,age:Number.isInteger(message.age) && (message.age as number) >= 13 && (message.age as number) <= 120 ? message.age as number : undefined,override:message.override&&typeof message.override==='object'&&!Array.isArray(message.override)?message.override as ExerciseConfigOverride:undefined});
+              setProviderSession({token:typeof message.token === 'string' && message.token.length <= 200 ? message.token : undefined,exercise:message.exercise,name:message.name,pattern:message.pattern,support:message.support!,contactName:typeof message.contactName === 'string' && message.contactName.length <= 100 ? message.contactName : undefined,age:Number.isInteger(message.age) && (message.age as number) >= 13 && (message.age as number) <= 120 ? message.age as number : undefined,override:message.override&&typeof message.override==='object'&&!Array.isArray(message.override)?message.override as ExerciseConfigOverride:undefined,set:parseTrackedSetPlan((message as {set?:unknown}).set)});
             }
             if (message.type === 'posetracker-native-stop') setProviderSession(null);
             if (message.type === 'pose-safety-status' && providerSession && ['pending', 'delivered', 'failed'].includes(message.status ?? '')) setPoseDeliveryStatus(message.status as 'pending' | 'delivered' | 'failed');

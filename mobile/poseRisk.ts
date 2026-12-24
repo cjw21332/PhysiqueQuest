@@ -8,6 +8,7 @@ export const INJURY_RISK: Record<string, { title: string; reason: string; fix: s
   spine_neutral: { title: 'Spine rounding', reason: 'A rounded or craning spine overloads the lower back and neck.', fix: 'Chest up, brace your core and keep your head in line with your back.' },
   body_line: { title: 'Hips sagging', reason: 'A sagging or piking body line strains the lower back.', fix: 'Squeeze your glutes and brace so shoulders, hips and ankles stay in one line.' },
   torso_swing: { title: 'Swinging the weight', reason: 'Momentum shifts the load onto your lower back and shoulders.', fix: 'Stand still, brace, and use a weight you can move without swinging.' },
+  uneven_bar: { title: 'Bar tilting', reason: 'An uneven bar can slip plates and overloads one side of your body.', fix: 'Rack the bar. Check that both sides carry the same plates and the collars are tight.' },
 };
 
 const WINDOW_MS = 20_000, COOLDOWN_MS = 15_000, FATIGUE_MIN_REPS = 5;

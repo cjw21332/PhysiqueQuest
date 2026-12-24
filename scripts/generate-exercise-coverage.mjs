@@ -44,6 +44,15 @@ const PATTERNS = {
   front_raise: { label: 'Front raise', joints: 'hip–shoulder–elbow', camera: 'side', count: 'per-side shoulder flexion', form: 'torso-swing screening' },
   calf_raise: { label: 'Calf raise', joints: 'knee–ankle–foot', camera: 'side', count: 'bilateral plantarflexion', form: 'none' },
   core_flexion: { label: 'Core flexion', joints: 'shoulder–hip–knee', camera: 'side', count: 'bilateral trunk/hip flexion', form: 'none' },
+  crunch: { label: 'Crunch', joints: 'shoulder, hip and knee', camera: 'side', count: 'bilateral', form: 'none' },
+  leg_curl: { label: 'Leg curl', joints: 'hip, knee and ankle', camera: 'side', count: 'per-side, merged when both move together', form: 'none' },
+  leg_extension: { label: 'Leg extension', joints: 'hip, knee and ankle', camera: 'side', count: 'per-side, merged when both move together', form: 'none' },
+  hip_extension: { label: 'Hip and back extension', joints: 'shoulder, hip and knee', camera: 'side', count: 'per-side, merged when both move together', form: 'none' },
+  reverse_fly: { label: 'Reverse fly', joints: 'both shoulders and a working elbow', camera: 'front', count: 'per-side, merged when both move together', form: 'none' },
+  pullover: { label: 'Straight-arm pull', joints: 'hip, shoulder and elbow', camera: 'side', count: 'per-side, merged when both move together', form: 'none' },
+  upright_row: { label: 'Upright row', joints: 'shoulders, elbows and wrists', camera: 'front', count: 'per-side, merged when both move together', form: 'none' },
+  leg_abduction: { label: 'Leg abduction', joints: 'both hips and the working knee', camera: 'front', count: 'per-side, merged when both move together', form: 'none' },
+  hip_adduction: { label: 'Hip adduction', joints: 'both hips and the working knee', camera: 'front', count: 'per-side, merged when both move together', form: 'none' },
   core_isometric: { label: 'Core hold', joints: 'shoulder–hip–ankle', camera: 'side', count: 'isometric hold timer', form: 'body-line screening' },
   jumping_jack: { label: 'Jumping jack', joints: 'hip–shoulder–elbow', camera: 'front', count: 'per-side shoulder abduction', form: 'none' },
   mountain_climber: { label: 'Mountain climber', joints: 'hip–knee–ankle', camera: 'side', count: 'per-side knee drive', form: 'none' },
@@ -57,6 +66,7 @@ const BASE_MODE = {
   horizontal_push: 'bilateral', vertical_push: 'bilateral', dip: 'bilateral', curl: 'per_side',
   triceps_extension: 'per_side', horizontal_pull: 'bilateral', vertical_pull: 'bilateral',
   lateral_raise: 'per_side', front_raise: 'per_side', calf_raise: 'bilateral', core_flexion: 'bilateral',
+  crunch: 'bilateral', leg_curl: 'per_side', leg_extension: 'per_side', hip_extension: 'per_side', reverse_fly: 'per_side', pullover: 'per_side', upright_row: 'per_side', leg_abduction: 'per_side', hip_adduction: 'per_side',
   core_isometric: 'hold', jumping_jack: 'per_side', mountain_climber: 'per_side', high_knees: 'per_side',
 };
 
@@ -73,6 +83,27 @@ const UNSUPPORTED_RULES = [
   { test: /\b(shrug|upright row|neck|chin tuck|scapular|external rotation|internal rotation|rotation|twist|woodchop|chop|lift and chop|halo|around the world)\b/, reason: 'Rotation, scapular or neck motion cannot be measured reliably from 2D pose landmarks.' },
   { test: /\b(superman|hollow hold|hollow rock|reverse hyper|bird dog| dead bug|deadbug|ab wheel|ab roller|rollout|body saw|plank up|plank shoulder|side plank with|plank reach|plank rotation)\b/, reason: 'Hold or floor variation whose working position is not the implemented shoulder–hip–ankle hold line.' },
 ];
+
+// Families whose working joint is visible even though a broad rejection below names them.
+// Checked first; anything twisting, stretching or balancing still falls through to rejection.
+const SPECIFIC_RULES = [
+  { pattern: 'crunch', test: /\bcrunch(es)?\b/, not: /reverse|bicycle|tuck|raise|touch|side|frog|cross body|roller/ },
+  { pattern: 'leg_curl', test: /\bleg curl\b|^assisted prone hamstring$|^glute ham raise$/ },
+  { pattern: 'leg_extension', test: /\bleg extension\b/ },
+  { pattern: 'hip_extension', test: /\b(hyper ?extension|back extension|reverse hyper|hip extension)\b/, not: /pullover/ },
+  { pattern: 'reverse_fly', test: /\b(reverse|rear) fly\b/, not: /plank/ },
+  { pattern: 'chest_fly', test: /\b(fly|flyes|crossovers?)\b/, target: /pectorals/ },
+  { pattern: 'hip_adduction', test: /\bhip adduction\b/ },
+  { pattern: 'hip_abduction', test: /\bband seated hip abduction\b/ },
+  { pattern: 'leg_abduction', test: /\bhip abduct(ion|or)\b/, not: /machine|lever|plank|bridge/ },
+  { pattern: 'pullover', test: /\b(pullover|straight arm pulldown|pushdown straight arm|rollout|fallout)\b/, not: /front raise|hip extension|press|around/ },
+  { pattern: 'upright_row', test: /\bupright row\b/ },
+  { pattern: 'vertical_pull', test: /\blat pulldown\b/ },
+  { pattern: 'calf_raise', test: /\bcalf raises\b/ },
+  { pattern: 'dip', test: /\b(ring dips|bench dips?|three bench dips?|korean dips|elbow dips)\b/ },
+  { pattern: 'horizontal_push', test: /\bincline( single arm)? hammer press\b|\bdecline single arm hammer press\b/ },
+];
+const SPECIFIC_EXCLUSIONS = /stretch|twist|rotation|roller|balance/;
 
 // Exact-name corrections for movements the generic regexes cannot separate.
 // Values of null mean "do not claim a pattern"; the exercise is UNSUPPORTED.
@@ -99,10 +130,22 @@ const OVERRIDES = new Map(Object.entries({
   'exercise ball dip': null,
   'swing 360': null,
   'weighted kneeling step with swing': null,
-  'machine back extension': null,
-  'exercise ball back extension with hands behind head': null,
-  'exercise ball back extension with arms extended': null,
-  'back extension on exercise ball': null,
+  'split squats': 'lunge',
+  'half knee bends': 'squat',
+  'sled 45 leg wide press': 'squat',
+  'barbell rack pull': 'hinge',
+  'band hip lift': 'hip_thrust',
+  'band hip thrusts on knees': 'hip_thrust',
+  'ez bar seated curls': 'curl',
+  'dumbbell hammer curls with arm blaster': 'curl',
+  'cable forward raise': 'front_raise',
+  'cable front shoulder raise': 'front_raise',
+  'standing calves': 'calf_raise',
+  'leg pull in flat bench': 'core_flexion',
+  'pull in on stability ball': 'core_flexion',
+  'hug knees to chest': 'core_flexion',
+  'cocoons': 'core_flexion',
+  'star jump': 'jumping_jack',
   'smith hip raise': 'hip_thrust',
   'hip raise bent knee': 'hip_thrust',
   'glute bridge march': 'hip_thrust',
@@ -173,6 +216,9 @@ for (const exercise of catalog) {
   const instructions = (exercise.instructions ?? []).map(norm).join(' ');
 
   const blocked = UNSUPPORTED_RULES.find((rule) => rule.test.test(normalized));
+  const targets = (exercise.targetMuscles ?? []).map(norm).join(' ');
+  const specific = SPECIFIC_EXCLUSIONS.test(normalized) ? undefined
+    : SPECIFIC_RULES.find((rule) => rule.test.test(normalized) && !rule.not?.test(normalized) && (!rule.target || rule.target.test(targets)));
   let pattern = null;
   let gapReason = null;
 
@@ -182,6 +228,8 @@ for (const exercise of catalog) {
     pattern = 'hip_abduction';
   } else if (OVERRIDES.has(normalized)) {
     pattern = OVERRIDES.get(normalized);
+  } else if (specific) {
+    pattern = specific.pattern;
   } else if (!blocked) {
     const positive = POSITIVE_RULES.find((rule) => rule.test.test(normalized));
     if (positive) {
@@ -227,7 +275,7 @@ for (const exercise of catalog) {
     if (equipment.some((value) => MACHINE_EQUIPMENT.test(value))) gaps.push('equipment can occlude the measured joints');
     if (equipment.some((value) => LOADED_EQUIPMENT.test(value))) gaps.push('external load is not observed; only the body segment angle is measured');
     if (LYING_POSITION.test(normalized)) gaps.push('floor/bench position hides the far-side landmarks');
-    if (SIDE_ATTRIBUTION.test(normalized) || ['lunge', 'curl', 'triceps_extension', 'lateral_raise', 'front_raise', 'jumping_jack', 'mountain_climber', 'high_knees'].includes(pattern)) {
+    if (SIDE_ATTRIBUTION.test(normalized) || ['lunge', 'curl', 'triceps_extension', 'lateral_raise', 'front_raise', 'jumping_jack', 'mountain_climber', 'high_knees', 'leg_curl', 'leg_extension', 'hip_extension', 'reverse_fly', 'pullover', 'upright_row', 'leg_abduction', 'hip_adduction'].includes(pattern)) {
       gaps.push('per-side counting attributes a repetition to the more visible side');
     }
     if (FAST_MOTION.test(normalized)) gaps.push('fast movement may fall between sampled frames');

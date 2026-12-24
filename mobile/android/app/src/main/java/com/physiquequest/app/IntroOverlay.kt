@@ -83,10 +83,13 @@ class IntroOverlay private constructor(private val activity: Activity) : FrameLa
   }
   private fun dp(size: Int) = (size * resources.displayMetrics.density).toInt()
 
+  private val sound = IntroSound(activity.applicationContext)
+
   // Used on the worker only.
   private var player: MediaPlayer? = null
   private var seeking = false; private var looping = false; private var asked = false; private var going = false
-  private var felt = 0; private var waitedSince = 0L
+  private var felt = 0; private var waitedSince = 0L; private var heard = false
+  @Volatile private var gone = false
 
   init {
     setBackgroundColor(NIGHT); isClickable = true; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES; contentDescription = "PhysiqueQuest"
@@ -160,6 +163,8 @@ class IntroOverlay private constructor(private val activity: Activity) : FrameLa
     val film = player ?: return
     try {
       val at = film.currentPosition
+      if (!heard && at > 0) { heard = true; sound.opens { try { film.currentPosition } catch (_: Exception) { at } } }
+      if (going && !gone && !seeking) { gone = true; sound.leaves() }
       if (!seeking) when {
         going -> if (at >= END - 70) { film.pause(); return }
         looping -> {
@@ -201,6 +206,7 @@ class IntroOverlay private constructor(private val activity: Activity) : FrameLa
   private fun leave(fade: Long) {
     if (leaving) return
     leaving = true
+    if (!gone || fade == 0L) sound.stop(maxOf(fade, 60)) // after a normal ending the last sound dies away over the app
     main.removeCallbacksAndMessages(null); behind.removeCallbacksAndMessages(null); light.animate().cancel(); fading?.let(::removeCallbacks)
     light.alpha = 1f; skip.visibility = GONE; poster.visibility = GONE; edges.forEach { it.visibility = GONE }
     if (fade > 0) film.visibility = INVISIBLE // a video does not fade with its window: some phones would show it as a box behind the fading light

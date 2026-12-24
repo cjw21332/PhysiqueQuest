@@ -31,7 +31,8 @@ function frame(pattern: PatternId, angle: number, timestamp: number, aspect = 1)
   const spec = patternSpec(pattern);
   // Both sides start together; individual tests can override one side.
   setAngle(landmarks, spec.joints.left, angle, 0.5, 0.5);
-  setAngle(landmarks, spec.joints.right, angle, 0.45, 0.5);
+  // Side-on, the far limb sits almost behind the near one.
+  setAngle(landmarks, spec.joints.right, angle, spec.camera === 'side' ? 0.495 : 0.45, 0.5);
   return { landmarks, timestamp, aspect };
 }
 
@@ -120,7 +121,7 @@ describe('repetition counting', () => {
       filtered.update({ ...pose, landmarks: display.update(pose.landmarks, pose.timestamp) });
     }
     expect(raw.snapshot().reps).toBeGreaterThanOrEqual(9);
-    expect(filtered.snapshot().reps).toBeLessThan(raw.snapshot().reps);
+    expect(filtered.snapshot().reps).toBeGreaterThanOrEqual(9);
   });
   it('includes the standing angle when measuring a squat that returns to the standing threshold', () => {
     const counter = createExerciseCounter('squat');
@@ -146,7 +147,8 @@ describe('repetition counting', () => {
   it('emits depth and tempo feedback from incomplete movements', () => {
     const depth = createExerciseCounter('squat');
     let result = depth.snapshot();
-    for (const [index, angle] of [172, 150, 120, 120, 150, 172].entries()) result = depth.update(frame('squat', angle, index * 150));
+    for (const f of cycle('squat', 172, 95, 0)) depth.update(f);
+    for (const [index, angle] of [172, 150, 128, 128, 150, 172].entries()) result = depth.update(frame('squat', angle, 1500 + index * 150));
     expect(result.feedback).toBe('depth');
     const tempo = createExerciseCounter('squat');
     for (const [index, angle] of [172, 150, 110, 95, 95, 140, 172].entries()) result = tempo.update(frame('squat', angle, index * 20));
@@ -193,7 +195,8 @@ describe('repetition counting', () => {
     const counter = createExerciseCounter('squat');
     const shallow = [172, 150, 120, 120, 150, 172].map((angle, index) => frame('squat', angle, index * 150));
     for (const f of shallow) counter.update(f);
-    expect(counter.snapshot()).toMatchObject({ reps: 0, partials: 1 });
+    // Nothing to compare with yet; the deeper rep that follows shows it was short.
+    expect(counter.snapshot()).toMatchObject({ reps: 1, partials: 0 });
     for (const f of cycle('squat', 172, 95, 900)) counter.update(f);
     expect(counter.snapshot()).toMatchObject({ reps: 1, partials: 1 });
   });
@@ -265,17 +268,88 @@ describe('repetition counting', () => {
     expect(last.reps).toBe(0);
   });
 
-  it('preserves phase when the joints briefly leave the frame', () => {
+  it('follows the visible leg when the other leaves the frame, and reports lost only when both do', () => {
     const counter = createExerciseCounter('squat');
-    let last = counter.snapshot();
-    last = counter.update(frame('squat', 172, 0));
+    let last = counter.update(frame('squat', 172, 0));
     expect(last.phase).toBe('start');
-    const hidden = frame('squat', 172, 100);
-    for (const index of patternSpec('squat').joints.left) hidden.landmarks[index] = { ...hidden.landmarks[index], visibility: 0 };
-    last = counter.update(hidden);
-    last = counter.update({ ...hidden, timestamp: 900 });
-    expect(last.visible).toBe(false);
-    expect(last.phase).toBe('start');
+    const hide = (pose: PoseFrame, ...sides: ('left' | 'right')[]) => {
+      const joints = sides.flatMap(side => patternSpec('squat').joints[side]);
+      return { ...pose, landmarks: pose.landmarks.map((p, i) => joints.includes(i) ? { ...p, visibility: 0 } : p) };
+    };
+    for (const pose of cycle('squat', 172, 95, 100)) last = counter.update(hide(pose, 'left'));
+    expect(last).toMatchObject({ visible: true, reps: 1 });
+    last = counter.update(hide(frame('squat', 172, 1100), 'left', 'right'));
+    expect(last).toMatchObject({ visible: false, phase: 'lost', reps: 1 });
+  });
+
+  it.each(['curl', 'lateral_raise', 'jumping_jack'] as const)('counts a two-arm %s once, not once per arm', pattern => {
+    const spec = patternSpec(pattern), counter = createExerciseCounter(pattern);
+    for (let i = 0; i < 4; i++) for (const f of cycle(pattern, spec.startAngle, spec.peakAngle, i * 1200)) counter.update(f);
+    expect(counter.snapshot()).toMatchObject({ reps: 4, partials: 0, leftReps: 4, rightReps: 4 });
+  });
+
+  it('ignores single-frame landmark jumps during a press', () => {
+    const counter = createExerciseCounter('horizontal_push');
+    for (let i = 0; i <= 90; i++) {
+      const angle = 130 + 40 * Math.cos(2 * Math.PI * i / 30);
+      counter.update(frame('horizontal_push', i % 7 === 3 ? (angle > 130 ? 60 : 175) : angle, i * 1000 / 15));
+    }
+    expect(counter.snapshot()).toMatchObject({ reps: 3, partials: 0 });
+  });
+
+  it('counts alternating arms separately', () => {
+    const counter = createExerciseCounter('curl'), { left, right } = patternSpec('curl').joints;
+    for (let i = 0; i < 4; i++) for (const f of cycle('curl', 165, 45, i * 1200)) {
+      setAngle(f.landmarks, i % 2 ? left : right, 165);
+      counter.update(f);
+    }
+    expect(counter.snapshot()).toMatchObject({ reps: 4, leftReps: 2, rightReps: 2 });
+  });
+
+  it('does not call a squat shallow when the camera faces the person and hides the true depth', () => {
+    const counter = createExerciseCounter('squat');
+    const facing = (pose: PoseFrame) => { pose.landmarks = pose.landmarks.map((p, i) => [24, 26, 28].includes(i) ? { ...p, x: p.x - 0.08 } : p); return pose; };
+    for (let i = 0; i < 3; i++) for (const f of cycle('squat', 172, 125, i * 1200)) counter.update(facing(f));
+    expect(counter.snapshot()).toMatchObject({ reps: 3, partials: 0, rangeVerified: false });
+    // Seen side-on the range can be read; a movement far below any squat stays partial however even it is.
+    const side = createExerciseCounter('squat');
+    for (let i = 0; i < 3; i++) for (const f of cycle('squat', 172, 148, i * 1200)) side.update(f);
+    expect(side.snapshot()).toMatchObject({ reps: 0, partials: 3, rangeVerified: true });
+  });
+
+  it.each([[172, 118], [160, 112], [150, 90]] as const)('adjusts to the person: even reps from %s to %s degrees are all full', (rest, bottom) => {
+    const counter = createExerciseCounter('squat');
+    for (let i = 0; i < 6; i++) for (const f of cycle('squat', rest, bottom, i * 1200)) counter.update(f);
+    expect(counter.snapshot()).toMatchObject({ reps: 6, partials: 0 });
+  });
+
+  it('keeps every rep in the total and marks the short ones partial', () => {
+    const counter = createExerciseCounter('curl');
+    [60, 60, 60, 115, 60, 115, 60].forEach((top, i) => { for (const f of cycle('curl', 165, top, i * 1200)) counter.update(f); });
+    expect(counter.snapshot()).toMatchObject({ reps: 5, partials: 2 });
+  });
+
+  it('counts slow reps instead of dropping them', () => {
+    const counter = createExerciseCounter('squat');
+    for (let i = 0; i < 3; i++) for (const f of cycle('squat', 172, 95, i * 12000, 1800)) counter.update(f);
+    expect(counter.snapshot()).toMatchObject({ reps: 3, partials: 0 });
+  });
+
+  it('keeps counting squats when the feet are out of the picture', () => {
+    const counter = createExerciseCounter('squat');
+    for (let i = 0; i <= 150; i++) {
+      const down = (1 - Math.cos(2 * Math.PI * i / 30)) / 2, pose = frame('squat', 172 - 77 * down, i * 1000 / 15);
+      pose.landmarks = pose.landmarks.map((p, index) => (index >= 27 ? { ...p, visibility: 0.05 } : index <= 24 ? { ...p, y: p.y + 0.15 * down } : p));
+      counter.update(pose);
+    }
+    const { reps, partials } = counter.snapshot();
+    expect(Math.abs(reps + partials - 5)).toBeLessThanOrEqual(1);
+  });
+
+  it('counts a bent-knee sit-up that never reaches the preset start angle', () => {
+    const counter = createExerciseCounter('core_flexion');
+    for (let i = 0; i < 3; i++) for (const f of cycle('core_flexion', 130, 70, i * 1200)) counter.update(f);
+    expect(counter.snapshot()).toMatchObject({ reps: 3, partials: 0 });
   });
 
   it.each([1000, 2000, 4000])('handles a %i ms landmark gap without double counting', gap => {
@@ -383,7 +457,7 @@ describe('catalog-derived per-exercise overrides', () => {
       ...cycle('squat', 172, 95, 0, 300),
     ];
     expect(analyzeSequence('squat', slow).reps).toBe(1);
-    expect(analyzeSequence('squat', slow, { override: { minRepMs: 2000 } }).reps).toBe(0);
+    expect(analyzeSequence('squat', slow, { override: { minRepMs: 4000 } }).reps).toBe(0);
   });
 });
 

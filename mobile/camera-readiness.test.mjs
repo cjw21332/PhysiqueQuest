@@ -24,7 +24,7 @@ function nativeModule({available=true,react={},asset={downloadAsync:()=>Promise.
     'expo-asset':{Asset:{fromModule:()=>asset}}, react,
     'react-native':{AppState:{currentState:'active',addEventListener:(type,fn)=>{const entry={type,fn,removed:false};listeners.push(entry);return {remove:()=>entry.removed=true};}},Text:'Text',View:'View'},
     'react/jsx-runtime':{jsx:(type,props)=>({type,props})},'expo-mediapipe-pose':{PoseCameraView:'PoseCamera'},
-    '../shared/repCounter':rep,'../shared/cameraReadiness':shared,'../shared/poseConfig':poseConfig,'../shared/poseSubject':poseSubject,'./assets/pose_landmarker_lite.task':'asset',
+    '../shared/repCounter':rep,'../shared/cameraReadiness':shared,'../shared/poseConfig':poseConfig,'../shared/poseSubject':poseSubject,'./assets/pose_landmarker_lite.task':'asset','./assets/pose_landmarker_full.task':'asset',
   },{setInterval,clearInterval,...globals});
 }
 const context={mode:'readiness',sessionId:'native-test',geometryGeneration:7,previewWidth:300,previewHeight:400,active:true};
@@ -280,7 +280,7 @@ test('native host executes bounded context/frame and fixed-vocabulary status val
     'expo-constants':{},'expo-camera':{},'expo-device':{},'expo-network':{},'expo-secure-store':{},'expo-notifications':{setNotificationHandler(){}},react:{},'./googleSignInError':{},
     'react-native':{StyleSheet:{create:s=>s},Platform:{OS:'android'}},'@react-native-community/netinfo':{},
     'react-native-safe-area-context':{},'react-native-webview':{},'./connection.mjs':{},'./inactivity/nativeMonitor':{},
-    './BrandIntro':{},'./NativeTrackingCamera':{},'./PoseTrackerNative':{},'./FoodScannerCamera':{},'./performance-guard.mjs':{},'../shared/cameraReadiness':shared,
+    './BrandIntro':{},'./NativeTrackingCamera':{},'./PoseTrackerNative':{},'../shared/poseSessionSummary':{},'./FoodScannerCamera':{},'./performance-guard.mjs':{},'../shared/cameraReadiness':shared,
     'react/jsx-runtime':{}, './offlineAccount':{}, './notices.mjs':{}, './phoneNotices':{}, 'expo-web-browser':{}, './deviceSession':{}, 'expo-haptics':{}, 'expo-keep-awake':{},
   });
   assert.equal(host.isNativeCameraContext({screen:'camera-check',readiness:context}),true);
@@ -371,13 +371,13 @@ function nativeParentHarness({granted=true}={}) {
   const counter={suspend:()=>suspends++,snapshot:()=>({reps:8,partials:2}),update:()=>({reps:8,partials:2,faults:[],visible:true})};
   const noop=()=>{};
   const module=compile('mobile/PoseTrackerNative.tsx',{
-    '../shared/poseConfig':poseConfig,react:h.react,'react-native':{AppState:app,View:'View',Text:'Text',Pressable:'Pressable',ActivityIndicator:'Spinner',StyleSheet:{create:x=>x,absoluteFill:{}},useWindowDimensions:()=>({width:400,height:800})},
+    '../shared/poseConfig':poseConfig,react:h.react,'react-native':{AppState:app,BackHandler:{addEventListener:()=>({remove(){}})},View:'View',Text:'Text',Pressable:'Pressable',ActivityIndicator:'Spinner',StyleSheet:{create:x=>x,absoluteFill:{}},useWindowDimensions:()=>({width:400,height:800})},
     'expo-camera':{Camera:{requestCameraPermissionsAsync:async()=>({granted})}},'expo-speech':{stop:async()=>{},speak:noop},'expo-haptics':{},'expo-sensors':{Accelerometer:{isAvailableAsync:async()=>false}},'expo-keep-awake':{activateKeepAwakeAsync:async()=>{},deactivateKeepAwake:noop},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:0,bottom:0})},
     ...Object.fromEntries(['heart','pause','play','square','switch-camera','volume-2','volume-x','wrench'].map(name=>[`lucide-react-native/icons/${name}`,{__esModule:true,default:name}])),
     'react-native-svg':{__esModule:true,default:'Svg',Path:'Path'},'react-native-reanimated':{__esModule:true,default:{createAnimatedComponent:()=> 'AnimatedPath'},cancelAnimation:noop,useAnimatedProps:fn=>fn(),useSharedValue:v=>({value:v}),withDelay:()=>0,withTiming:()=>0},
     './NativeTrackingCamera':{__esModule:true,default:'NativeCamera'},'./poseStartGate':{createPoseStartGate:()=>({reset:noop,update:()=>({active:true})}),frameStatus:()=> 'OK'},'../shared/cameraRecovery':recoveryModule,
-    '../shared/poseSessionSummary':{createPoseSessionClock:()=>({pause:noop,start:noop,seconds:()=>0}),POSE_ISSUES:{}},'../shared/landmarkFilter':{createLandmarkFilter:()=>({reset:noop,update:x=>x})},'./poseOverlay':{POSE_HOLD_MS:350},'./poseSegments':{createStablePoseSegments:()=>({reset:noop,update:()=>[]})},'./poseCue':{createPoseCueController:()=>({update:()=>({})})},'./poseSafety':{createPoseSafety:()=>({reset:noop})},'./poseRisk':{createRiskMonitor:()=>({observe:()=>null,rep:()=>null,reset:noop})},'../shared/exerciseIntensity':{exerciseIntensity:()=> 'moderate',SAFETY_PROFILE:{moderate:{stillMs:30000,countdownMs:30000,riskRepeats:3,label:'Moderate intensity'}}},'./inactivity/nativeAlarm':{startNativeAlarm:noop,stopNativeAlarm:noop},'./inactivity/movement.mjs':{createMovementDetector:()=>({})},'./PoseAlarmScreen':{__esModule:true,default:'Alarm'},
-    '../shared/exerciseEngine':{createExerciseCounter:()=>{creations++;return counter;},isPatternId:()=>true,patternSpec:()=>({mode:'bilateral'}),targetFps:()=>10},'react/jsx-runtime':{jsx:make,jsxs:make},
+    '../shared/poseSessionSummary':{createPoseSessionClock:()=>({pause:noop,start:noop,seconds:()=>0}),POSE_ISSUES:{},repSlowdown:()=>undefined},'../shared/landmarkFilter':{createLandmarkFilter:()=>({reset:noop,update:x=>x})},'./poseOverlay':{POSE_HOLD_MS:350},'./liftTrace':{createLiftTrace:()=>({reset:noop,update:()=>({path:'',crane:'',torso:'',torsoAngle:null})})},'./poseSegments':{createStablePoseSegments:()=>({reset:noop,update:()=>[]})},'./poseCue':{createPoseCueController:()=>({update:()=>({})})},'./poseSafety':{createPoseSafety:()=>({reset:noop})},'./poseRisk':{createRiskMonitor:()=>({observe:()=>null,rep:()=>null,reset:noop})},'../shared/exerciseIntensity':{exerciseIntensity:()=> 'moderate',SAFETY_PROFILE:{moderate:{stillMs:30000,countdownMs:30000,riskRepeats:3,label:'Moderate intensity'}}},'./inactivity/nativeAlarm':{startNativeAlarm:noop,stopNativeAlarm:noop},'./inactivity/movement.mjs':{createMovementDetector:()=>({})},'./PoseAlarmScreen':{__esModule:true,default:'Alarm'},
+    '../shared/exerciseEngine':{createExerciseCounter:()=>{creations++;return counter;},isPatternId:()=>true,patternSpec:()=>({joints:{left:[23,25,27]},mode:'bilateral'}),targetFps:()=>10},'react/jsx-runtime':{jsx:make,jsxs:make},
   },{setInterval:()=>1,clearInterval:noop,setTimeout:(fn,ms)=>{const id=++next;timers.set(id,{fn,at:now+ms});return id;},clearTimeout:id=>timers.delete(id)});
   let props={name:'Curl',pattern:'curl',exercise:'one',close:noop,onSafetyAlarm:noop,onSafetyStop:noop,deliveryStatus:'idle'};
   const render=()=>{const tree=h.render(module.default,props);h.mount();return tree;};
@@ -415,4 +415,13 @@ test('live tracking surfaces opt in to recovery without a hidden-page stop overr
   const generic=fs.readFileSync('frontend/sections/Coach/GenericTrackingSession.tsx','utf8');
   assert.doesNotMatch(generic,/document.hidden\)camera.stop/);
   assert.match(fs.readFileSync('frontend/hooks/useGenericRepTracking.ts','utf8'),/stopped=true; counter.suspend\(\)/);
+});
+
+test('a phone that stays too slow for the full pose model asks once for the lite one',()=>{
+  const slow=[];let time=0;
+  const camera=nativeModule().createNativeCameraCallbacks({mode:'tracking',requestId:'r',kind:'squat',side:'left',active:true,fullLandmarks:true},'front',()=>{},()=>{},()=>{},()=>true,()=>time,()=>slow.push(time));
+  camera.configured();
+  const run=(count,inferenceDurationMs)=>{for(let i=0;i<count;i++){time+=200;camera.frame(frame(time,{inferenceDurationMs}));}};
+  run(11,120);run(1,20);run(11,120);assert.equal(slow.length,0,'a brief stall is not a slow phone');
+  run(20,120);assert.equal(slow.length,1);
 });

@@ -82,12 +82,10 @@ test('camera and scan capabilities never present fabricated AI results', async (
   const camera = await source('sections/Coach/CameraCheck.tsx');
   const review = await source('sections/Scan/ReviewEstimate.tsx');
   const scan = await source('sections/Scan/ScanSection.tsx');
-  // Review-a-video no longer opens a live stream: the live camera moved to the
-  // native shell. What still has to hold is that the screen asks the server
-  // whether analysis is available and renders only what came back.
-  assert.match(camera, /getPoseStatus/);
-  assert.match(camera, /api\.analyzePose\(/);
-  assert.match(camera, /Video analysis is temporarily unavailable/);
+  // Review-a-video measures on the phone; its numbers come from the video, not from a server or a model's prose.
+  assert.match(camera, /<VideoBreakdown/);
+  assert.doesNotMatch(camera, /analyzePose/);
+  assert.match(camera, /Could not review this video/);
   assert.doesNotMatch(camera, /Distance 2\.7 m · in range/);
   assert.doesNotMatch(camera, /value="Detected"/);
   // The review screen must show what the scan endpoint returned, never a

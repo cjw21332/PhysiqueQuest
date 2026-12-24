@@ -2,10 +2,12 @@
 import EquipmentCheck from './EquipmentCheck';
 import WorkoutFeedback from './WorkoutFeedback';
 import { useEffect, useRef, useState } from 'react';
-import { api, type ExerciseRecord } from '../../lib/api';
+import { api, ApiTimeoutError, type ExerciseRecord } from '../../lib/api';
+import { ApiNetworkError } from '../../lib/apiErrors.mjs';
 import { canTrack, reconcileNativeTrackingConfig, resolveTrackingConfig, unsupportedTrackingMessage, type TrackingConfig } from '../../../backend/src/pose-tracker/exercise-registry';
 import { initialTrackingState, reduceProviderEvent, safeProviderError, trackingUrl, trustedProviderEvent } from '../../services/poseTracker/bridge';
 import './posetracker.css';
+import { usePoseSafetyRelay } from '../../hooks/usePoseSafetyRelay';
 import GenericTrackingSession from './GenericTrackingSession';
 import { titleCase } from '../../lib/titleCase';
 import { Icon } from '../Home/icons';
@@ -44,24 +46,7 @@ export default function PoseTrackerSession({exercise,onExit,adminTest=false,onVe
   const metrics=useRef({iframeLoadMs:0,readyMs:0,events:0,maxProcessingMs:0});
   const live=useRef(false), ready=useRef(false);
   const nativeLive=useRef(false);
-  const safetyAlert = useRef<Promise<string | null> | null>(null);
-  useEffect(() => {
-    const reportStatus = (status: 'pending' | 'delivered' | 'failed') => window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'pose-safety-status', status }));
-    const receiveSafety = (event: Event) => {
-      const type = (event as CustomEvent<{ type?: string }>).detail?.type;
-      if (type === 'alarm' && nativeLive.current && !safetyAlert.current) {
-        const idempotencyKey = globalThis.crypto?.randomUUID?.() ?? `pose-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        reportStatus('pending');
-        safetyAlert.current = api.sendInactivityEvent({ idempotencyKey, eventType: 'inactivity', exerciseId: exercise._id })
-          .then(record => { reportStatus(record.status === 'delivered' ? 'delivered' : 'failed'); return record._id ?? record.id ?? null; })
-          .catch(() => { reportStatus('failed'); return null; });
-      } else if (type === 'stop' && safetyAlert.current) {
-        void safetyAlert.current.then(id => { if (id) return api.resolveSafetyAlert(id).catch(() => {}); });
-      }
-    };
-    window.addEventListener('physiquequest-pose-safety', receiveSafety);
-    return () => window.removeEventListener('physiquequest-pose-safety', receiveSafety);
-  }, [exercise._id]);
+  const newSafetyAlert = usePoseSafetyRelay(exercise._id, nativeLive);
   const finish=(interrupted=false)=>{generation.current++;live.current=false;nativeLive.current=false;ready.current=false;setSrc('');setConsent(false);setStage('summary');if(interrupted)setState(s=>({...s,ready:false,status:'Tracking interrupted'}));};
   useEffect(()=>{
     let active=true;
@@ -106,9 +91,16 @@ export default function PoseTrackerSession({exercise,onExit,adminTest=false,onVe
   },[src]);
   const start=async()=>{
     if(!consent || live.current)return;
-    const current=++generation.current;setError('');setState(initialTrackingState());setNativeSummary(null);setSeconds(0);setEvidence(false);safetyAlert.current=null;setStage('starting');live.current=true;ready.current=false;
+    const current=++generation.current;setError('');setState(initialTrackingState());setNativeSummary(null);setSeconds(0);setEvidence(false);newSafetyAlert();setStage('starting');live.current=true;ready.current=false;
     metrics.current={iframeLoadMs:0,readyMs:0,events:0,maxProcessingMs:0};
-    try { const response=await api.launchPoseTracker(exercise._id,adminTest,Boolean(window.ReactNativeWebView && config.nativePattern));if(current!==generation.current)return;
+    try {
+      const onDevice=Boolean(window.ReactNativeWebView && config.nativePattern);
+      // On-device tracking needs nothing from the server, so no connection must not block it. A refusal from the server still does.
+      const response=await api.launchPoseTracker(exercise._id,adminTest,onDevice).catch(failure=>{
+        if(onDevice && !adminTest && canTrack(config) && (failure instanceof ApiNetworkError || failure instanceof ApiTimeoutError))return {config,token:null,developerOutputs:false};
+        throw failure;
+      });
+      if(current!==generation.current)return;
       const nativeConfig=reconcileNativeTrackingConfig(response.config,resolveTrackingConfig(exercise));
       if(window.ReactNativeWebView && nativeConfig.nativePattern){
         const profile=await api.getProfile().catch(()=>null);if(current!==generation.current)return;
@@ -135,8 +127,8 @@ export default function PoseTrackerSession({exercise,onExit,adminTest=false,onVe
     <div className="pose-summary"><p className="pose-summary-kicker">{state.status === 'Tracking interrupted' ? 'Session interrupted' : 'Session complete'}</p>
       <h2 id="pose-summary-title">Your session</h2><p>{titleCase(exercise.name)}</p>
       <div className="pose-summary-stats">
-        <div><strong>{nativeSummary?.holdMs != null ? formatDuration(Math.floor(nativeSummary.holdMs / 1000)) : nativeSummary?.completeReps ?? state.count ?? '—'}</strong><span>{nativeSummary?.holdMs != null ? 'Longest hold' : nativeSummary ? 'Complete reps' : 'Detected reps'}</span></div>
-        {nativeSummary && nativeSummary.holdMs === null && <div><strong>{nativeSummary.partialReps}</strong><span>Partial reps</span></div>}
+        <div><strong>{nativeSummary?.holdMs != null ? formatDuration(Math.floor(nativeSummary.holdMs / 1000)) : nativeSummary ? nativeSummary.completeReps + nativeSummary.partialReps : state.count ?? '—'}</strong><span>{nativeSummary?.holdMs != null ? 'Longest hold' : nativeSummary ? 'Total reps' : 'Detected reps'}</span></div>
+        {nativeSummary && nativeSummary.holdMs === null && <div><strong>{nativeSummary.completeReps}</strong><span>Full reps</span></div>}
         <div><strong>{formatDuration(seconds)}</strong><span>Tracking time</span></div>
       </div>
       {!!safetyEvents.length && <div className="pose-summary-safety" role="group" aria-labelledby="pose-safety-title"><h3 id="pose-safety-title">Safety events</h3>

@@ -80,6 +80,25 @@ export function suggestedWorkingSet(workouts: WorkoutSessionRecord[], exerciseId
   };
 }
 
+/** suggestedWorkingSet with progressive overload applied: the weight goes up only after the target reps were
+ * reached in every planned set, never after a break, within 48 hours, or from a single session. */
+export function progressedWorkingSet(workouts: WorkoutSessionRecord[], exerciseId: string, equipment: string, sessionAt: string, usesBar: boolean, target: { reps: number; sets: number }, unit: 'kg' | 'lbs', workingSetIndex?: number) {
+  const base = suggestedWorkingSet(workouts, exerciseId, equipment, sessionAt, usesBar, workingSetIndex);
+  if (!base || base.weightKg === undefined || !(base.weightKg > 0) || target.reps < 1) return base;
+  const at = Date.parse(sessionAt);
+  const rows = exerciseHistory(workouts, exerciseId).filter(row => Date.parse(row.date) <= at);
+  const latest = rows.at(-1), prior = rows.at(-2);
+  if (!latest || at - Date.parse(latest.date) < 2 * DAY_MS || breakEase(at - Date.parse(latest.date))) return base;
+  if (!prior) return { ...base, reps: target.reps, note: 'Same weight as your first session. It can go up after two sessions.' };
+  if (breakEase(Date.parse(latest.date) - Date.parse(prior.date))) return base;
+  const reached = latest.sets.length >= target.sets && new Set(latest.sets.map(set => set.loadKg)).size === 1
+    && latest.sets.every(set => set.reps >= target.reps && (set.rpe ?? 0) < 10);
+  if (!reached) return { ...base, reps: target.reps, note: `Same weight as last time. Reach ${target.reps} reps in every set to move up.` };
+  const small = /dumbbell|kettlebell/i.test(equipment);
+  const step = unit === 'lbs' ? (small ? 2.5 : 5) : small ? 1 : 2.5;
+  return { ...base, reps: target.reps, weightKg: base.weightKg + step / (unit === 'lbs' ? 2.2046226218 : 1), note: `You hit ${target.reps} reps in every set last time, so this is ${step} ${unit} more.` };
+}
+
 export function nextTrainingSuggestion(workouts: WorkoutSessionRecord[], exerciseId: string, equipment: string, goal: string, expectedSets: number, dietaryGoal?: string, sessionAt = new Date().toISOString()) {
   const sessionTime = Date.parse(sessionAt);
   const history = exerciseHistory(workouts, exerciseId).filter(row => Number.isFinite(Date.parse(row.date)) && (!Number.isFinite(sessionTime) || Date.parse(row.date) <= sessionTime));

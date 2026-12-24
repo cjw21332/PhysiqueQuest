@@ -17,12 +17,14 @@ import ExerciseGuide from './ExerciseGuide';
 import Sheet from '../../components/Sheet';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
-import { estimatedOneRepMax, exerciseAnalytics, suggestedWorkingSet, groupSets } from '../../lib/trainingProgress';
+import { estimatedOneRepMax, exerciseAnalytics, progressedWorkingSet, suggestedWorkingSet, groupSets } from '../../lib/trainingProgress';
+import { easeLoad, ENERGY_KEYS, extraRest, fatigueOf, readResults, totalReps, type Energy, type TrackedResult } from '../../lib/trackedSet';
+import TrackedSetPanel from './TrackedSetPanel';
 import { rampWeight, warmupRoutine, warmupSetPlan } from '../../lib/warmup';
 
 type SetType = 'normal' | 'warmup' | 'drop' | 'failure';
 type SetValues = { reps: string; weight: string; rpe?: string };
-type Draft = { selected: number; values: Record<string, SetValues>; checkpoint?: string; unit?: 'kg' | 'lbs'; units?: Record<string, 'kg' | 'lbs'>; setTypes?: Record<string, SetType>; warmedUp?: boolean; warmups?: Record<string, boolean>; restUntil?: number };
+type Draft = { selected: number; values: Record<string, SetValues>; checkpoint?: string; unit?: 'kg' | 'lbs'; units?: Record<string, 'kg' | 'lbs'>; setTypes?: Record<string, SetType>; warmedUp?: boolean; warmups?: Record<string, boolean>; restUntil?: number; /** Reps come from the camera in this workout. */ camera?: boolean; energy?: Energy; results?: Record<string, TrackedResult> };
 export function workoutDraftKey(id: string) { return `physiquequest-workout-draft:${getApiBaseUrl()}:${getCurrentUser()?.id ?? 'signed-out'}:${id}`; }
 export function readWorkoutDraft(id: string): Draft {
   try {
@@ -37,7 +39,7 @@ export function readWorkoutDraft(id: string): Draft {
       const setTypes = Object.fromEntries(Object.entries(value.setTypes ?? {}).filter(([, type]) => ['normal','warmup','drop','failure'].includes(String(type)))) as Draft['setTypes'];
       // Ticked warm-up moves ("move:2") and warm-up sets ("<exerciseId>:w0"); booleans only.
       const warmups = Object.fromEntries(Object.entries(value.warmups ?? {}).slice(0, 200).filter(([key, done]) => key.length <= 140 && done === true)) as Draft['warmups'];
-      return { selected: value.selected, values, units, setTypes, warmups, warmedUp: value.warmedUp === true, ...(Number.isFinite(value.restUntil) && value.restUntil > Date.now() && value.restUntil < Date.now() + 3_600_000 && { restUntil: value.restUntil }), unit: value.unit === 'kg' ? 'kg' : 'lbs', checkpoint: typeof value.checkpoint === 'string' && Number.isFinite(Date.parse(value.checkpoint)) ? value.checkpoint : undefined };
+      return { ...(value.camera === true && { camera: true, results: readResults(value.results), energy: ENERGY_KEYS.find(key => key === value.energy) }), selected: value.selected, values, units, setTypes, warmups, warmedUp: value.warmedUp === true, ...(Number.isFinite(value.restUntil) && value.restUntil > Date.now() && value.restUntil < Date.now() + 3_600_000 && { restUntil: value.restUntil }), unit: value.unit === 'kg' ? 'kg' : 'lbs', checkpoint: typeof value.checkpoint === 'string' && Number.isFinite(Date.parse(value.checkpoint)) ? value.checkpoint : undefined };
     }
   } catch { /* A damaged or unavailable device draft never replaces server records. */ }
   return { selected: 0, values: {} };
@@ -49,16 +51,16 @@ function restEndCue() {
   try { navigator.vibrate?.([200, 100, 200]); } catch { /* Unsupported devices stay silent. */ }
 }
 
-export default function RoutineSession({ workout, thresholdSeconds, contactName, contactPhone, onSaved, onComplete, mode = 'manual', title = 'Workout session', onCancel }: {
+export default function RoutineSession({ workout, thresholdSeconds, contactName, contactPhone, onSaved, onComplete, mode = 'manual', tracked = false, title = 'Workout session', onCancel }: {
   workout: WorkoutSessionRecord; thresholdSeconds: number; contactName: string; contactPhone: string;
-  mode?: 'live' | 'manual'; title?: string; onCancel?: () => void;
+  mode?: 'live' | 'manual'; /** Start a new workout with camera-counted sets; a resumed one remembers its own choice. */ tracked?: boolean; title?: string; onCancel?: () => void;
   onSaved: (record: WorkoutSessionRecord) => void; onComplete: (record: WorkoutSessionRecord) => void;
 }) {
   const [record, setRecord] = useState(workout);
   const [barWeights, setBarWeights] = useState<Record<string, string>>({});
   const { workouts: history, workoutLoading: historyLoading, workoutError: historyError } = useWorkoutHistory();
   const recordRef = useRef(workout);
-  const [draft, setDraft] = useState(() => readWorkoutDraft(workout._id));
+  const [draft, setDraft] = useState<Draft>(() => { const saved = readWorkoutDraft(workout._id); return tracked ? { ...saved, camera: true } : saved; });
   const draftRef = useRef(draft);
   const [saving, setSaving] = useState(false);
   const locked = useRef(false);
@@ -112,11 +114,13 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
       return draft.setTypes?.[id] ?? record.sets?.find(set => set.setId === id)?.setType ?? 'normal';
     }).filter(type => type === 'normal').length;
     const suggest = !saved && setType === 'normal' && suggestion
-      ? suggestedWorkingSet(history, exercise.exerciseId, exercise.equipment, record.startedAt, usesEstimatedBar, workingIndex) : null;
+      ? draft.camera ? progressedWorkingSet(history, exercise.exerciseId, exercise.equipment, record.startedAt, usesEstimatedBar, { reps: prescribed.reps, sets: exercise.sets }, unit, workingIndex)
+        : suggestedWorkingSet(history, exercise.exerciseId, exercise.equipment, record.startedAt, usesEstimatedBar, workingIndex) : null;
     // Without history, fall back to the program's planned load (bar excluded where the field logs plates only).
     const planned = !suggest && setType === 'normal' ? plannedLoadKg(exercise?.prescription) : undefined;
     // "Bar + 25 kg" is already the added plates; only a plain total has the bar taken off.
-    const suggestedKg = suggest?.weightKg ?? (planned === undefined ? undefined : Math.max(0, planned - (usesEstimatedBar && !plannedOnBar(exercise?.prescription) ? estimatedBarKg || 0 : 0)));
+    const plainKg = suggest?.weightKg ?? (planned === undefined ? undefined : Math.max(0, planned - (usesEstimatedBar && !plannedOnBar(exercise?.prescription) ? estimatedBarKg || 0 : 0)));
+    const suggestedKg = plainKg === undefined || !draft.camera ? plainKg : easeLoad(plainKg, draft.energy, fatigueOf(draft.results?.[`${exercise.exerciseId}:${index - 1}`]));
     const suggestedWeight = suggestedKg === undefined ? '' : String(Number((suggestedKg * (unit === 'lbs' ? 2.2046226218 : 1)).toFixed(unit === 'lbs' ? 0 : 1)));
     return {
       reps: input?.reps ?? String(saved?.status === 'completed' ? saved.reps : suggest?.reps ?? (prescribed.reps || '')),
@@ -199,14 +203,15 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
     const input = draftRef.current.values[setId];
     const values = defaultSetValues(existing, input, draftRef.current.setTypes?.[setId] ?? existing?.setType ?? 'normal', index);
     const reps = prescribed.durationSeconds ? 0 : Number(values.reps);
+    const seconds = prescribed.durationSeconds && (draftRef.current.results?.[setId]?.holdSeconds || prescribed.durationSeconds);
     const weight = values.weight;
     const addedKg = weight === '' ? undefined : Number(weight) / (unit === 'lbs' ? 2.2046226218 : 1);
     if (usesEstimatedBar && (!barInput.trim() || !Number.isFinite(estimatedBarKg) || estimatedBarKg < 0 || estimatedBarKg > 100)) throw new Error('Enter a bar weight between 0 and 100 kg.');
     const loadKg = addedKg === undefined ? undefined : addedKg + (usesEstimatedBar ? estimatedBarKg : 0);
     if ((!prescribed.durationSeconds && (input?.reps === '' || !Number.isInteger(reps) || reps < 1 || reps > 1000)) || (loadKg !== undefined && (!Number.isFinite(loadKg) || loadKg < 0 || loadKg > 1000))) throw new Error('Enter 1 to 1000 whole reps and a valid weight, or leave weight blank.');
     const setType = draftRef.current.setTypes?.[setId] ?? existing?.setType ?? 'normal';
-    await writeSet({ setId, exerciseId: exercise.exerciseId, setIndex: index, reps, setType, ...(setType !== 'warmup' && values.rpe ? { rpe: Number(values.rpe) } : {}), ...(prescribed.durationSeconds ? { durationSeconds: prescribed.durationSeconds } : {}), ...(loadKg !== undefined ? { loadKg, loadValue: loadKg * (unit === 'lbs' ? 2.2046226218 : 1), loadUnit: unit, ...(usesEstimatedBar ? { barWeightKg: estimatedBarKg } : {}) } : {}), status: 'completed', source: 'manual' });
-    if (existing?.status !== 'completed') { const done = exerciseProgress(exercise, recordRef.current.sets ?? []) === 'completed'; const seconds = done ? exercise.restAfterExercise ?? DEFAULT_REST_SECONDS : exercise.restBetweenSets ?? DEFAULT_REST_SECONDS; const now = Date.now(); setRestNow(now); setRestUntil(seconds > 0 ? now + seconds * 1000 : 0); if (done) setReviewing(exercise.name); }
+    await writeSet({ setId, exerciseId: exercise.exerciseId, setIndex: index, reps, setType, ...(setType !== 'warmup' && values.rpe ? { rpe: Number(values.rpe) } : {}), ...(seconds ? { durationSeconds: seconds } : {}), ...(loadKg !== undefined ? { loadKg, loadValue: loadKg * (unit === 'lbs' ? 2.2046226218 : 1), loadUnit: unit, ...(usesEstimatedBar ? { barWeightKg: estimatedBarKg } : {}) } : {}), status: 'completed', source: 'manual' });
+    if (existing?.status !== 'completed') { const done = exerciseProgress(exercise, recordRef.current.sets ?? []) === 'completed'; const rest = (done ? exercise.restAfterExercise ?? DEFAULT_REST_SECONDS : exercise.restBetweenSets ?? DEFAULT_REST_SECONDS) + extraRest(draftRef.current.results?.[setId]); const now = Date.now(); setRestNow(now); setRestUntil(rest > 0 ? now + rest * 1000 : 0); if (done) setReviewing(exercise.name); }
     const remainingValues = { ...draftRef.current.values }; delete remainingValues[setId];
     const setTypes = { ...draftRef.current.setTypes }; delete setTypes[setId];
     changeDraft({ ...draftRef.current, values: remainingValues, setTypes });
@@ -270,6 +275,20 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
     <button type="button" className="pq-button" disabled={paused} onClick={finishWarmup}>Skip warm-up</button>
   </section>;
 
+  const trackPanel = (paused: boolean) => {
+    if (!draft.camera) return null;
+    const index = nextOpenSet, setId = `${exercise.exerciseId}:${index}`, prescribed = prescribedWork(exercise.prescription);
+    const setType = draft.setTypes?.[setId] ?? 'normal';
+    const values = index === undefined ? { reps: '', weight: '' } : defaultSetValues(undefined, draft.values[setId], setType, index);
+    const bodyweight = /body\s*weight|bodyweight|none/i.test(exercise.equipment);
+    return <TrackedSetPanel key={exercise.exerciseId} exercise={exercise} workoutId={workout._id} setNumber={index === undefined ? undefined : index + 1}
+      load={bodyweight ? 'Bodyweight' : values.weight === '' ? '' : `${values.weight} ${unit}${usesEstimatedBar ? ' + bar' : ''}`} needsLoad={!bodyweight && values.weight === ''}
+      target={{ reps: prescribed.reps, seconds: prescribed.durationSeconds }} result={draft.results?.[setId]} energy={draft.energy} disabled={paused || saving || historyLoading}
+      onEnergy={energy => changeDraft({ ...draftRef.current, energy })} onEditLoad={() => setKeypad({ setId, field: 'weight', values })}
+      onResult={result => changeDraft({ ...draftRef.current, results: { ...draftRef.current.results, [setId]: result }, ...(totalReps(result) > 0 ? { values: { ...draftRef.current.values, [setId]: { ...(draftRef.current.values[setId] ?? values), reps: String(totalReps(result)) } } } : {}) })}
+      onSave={() => { if (index !== undefined) void save(index); }}/>;
+  };
+
   const setRow = (index: number, paused: boolean) => {
     const setId = `${exercise.exerciseId}:${index}`, saved = sets.find(set => set.setId === setId), input = draft.values[setId], prescribed = prescribedWork(exercise.prescription);
     const setType = draft.setTypes?.[setId] ?? saved?.setType ?? 'normal';
@@ -316,8 +335,9 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
         <button type="button" className="wo-icon" disabled={saving} aria-label={`Options for ${titleCase(exercise.name)}`} aria-haspopup="dialog" onClick={() => { setError(''); setMenu(exercise.exerciseId); }}><Icon name="more" size={22}/></button></div>
       <button type="button" className="wo-guide-open" aria-haspopup="dialog" onClick={() => setGuide(true)}><Icon name="play" size={14}/>Demo and form cues</button>
       {lastTime && <p className="wo-last"><b>Last time</b> {new Date(lastTime.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}: {groupSets(lastTime.sets.map(set => `${set.reps}${set.loadKg ? ` at ${kgToUnit(set.loadKg)} ${unit}` : ' reps'}`))}{usesEstimatedBar && lastTime.sets.some(set => set.barWeightKg !== undefined) ? ' (bar included)' : ''}</p>}
-      {!prescribedWork(exercise.prescription).durationSeconds && !historyLoading && (historyError || suggestion) && <p className="wo-tip">{historyError ? 'History is unavailable. Enter your own values.' : suggestion!.unknownBar ? 'Check the bar weight and enter your added plates.' : suggestion!.note}</p>}
+      {!prescribedWork(exercise.prescription).durationSeconds && !historyLoading && (historyError || suggestion) && <p className="wo-tip">{historyError ? 'History is unavailable. Enter your own values.' : suggestion!.unknownBar ? 'Check the bar weight and enter your added plates.' : (draft.camera && nextOpenSet !== undefined && progressedWorkingSet(history, exercise.exerciseId, exercise.equipment, record.startedAt, usesEstimatedBar, { reps: prescribedWork(exercise.prescription).reps, sets: exercise.sets }, unit)?.note) || suggestion!.note}</p>}
       {warmupSets(paused)}
+      {trackPanel(paused)}
       <div className="wo-sets-head"><h3>Working sets</h3><div className="wo-unit" role="group" aria-label={`Weight unit for ${titleCase(exercise.name)}`}>{(['lbs', 'kg'] as const).map(value => <button type="button" key={value} aria-pressed={unit === value} disabled={paused || saving} onClick={() => setUnit(value)}>{value}</button>)}</div></div>
       {usesEstimatedBar && <label className="wo-bar">Bar estimate (kg) <input type="number" min="0" max="100" step="0.1" inputMode="decimal" value={barInput} disabled={paused || saving} onChange={event => setBarWeights(current => ({ ...current, [exercise.exerciseId]: event.target.value }))}/></label>}
       <div className="wo-cols" aria-hidden="true"><span>Set</span><span>{usesEstimatedBar ? `Plates ${unit}` : unit}</span><span>{prescribedWork(exercise.prescription).durationSeconds ? 'Time' : 'Reps'}</span><span>{effortScale.toUpperCase()}</span><span>Done</span></div>

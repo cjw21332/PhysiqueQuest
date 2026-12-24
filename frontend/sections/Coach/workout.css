@@ -128,3 +128,25 @@
 body:has(.wo-head):not(:has(.inactivity-view)) .pq-toast { top: calc(var(--sat, 0px) + 7.75rem); }
 @media (max-height: 480px) { body:has(.wo-head):not(:has(.inactivity-view)) .pq-toast { top: calc(var(--sat, 0px) + 4.25rem); } }
 :root[data-large-text=true] .manual-session.manual-session .wo-head .session-time { font-size: 32px; }
+/* Camera-counted sets. */
+.wo-track { display: grid; gap: 14px; margin: 8px 0; padding: 20px 0; border-block: var(--hairline); }
+.wo-current .wo-track h3 { font-size: var(--t-section); }
+.wo-track-plan { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.wo-track-plan > * { display: grid; align-content: center; gap: 2px; min-height: 64px; padding: 0; border: 0; background: none; color: var(--ink); font-family: inherit; text-align: left; }
+.wo-track-plan small, .wo-track-energy > span { color: var(--muted); font-size: var(--t-sub); }
+.wo-track-plan b { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.wo-track-plan button:not(:disabled) b { color: var(--green); }
+.wo-track-plan button:disabled { opacity: 1; }
+.wo-track-energy { display: grid; gap: 8px; }
+.wo-track-energy > div { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: var(--r); background: var(--soft); }
+.wo-track-energy button { min-height: 48px; padding: 0 6px; border: 0; border-radius: 11px; background: none; color: var(--muted); font: 600 var(--t-sub) Inter, system-ui, sans-serif; }
+.wo-track-energy button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
+.wo-track-result { display: grid; gap: 8px; }
+.wo-track-result strong { font-size: 2.25rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.wo-track-result p { color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
+.wo-track-result p b { color: var(--ink); font-weight: 600; }
+.wo-track-equipment > summary { display: flex; align-items: center; min-height: 48px; color: var(--green); font-size: var(--t-body); font-weight: 650; }
+.wo-track-consent { display: flex; align-items: flex-start; gap: 12px; color: var(--ink); font-size: var(--t-sub); line-height: 1.5; }
+.wo-track-consent input { flex: none; width: 24px; height: 24px; accent-color: var(--green); }
+.wo-track .wo-tip { padding: 0; }
+.wo-ramp + .wo-track { margin-top: 0; border-top: 0; }

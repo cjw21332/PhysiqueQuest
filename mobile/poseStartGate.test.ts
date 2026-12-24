@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPoseStartGate, frameStatus, requiredLandmarks } from './poseStartGate';
+import { bodyInView, createPoseStartGate, frameStatus, requiredLandmarks } from './poseStartGate';
 
 describe('framing guidance', () => {
   const points = () => Array.from({ length: 33 }, (_, i) => ({ x: 0.5, y: i < 23 ? 0.2 : i < 25 ? .45 : i < 27 ? .65 : .85, visibility: 1 }));
@@ -9,6 +9,13 @@ describe('framing guidance', () => {
     expect(requiredLandmarks('horizontal_push')).toContain(15);
     expect(requiredLandmarks('horizontal_push')).not.toContain(27);
     for (const family of ['curl', 'squat', 'horizontal_push']) expect(requiredLandmarks(family)).not.toContain(0);
+  });
+  it('keeps a squat countable with the feet cut off, but not a one-sided or empty view', () => {
+    const cut = points().map((p, i) => (i >= 27 ? { ...p, y: 1.1, visibility: 0.1 } : p));
+    expect(frameStatus('squat', cut)).not.toBe('OK');
+    expect(bodyInView('squat', cut)).toBe(true);
+    expect(bodyInView('squat', cut, 'per_side')).toBe(false);
+    expect(bodyInView('squat', cut.map(p => ({ ...p, visibility: 0.1 })))).toBe(false);
   });
   it('reports visible, far, cropped, and missing poses', () => {
     const p = points();

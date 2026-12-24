@@ -20,6 +20,7 @@ import { useSettings } from '../../hooks/useSettings';
 import { normalizeTrainingDays } from '../../lib/trainingDays';
 import ForgotPasswordFlow from '../Forgot Password/ForgotPasswordFlow';
 import { useScreenRoute } from '../../hooks/useScreenRoute';
+import { OPEN_TOUR } from '../../lib/tour';
 import ProfilePhoto from './ProfilePhoto';
 import { updateNutritionForProfile } from '../../lib/weightUpdate';
 import { useRouter } from 'next/navigation';
@@ -138,6 +139,7 @@ export default function MeSection({ profile, onLogoutRequest }: { profile: Profi
           {!settingsLoading && !settingsError && <div className="k-row"><span className="k-grow"><strong>Show me on leaderboard</strong><small>Other members can see your rank and points</small></span><Switch label="Show me on leaderboard" checked={settings.showLeaderboard} disabled={!connected} onChange={() => void toggle('showLeaderboard')}/></div>}
           <SettingRow icon="bell" title="Notifications" onClick={() => router.push('/home/notifications')}/>
           <SettingRow icon="key" title="Change password" disabled={!connected} onClick={() => setPasswordOpen(true)}/>
+          <SettingRow icon="book-open" title="App tour" onClick={() => window.dispatchEvent(new Event(OPEN_TOUR))}/>
           <SettingRow icon="star" title="Send feedback" disabled={!connected} onClick={() => setView('app-feedback')}/>
           <button type="button" className="k-row is-danger" onClick={() => onLogoutRequest?.()}><Icon name="logout" size={22}/><span className="k-grow"><strong>Log out</strong></span></button>
         </div></section>

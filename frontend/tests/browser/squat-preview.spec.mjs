@@ -45,10 +45,10 @@ test('native results show complete reps, partial reps and active time',async({pa
   await expect(page.getByRole('button',{name:'Stop tracking'})).toBeVisible();
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('physiquequest-posetracker-closed',{detail:{completeReps:12,partialReps:1,durationSeconds:75,holdMs:null}})));
   const dialog=page.getByRole('dialog');
+  await expect(dialog.getByText('13',{exact:true})).toBeVisible();
+  await expect(dialog.getByText('Total reps',{exact:true})).toBeVisible();
   await expect(dialog.getByText('12',{exact:true})).toBeVisible();
-  await expect(dialog.getByText('Complete reps',{exact:true})).toBeVisible();
-  await expect(dialog.getByText('1',{exact:true})).toBeVisible();
-  await expect(dialog.getByText('Partial reps',{exact:true})).toBeVisible();
+  await expect(dialog.getByText('Full reps',{exact:true})).toBeVisible();
   await expect(dialog.getByText('1:15',{exact:true})).toBeVisible();
   await page.screenshot({path:info.outputPath('native-summary.png')});
 });

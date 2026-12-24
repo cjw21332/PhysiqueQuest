@@ -4,12 +4,14 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import Sheet from './Sheet';
 
-export const WHATS_NEW_VERSION = '1.9.7';
+export const WHATS_NEW_VERSION = '1.9.9';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'meal', title: 'Nutrition on your lock screen', text: 'See today’s calories, protein, carbs and fats without opening the app.' },
-  { icon: 'bell', title: 'Alerts that arrive', text: 'Your daily check-in now comes from your phone, even offline. Send yourself a test in Notifications.' },
-  { icon: 'trophy', title: 'New badges', text: 'All 62 are now enamel medals. Open one to share it as a story or a post.' },
-  { icon: 'pulse', title: 'Line charts corrected', text: 'Some could draw the wrong shape. They now follow your numbers.' },
+  { icon: 'camera', title: 'Track with camera', text: 'It learns your own range as you lift, and keeps counting when part of you is out of view. Your log gets every rep, with the full ones shown.' },
+  { icon: 'eye', title: 'Review a video', text: 'Upload a set and say which exercise it is. You get the path, speed, a call on every rep and what to fix first.' },
+  { icon: 'dumbbell', title: 'Weights filled in for you', text: 'Based on your last sessions. They go up when you hit your reps in every set, and you can always change them.' },
+  { icon: 'pulse', title: 'Watches how you are doing', text: 'It warns you about risky form and slowing reps, and gives you more rest when you tire.' },
+  { icon: 'book-open', title: 'App tour', text: 'A quick look at the main features. Open it in Profile.' },
+  { icon: 'shield', title: 'Safety on every tracked set', text: 'If you stop moving, it checks on you, then tries to alert your emergency contact.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).

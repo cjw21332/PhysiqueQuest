@@ -28,3 +28,20 @@ test('the intro plays however the app is opened, can be skipped, and always leav
   assert.match(player, /main\.postDelayed\(\{ leave\(200\) \}, LAST_RESORT\)/);
   assert.match(player, /surfaceDestroyed[^\n]*leave\(0\)/);
 });
+
+test('every landing is heard when it is seen, and nothing breaks up', () => {
+  const [, , hits, lock] = read('./intro/intro.py').match(/FPS, HITS, LOCK, HOLD, GO, END = (\d+), \(([^)]+)\), ([\d.]+)/);
+  const file = readFileSync(new URL('./android/app/src/main/res/raw/intro_open.wav', import.meta.url));
+  assert.deepEqual([file.toString('latin1', 0, 4), file.readUInt16LE(22), file.readUInt32LE(24), file.readUInt16LE(34), file.toString('latin1', 36, 40)], ['RIFF', 2, 48000, 16, 'data']); // IntroSound.kt skips exactly these 44 bytes
+  const sound = new Int16Array(file.buffer.slice(file.byteOffset + 44, file.byteOffset + file.length));
+  const power = (from, to) => { let sum = 0; const a = Math.round(from * 48000) * 2, b = Math.round(to * 48000) * 2; for (let i = a; i < b; i++) sum += sound[i] ** 2; return sum / (b - a); };
+  for (const at of [...hits.split(','), lock].map(Number)) assert.ok(power(at, at + .02) > 4 * power(at - .03, at - .005), `the landing at ${at} s is heard`);
+  assert.ok(sound.every(value => Math.abs(value) < 32000));
+});
+
+test('the sound follows the film, respects silent mode and music, and stops with the intro', () => {
+  const sound = read('./android/app/src/main/java/com/physiquequest/app/IntroSound.kt');
+  assert.match(sound, /\(audio\.ringerMode == AudioManager\.RINGER_MODE_NORMAL \|\| disturb\) && !audio\.isMusicActive/);
+  assert.match(player, /sound\.opens \{ try \{ film\.currentPosition \}/);
+  assert.match(player, /fun leave\([\s\S]*?sound\.stop\(/);
+});

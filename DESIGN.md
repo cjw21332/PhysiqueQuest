@@ -41,7 +41,7 @@ spacing:
 
 Direction: **Daylight**. It replaced the dark "Training log" system.
 
-Status, December 23, 2026: every member screen uses it, including loading, error, offline and crash states. The native camera and alarm screens in `mobile/` still use older dark surfaces.
+Status, December 24, 2026: every member screen uses it, including loading, error, offline and crash states. The native camera and alarm screens in `mobile/` still use older dark surfaces.
 
 Runtime tokens live in `frontend/app/theme.css`. Data truth, safety, persistence and accessibility rules also live in [.agents/rules/DESIGN.md](.agents/rules/DESIGN.md). Where that guide describes a dark palette, older panels or older geometry, this file wins.
 
@@ -137,6 +137,22 @@ Inter, already bundled. Sizes are in `rem` so OS text scaling works. Weights: 70
 - Lines are drawn with `lineSegments`. Without it the library animates every new line from a built-in demo path, which shows a trend that is not in the data.
 - `components/BodyMap.tsx` draws the `react-native-body-highlighter` artwork, light to dark in emerald. It shows sets logged and never claims recovery or fatigue.
 
+## Video review
+
+- The footage carries only what must sit on it: the path in lime with a charcoal edge, the torso in white, a dashed straight line, and two small charcoal labels (rep, then speed or result). Everything to read is on the canvas below.
+- Order: footage, controls, exercise with three figures, one thing to fix, then one rep at a time. The table of all reps is folded.
+- The scrubber marks every rep, emerald or coral. The chosen rep follows the video, and Watch plays that rep and stops.
+- A failed rep has an icon and a word ("Cut short"), never colour alone. A joint the camera cannot see reads "Hidden". An exercise without form checks says "Form not checked".
+- While a video is read it plays small beside its progress, and the exercise question is already on screen.
+
+## App tour
+
+- It runs on the real screens: the page is dimmed, one part is lit, and a card explains it. The page underneath cannot be tapped. Steps are in `frontend/lib/tour.ts`; change them there when a screen changes.
+- It opens by itself for accounts younger than 14 days, on Home, never in the same launch as What's New and never over a workout. Badge and notification pop-ups wait for it. Everyone can open it in Profile, App tour.
+- Next and Previous on every step, Skip tour from the second step on. "Don't show this again" or finishing ends it for good on that phone; skipping without it brings it back the next time the app opens.
+- The card sits below the lit part, above it when that covers less, or beside it on a wide screen. If a page does not load, the card still explains the step.
+- Seven steps at most, for the main features only. One idea each, two short sentences, no lists. Android Back goes to the previous step.
+
 ## Safety controls
 
 - "I'm okay" and "Hold to stop alarm" are always on screen: sticky above the safe area, at least 64px tall, in portrait, landscape, large text and with a keyboard open.
@@ -228,13 +244,14 @@ The round logo on white, never on black. Android adaptive icons place the logo c
 
 ## Launch film
 
-Opening the app loads the bar. The app icon is a medal; it is tossed like a coin, three plates drop onto a steel post, and the medal threads back on and locks upright. Its ring lights, then daylight opens into the app's own background. 3.2 seconds, silent.
+Opening the app loads the bar. The app icon is a medal; it is tossed like a coin, three plates drop onto a steel post, and the medal threads back on and locks upright. Its ring lights, then daylight opens into the app's own background. 3.2 seconds, with its own sound.
 
 - **It hides the wait.** On Android it plays natively from the first moment, over the loading app (`IntroOverlay.kt`), so on most phones it takes the place of a blank screen. A faster phone still gets the 3.2 seconds, unless the person skips. If the app is not ready the locked medal's ring breathes; as soon as the page the person will use is on screen, the film leaves. It always leaves: after 6 seconds of waiting, on an error, and when the person looks away.
 - **It never stands in the way.** "Skip intro" is there from the start. It plays every time the app opens, also from an alert or a link and with animations off (owner's decision, December 23, 2026). "I'm okay" and the alarm belong to an open workout and are never reached through it.
 - **No cut.** The phone's start screen shows the film's first picture at the same size.
 - **Look.** Real materials only: brushed and polished steel, hard enamel, rubber, chalk. The logo is traced from `frontend/media/logo.jpg`, given height, and never redrawn. Green ring light is the one glow. Each landing is felt as a light vibration, if the phone allows touch feedback.
-- **Making it.** `python mobile/intro/prepare.py`, then Blender with `mobile/intro/intro.py` (once with `--only ring`), then `mobile/intro/finish.py film` and `start`. Everything is built by those scripts; nothing is downloaded. `mobile/intro.test.mjs` keeps the player and the film in step.
+- **Sound.** A real gym and no music (owner's choice, December 24, 2026): a coin's ring, three iron plates that land heavier each time and rattle, thread ticks, a steel lock that rings on, and a breath of air into daylight. All made by `mobile/intro/sound.py`, which reads its moments from `intro.py`; no samples. `IntroSound.kt` starts it from the film's own position. Silent or vibrate means no sound, Do Not Disturb follows Android's own media rule, it never plays over music, and Skip fades it.
+- **Making it.** `python mobile/intro/prepare.py`, then Blender with `mobile/intro/intro.py` (once with `--only ring`), then `mobile/intro/finish.py film` and `start`, then `mobile/intro/sound.py mobile/android/app/src/main/res/raw`. Everything is built by those scripts; nothing is downloaded. `mobile/intro.test.mjs` keeps the player and the film in step.
 - iPhone and Expo Go show the earlier drawn intro (`BrandIntro.tsx`).
 
 ## Rules for changes

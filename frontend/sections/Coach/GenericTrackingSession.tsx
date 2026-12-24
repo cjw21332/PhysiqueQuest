@@ -25,7 +25,7 @@ export default function GenericTrackingSession({name,config,onExit,pattern,overr
     {stage!=='summary'?<>
       <div ref={camera.frameRef} className="live-video generic-tracking-camera"><video ref={camera.videoRef} className={`live-camera ${camera.facing==='front'?'front-facing':''}`} autoPlay muted playsInline /><canvas ref={tracking.overlayRef} aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none',transform:camera.facing==='front'?'scaleX(-1)':undefined}} />{camera.status!=='on'&&<div className="generic-camera-placeholder">Your camera preview will appear here.</div>}</div>
       <div className="generic-tracking-status" role="status"><strong>{camera.status==='on'?tracking.status:camera.message}</strong>{camera.status==='on'&&tracking.cue&&<span>{tracking.cue}</span>}</div>
-      <div className="generic-tracking-metrics"><div><strong>{tracking.repCount}</strong><span>Detected reps</span></div><div><strong>{tracking.partialCount}</strong><span>Partial movements</span></div></div>
+      <div className="generic-tracking-metrics"><div><strong>{tracking.repCount+tracking.partialCount}</strong><span>Total reps</span></div><div><strong>{tracking.repCount}</strong><span>Full reps</span></div></div>
       <label className="generic-tracking-progress">Movement progress <progress max={1} value={tracking.currentProgress}/></label>
       {stage==='active'&&tracking.powerNotice&&<p className="generic-tracking-note">{tracking.powerNotice}</p>}
       {stage==='active'&&<p className="generic-tracking-note">Device temperature is not available in this browser. Pause if your device feels warm.</p>}
@@ -35,6 +35,6 @@ export default function GenericTrackingSession({name,config,onExit,pattern,overr
       {stage==='active'&&camera.recoveryState.phase!=='idle'&&<button className="secondary" type="button" onClick={camera.switchFacing}>Switch camera</button>}
       {stage==='active'&&<button className="secondary" type="button" onClick={finish}>Finish tracking</button>}</div>
       {camera.nativePreview&&<p>Experimental tracking is available in a browser, not the native camera view.</p>}
-    </>:<div className="generic-tracking-summary"><h4>Unsaved summary</h4><p>{summary.reps} detected repetitions · {summary.partial} partial movements</p><p>Review and enter your workout values manually. No camera images were saved.</p><WorkoutFeedback source="pose" exercise={name}/><button className="primary" type="button" onClick={onExit}>Confirm and return</button></div>}
+    </>:<div className="generic-tracking-summary"><h4>Unsaved summary</h4><p>{summary.reps+summary.partial} total reps · {summary.reps} full</p><p>Review and enter your workout values manually. No camera images were saved.</p><WorkoutFeedback source="pose" exercise={name}/><button className="primary" type="button" onClick={onExit}>Confirm and return</button></div>}
   </section>;
 }

@@ -32,6 +32,13 @@ export function frameStatus(pattern: string, points: readonly { x: number; y: nu
   return 'OK';
 }
 
+const BODY = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+/** Enough of the person in the picture to count a two-sided movement, even with its working joint cut off. */
+export function bodyInView(pattern: string, points: readonly { x: number; y: number; visibility?: number }[], mode?: string): boolean {
+  if (!isPatternId(pattern) || (mode ?? patternSpec(pattern).mode) !== 'bilateral') return false;
+  return BODY.filter(index => { const p = points[index]; return p && (p.visibility ?? 1) >= FRAME_GUIDANCE.bodyVisibility && p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1; }).length >= FRAME_GUIDANCE.bodyPoints;
+}
+
 /** Accumulate three seconds of visible frames, tolerating brief detector flicker. */
 export function createPoseStartGate() {
   let visibleMs = 0;

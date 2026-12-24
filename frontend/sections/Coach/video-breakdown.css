@@ -1,0 +1,90 @@
+/* Review a video. Shared parts come from kit.css; only the footage, its controls and the figures are drawn here. */
+.vb, .vb-detail, .vb-media, .vb-start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.vb-detail { gap: 28px; }
+:is(.vb, .vb-start) :is(h2, h3, p, ul, dl, dd) { margin: 0; }
+:is(.vb, .vb-start) ul { padding: 0; list-style: none; }
+.vb .is-bad { color: var(--red-text); }
+
+/* Start */
+.vb-start { padding-top: 4px; }
+.vb-start > h2 { font-size: var(--t-title); font-weight: 700; letter-spacing: -.035em; line-height: 1.1; text-wrap: balance; }
+.vb-start > .pq-button { margin-top: 8px; }
+:is(.vb-start > .pq-button, .vb-again) { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.vb-start > .k-note { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.vb-start > .k-text { justify-self: center; }
+
+/* Footage */
+.vb-stage { position: relative; justify-self: center; width: min(100%, 62dvh * var(--vb-ratio, 1)); overflow: hidden; border-radius: var(--r-lg); background: var(--ink); scroll-margin-top: 72px; }
+.vb-stage video { display: block; width: 100%; aspect-ratio: var(--vb-ratio, 1); }
+.vb-stage canvas, .vb-tap { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vb-tap { display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.vb-tap span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgb(31 36 33 / .78); color: #fff; }
+.vb-hud { position: absolute; inset: 12px 12px auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; pointer-events: none; }
+.vb-hud b { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border-radius: 16px; background: rgb(31 36 33 / .82); color: #fff; font-size: var(--t-sub); font-weight: 650; font-variant-numeric: tabular-nums; }
+.vb-hud b.is-good svg { color: var(--lime); }
+.vb-hud b.is-bad { background: var(--red-text); color: #fff; }
+
+/* While the video is read it plays small, beside what is happening. */
+.vb:not(.is-done) .vb-media { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.vb:not(.is-done) .vb-stage { width: min(38vw, 180px, 26dvh * var(--vb-ratio, 1)); border-radius: var(--r); }
+.vb-reading { display: grid; gap: 12px; }
+.vb-reading h2 { font-size: var(--t-section); font-weight: 650; letter-spacing: -.02em; line-height: 1.25; }
+.vb-reading .k-note { font-variant-numeric: tabular-nums; }
+.vb-chosen > svg { color: var(--green); }
+.vb-wait { display: grid; gap: 12px; }
+.vb-wait .k-skel:last-child { min-height: 160px; }
+
+/* Play, move through the set, half speed. Each rep is a mark on the track. */
+.vb-controls { display: flex; align-items: center; gap: 8px; margin-left: -10px; }
+.vb-scrub { position: relative; flex: 1; min-width: 0; height: 48px; }
+.vb-scrub > span { position: absolute; inset: 20px 0; overflow: hidden; border-radius: 4px; background: var(--bg-tertiary); }
+.vb-scrub i { position: absolute; top: 0; bottom: 0; min-width: 4px; border-radius: 4px; background: var(--green); }
+.vb-scrub i.is-bad { background: var(--red-text); }
+.vb-scrub input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; appearance: none; cursor: pointer; touch-action: pan-y; }
+.vb-scrub input::-webkit-slider-runnable-track { height: 48px; background: none; }
+.vb-scrub input::-webkit-slider-thumb { width: 8px; height: 32px; margin-top: 8px; border: 2px solid var(--bg); border-radius: 6px; background: var(--ink); appearance: none; }
+.vb-scrub input::-moz-range-track { background: none; }
+.vb-scrub input::-moz-range-thumb { width: 6px; height: 28px; border: 2px solid var(--bg); border-radius: 6px; background: var(--ink); }
+.vb-scrub input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: var(--r-sm); }
+.vb-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin-top: -8px; color: var(--muted); font-size: var(--t-cap); }
+.vb-key li { display: flex; align-items: center; gap: 8px; }
+.vb-key i { width: 20px; height: 8px; border: 2px solid var(--ink); border-radius: 4px; background: #fff; }
+.vb-key i.is-path { background: var(--lime); }
+.vb-key i.is-start { height: 0; border: 0; border-top: 2px dashed var(--ink); border-radius: 0; background: none; }
+
+/* Result */
+.vb-detail .k-head h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+.vb-detail .k-head :is(h2, h3) { flex: 1; min-width: 0; }
+.vb-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr)); gap: 16px 8px; padding-top: 8px; }
+.vb-figures > div { display: flex; flex-direction: column; gap: 4px; }
+.vb-figures dt { color: var(--muted); font-size: var(--t-cap); line-height: 1.3; }
+.vb-figures dd { margin-top: auto; font-size: 1.5rem; white-space: nowrap; font-weight: 700; letter-spacing: -.035em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.vb-figures small { margin-left: 3px; color: var(--muted); font-size: var(--t-cap); font-weight: 500; letter-spacing: 0; }
+.vb-fix { display: grid; justify-items: start; gap: 6px; padding: 18px 20px 10px; border-radius: var(--r-lg); background: var(--soft); }
+.vb-fix h3 { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: var(--t-sub); font-weight: 600; }
+.vb-fix > strong { font-size: 1.375rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; text-wrap: balance; }
+.vb-fix > p { font-size: var(--t-body); line-height: 1.5; }
+.vb-fix > .k-text { margin-left: -6px; }
+.vb-fix.is-clear { padding-bottom: 18px; background: var(--green-light); }
+.vb-fix.is-clear h3 { color: var(--green); font-size: var(--t-body); font-weight: 650; }
+.vb .k-chip.is-bad svg { color: var(--red-text); }
+.vb .k-chips { margin-bottom: 12px; }
+.vb-rep small.is-bad { color: var(--red-text); font-weight: 600; }
+.vb-rep .k-row { min-height: 52px; }
+.vb-rep .k-end strong { display: inline-flex; align-items: center; gap: 6px; }
+.vb-rep .k-end.is-bad strong { color: var(--red-text); }
+.vb-compare summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-block: var(--hairline); font-size: var(--t-body); font-weight: 600; list-style: none; cursor: pointer; }
+.vb-compare summary::-webkit-details-marker { display: none; }
+.vb-compare[open] summary svg { rotate: 180deg; }
+.vb-table { margin-inline: calc(var(--gutter) * -1); padding: 8px var(--gutter); overflow-x: auto; }
+.vb-table:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.vb-table table { width: 100%; border-collapse: collapse; font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
+.vb-table :is(th, td) { padding: 12px 0 12px 16px; font-weight: 600; text-align: right; white-space: nowrap; }
+.vb-table tbody tr { border-top: var(--hairline); }
+.vb-table :is(th[scope="row"], thead td) { position: sticky; left: calc(var(--gutter) * -1); z-index: 1; max-width: 9.5rem; padding-left: 0; background: var(--bg); color: var(--muted); font-weight: 500; text-align: left; white-space: normal; }
+
+/* Room for both: the footage stays in view while the reps scroll. */
+@media (min-width: 760px) {
+  .vb.is-done { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 32px; }
+  .vb.is-done .vb-media { position: sticky; top: 72px; }
+}

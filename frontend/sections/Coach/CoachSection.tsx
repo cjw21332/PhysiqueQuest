@@ -34,6 +34,7 @@ export default function CoachSection({ profile }: { profile: Profile }) {
   const [sessionTitle, setSessionTitle] = useState('Workout session');
   const [choiceOpen, setChoiceOpen] = useState(false);
   const [sessionMode, setSessionMode] = useState<'manual'>('manual');
+  const [tracked, setTracked] = useState(false);
   const [startingSession, setStartingSession] = useState(false);
   const [workout, setWorkout] = useState<WorkoutSessionRecord | null>(null);
   const [actionError, setActionError] = useState('');
@@ -43,6 +44,7 @@ export default function CoachSection({ profile }: { profile: Profile }) {
   const starting = useRef(false);
   const startAttempt = useRef<{ requestKey: string; startedAt: string } | null>(null);
   const recoveryRequest = useRef(0);
+  useEffect(() => { document.querySelector('.k-scroll')?.scrollTo({ top: 0 }); }, [view]);
   useEffect(() => {
     if (view === 'session' && workout?.status === 'completed') { window.history.replaceState(null, '', '/coach/report'); return; }
     if ((view !== 'session' && view !== 'report') || workout) return;
@@ -86,7 +88,7 @@ export default function CoachSection({ profile }: { profile: Profile }) {
   const { settings } = useSettings();
   const [toast, setToast] = useState('');
   const goHome = () => navigate('/home');
-  const startSession = async (selected = sessionExercises, title = sessionTitle) => {
+  const startSession = async (selected = sessionExercises, title = sessionTitle, withCamera = false) => {
     if (starting.current) return;
     starting.current = true; setStartingSession(true); setActionError('');
     try {
@@ -100,11 +102,11 @@ export default function CoachSection({ profile }: { profile: Profile }) {
         try { created = await api.updateWorkoutRoutine(created._id, created.revision ?? 0, routineSnapshot(selected).map((row, index) => ({ ...row, restBetweenSets: selected[index].restBetweenSets ?? DEFAULT_REST_SECONDS, restAfterExercise: selected[index].restAfterExercise ?? DEFAULT_REST_SECONDS })), title); }
         catch { /* Rests stay editable in the session. */ }
       }
-      setSessionMode('manual'); setWorkout(created); setChoiceOpen(false); setView('session');
+      setTracked(withCamera); setSessionMode('manual'); setWorkout(created); setChoiceOpen(false); setView('session');
     } catch (err) { setActionError(err instanceof Error ? err.message : 'Could not start workout.'); }
     finally { starting.current = false; setStartingSession(false); }
   };
-  const chooseSession = () => { void startSession(); };
+  const chooseSession = (withCamera = false) => { void startSession(sessionExercises, sessionTitle, withCamera); };
   const openChoice = (selected: CoachExercise[], title?: string) => {
     if (checking || checkFailed || recoverable) { setActionError(recoverable ? 'Finish your open workout before starting another.' : 'Still checking for an open workout. Try again in a moment.'); return; }
     startAttempt.current = null; setSessionExercises(selected); setSessionTitle(title || 'Workout session'); setChoiceOpen(true);
@@ -121,7 +123,7 @@ export default function CoachSection({ profile }: { profile: Profile }) {
             if(starting.current)return;starting.current=true;setActionError('');
             try { let saved=await api.getWorkout(recoverable._id);if(saved.status!=='active'){setRecoverable(null);return;}
               if(!saved.pausedAt){const checkpoint=readWorkoutDraft(saved._id).checkpoint;const pauseTime=Math.min(Date.now(),Math.max(Date.parse(saved.startedAt),checkpoint?Date.parse(checkpoint):Date.now()));saved=await api.pauseWorkout(saved._id,{paused:true,occurredAt:new Date(pauseTime).toISOString(),expectedRevision:saved.revision??0});}
-              setSessionMode('manual');
+              setTracked(false); setSessionMode('manual');
               setWorkout(saved);setView('session');setSessionTitle(saved.routineName || 'Workout session');
             }catch(err){setActionError(err instanceof Error?err.message:'Could not restore workout. Try again.');}finally{starting.current=false;}
           }} className="pq-button is-primary">Resume saved workout</button></section>}
@@ -132,12 +134,12 @@ export default function CoachSection({ profile }: { profile: Profile }) {
         {view === 'library' && <>
           <ExerciseLibrary embedded selectedEquipment={profile.equipment ?? []} onBack={() => setView('plan')} onStartPersonal={(item, mode) => { if(checking || checkFailed || recoverable){setActionError(recoverable?'Finish your open workout before starting another.':'Still checking for an open workout. Try again in a moment.');return;} startAttempt.current=null; const selected: CoachExercise[] = [{ exerciseId:item._id, name:item.name, group:item.targetMuscle, targetMuscle:item.targetMuscle, equipment:item.equipment, tracking:'Manual', prescription:'1 × 10' }]; setSessionExercises(selected); setSessionTitle(item.name); if (mode === 'upload') setView('review'); else void startSession(selected, item.name); }}/>
         </>}
-        {view === 'review' && <CameraCheck onBack={() => setView('library')} onStart={() => void startSession()}/>}
-        {view === 'session' && workout?.status === 'active' && <RoutineSession title={sessionTitle} onCancel={() => { setWorkout(null); setRecoverable(null); setView('plan'); }} mode={sessionMode} workout={workout} thresholdSeconds={settings.threshold} contactName={profile.contactName??''} contactPhone={profile.contactPhone??''} onSaved={setWorkout} onComplete={saved=>{setWorkout(saved);setRecoverable(null);try { sessionStorage.setItem('physiquequest-last-workout-report', saved._id); } catch {} setView('report');}}/>}
+        {view === 'review' && <CameraCheck exercises={sessionExercises} profile={profile} onBack={() => setView('plan')} onStart={() => void startSession()}/>}
+        {view === 'session' && workout?.status === 'active' && <RoutineSession tracked={tracked} title={sessionTitle} onCancel={() => { setWorkout(null); setRecoverable(null); setView('plan'); }} mode={sessionMode} workout={workout} thresholdSeconds={settings.threshold} contactName={profile.contactName??''} contactPhone={profile.contactPhone??''} onSaved={setWorkout} onComplete={saved=>{setWorkout(saved);setRecoverable(null);try { sessionStorage.setItem('physiquequest-last-workout-report', saved._id); } catch {} setView('report');}}/>}
         {view === 'report' && workout?.status === 'completed' && <WorkoutReport workout={workout} title={workout.routineName || sessionTitle} exercises={sessionExercises} onBack={() => setView('plan')} onHome={goHome}/>}
       </div></div>
       {hub && <BottomNav/>}
-      {choiceOpen && <SessionChoice busy={startingSession} error={actionError} onClose={() => { setChoiceOpen(false); setActionError(''); }} onChoose={chooseSession} onReviewVideo={() => { setChoiceOpen(false); setView('review'); }} />}
+      {choiceOpen && <SessionChoice busy={startingSession} error={actionError} onClose={() => { setChoiceOpen(false); setActionError(''); }} onChoose={() => chooseSession()} onTrack={() => chooseSession(true)} onReviewVideo={() => { setChoiceOpen(false); setView('review'); }} />}
       {actionError && !choiceOpen && <OutcomeDialog kind="error" title="Workout unavailable" message={actionError} onClose={() => setActionError('')} actionLabel="OK"/>}
       {toast && <OutcomeDialog kind="info" title="Sharing unavailable" message={toast} onClose={() => setToast('')}/>}
     </section>

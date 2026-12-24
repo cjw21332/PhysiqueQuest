@@ -1,38 +1,47 @@
 {
-  "generatedAt": "2026-11-22T09:09:03.110Z",
+  "generatedAt": "2026-12-23T19:08:24.028Z",
   "catalogSize": 1500,
   "uniqueIds": 1500,
   "counts": {
     "FULLY_SUPPORTED": 0,
-    "PARTIALLY_SUPPORTED": 834,
-    "NOT_YET_VALIDATED": 128,
-    "UNSUPPORTED": 538
+    "PARTIALLY_SUPPORTED": 970,
+    "NOT_YET_VALIDATED": 138,
+    "UNSUPPORTED": 392
   },
   "patternCounts": {
-    "core_flexion": 93,
-    "horizontal_push": 145,
+    "core_flexion": 77,
+    "horizontal_push": 149,
+    "chest_fly": 32,
     "vertical_push": 59,
-    "vertical_pull": 60,
-    "curl": 143,
-    "calf_raise": 44,
-    "squat": 74,
-    "hip_thrust": 11,
-    "hinge": 39,
-    "triceps_extension": 86,
-    "jumping_jack": 1,
+    "vertical_pull": 62,
+    "curl": 145,
+    "calf_raise": 47,
+    "squat": 78,
+    "leg_curl": 16,
+    "hip_abduction": 3,
+    "hip_thrust": 14,
+    "hinge": 35,
+    "triceps_extension": 85,
+    "upright_row": 10,
+    "jumping_jack": 2,
     "horizontal_pull": 101,
-    "lunge": 36,
-    "front_raise": 11,
+    "lunge": 37,
+    "front_raise": 13,
+    "pullover": 25,
     "lateral_raise": 24,
     "core_isometric": 6,
-    "dip": 23,
-    "chest_fly": 3,
-    "hip_abduction": 1,
+    "dip": 31,
+    "leg_abduction": 2,
+    "reverse_fly": 9,
+    "crunch": 23,
+    "hip_extension": 15,
+    "hip_adduction": 3,
     "high_knees": 1,
+    "leg_extension": 3,
     "mountain_climber": 1
   },
-  "overrideCount": 366,
-  "modeOverrideCount": 110,
+  "overrideCount": 428,
+  "modeOverrideCount": 123,
   "records": [
     {
       "id": "01qpYSe",
@@ -87,11 +96,13 @@
     {
       "id": "0CXGHya",
       "name": "Cable Crossover",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -218,11 +229,14 @@
     {
       "id": "0rHfvy9",
       "name": "inverse leg curl (on pull-up cable machine)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -261,11 +275,14 @@
     {
       "id": "0xDpB4L",
       "name": "Band Seated Hip Abduction",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "hip_abduction",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip abduction pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "floor/bench position hides the far-side landmarks"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -351,13 +368,21 @@
     {
       "id": "17lJ1kr",
       "name": "Machine Lying Leg Curl",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "196HJGw",
@@ -404,13 +429,20 @@
     {
       "id": "1DN3iz4",
       "name": "smith upright row",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Rotation, scapular or neck motion cannot be measured reliably from 2D pose landmarks.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "upright_row",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Upright row pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "1g5bPpA",
@@ -528,11 +560,14 @@
     {
       "id": "1oE78pm",
       "name": "barbell upright row",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Rotation, scapular or neck motion cannot be measured reliably from 2D pose landmarks.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "upright_row",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Upright row pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -750,13 +785,19 @@
     {
       "id": "27NNGFr",
       "name": "cable incline fly (on stability ball)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "2dImyQ8",
@@ -1545,13 +1586,20 @@
     {
       "id": "4U7iLb5",
       "name": "Machine Pullover",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "4x5Okof",
@@ -1898,11 +1946,14 @@
     {
       "id": "6cKQC5E",
       "name": "Dumbbell Single-Arm Upright Row",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Rotation, scapular or neck motion cannot be measured reliably from 2D pose landmarks.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "upright_row",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Upright row pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -2415,11 +2466,11 @@
     {
       "id": "7i4msxz",
       "name": "cocoons",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
+      "pattern": "core_flexion",
+      "support": "NOT_YET_VALIDATED",
+      "reason": "Implemented Core flexion pattern; no real-person validation for this exercise.",
       "gaps": null,
-      "camera": null,
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -2471,11 +2522,14 @@
     {
       "id": "7M66AVi",
       "name": "Barbell Rollout",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Hold or floor variation whose working position is not the implemented shoulder–hip–ankle hold line.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -2528,11 +2582,13 @@
     {
       "id": "7saC5zz",
       "name": "cable decline fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -2583,11 +2639,13 @@
     {
       "id": "7WaDzyL",
       "name": "side hip abduction",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "leg_abduction",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg abduction pattern with known limitation: per-side counting attributes a repetition to the more visible side.",
+      "gaps": [
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -2688,11 +2746,14 @@
     {
       "id": "83HoW9X",
       "name": "barbell upright row",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Rotation, scapular or neck motion cannot be measured reliably from 2D pose landmarks.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "upright_row",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Upright row pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -2784,11 +2845,14 @@
     {
       "id": "8DiFDVA",
       "name": "dumbbell rear fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "reverse_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Reverse fly pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -2827,9 +2891,9 @@
     {
       "id": "8gQo5Ss",
       "name": "cable standing crunch (with rope attachment)",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints"
       ],
@@ -2840,11 +2904,13 @@
     {
       "id": "8IbNZwc",
       "name": "band hip lift",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "hip_thrust",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip extension pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -2909,20 +2975,28 @@
     {
       "id": "8urJS9b",
       "name": "weighted hyperextension (on stability ball)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "hip_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip and back extension pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "8xUv4J7",
       "name": "cable seated crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints",
         "floor/bench position hides the far-side landmarks"
@@ -2994,9 +3068,9 @@
     {
       "id": "9Ap7miY",
       "name": "decline crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "NOT_YET_VALIDATED",
-      "reason": "Implemented Core flexion pattern; no real-person validation for this exercise.",
+      "reason": "Implemented Crunch pattern; no real-person validation for this exercise.",
       "gaps": null,
       "camera": "side",
       "override": null,
@@ -3016,11 +3090,13 @@
     {
       "id": "9E25EOx",
       "name": "split squats",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "lunge",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Lunge / split squat pattern with known limitation: per-side counting attributes a repetition to the more visible side.",
+      "gaps": [
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -3174,22 +3250,31 @@
     {
       "id": "9RT8oQW",
       "name": "bench dip on floor",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Movement depends on equipment contact, jump height or balance state that the landmark angles cannot resolve.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "dip",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Dip pattern with known limitation: floor/bench position hides the far-side landmarks.",
+      "gaps": [
+        "floor/bench position hides the far-side landmarks"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "9sgNE2O",
       "name": "barbell decline pullover",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -3247,11 +3332,14 @@
     {
       "id": "9XjtHvS",
       "name": "dumbbell pullover",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -3508,11 +3596,14 @@
     {
       "id": "ainizkb",
       "name": "dumbbell upright row",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Rotation, scapular or neck motion cannot be measured reliably from 2D pose landmarks.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "upright_row",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Upright row pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -3541,13 +3632,23 @@
     {
       "id": "Am02iPd",
       "name": "Dumbbell Single-Arm Fly On Exercise Ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "mode": "per_side",
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement",
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "ANbbry2",
@@ -3588,11 +3689,14 @@
     {
       "id": "aqvSOQE",
       "name": "Cable Crossover Reverse Fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "reverse_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Reverse fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -3677,13 +3781,19 @@
     {
       "id": "AwAIlSo",
       "name": "Reverse-Grip Machine Lat Pulldown",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Working motion is wrist/finger movement; the 33 pose landmarks do not include hand or finger joints.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "vertical_pull",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Vertical pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "aWedzZX",
@@ -4393,13 +4503,21 @@
     {
       "id": "bQHPBU3",
       "name": "Dumbbell Single-Arm Pullover On Exercise Ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "bQy2Eni",
@@ -4659,11 +4777,13 @@
     {
       "id": "C5jncD2",
       "name": "standing single leg curl",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: per-side counting attributes a repetition to the more visible side.",
+      "gaps": [
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -4688,13 +4808,20 @@
     {
       "id": "c8f5cSY",
       "name": "Side-Lying Hip Adduction",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "hip_adduction",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip adduction pattern with known limitation: floor/bench position hides the far-side landmarks.",
+      "gaps": [
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "c8oybX6",
@@ -4759,11 +4886,14 @@
     {
       "id": "cA9FuWG",
       "name": "barbell bent arm pullover",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -4781,11 +4911,14 @@
     {
       "id": "cALKspW",
       "name": "cable upright row",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Rotation, scapular or neck motion cannot be measured reliably from 2D pose landmarks.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "upright_row",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Upright row pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -4948,9 +5081,9 @@
     {
       "id": "cJgSTmh",
       "name": "oblique crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "NOT_YET_VALIDATED",
-      "reason": "Implemented Core flexion pattern; no real-person validation for this exercise.",
+      "reason": "Implemented Crunch pattern; no real-person validation for this exercise.",
       "gaps": null,
       "camera": "side",
       "override": null,
@@ -5089,9 +5222,9 @@
     {
       "id": "CUmLRTA",
       "name": "cable kneeling crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints",
         "floor/bench position hides the far-side landmarks"
@@ -5637,22 +5770,30 @@
     {
       "id": "DQ0cqkT",
       "name": "three bench dip",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Movement depends on equipment contact, jump height or balance state that the landmark angles cannot resolve.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "dip",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Dip pattern with known limitation: floor/bench position hides the far-side landmarks.",
+      "gaps": [
+        "floor/bench position hides the far-side landmarks"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "drfGhTV",
       "name": "cable incline fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -5706,11 +5847,14 @@
     {
       "id": "DT14T9T",
       "name": "cable straight arm pulldown (with rope)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -5880,11 +6024,14 @@
     {
       "id": "e25F58f",
       "name": "Dumbbell Single-Arm Reverse Fly (With Support)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "reverse_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Reverse fly pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -5920,22 +6067,26 @@
     {
       "id": "E4PwJqI",
       "name": "self assisted inverse leg curl",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: per-side counting attributes a repetition to the more visible side.",
+      "gaps": [
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
     {
       "id": "E4R8Hz1",
       "name": "band hip lift",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "hip_thrust",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip extension pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -5962,11 +6113,14 @@
     {
       "id": "EAs3xL9",
       "name": "dumbbell reverse fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "reverse_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Reverse fly pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -6018,13 +6172,19 @@
     {
       "id": "ecpY0rH",
       "name": "Reverse-Grip Machine Lat Pulldown",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Working motion is wrist/finger movement; the 33 pose landmarks do not include hand or finger joints.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "vertical_pull",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Vertical pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "Eg98Ft9",
@@ -6193,11 +6353,14 @@
     {
       "id": "EnPivTL",
       "name": "barbell bent arm pullover",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -6300,11 +6463,13 @@
     {
       "id": "ESOd5Pl",
       "name": "dumbbell incline fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -6367,9 +6532,9 @@
     {
       "id": "eXFXCY0",
       "name": "Machine Seated Crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints",
         "floor/bench position hides the far-side landmarks"
@@ -6473,11 +6638,11 @@
     {
       "id": "ezTvXcr",
       "name": "ring dips",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
+      "pattern": "dip",
+      "support": "NOT_YET_VALIDATED",
+      "reason": "Implemented Dip pattern; no real-person validation for this exercise.",
       "gaps": null,
-      "camera": null,
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -6669,13 +6834,21 @@
     {
       "id": "fBnPpzd",
       "name": "assisted prone hamstring",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "Ff18ItA",
@@ -6777,35 +6950,49 @@
     {
       "id": "fI18Rbc",
       "name": "barbell upright row",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Rotation, scapular or neck motion cannot be measured reliably from 2D pose landmarks.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "upright_row",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Upright row pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
     {
       "id": "fjjY3N4",
       "name": "inverse leg curl (on pull-up cable machine)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
     {
       "id": "FkBIE6a",
       "name": "Lying Dumbbell Leg Curl",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "fKZgDEO",
@@ -6887,13 +7074,21 @@
     {
       "id": "FSD6PGL",
       "name": "dumbbell pullover on exercise ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "FSF9WOs",
@@ -6964,11 +7159,13 @@
     {
       "id": "FVmZVhk",
       "name": "cable low fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -7485,9 +7682,9 @@
     {
       "id": "Gn5FwYT",
       "name": "stability ball crunch (full range hands behind head)",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints"
       ],
@@ -7515,11 +7712,14 @@
     {
       "id": "GNhAeJ0",
       "name": "dumbbell hammer curls (with arm blaster)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Elbow curl pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -7642,11 +7842,15 @@
     {
       "id": "gtO1ErP",
       "name": "weighted three bench dips",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "dip",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Dip pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured",
+        "floor/bench position hides the far-side landmarks"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -7760,13 +7964,20 @@
     {
       "id": "Gw2HFvW",
       "name": "Dumbbell Incline Single-Arm Fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "mode": "per_side"
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement"
+      ]
     },
     {
       "id": "gw9PqGk",
@@ -7811,11 +8022,13 @@
     {
       "id": "GwYwElT",
       "name": "self assisted inverse leg curl",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: per-side counting attributes a repetition to the more visible side.",
+      "gaps": [
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -7851,11 +8064,15 @@
     {
       "id": "Gxg9lDc",
       "name": "Barbell Rollout From Bench",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Hold or floor variation whose working position is not the implemented shoulder–hip–ankle hold line.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -8013,11 +8230,14 @@
     {
       "id": "hBGWILP",
       "name": "cable hip adduction",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "hip_adduction",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip adduction pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -8147,13 +8367,22 @@
     {
       "id": "hHy8tQG",
       "name": "Cable Single-Arm Fly On Exercise Ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "mode": "per_side",
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement",
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "HIgYKAB",
@@ -8169,11 +8398,14 @@
     {
       "id": "Hj4FOCd",
       "name": "barbell decline wide-grip pullover",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -8240,11 +8472,14 @@
     {
       "id": "hMEptv0",
       "name": "barbell decline bent arm pullover",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -8391,13 +8626,22 @@
     {
       "id": "HtfCpfi",
       "name": "Star Jump",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Movement depends on equipment contact, jump height or balance state that the landmark angles cannot resolve.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "jumping_jack",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Jumping jack pattern with known limitation: per-side counting attributes a repetition to the more visible side.",
+      "gaps": [
+        "per-side counting attributes a repetition to the more visible side",
+        "fast movement may fall between sampled frames"
+      ],
+      "camera": "front",
+      "override": {
+        "minRepMs": 250,
+        "maxRepMs": 6000,
+        "dwellMs": 50
+      },
+      "overrideBasis": [
+        "name describes a fast or ballistic movement"
+      ]
     },
     {
       "id": "hTLtkXL",
@@ -8430,11 +8674,14 @@
     {
       "id": "hvHhCv8",
       "name": "cable forward raise",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "front_raise",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Front raise pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -8525,22 +8772,32 @@
     {
       "id": "HYe1ZqR",
       "name": "dumbbell incline fly on exercise ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "HZgQPxh",
       "name": "suspended abdominal fallout",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -8669,33 +8926,39 @@
     {
       "id": "i6LWjok",
       "name": "barbell pullover",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
     {
       "id": "i8BdLTK",
       "name": "dumbbell straight arm pullover",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
     {
       "id": "ia6kIIl",
       "name": "Half Knee Bends",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
+      "pattern": "squat",
+      "support": "NOT_YET_VALIDATED",
+      "reason": "Implemented Squat pattern; no real-person validation for this exercise.",
       "gaps": null,
-      "camera": null,
+      "camera": "side (front for knee tracking)",
       "override": null,
       "overrideBasis": []
     },
@@ -8910,13 +9173,22 @@
     {
       "id": "iK59oEA",
       "name": "dumbbell lying pullover on exercise ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "IL0JUxR",
@@ -9026,11 +9298,14 @@
     {
       "id": "Iptlv6x",
       "name": "dumbbell upright row (back pov)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Rotation, scapular or neck motion cannot be measured reliably from 2D pose landmarks.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "upright_row",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Upright row pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -9315,11 +9590,13 @@
     {
       "id": "j7XMAyn",
       "name": "cable upper chest crossovers",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -9361,11 +9638,13 @@
     {
       "id": "jCBOdh0",
       "name": "cable decline fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -9394,13 +9673,23 @@
     {
       "id": "jDnrkar",
       "name": "Dumbbell Incline Single-Arm Hammer Press On Exercise Ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "horizontal_push",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Horizontal push pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "mode": "per_side",
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement",
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "jDOKRM5",
@@ -9608,9 +9897,9 @@
     {
       "id": "jpgqxiS",
       "name": "cable standing crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints"
       ],
@@ -9694,11 +9983,15 @@
     {
       "id": "jtFKbt5",
       "name": "EZ-Bar Seated Curls",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Elbow curl pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -10117,9 +10410,9 @@
     {
       "id": "kjJ3VoQ",
       "name": "crunch (hands overhead)",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "NOT_YET_VALIDATED",
-      "reason": "Implemented Core flexion pattern; no real-person validation for this exercise.",
+      "reason": "Implemented Crunch pattern; no real-person validation for this exercise.",
       "gaps": null,
       "camera": "side",
       "override": null,
@@ -10248,11 +10541,12 @@
     {
       "id": "Kpajagk",
       "name": "cable standing hip extension",
-      "pattern": "hinge",
+      "pattern": "hip_extension",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Hip hinge pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Hip and back extension pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
-        "equipment can occlude the measured joints"
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
       ],
       "camera": "side",
       "override": null,
@@ -10285,13 +10579,20 @@
     {
       "id": "Krmb3cB",
       "name": "Machine Reverse Hyperextension",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "hip_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip and back extension pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "kTbSH9h",
@@ -10330,13 +10631,20 @@
     {
       "id": "KtRomty",
       "name": "Standing Wheel Rollout",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Hold or floor variation whose working position is not the implemented shoulder–hip–ankle hold line.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "ktsFQAZ",
@@ -10556,9 +10864,9 @@
     {
       "id": "Kzg30R7",
       "name": "band standing crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "reason": "Implemented Crunch pattern with known limitation: external load is not observed; only the body segment angle is measured.",
       "gaps": [
         "external load is not observed; only the body segment angle is measured"
       ],
@@ -10836,46 +11144,70 @@
     {
       "id": "lJJ7Yq8",
       "name": "cable lying fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "floor/bench position hides the far-side landmarks"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "LkoAWAE",
       "name": "elbow dips",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
+      "pattern": "dip",
+      "support": "NOT_YET_VALIDATED",
+      "reason": "Implemented Dip pattern; no real-person validation for this exercise.",
       "gaps": null,
-      "camera": null,
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
     {
       "id": "LL1UiTX",
       "name": "Dumbbell Incline Single-Arm Hammer Press",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "horizontal_push",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Horizontal push pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "mode": "per_side"
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement"
+      ]
     },
     {
       "id": "LLNh6q5",
       "name": "Dumbbell Incline Single-Arm Fly On Exercise Ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "mode": "per_side",
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement",
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "LlSe9IK",
@@ -10982,13 +11314,19 @@
     {
       "id": "Lsqrgh4",
       "name": "smith reverse calf raises",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "calf_raise",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Calf raise pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "LSTChY9",
@@ -11017,13 +11355,20 @@
     {
       "id": "Lt3iWnf",
       "name": "dumbbell fly on exercise ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "LuBEORI",
@@ -11219,9 +11564,9 @@
     {
       "id": "MCUhf1F",
       "name": "crunch (on stability ball)",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints"
       ],
@@ -11370,11 +11715,13 @@
     {
       "id": "mQ1tBXn",
       "name": "Straight-Leg Outer Hip Abductor",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "leg_abduction",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg abduction pattern with known limitation: per-side counting attributes a repetition to the more visible side.",
+      "gaps": [
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -11445,11 +11792,14 @@
     {
       "id": "ms7tjSG",
       "name": "inverse leg curl (bench support)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: floor/bench position hides the far-side landmarks.",
+      "gaps": [
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -11467,11 +11817,14 @@
     {
       "id": "mTT3KLn",
       "name": "cable front shoulder raise",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "front_raise",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Front raise pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -11503,13 +11856,21 @@
     {
       "id": "MU9HnE7",
       "name": "weighted bench dip",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Movement depends on equipment contact, jump height or balance state that the landmark angles cannot resolve.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "dip",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Dip pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured",
+        "floor/bench position hides the far-side landmarks"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "MUic5zN",
@@ -11564,9 +11925,9 @@
     {
       "id": "mWppALS",
       "name": "groin crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "NOT_YET_VALIDATED",
-      "reason": "Implemented Core flexion pattern; no real-person validation for this exercise.",
+      "reason": "Implemented Crunch pattern; no real-person validation for this exercise.",
       "gaps": null,
       "camera": "side",
       "override": null,
@@ -11607,13 +11968,20 @@
     {
       "id": "my33uHU",
       "name": "Machine Leg Extension",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "leg_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg extension pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "MY9P1WA",
@@ -11635,13 +12003,21 @@
     {
       "id": "myfUsKf",
       "name": "Machine Seated Reverse Fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "reverse_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Reverse fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "myJeTAe",
@@ -11741,13 +12117,20 @@
     {
       "id": "NAgVB3t",
       "name": "wheel rollout",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Hold or floor variation whose working position is not the implemented shoulder–hip–ankle hold line.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "NAkmgdx",
@@ -11828,24 +12211,38 @@
     {
       "id": "nDK1HJ0",
       "name": "EZ-Bar Lying Bent Arms Pullover",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "neonEDL",
       "name": "floor fly (with barbell)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "nFc4FyV",
@@ -12000,13 +12397,20 @@
     {
       "id": "NL6YBwN",
       "name": "Dumbbell Decline Single-Arm Fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "mode": "per_side"
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement"
+      ]
     },
     {
       "id": "NlfIbzq",
@@ -12053,13 +12457,21 @@
     {
       "id": "nnmCTLN",
       "name": "Machine Kneeling Leg Curl",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "NNoHCEA",
@@ -12261,13 +12673,20 @@
     {
       "id": "o1HGDSq",
       "name": "exercise ball back extension with hands behind head",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "hip_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip and back extension pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "o1ntciW",
@@ -12325,13 +12744,21 @@
     {
       "id": "o5Jsk92",
       "name": "Dumbbell Single-Arm Bench Fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "mode": "per_side"
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement"
+      ]
     },
     {
       "id": "o6LqKKP",
@@ -12516,13 +12943,21 @@
     {
       "id": "oHsrypV",
       "name": "Machine Seated Hip Adduction",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "hip_adduction",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip adduction pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "OIFMAp1",
@@ -12665,11 +13100,12 @@
     {
       "id": "OPqShYN",
       "name": "Machine Hip Extension",
-      "pattern": "hinge",
+      "pattern": "hip_extension",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Hip hinge pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Hip and back extension pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
-        "equipment can occlude the measured joints"
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
       ],
       "camera": "side",
       "override": {
@@ -12717,11 +13153,14 @@
     {
       "id": "OrETs32",
       "name": "reverse hyper on flat bench",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Hold or floor variation whose working position is not the implemented shoulder–hip–ankle hold line.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "hip_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip and back extension pattern with known limitation: floor/bench position hides the far-side landmarks.",
+      "gaps": [
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -12880,11 +13319,13 @@
     {
       "id": "OyoZ3Pu",
       "name": "leg pull in flat bench",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "core_flexion",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Core flexion pattern with known limitation: floor/bench position hides the far-side landmarks.",
+      "gaps": [
+        "floor/bench position hides the far-side landmarks"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -12902,24 +13343,39 @@
     {
       "id": "p0OCXGb",
       "name": "sled 45° leg wide press",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "squat",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Squat pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "side (front for knee tracking)",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "P14Dz9D",
       "name": "Cable Single-Arm Incline Fly On Exercise Ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "mode": "per_side",
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement",
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "p195zsJ",
@@ -12963,11 +13419,14 @@
     {
       "id": "P5p0j8B",
       "name": "Cable Standing Crossover High Reverse Fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "reverse_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Reverse fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -13024,11 +13483,13 @@
     {
       "id": "P9ZRyLT",
       "name": "hyght dumbbell fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -13158,13 +13619,20 @@
     {
       "id": "PERjVm8",
       "name": "exercise ball back extension with arms extended",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "hip_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip and back extension pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "pFuK3by",
@@ -13211,13 +13679,23 @@
     {
       "id": "pH2x2jj",
       "name": "Dumbbell Single-Leg Fly On Exercise Ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "mode": "per_side",
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement",
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "pj0X0tF",
@@ -13233,11 +13711,13 @@
     {
       "id": "Pjbc0Kt",
       "name": "Band Hip Thrusts On Knees",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "hip_thrust",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip extension pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -13421,13 +13901,21 @@
     {
       "id": "PQcUlDi",
       "name": "cable supine reverse fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "reverse_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Reverse fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "PQStVXH",
@@ -13445,11 +13933,13 @@
     {
       "id": "Pr9Rhf4",
       "name": "cable standing fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -13478,9 +13968,9 @@
     {
       "id": "PskORrA",
       "name": "cable pushdown (straight arm)",
-      "pattern": "triceps_extension",
+      "pattern": "pullover",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Elbow extension pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints",
         "per-side counting attributes a repetition to the more visible side"
@@ -13627,13 +14117,21 @@
     {
       "id": "Q2Eu1Ax",
       "name": "cable lying extension pullover (with rope attachment)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "Q497lAE",
@@ -13970,11 +14468,14 @@
     {
       "id": "Qj0HRAZ",
       "name": "Band Seated Hip Abduction",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "hip_abduction",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip abduction pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "floor/bench position hides the far-side landmarks"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -14032,13 +14533,20 @@
     {
       "id": "qLpO4vV",
       "name": "back extension on exercise ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "hip_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip and back extension pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "QLRmNeT",
@@ -14316,13 +14824,17 @@
     {
       "id": "QUDd8WS",
       "name": "oblique crunches floor",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
+      "pattern": "crunch",
+      "support": "NOT_YET_VALIDATED",
+      "reason": "Implemented Crunch pattern; no real-person validation for this exercise.",
       "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "qx4fgX7",
@@ -14482,13 +14994,23 @@
     {
       "id": "r4RZKpF",
       "name": "Dumbbell Single-Arm Fly On Exercise Ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "mode": "per_side",
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement",
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "r5DgrW9",
@@ -14649,11 +15171,14 @@
     {
       "id": "RgJDRR1",
       "name": "barbell wide-grip upright row",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Rotation, scapular or neck motion cannot be measured reliably from 2D pose landmarks.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "upright_row",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Upright row pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -14872,13 +15397,19 @@
     {
       "id": "RrLske5",
       "name": "bench dip (knees bent)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Movement depends on equipment contact, jump height or balance state that the landmark angles cannot resolve.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "dip",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Dip pattern with known limitation: floor/bench position hides the far-side landmarks.",
+      "gaps": [
+        "floor/bench position hides the far-side landmarks"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "RRWFUcw",
@@ -14961,13 +15492,20 @@
     {
       "id": "rUXfn3R",
       "name": "Machine Back Extension",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "hip_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip and back extension pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "RVwzP10",
@@ -14985,11 +15523,11 @@
     {
       "id": "rWoBmi5",
       "name": "korean dips",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
+      "pattern": "dip",
+      "support": "NOT_YET_VALIDATED",
+      "reason": "Implemented Dip pattern; no real-person validation for this exercise.",
       "gaps": null,
-      "camera": null,
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -15153,9 +15691,9 @@
     {
       "id": "s8nrDXF",
       "name": "weighted crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints",
         "external load is not observed; only the body segment angle is measured"
@@ -15265,13 +15803,20 @@
     {
       "id": "SHUMp5H",
       "name": "Dumbbell Decline Single-Arm Hammer Press",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "horizontal_push",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Horizontal push pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "mode": "per_side"
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement"
+      ]
     },
     {
       "id": "SiWCcTN",
@@ -15369,11 +15914,11 @@
     {
       "id": "SLKj2pX",
       "name": "cocoons",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
+      "pattern": "core_flexion",
+      "support": "NOT_YET_VALIDATED",
+      "reason": "Implemented Core flexion pattern; no real-person validation for this exercise.",
       "gaps": null,
-      "camera": null,
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -15391,9 +15936,9 @@
     {
       "id": "Sn8wxAI",
       "name": "crunch (on stability ball, arms straight)",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints"
       ],
@@ -15505,11 +16050,14 @@
     {
       "id": "sTfvVsG",
       "name": "band reverse fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "reverse_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Reverse fly pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -15641,9 +16189,9 @@
     {
       "id": "szIn2UK",
       "name": "negative crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "NOT_YET_VALIDATED",
-      "reason": "Implemented Core flexion pattern; no real-person validation for this exercise.",
+      "reason": "Implemented Crunch pattern; no real-person validation for this exercise.",
       "gaps": null,
       "camera": "side",
       "override": null,
@@ -15757,11 +16305,13 @@
     {
       "id": "tBWXbIT",
       "name": "cable incline fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -15825,9 +16375,9 @@
     {
       "id": "TFqbd8t",
       "name": "crunch floor",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "NOT_YET_VALIDATED",
-      "reason": "Implemented Core flexion pattern; no real-person validation for this exercise.",
+      "reason": "Implemented Crunch pattern; no real-person validation for this exercise.",
       "gaps": null,
       "camera": "side",
       "override": {
@@ -15908,13 +16458,19 @@
     {
       "id": "tj41Nu6",
       "name": "sled 45° leg wide press",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "squat",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Squat pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "side (front for knee tracking)",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "tJ5nYqo",
@@ -16147,11 +16703,12 @@
     {
       "id": "u27Kcdz",
       "name": "bench hip extension",
-      "pattern": "hinge",
+      "pattern": "hip_extension",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Hip hinge pattern with known limitation: floor/bench position hides the far-side landmarks.",
+      "reason": "Implemented Hip and back extension pattern with known limitation: floor/bench position hides the far-side landmarks.",
       "gaps": [
-        "floor/bench position hides the far-side landmarks"
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
       ],
       "camera": "side",
       "override": null,
@@ -16273,11 +16830,14 @@
     {
       "id": "UDlhcO8",
       "name": "barbell upright row",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Rotation, scapular or neck motion cannot be measured reliably from 2D pose landmarks.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "upright_row",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Upright row pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
       "override": null,
       "overrideBasis": []
     },
@@ -16454,11 +17014,13 @@
     {
       "id": "UKWTJWR",
       "name": "cable standing up straight crossovers",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -16483,11 +17045,14 @@
     {
       "id": "Ul5OFSV",
       "name": "Band Leg Extension",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "leg_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg extension pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -16628,13 +17193,19 @@
     {
       "id": "UQr48Oi",
       "name": "pull-in (on stability ball)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "core_flexion",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "uSkDMYl",
@@ -16760,13 +17331,21 @@
     {
       "id": "UXpKJoq",
       "name": "Machine Lying Two-Single-Leg Curl",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "Uywa4S5",
@@ -16906,11 +17485,11 @@
     {
       "id": "v6EKk0O",
       "name": "Half Knee Bends",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
+      "pattern": "squat",
+      "support": "NOT_YET_VALIDATED",
+      "reason": "Implemented Squat pattern; no real-person validation for this exercise.",
       "gaps": null,
-      "camera": null,
+      "camera": "side (front for knee tracking)",
       "override": null,
       "overrideBasis": []
     },
@@ -17030,13 +17609,21 @@
     {
       "id": "VedGSby",
       "name": "assisted prone hamstring",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "veXwo0D",
@@ -17149,13 +17736,20 @@
     {
       "id": "vM5YS2g",
       "name": "reverse hyper extension (on stability ball)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Hold or floor variation whose working position is not the implemented shoulder–hip–ankle hold line.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "hip_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip and back extension pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "vmwLyCg",
@@ -17173,9 +17767,9 @@
     {
       "id": "vN5HB0s",
       "name": "cable standing crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints"
       ],
@@ -17233,13 +17827,23 @@
     {
       "id": "vocve3e",
       "name": "Dumbbell Single-Leg Fly On Exercise Ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front-oblique",
+      "override": {
+        "mode": "per_side",
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "name/instructions describe a unilateral or alternating movement",
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "vpleANJ",
@@ -17503,11 +18107,13 @@
     {
       "id": "Vvwjz6N",
       "name": "glute-ham raise",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: per-side counting attributes a repetition to the more visible side.",
+      "gaps": [
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -17940,9 +18546,9 @@
     {
       "id": "Wgaz7pm",
       "name": "Machine Seated Crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints",
         "floor/bench position hides the far-side landmarks"
@@ -18035,13 +18641,20 @@
     {
       "id": "wkgnGfb",
       "name": "dumbbell incline hammer press on exercise ball",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "horizontal_push",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Horizontal push pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "external load is not observed; only the body segment angle is measured"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "WKMQzCD",
@@ -18104,11 +18717,12 @@
     {
       "id": "WME869U",
       "name": "exercise ball back extension with knees off ground",
-      "pattern": "hinge",
+      "pattern": "hip_extension",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Hip hinge pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Hip and back extension pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
-        "equipment can occlude the measured joints"
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
       ],
       "camera": "side",
       "override": {
@@ -18228,11 +18842,12 @@
     {
       "id": "wSScovH",
       "name": "band bent-over hip extension",
-      "pattern": "hinge",
+      "pattern": "hip_extension",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Hip hinge pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "reason": "Implemented Hip and back extension pattern with known limitation: external load is not observed; only the body segment angle is measured.",
       "gaps": [
-        "external load is not observed; only the body segment angle is measured"
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
       ],
       "camera": "side",
       "override": null,
@@ -18307,9 +18922,9 @@
     {
       "id": "WW95auq",
       "name": "cable kneeling crunch",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints",
         "floor/bench position hides the far-side landmarks"
@@ -18440,22 +19055,28 @@
     {
       "id": "X3TCNEU",
       "name": "suspended abdominal fallout",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
     {
       "id": "x69MAlq",
       "name": "cable straight arm pulldown",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -18587,11 +19208,13 @@
     {
       "id": "xcLntTC",
       "name": "leg pull in flat bench",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "core_flexion",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Core flexion pattern with known limitation: floor/bench position hides the far-side landmarks.",
+      "gaps": [
+        "floor/bench position hides the far-side landmarks"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -18777,33 +19400,43 @@
     {
       "id": "XIHEoCG",
       "name": "standing calves",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
+      "pattern": "calf_raise",
+      "support": "NOT_YET_VALIDATED",
+      "reason": "Implemented Calf raise pattern; no real-person validation for this exercise.",
       "gaps": null,
-      "camera": null,
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
     {
       "id": "xiHiJcA",
       "name": "Machine Seated Reverse Fly (Parallel Grip)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "reverse_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Reverse fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "front",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "xLYSdtg",
       "name": "cable middle fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -18837,9 +19470,9 @@
     {
       "id": "xmM75XG",
       "name": "weighted overhead crunch (on stability ball)",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints",
         "external load is not observed; only the body segment angle is measured"
@@ -18875,11 +19508,14 @@
     {
       "id": "xnInPfE",
       "name": "Barbell Standing Ab Rollout",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Hold or floor variation whose working position is not the implemented shoulder–hip–ankle hold line.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -19010,9 +19646,9 @@
     {
       "id": "XU3ePuv",
       "name": "cable standing crunch (with rope attachment)",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints"
       ],
@@ -19089,11 +19725,13 @@
     {
       "id": "xXm4nYq",
       "name": "dumbbell decline fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -19113,11 +19751,14 @@
     {
       "id": "Y1MsI1l",
       "name": "Band Leg Extension",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "leg_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg extension pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -19715,13 +20356,19 @@
     {
       "id": "ywaNfuh",
       "name": "smith reverse calf raises",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "calf_raise",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Calf raise pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "YwnI4ja",
@@ -19762,11 +20409,13 @@
     {
       "id": "yz9nUhF",
       "name": "dumbbell fly",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Determinant motion is shoulder horizontal adduction/abduction with a near-static elbow; the implemented patterns would measure the wrong joint.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "chest_fly",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Chest fly pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured"
+      ],
+      "camera": "front-oblique",
       "override": null,
       "overrideBasis": []
     },
@@ -19840,11 +20489,13 @@
     {
       "id": "za9Ni4z",
       "name": "barbell rack pull",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "hinge",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip hinge pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -19957,13 +20608,21 @@
     {
       "id": "Zg3XY7P",
       "name": "Machine Seated Leg Curl",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "machine or bench equipment can occlude the measured joints"
+      ]
     },
     {
       "id": "zGSIWQi",
@@ -20026,33 +20685,41 @@
     {
       "id": "zHEpuuc",
       "name": "cable assisted inverse leg curl",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: equipment can occlude the measured joints.",
+      "gaps": [
+        "equipment can occlude the measured joints",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
     {
       "id": "zhF9lW4",
       "name": "Band Assisted Wheel Rollout",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Hold or floor variation whose working position is not the implemented shoulder–hip–ankle hold line.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "pullover",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Straight-arm pull pattern with known limitation: external load is not observed; only the body segment angle is measured.",
+      "gaps": [
+        "external load is not observed; only the body segment angle is measured",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
     {
       "id": "zhMwOwE",
       "name": "hyperextension",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "hip_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip and back extension pattern with known limitation: per-side counting attributes a repetition to the more visible side.",
+      "gaps": [
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -20134,11 +20801,14 @@
     {
       "id": "zkgRrbK",
       "name": "hyperextension (on bench)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
-      "gaps": null,
-      "camera": null,
+      "pattern": "hip_extension",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Hip and back extension pattern with known limitation: floor/bench position hides the far-side landmarks.",
+      "gaps": [
+        "floor/bench position hides the far-side landmarks",
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -20167,9 +20837,9 @@
     {
       "id": "ZnJHhMk",
       "name": "Machine Seated Crunch (Chest Pad)",
-      "pattern": "core_flexion",
+      "pattern": "crunch",
       "support": "PARTIALLY_SUPPORTED",
-      "reason": "Implemented Core flexion pattern with known limitation: equipment can occlude the measured joints.",
+      "reason": "Implemented Crunch pattern with known limitation: equipment can occlude the measured joints.",
       "gaps": [
         "equipment can occlude the measured joints",
         "floor/bench position hides the far-side landmarks"
@@ -20196,11 +20866,11 @@
     {
       "id": "znP9SIh",
       "name": "hug knees to chest",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "No deterministic landmark configuration exists for this movement in the current engine; the name alone is not evidence of support.",
+      "pattern": "core_flexion",
+      "support": "NOT_YET_VALIDATED",
+      "reason": "Implemented Core flexion pattern; no real-person validation for this exercise.",
       "gaps": null,
-      "camera": null,
+      "camera": "side",
       "override": null,
       "overrideBasis": []
     },
@@ -20301,13 +20971,19 @@
     {
       "id": "ZSY3MsL",
       "name": "self assisted inverse leg curl (on floor)",
-      "pattern": null,
-      "support": "UNSUPPORTED",
-      "reason": "Machine isolation with the working joint against a pad; landmarks are occluded and the visible angle does not track the load.",
-      "gaps": null,
-      "camera": null,
-      "override": null,
-      "overrideBasis": []
+      "pattern": "leg_curl",
+      "support": "PARTIALLY_SUPPORTED",
+      "reason": "Implemented Leg curl pattern with known limitation: per-side counting attributes a repetition to the more visible side.",
+      "gaps": [
+        "per-side counting attributes a repetition to the more visible side"
+      ],
+      "camera": "side",
+      "override": {
+        "visibility": 0.45
+      },
+      "overrideBasis": [
+        "floor or bench position can hide the far-side landmarks"
+      ]
     },
     {
       "id": "ztAa1RK",

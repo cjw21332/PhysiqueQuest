@@ -1,0 +1,614 @@
+{
+ "protocol": "5-fold by person, PushUpBench; people never shared between train and test",
+ "parameters": 8689,
+ "result": {
+  "detector": {
+   "n": 52,
+   "exact": 40.4,
+   "within1": 71.2,
+   "mae": 1.92,
+   "relative": 0.085
+  },
+  "network": {
+   "n": 52,
+   "exact": 32.7,
+   "within1": 53.8,
+   "mae": 3.65,
+   "relative": 0.151
+  },
+  "core_flexion": {
+   "detector": {
+    "n": 9,
+    "exact": 44.4,
+    "within1": 77.8,
+    "mae": 1.67,
+    "relative": 0.117
+   },
+   "network": {
+    "n": 9,
+    "exact": 55.6,
+    "within1": 77.8,
+    "mae": 1.33,
+    "relative": 0.106
+   }
+  },
+  "crunch": {
+   "detector": {
+    "n": 6,
+    "exact": 50.0,
+    "within1": 66.7,
+    "mae": 1.5,
+    "relative": 0.115
+   },
+   "network": {
+    "n": 6,
+    "exact": 33.3,
+    "within1": 66.7,
+    "mae": 1.83,
+    "relative": 0.17
+   }
+  },
+  "curl": {
+   "detector": {
+    "n": 1,
+    "exact": 0.0,
+    "within1": 100.0,
+    "mae": 1.0,
+    "relative": 0.042
+   },
+   "network": {
+    "n": 1,
+    "exact": 0.0,
+    "within1": 100.0,
+    "mae": 1.0,
+    "relative": 0.042
+   }
+  },
+  "high_knees": {
+   "detector": {
+    "n": 5,
+    "exact": 20.0,
+    "within1": 40.0,
+    "mae": 1.6,
+    "relative": 0.017
+   },
+   "network": {
+    "n": 5,
+    "exact": 20.0,
+    "within1": 40.0,
+    "mae": 4.4,
+    "relative": 0.036
+   }
+  },
+  "hinge": {
+   "detector": {
+    "n": 1,
+    "exact": 0.0,
+    "within1": 100.0,
+    "mae": 1.0,
+    "relative": 0.1
+   },
+   "network": {
+    "n": 1,
+    "exact": 0.0,
+    "within1": 0.0,
+    "mae": 10.0,
+    "relative": 1.0
+   }
+  },
+  "hip_thrust": {
+   "detector": {
+    "n": 10,
+    "exact": 30.0,
+    "within1": 80.0,
+    "mae": 1.3,
+    "relative": 0.137
+   },
+   "network": {
+    "n": 10,
+    "exact": 30.0,
+    "within1": 40.0,
+    "mae": 2.4,
+    "relative": 0.222
+   }
+  },
+  "horizontal_push": {
+   "detector": {
+    "n": 3,
+    "exact": 66.7,
+    "within1": 100.0,
+    "mae": 0.33,
+    "relative": 0.033
+   },
+   "network": {
+    "n": 3,
+    "exact": 66.7,
+    "within1": 100.0,
+    "mae": 0.33,
+    "relative": 0.033
+   }
+  },
+  "jumping_jack": {
+   "detector": {
+    "n": 3,
+    "exact": 33.3,
+    "within1": 66.7,
+    "mae": 1.0,
+    "relative": 0.029
+   },
+   "network": {
+    "n": 3,
+    "exact": 0.0,
+    "within1": 33.3,
+    "mae": 4.0,
+    "relative": 0.089
+   }
+  },
+  "lunge": {
+   "detector": {
+    "n": 2,
+    "exact": 100.0,
+    "within1": 100.0,
+    "mae": 0.0,
+    "relative": 0.0
+   },
+   "network": {
+    "n": 2,
+    "exact": 0.0,
+    "within1": 50.0,
+    "mae": 4.0,
+    "relative": 0.095
+   }
+  },
+  "mountain_climber": {
+   "detector": {
+    "n": 5,
+    "exact": 0.0,
+    "within1": 20.0,
+    "mae": 8.2,
+    "relative": 0.139
+   },
+   "network": {
+    "n": 5,
+    "exact": 20.0,
+    "within1": 20.0,
+    "mae": 14.4,
+    "relative": 0.229
+   }
+  },
+  "squat": {
+   "detector": {
+    "n": 7,
+    "exact": 71.4,
+    "within1": 85.7,
+    "mae": 1.14,
+    "relative": 0.032
+   },
+   "network": {
+    "n": 7,
+    "exact": 42.9,
+    "within1": 57.1,
+    "mae": 2.43,
+    "relative": 0.104
+   }
+  }
+ },
+ "clips": [
+  {
+   "name": "knee to chest",
+   "subject": "01e83deb",
+   "group": "core_flexion",
+   "gt": 17,
+   "network": 23,
+   "detector": 18
+  },
+  {
+   "name": "wall bridge",
+   "subject": "1e6a72cd",
+   "group": "hip_thrust",
+   "gt": 10,
+   "network": 11,
+   "detector": 10
+  },
+  {
+   "name": "1 leg bridge(R)",
+   "subject": "1e6a72cd",
+   "group": "hip_thrust",
+   "gt": 14,
+   "network": 14,
+   "detector": 13
+  },
+  {
+   "name": "1 leg bridge(L)",
+   "subject": "1e6a72cd",
+   "group": "hip_thrust",
+   "gt": 14,
+   "network": 16,
+   "detector": 15
+  },
+  {
+   "name": "crunch",
+   "subject": "1e6a72cd",
+   "group": "crunch",
+   "gt": 16,
+   "network": 15,
+   "detector": 11
+  },
+  {
+   "name": "wall push",
+   "subject": "1e6a72cd",
+   "group": "horizontal_push",
+   "gt": 10,
+   "network": 11,
+   "detector": 11
+  },
+  {
+   "name": "squat",
+   "subject": "87fe2aa4",
+   "group": "squat",
+   "gt": 15,
+   "network": 15,
+   "detector": 15
+  },
+  {
+   "name": "squat",
+   "subject": "87fe2aa4",
+   "group": "squat",
+   "gt": 12,
+   "network": 12,
+   "detector": 12
+  },
+  {
+   "name": "reverse lunges",
+   "subject": "87fe2aa4",
+   "group": "lunge",
+   "gt": 20,
+   "network": 21,
+   "detector": 20
+  },
+  {
+   "name": "squat",
+   "subject": "87fe2aa4",
+   "group": "squat",
+   "gt": 15,
+   "network": 15,
+   "detector": 15
+  },
+  {
+   "name": "crunch +weight",
+   "subject": "acc1df64",
+   "group": "crunch",
+   "gt": 12,
+   "network": 12,
+   "detector": 12
+  },
+  {
+   "name": "sit up + weight",
+   "subject": "acc1df64",
+   "group": "core_flexion",
+   "gt": 8,
+   "network": 8,
+   "detector": 8
+  },
+  {
+   "name": "jack knife",
+   "subject": "acc1df64",
+   "group": "core_flexion",
+   "gt": 10,
+   "network": 10,
+   "detector": 10
+  },
+  {
+   "name": "climbers",
+   "subject": "bdfe7f1d",
+   "group": "mountain_climber",
+   "gt": 14,
+   "network": 14,
+   "detector": 13
+  },
+  {
+   "name": "leg raises",
+   "subject": "bdfe7f1d",
+   "group": "core_flexion",
+   "gt": 10,
+   "network": 10,
+   "detector": 11
+  },
+  {
+   "name": "straight leg sit ups",
+   "subject": "bdfe7f1d",
+   "group": "core_flexion",
+   "gt": 6,
+   "network": 6,
+   "detector": 6
+  },
+  {
+   "name": "reverse crunches",
+   "subject": "bdfe7f1d",
+   "group": "core_flexion",
+   "gt": 9,
+   "network": 9,
+   "detector": 10
+  },
+  {
+   "name": "reverse lunges challenge",
+   "subject": "04996ace",
+   "group": "lunge",
+   "gt": 50,
+   "network": 57,
+   "detector": 50
+  },
+  {
+   "name": "drop squats",
+   "subject": "14c2c3f4",
+   "group": "squat",
+   "gt": 40,
+   "network": 49,
+   "detector": 33
+  },
+  {
+   "name": "high knees",
+   "subject": "14c2c3f4",
+   "group": "high_knees",
+   "gt": 146,
+   "network": 129,
+   "detector": 143
+  },
+  {
+   "name": "high knees",
+   "subject": "17e2d98f",
+   "group": "high_knees",
+   "gt": 17,
+   "network": 17,
+   "detector": 17
+  },
+  {
+   "name": "slow sq",
+   "subject": "17e2d98f",
+   "group": "squat",
+   "gt": 6,
+   "network": 7,
+   "detector": 6
+  },
+  {
+   "name": "jumping jack",
+   "subject": "5e3a8d78",
+   "group": "jumping_jack",
+   "gt": 35,
+   "network": 36,
+   "detector": 36
+  },
+  {
+   "name": "high knees",
+   "subject": "5e3a8d78",
+   "group": "high_knees",
+   "gt": 80,
+   "network": 82,
+   "detector": 82
+  },
+  {
+   "name": "squat + side jumpy",
+   "subject": "5e3a8d78",
+   "group": "squat",
+   "gt": 21,
+   "network": 25,
+   "detector": 21
+  },
+  {
+   "name": "mountain climber",
+   "subject": "5e3a8d78",
+   "group": "mountain_climber",
+   "gt": 69,
+   "network": 39,
+   "detector": 47
+  },
+  {
+   "name": "high knees",
+   "subject": "5e3a8d78",
+   "group": "high_knees",
+   "gt": 82,
+   "network": 80,
+   "detector": 80
+  },
+  {
+   "name": "twisting mountain climber",
+   "subject": "5e3a8d78",
+   "group": "mountain_climber",
+   "gt": 59,
+   "network": 47,
+   "detector": 50
+  },
+  {
+   "name": "push up (on knees)",
+   "subject": "5e3a8d78",
+   "group": "horizontal_push",
+   "gt": 12,
+   "network": 12,
+   "detector": 12
+  },
+  {
+   "name": "HIGH KNEES",
+   "subject": "5e3a8d78",
+   "group": "high_knees",
+   "gt": 79,
+   "network": 78,
+   "detector": 78
+  },
+  {
+   "name": "SQUAT + SIDE JUMPY",
+   "subject": "5e3a8d78",
+   "group": "squat",
+   "gt": 21,
+   "network": 24,
+   "detector": 22
+  },
+  {
+   "name": "JUMPING JACK",
+   "subject": "5e3a8d78",
+   "group": "jumping_jack",
+   "gt": 35,
+   "network": 37,
+   "detector": 37
+  },
+  {
+   "name": "MOUNTAIN CLIMBER",
+   "subject": "5e3a8d78",
+   "group": "mountain_climber",
+   "gt": 62,
+   "network": 39,
+   "detector": 55
+  },
+  {
+   "name": "star jumps challenge",
+   "subject": "68ac8406",
+   "group": "jumping_jack",
+   "gt": 50,
+   "network": 59,
+   "detector": 50
+  },
+  {
+   "name": "roll up",
+   "subject": "89e84598",
+   "group": "core_flexion",
+   "gt": 4,
+   "network": 5,
+   "detector": 4
+  },
+  {
+   "name": "lifted crunch",
+   "subject": "89e84598",
+   "group": "crunch",
+   "gt": 12,
+   "network": 6,
+   "detector": 9
+  },
+  {
+   "name": "knee to chest",
+   "subject": "d1075a73",
+   "group": "core_flexion",
+   "gt": 16,
+   "network": 17,
+   "detector": 8
+  },
+  {
+   "name": "straight leg lower",
+   "subject": "d1075a73",
+   "group": "core_flexion",
+   "gt": 14,
+   "network": 10,
+   "detector": 10
+  },
+  {
+   "name": "hip lift",
+   "subject": "d1075a73",
+   "group": "hip_thrust",
+   "gt": 14,
+   "network": 21,
+   "detector": 14
+  },
+  {
+   "name": "bridge lift",
+   "subject": "fcd2886c",
+   "group": "hip_thrust",
+   "gt": 11,
+   "network": 6,
+   "detector": 10
+  },
+  {
+   "name": "crossbody mountain climber",
+   "subject": "199aec58",
+   "group": "mountain_climber",
+   "gt": 52,
+   "network": 45,
+   "detector": 50
+  },
+  {
+   "name": "crunch",
+   "subject": "199aec58",
+   "group": "crunch",
+   "gt": 12,
+   "network": 13,
+   "detector": 12
+  },
+  {
+   "name": "straight leg crunch",
+   "subject": "199aec58",
+   "group": "crunch",
+   "gt": 8,
+   "network": 5,
+   "detector": 9
+  },
+  {
+   "name": "good morning + twist",
+   "subject": "4555d6ae",
+   "group": "hinge",
+   "gt": 10,
+   "network": 20,
+   "detector": 11
+  },
+  {
+   "name": "bridge",
+   "subject": "9d5ebd38",
+   "group": "hip_thrust",
+   "gt": 50,
+   "network": 50,
+   "detector": 50
+  },
+  {
+   "name": "simple crunch",
+   "subject": "ce0fbe3f",
+   "group": "crunch",
+   "gt": 12,
+   "network": 12,
+   "detector": 12
+  },
+  {
+   "name": "pointe to heel bridge",
+   "subject": "0a9a588e",
+   "group": "hip_thrust",
+   "gt": 8,
+   "network": 3,
+   "detector": 2
+  },
+  {
+   "name": "pointed glute bridge",
+   "subject": "0a9a588e",
+   "group": "hip_thrust",
+   "gt": 11,
+   "network": 11,
+   "detector": 10
+  },
+  {
+   "name": "1-leg glute bridge",
+   "subject": "0a9a588e",
+   "group": "hip_thrust",
+   "gt": 10,
+   "network": 12,
+   "detector": 11
+  },
+  {
+   "name": "1-leg glute bridge",
+   "subject": "0a9a588e",
+   "group": "hip_thrust",
+   "gt": 10,
+   "network": 12,
+   "detector": 12
+  },
+  {
+   "name": "bicep curls",
+   "subject": "36f0d07e",
+   "group": "curl",
+   "gt": 24,
+   "network": 25,
+   "detector": 25
+  },
+  {
+   "name": "box push-ups",
+   "subject": "36f0d07e",
+   "group": "horizontal_push",
+   "gt": 11,
+   "network": 11,
+   "detector": 11
+  }
+ ]
+}

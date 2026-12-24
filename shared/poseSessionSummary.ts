@@ -3,8 +3,19 @@ export type NativePoseSummary = {
   partialReps: number;
   durationSeconds: number;
   holdMs: number | null;
+  /** How much slower the last reps were than the first ones, percent. Absent under five reps. */
+  slowdownPct?: number;
   issues?: Array<{ id: PoseIssueId; count: number }>;
 };
+
+/** What the workout screen planned for the set being tracked. */
+export type TrackedSetPlan = { label: string; load: string; targetReps: number; targetSeconds: number };
+export function parseTrackedSetPlan(value: unknown): TrackedSetPlan | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const { label, load, targetReps, targetSeconds } = value as Record<string, unknown>;
+  const count = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 3600;
+  return typeof label === 'string' && label.length <= 40 && typeof load === 'string' && load.length <= 40 && count(targetReps) && count(targetSeconds) ? { label, load, targetReps, targetSeconds } : undefined;
+}
 
 export const POSE_ISSUES = {
   body_line: { title: 'Body alignment', advice: 'Keep your shoulders, hips and ankles in a comfortable line.' },
@@ -12,6 +23,7 @@ export const POSE_ISSUES = {
   knee_valgus: { title: 'Knee alignment', advice: 'Guide your knee over your foot as you move.' },
   knee_over_toe: { title: 'Knee position', advice: 'Check your stance and move within a comfortable range.' },
   torso_swing: { title: 'Torso movement', advice: 'Brace your trunk and move the working joint under control.' },
+  uneven_bar: { title: 'Bar tilting', advice: 'Rack it, then check both sides carry the same plates and the collars are tight.' },
   depth: { title: 'Movement range', advice: 'Use a comfortable full range of motion without forcing depth.' },
   tempo: { title: 'Movement tempo', advice: 'Move at a steady pace and keep each repetition controlled.' },
   injury_risk: { title: 'Injury-risk form stops', advice: 'The tracker stopped you for form that can lead to injury. Use a lighter load until the movement stays clean.' },
@@ -26,13 +38,22 @@ export function parseNativePoseSummary(value: unknown): NativePoseSummary | null
   const input = value as Record<string, unknown>;
   const valid = (n: unknown, max: number) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= max;
   if (!valid(input.completeReps, 100000) || !valid(input.partialReps, 100000) || !valid(input.durationSeconds, 86400) ||
-      !(input.holdMs === null || valid(input.holdMs, 86400000))) return null;
+      !(input.holdMs === null || valid(input.holdMs, 86400000)) || !(input.slowdownPct === undefined || valid(input.slowdownPct, 1000))) return null;
   if (input.issues !== undefined && (!Array.isArray(input.issues) || input.issues.length > Object.keys(POSE_ISSUES).length || input.issues.some((item: unknown) => {
     if (!item || typeof item !== 'object') return true;
     const issue = item as Record<string, unknown>;
     return typeof issue.id !== 'string' || !Object.prototype.hasOwnProperty.call(POSE_ISSUES, issue.id) || !valid(issue.count, 100000) || issue.count === 0;
   }))) return null;
   return input as NativePoseSummary;
+}
+
+/** Percent the last two reps slowed against the median of the first three; undefined under five reps. */
+export function repSlowdown(times: readonly number[]): number | undefined {
+  if (times.length < 5) return undefined;
+  const gaps = times.slice(1).map((time, index) => time - times[index]);
+  const baseline = gaps.slice(0, 3).sort((a, b) => a - b)[1];
+  const recent = (gaps[gaps.length - 1] + gaps[gaps.length - 2]) / 2;
+  return baseline > 0 ? Math.min(1000, Math.max(0, Math.round((recent / baseline - 1) * 100))) : undefined;
 }
 
 /** Time spent tracking after detection, excluding paused intervals. */
