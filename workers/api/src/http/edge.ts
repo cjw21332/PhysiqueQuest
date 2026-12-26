@@ -15,6 +15,7 @@ type C = Context<DataEnv>;
 const ALLOWED_QUERIES: Record<string, string[]> = {
   '/api/sync': ['resource', 'since', 'cursor', 'limit'],
   '/api/workouts': ['limit', 'before', 'date', 'timezone'], '/api/workouts/summary': ['timezone'],
+  '/api/analytics/strength': ['range', 'timezone'], '/api/analytics/training': ['range', 'timezone'], '/api/analytics/nutrition': ['range', 'timezone'],
   '/api/activity/state': ['timezone'], '/api/progress': ['metric', 'limit', 'skip'], '/api/leaderboard': ['period'],
   '/api/leaderboard/strength': ['exerciseId', 'metric'], '/api/leaderboard/photos': ['ids'], '/api/nutrition/foods/search': ['q'],
 };
@@ -68,7 +69,7 @@ export const readBody = async (c: C): Promise<Record<string, unknown>> => (c.get
  * request id → security headers → app-version gate → query allowlist → JSON body (413/400) → JwtAuthGuard → handler → audit.
  * Anything the group doesn't match (case variants, unported routes) falls through to Render.
  */
-export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps: { db?: (env: Env) => Db } = {}) {
+export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps: { db?: (env: Env) => Db; /** Paths whose handler reads and limits the body itself (photos). */ rawBody?: (path: string) => boolean } = {}) {
   const dbFor = deps.db ?? getDb;
   const r = new Hono<DataEnv>();
   // Mounted at /api, `use('*')` sees every /api path. A group answers only the method + route pairs it registered;
@@ -122,7 +123,7 @@ export function dataRoutes(key: string, build: (r: Hono<DataEnv>) => void, deps:
       return c.json({ statusCode: 400, code: 'INVALID_REQUEST', message: 'Unknown or invalid query parameter', request_id: c.get('requestId') }, 400);
     }
     // express.json({ limit: '128kb' })
-    if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
+    if (c.req.method !== 'GET' && c.req.method !== 'HEAD' && !deps.rawBody?.(path)) {
       const type = (c.req.header('content-type') ?? '').split(';')[0].trim().toLowerCase();
       if (Number(c.req.header('content-length') ?? 0) > BODY_LIMIT) return fail(c, 413, { message: 'Request body is too large' });
       if (type === 'application/json') {

@@ -68,6 +68,18 @@ describe('pass-through to Render', () => {
     expect(await res.json()).toEqual({ statusCode: 504, message: 'The server is waking up. Please try again.' });
   });
 
+  it('reports a refused wake-up as 503, and leaves the API\'s own 429 alone', async () => {
+    for (const headers of <Record<string, string>[]>[{ 'x-render-routing': 'hibernate-rate-limited' }, { 'content-type': 'text/html; charset=UTF-8' }]) {
+      mockOrigin(() => new Response('', { status: 429, headers }));
+      const res = await app.request('/api/nutrition/scan', { method: 'POST', body: '{}' }, env);
+      expect(res.status).toBe(503);
+      expect(await res.json()).toMatchObject({ statusCode: 503, message: expect.stringContaining('asleep') });
+      vi.restoreAllMocks();
+    }
+    mockOrigin(() => Response.json({ message: 'limit' }, { status: 429 }));
+    expect((await app.request('/api/nutrition/scan', { method: 'POST', body: '{}' }, env)).status).toBe(429);
+  });
+
   it('health is local', async () => {
     const seen = mockOrigin(() => new Response('should not be called'));
     const res = await app.request('/health', {}, env);

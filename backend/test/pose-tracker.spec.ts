@@ -95,9 +95,12 @@ describe('PoseTracker API configuration',()=>{
     expect(partial.capabilities).toContain('on-device');
     expect(partial.validationStatus).not.toBe('verified');
     expect(canTrack(partial)).toBe(true);
-    const unsupported = resolveTrackingConfig({ exerciseId: '01qpYSe', name: 'upward facing dog stretch' });
-    expect(unsupported.nativePattern ?? null).toBeNull();
-    expect(canTrack(unsupported)).toBe(false);
+    const stretch = resolveTrackingConfig({ exerciseId: '01qpYSe', name: 'upward facing dog' });
+    expect(stretch.nativePattern).toBe('timed_hold');
+    expect(stretch.capabilities).toContain('session-duration');
+    const unknown = resolveTrackingConfig({ exerciseId: 'not-in-library', name: 'made up exercise' });
+    expect(unknown.nativePattern ?? null).toBeNull();
+    expect(canTrack(unknown)).toBe(false);
   });
   it('uses the native pattern for a documented provider exercise only when requested by the app', async () => {
     vi.stubEnv('POSETRACKER_ENABLED', 'false');

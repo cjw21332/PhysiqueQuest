@@ -8,7 +8,8 @@ import updateProfile from './fixtures/validation/UpdateProfileDto.json';
 import profilePhoto from './fixtures/validation/ProfilePhotoDto.json';
 import updateSettings from './fixtures/validation/UpdateSettingsDto.json';
 import createProgress from './fixtures/validation/CreateProgressDto.json';
-import { DietaryPlan, Meal, Water } from '../src/schemas/nutrition';
+import { DietaryPlan, Meal, MealFromScan, Water } from '../src/schemas/nutrition';
+import mealFromScan from './fixtures/validation/MealFromScanDto.json';
 import meal from './fixtures/validation/MealDto.json';
 import water from './fixtures/validation/WaterDto.json';
 import dietaryPlan from './fixtures/validation/DietaryPlanDto.json';
@@ -35,6 +36,7 @@ describe.each([
   ['UpdateSettingsDto', UpdateSettings, updateSettings],
   ['CreateProgressDto', CreateProgress, createProgress],
   ['MealDto', Meal, meal],
+  ['MealFromScanDto', MealFromScan, mealFromScan],
   ['WaterDto', Water, water],
   ['DietaryPlanDto', DietaryPlan, dietaryPlan],
   ['CreateWorkoutDto', W.CreateWorkout, fxCreateWorkout],
@@ -49,6 +51,10 @@ describe.each([
   it.each(fixtures.map((f, i) => [i, f] as const))('case %i', (_i, fixture) => {
     expect(outcome(schema, fixture.body)).toEqual(fixture.ok ? { ok: true, value: fixture.value } : { ok: false, response: fixture.response });
   });
+});
+
+it('MealFromScan keeps the DTO’s key order, which the save hash depends on', () => {
+  for (const fixture of mealFromScan as Fixture[]) if (fixture.ok) expect(JSON.stringify(validate(MealFromScan, structuredClone(fixture.body)))).toBe(JSON.stringify(fixture.value));
 });
 
 describe('parseIntPipe', () => {

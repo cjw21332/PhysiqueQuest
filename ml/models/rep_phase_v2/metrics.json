@@ -1,0 +1,39 @@
+{
+ "protocol": "5 rounds, people never shared between training and testing",
+ "own_clips": 0,
+ "beats_app": false,
+ "result": {
+  "fast phone, 15 a second": {
+   "app": {
+    "n": 52,
+    "exact": 48.1,
+    "within1": 80.8,
+    "mae": 1.19,
+    "relative": 0.06
+   },
+   "network": {
+    "n": 52,
+    "exact": 26.9,
+    "within1": 55.8,
+    "mae": 3.15,
+    "relative": 0.137
+   }
+  },
+  "slow phone, 5 a second": {
+   "app": {
+    "n": 52,
+    "exact": 50.0,
+    "within1": 71.2,
+    "mae": 3.63,
+    "relative": 0.1
+   },
+   "network": {
+    "n": 52,
+    "exact": 28.8,
+    "within1": 50.0,
+    "mae": 3.38,
+    "relative": 0.137
+   }
+  }
+ }
+}

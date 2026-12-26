@@ -123,6 +123,7 @@ export const macrosSchema = z.object({
   protein_g: z.number().finite().nonnegative().nullable(),
   carbs_g: z.number().finite().nonnegative().nullable(),
   fat_g: z.number().finite().nonnegative().nullable(),
+  fiber_g: z.number().finite().nonnegative().nullable().optional(),
 });
 
 export const foodEvidenceSchema = z.object({
@@ -166,6 +167,11 @@ export const analyzeResponseSchema = z.object({
   unmatched: z.array(z.string()),
   totals: macrosSchema,
   degraded: z.boolean(),
+  /** Items whose nutrition is still to be fetched; only sent when the app asked for names first. */
+  pending: z.array(z.number().int().nonnegative()).optional(),
+  /** One entry per item, null when the library does not know its usual serving. */
+  servings: z.array(z.object({ serving: z.string(), serving_g: z.number().positive() }).nullable()).optional(),
+  question: z.object({ item: z.number().int().nonnegative(), text: z.string(), if_no: z.object({ fdc_id: z.number(), description: z.string(), nutrition_source: z.string(), per_100g: macrosSchema }) }).optional(),
 }).superRefine((response, ctx) => {
   for (const key of ['kcal', 'protein_g', 'carbs_g', 'fat_g'] as const) {
     const incomplete = response.items.some(item => item[key] === null);
@@ -173,6 +179,13 @@ export const analyzeResponseSchema = z.object({
     if (response.totals[key] !== expected) ctx.addIssue({ code: 'custom', path: ['totals', key], message: 'Total does not match item values' });
   }
 });
+
+/** Second half of a names-first scan. Names and weights come from the signed evidence, never from the caller. */
+export const nutritionRequestSchema = z.strictObject({
+  items: z.array(z.strictObject({ evidence_ref: z.string().min(1).max(2048), localName: z.string().max(120).optional(), searchTerms: z.array(z.string().max(120)).max(8).optional(), isComposite: z.boolean().optional() })).min(1).max(20),
+});
+export type ScanMatch = { found: true; description: string; per_100g: z.infer<typeof macrosSchema> } & Pick<z.infer<typeof analyzedItemSchema>, 'fdc_id' | 'nutrition_ref' | 'nutrition_source' | 'reference_ingredients' | 'kcal' | 'protein_g' | 'carbs_g' | 'fat_g'>;
+export type ScanNutritionResponse = { request_id: string; matches: (ScanMatch | null)[]; degraded: boolean };
 
 export const foodCandidateSchema = z.object({
   fdc_id: z.number(),

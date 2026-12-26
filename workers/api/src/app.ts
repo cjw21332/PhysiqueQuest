@@ -6,6 +6,7 @@ import { authRoutes } from './routes/auth';
 import { profileRoutes } from './routes/profile';
 import { settingsRoutes } from './routes/settings';
 import { progressRoutes } from './routes/progress';
+import { foodScanRoutes } from './routes/foodscan';
 import { nutritionRoutes } from './routes/nutrition';
 import { workoutRoutes } from './routes/workouts';
 import { workoutWriteRoutes } from './routes/workout-writes';
@@ -14,6 +15,9 @@ import { coachDataRoutes } from './routes/coach-data';
 import { coachPlanRoutes } from './routes/coach-plan';
 import { leaderboardRoutes } from './routes/leaderboard';
 import { activityRoutes } from './routes/activity';
+import { analyticsRoutes } from './routes/analytics';
+import { notificationRoutes } from './routes/notifications';
+import { safetyRoutes } from './routes/safety';
 import { coachServiceRoutes } from './routes/coach-service';
 import { corsAllowed } from './auth/http';
 
@@ -69,6 +73,7 @@ app.route('/', profileRoutes());
 app.route('/', settingsRoutes());
 app.route('/', progressRoutes());
 app.route('/', nutritionRoutes());
+app.route('/', foodScanRoutes());
 app.route('/', workoutRoutes());
 app.route('/', workoutWriteRoutes());
 app.route('/', syncRoutes());
@@ -76,6 +81,9 @@ app.route('/', coachDataRoutes());
 app.route('/', coachPlanRoutes());
 app.route('/', leaderboardRoutes());
 app.route('/', activityRoutes());
+app.route('/', notificationRoutes());
+app.route('/', safetyRoutes());
+app.route('/', analyticsRoutes());
 
 // Everything not answered above goes to Render unchanged.
 app.all('*', c => proxyToOrigin(c.req.raw, c.env));

@@ -37,6 +37,9 @@ export class SafetyService {
       return (await this.insertOrExisting(owner, dto, { status: 'cancelled', occurredAt, ...details }, generation)).record;
     }
 
+    // "delivered" here means the phone network accepted the text; nobody can tell from it that the text was read.
+    if (dto.phoneText) return (await this.insertOrExisting(owner, dto, { ...(dto.phoneText === 'sent' ? { status: 'delivered', providerReference: 'phone-sms' } : { status: 'failed', errorCode: dto.phoneText === 'failed' ? 'PHONE_TEXT_FAILED' : 'PHONE_TEXT_UNCONFIRMED' }), occurredAt, ...details }, generation)).record;
+
     const profile = await this.profiles.findByUserId(userId);
     const available = this.provider.isAvailable();
     const contactConfigured = Boolean(profile.contactName?.trim() && profile.contactPhone?.trim());

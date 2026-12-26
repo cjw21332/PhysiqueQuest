@@ -16,6 +16,11 @@ test('keeps useful guidance while hiding technical details', () => {
   assert.equal(friendlyRequestMessage(404, 'Request failed (404)'), 'Something went wrong. Please try again.');
 });
 
+test('429 keeps messages that say how long to wait or name the scanner', () => {
+  for (const text of ['AI request limit reached. Try again in 42 minutes.', 'The food scanner is busy right now. Wait a moment, then try again.']) assert.equal(friendlyRequestMessage(429, text), text);
+  assert.equal(friendlyRequestMessage(429, 'ThrottlerException'), 'Too many attempts. Please wait a moment and try again.');
+});
+
 test('preserves server errors with status codes and caller aborts', () => {
   const serverError = Object.assign(new Error('validation failed'), { statusCode: 400 });
   const abortError = new DOMException('aborted', 'AbortError');

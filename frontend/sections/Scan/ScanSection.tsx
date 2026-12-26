@@ -130,6 +130,9 @@ export default function ScanSection({ profile }: { profile: Profile }) {
       if (controller.signal.aborted || generation !== analysisGeneration.current) return;
       setAnalysis(result);
       setScanStatus('ready');
+      if (!result.pending?.length) return;
+      const complete = await api.scanNutrition(result, controller.signal);
+      if (!controller.signal.aborted && generation === analysisGeneration.current) setAnalysis(complete);
     }catch(err){
       if (controller.signal.aborted || generation !== analysisGeneration.current) return;
       // The client cap only fires when the server itself went quiet, so name the
@@ -139,7 +142,7 @@ export default function ScanSection({ profile }: { profile: Profile }) {
       // fix, so it asks for a pause instead of presenting Try again as a fix.
       // An upstream timeout is usually the provider being slow or overloaded
       // rather than the photo, so it says so instead of blaming the picture.
-      setScanError(err instanceof ApiTimeoutError?`The scan was still running after ${Math.round(err.timeoutMs/1000)} seconds. Nothing was saved, so you can try the same photo again.`:err instanceof ApiRequestError&&err.statusCode===429?`${err.message} Wait about a minute, then scan this photo again.`:err instanceof ApiRequestError && err.statusCode === 500 ? 'The food scanner could not complete the analysis. Please try again.' : err instanceof ApiRequestError&&(err.statusCode===504||err.error==='UPSTREAM_TIMEOUT')?'The food scanner did not answer in time, so nothing was saved. Try again in a moment. If it keeps happening, retake the photo closer and in better light.':err instanceof Error?err.message:'Could not analyse this photo.');
+      setScanError(err instanceof ApiTimeoutError?`The scan was still running after ${Math.round(err.timeoutMs/1000)} seconds. Nothing was saved, so you can try the same photo again.`:err instanceof ApiRequestError&&err.statusCode===429&&err.message.startsWith('Too many attempts')?`${err.message} Wait about a minute, then scan this photo again.`:err instanceof ApiRequestError && err.statusCode === 500 ? 'The food scanner could not complete the analysis. Please try again.' : err instanceof ApiRequestError&&(err.statusCode===504||err.error==='UPSTREAM_TIMEOUT')?'The food scanner did not answer in time, so nothing was saved. Try again in a moment. If it keeps happening, retake the photo closer and in better light.':err instanceof Error?err.message:'Could not analyse this photo.');
       setScanStatus('error');
     } finally { if (analysisRequest.current === controller) analysisRequest.current = null; }
   },[]);
@@ -187,9 +190,9 @@ export default function ScanSection({ profile }: { profile: Profile }) {
     }catch(err){setRecoveryError(err instanceof Error?err.message:'Could not confirm the previous meal save. Try again.');}
     finally{setRecovering(false);}
   };
-  const saveFood=async(food:{name:string;calories:number|null;protein:number|null;carbs:number|null;fat:number|null;fdcId:number;servingSizeG:number},meal:MealName,amount:number,unit:'grams'|'servings')=>{
+  const saveFood=async(food:{name:string;calories:number|null;protein:number|null;carbs:number|null;fat:number|null;fiber?:number;fdcId:number;servingSizeG:number},meal:MealName,amount:number,unit:'grams'|'servings')=>{
     const grams=unit==='grams'?amount:amount*food.servingSizeG;const now=new Date();
-    const entry={name:food.name,meal,calories:food.calories,detail:`${food.name} · ${unit==='grams'?`${amount} g`:`${amount} serving(s) (${Math.round(grams)} g)`}`,time:now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false}),source:'Manual' as const,protein:food.protein,carbs:food.carbs,fat:food.fat,fdcId:food.fdcId,estWeightG:grams,...(food.servingSizeG>0?{servingSizeG:food.servingSizeG}:{})};
+    const entry={name:food.name,meal,calories:food.calories,detail:`${food.name} · ${unit==='grams'?`${amount} g`:`${amount} serving(s) (${Math.round(grams)} g)`}`,time:now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false}),source:'Manual' as const,protein:food.protein,carbs:food.carbs,fat:food.fat,...(food.fiber===undefined?{}:{fiber:food.fiber}),fdcId:food.fdcId,estWeightG:grams,...(food.servingSizeG>0?{servingSizeG:food.servingSizeG}:{})};
     setActionError('');
     if(preview || food.fdcId < 0){addPreviewEntries([{...entry,id:`preview-food-${Date.now()}`,date:day}]);return;}
     try{await addMeal(entry);setHighlightedMeal(meal);setView('nutrition');setNotice(`Saved to ${meal}.`);}catch(err){setActionError(err instanceof Error?err.message:'Could not save meal.');throw err;}

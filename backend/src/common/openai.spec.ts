@@ -24,6 +24,13 @@ describe('OpenAI integration', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('secret provider response', { status: 401 })));
     await expect(openAIResponse([], 100, AbortSignal.timeout(1000))).rejects.toEqual(new OpenAIRequestError(401));
   });
+  it('keeps only the safe error code from a 429', async () => {
+    process.env.OPENAI_API_KEY = 'test-key';
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'insufficient_quota', message: 'secret provider response' } }), { status: 429 })).mockResolvedValueOnce(new Response('not json', { status: 429 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(openAIResponse([], 100, AbortSignal.timeout(1000))).rejects.toMatchObject({ status: 429, code: 'insufficient_quota', message: 'OpenAI request failed' });
+    await expect(openAIResponse([], 100, AbortSignal.timeout(1000))).rejects.toMatchObject({ status: 429, code: undefined });
+  });
   it('uses an explicit scan model without changing the default for other calls', async () => {
     process.env.OPENAI_API_KEY = 'test-key';
     const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(response({ ok: true })));

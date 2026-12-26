@@ -9,6 +9,9 @@ import { UsdaService } from '../src/foodscan/services/usda.service.js';
 import { buildScannerApp, server } from './foodscan.harness.js';
 import { JSON_HEADERS, TINY_PNG_BASE64 } from './foodscan.fixtures.js';
 
+// These cover the online lookup, so the built-in food library stays out of the way.
+vi.mock('../src/foodscan/services/food-library.js', async original => ({ ...await original<object>(), libraryFoodByName: () => undefined }));
+
 /**
  * The scan pipeline end to end, with both providers mocked. These assert the
  * response contract and the macro arithmetic, not the providers themselves.
@@ -50,6 +53,21 @@ describe('POST /nutrition/scan', () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     await app?.close();
+  });
+
+  it('answers names at /scan/names and numbers at /scan/nutrition', async () => {
+    vi.stubEnv('JWT_SECRET', 'test-secret');
+    detectFoods.mockResolvedValue([{ food_name: 'dragon fruit', est_weight_g: 200, confidence: 0.9 }]);
+    lookupFood.mockResolvedValue({ ...RICE, description: 'Dragon fruit' });
+    const names = await server(app).post('/nutrition/scan/names').set(JSON_HEADERS).send({ image: TINY_PNG_BASE64 });
+    expect(names.status).toBe(200);
+    expect(names.body).toMatchObject({ pending: [0], items: [{ food_name: 'dragon fruit', found: false }] });
+    expect(lookupFood).not.toHaveBeenCalled();
+    const numbers = await server(app).post('/nutrition/scan/nutrition').set(JSON_HEADERS).send({ items: [{ evidence_ref: names.body.items[0].evidence_ref }] });
+    expect(numbers.status).toBe(200);
+    expect(numbers.body.matches).toMatchObject([{ found: true, kcal: 260 }]);
+    expect((await server(app).post('/nutrition/scan/nutrition').set(JSON_HEADERS).send({ items: [{ evidence_ref: 'ev1.forged.x' }] })).status).toBe(400);
+    vi.unstubAllEnvs();
   });
 
   const post = (body: unknown = { image: TINY_PNG_BASE64 }) =>

@@ -116,3 +116,36 @@ Simulated with the real timers. Still people: one frame of a real clip held with
 
 At 4 frames a second the 20 s setting wrongly interrupts 4 of 225. The settings were chosen on these clips. The phone's own motion sensor also counts as movement and is not part of this test.
 **The check still misses some still people. It is a backup, not protection to rely on.**
+
+## Update 2026-12-27: false and missed reps, upper-body framing, a tracker for every exercise
+
+Reported by experienced lifters: reps missed or invented, and upper-body exercises asking for the whole body.
+
+| Cause | Fix |
+|---|---|
+| Two-arm curls, raises, triceps work and pullovers were counted per side, so arms slightly out of step gave two reps | 279 exercises now count both sides as one; single-arm and alternating ones still count per side |
+| Sitting down or turning left the detector waiting for a return that never came | It starts again from the new position |
+| One big setup movement raised the bar so far that the next reps were ignored | A person's range is trusted only after three cycles |
+| Raises and pullovers needed the hips in view | Straight down from the shoulder stands in for a hidden hip |
+| One unreadable frame ended a timed hold | Gaps up to a second are allowed |
+
+Settings were chosen on the development clips. "Setup" puts five seconds of another person's squat or hinge in front of the set.
+The per-side fault was found on the exercise demos and was also visible in the independent clips, so those are not blind evidence for it.
+
+| Share within 1 rep, mean miss | Before | After |
+|---|---|---|
+| Development (52) | 77%, 1.37 | 79%, 1.23 |
+| Development after a squat / hinge setup | 31%, 2.81 / 50%, 2.48 | 42%, 2.19 / 58%, 1.87 |
+| Independent, lite (113) | 62%, 2.95 | 65%, 2.52 |
+| Independent, 5 pictures a second | 60%, 2.39 | 66%, 2.19 |
+| Independent, upper body only (33) | 52%, 3.88 | 64%, 2.42 |
+
+The 70% gate is still **not met**.
+
+All 1500 exercises have a tracker: joint counting, whole-body rhythm, or a timer for stretches, holds and cardio. This says a tracker exists, not that it is accurate.
+1324 demos have a skeleton. Looped ten times, 1107 of the 1223 counted ones (91%) give a steady count of one to four per loop (1072 before the per-side fix). Demos are not people training.
+Weakest: calf raises, wrist curls, shrugs, and whole-body moves such as twists, where 28 stay almost silent.
+
+Skeleton, compared with the heavy model on the independent clips: the full model's joints are 20 to 30% closer than the light one's and shake 25% less. A phone gets it for the next set only after proving fast enough (`mobile/poseModel.ts`). The speed limits are estimates, not yet checked on a phone.
+
+`83_train_counter.py` trains on slow-phone, hidden-joint and setup conditions, plus clips in `ml/data/own_clips`. On people it never saw (52 sets) it reached 56% within 1 at 15 pictures a second against the app's 81%, and 50% against 71% at 5. Not shipped.

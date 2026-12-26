@@ -9,7 +9,7 @@ import CircleExclamationPoint from 'lucide-react-native/icons/circle-exclamation
 import Clock from 'lucide-react-native/icons/clock';
 import VolumeX from 'lucide-react-native/icons/volume-x';
 
-type Delivery = 'idle' | 'pending' | 'delivered' | 'failed';
+export type Delivery = 'idle' | 'pending' | 'delivered' | 'sent' | 'unknown' | 'failed';
 const HOLD_MS = 3000, RING = 188, STROKE = 12;
 
 /** Both safety screens: what is happening scrolls, the one action that ends it never leaves the screen. */
@@ -29,7 +29,7 @@ function Step({ icon, title, detail, tone = C.text }: { icon: ReactNode; title: 
 }
 
 /** Shown before anything is sent: one question, the time left to answer it, and what happens at zero. */
-export function SafetyCheckScreen({ exercise, contactName, stillSeconds, seconds, total, onOkay }: { exercise: string; contactName?: string; stillSeconds: number; seconds: number; total: number; onOkay: () => void }) {
+export function SafetyCheckScreen({ exercise, contactName, willText, stillSeconds, seconds, total, onOkay }: { exercise: string; contactName?: string; willText?: boolean; stillSeconds: number; seconds: number; total: number; onOkay: () => void }) {
   const { height, width } = useWindowDimensions(), sideways = width > height;
   const size = height < 720 ? 128 : RING, radius = (size - STROKE) / 2, length = 2 * Math.PI * radius;
   return <SafetyScreen action={<>
@@ -52,14 +52,16 @@ export function SafetyCheckScreen({ exercise, contactName, stillSeconds, seconds
     </View>
     <Text style={styles.section} accessibilityRole="header">If you don’t answer</Text>
     <Step icon={<BellRing size={22} color={C.text}/>} title="A loud alarm sounds" detail="So people near you can hear it."/>
-    <Step icon={<CircleExclamationPoint size={22} color={C.text}/>} title={contactName ? `We try to alert ${contactName}` : 'We try to alert your emergency contact'} detail="Your location is not shared."/>
+    <Step icon={<CircleExclamationPoint size={22} color={C.text}/>} title={willText ? `This phone texts ${contactName || 'your emergency contact'}` : 'Nobody is texted'} detail={willText ? 'It says you stopped moving and gives your location, if the phone can find it.' : 'Save an emergency contact and allow SMS to change this.'}/>
   </SafetyScreen>;
 }
 
 const DELIVERY: Record<Delivery, { icon: typeof Check; tone: 'text' | 'green' | 'amber'; title: (name: string) => string; detail: string }> = {
-  idle: { icon: Clock, tone: 'text', title: name => `Alerting ${name}`, detail: 'Sending now. Your location is not shared.' },
-  pending: { icon: Clock, tone: 'text', title: name => `Alerting ${name}`, detail: 'Sending now. Your location is not shared.' },
+  idle: { icon: Clock, tone: 'text', title: name => `Alerting ${name}`, detail: 'Sending now.' },
+  pending: { icon: Clock, tone: 'text', title: name => `Alerting ${name}`, detail: 'Sending now.' },
   delivered: { icon: Check, tone: 'green', title: name => `Alert sent to ${name}`, detail: 'Delivery confirmed. Your location was not shared.' },
+  sent: { icon: Check, tone: 'green', title: name => `Text sent to ${name}`, detail: 'We can’t tell if they have read it.' },
+  unknown: { icon: CircleExclamationPoint, tone: 'amber', title: name => `Not sure the text reached ${name}`, detail: 'Call them, or ask someone near you.' },
   failed: { icon: CircleExclamationPoint, tone: 'amber', title: name => `Could not alert ${name}`, detail: 'Nobody has been told. Call them, or ask someone near you.' },
 };
 

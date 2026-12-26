@@ -7,8 +7,10 @@ const LOW = /plank|hold|stretch|bird dog|dead bug|wall sit|glute bridge|mobility
 const HIGH_PATTERNS = new Set(['jumping_jack', 'high_knees', 'mountain_climber']);
 
 export function exerciseIntensity(name: string, pattern = '', hold = false): Intensity {
+  // Holding still is the exercise, whatever the name says; a short stillness window would raise false alarms.
+  if (hold && pattern !== 'timed_activity') return 'low';
   if (HIGH.test(name) || HIGH_PATTERNS.has(pattern)) return 'high';
-  if (hold || LOW.test(name)) return 'low';
+  if (LOW.test(name)) return 'low';
   return 'moderate';
 }
 

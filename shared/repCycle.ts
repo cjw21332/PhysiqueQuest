@@ -15,6 +15,10 @@ export const CYCLE_TUNING = {
   /** A swing must reach this share of the person's recent range, so fidgets between reps are ignored. */
   recentRangeShare: 0.45,
   recentCycles: 5,
+  /** Cycles seen before the person's range is trusted, so one big setup movement cannot hide the reps after it. */
+  learnCycles: 3,
+  /** A swing back out this many times the smallest swing, without a return to rest, means the resting position changed. */
+  rebase: 3,
 };
 
 /** Faster than a joint moves in training; beyond this the landmark jumped, not the limb. */
@@ -42,10 +46,10 @@ export function createGlitchFilter(degreesPerSecond = GLITCH.degreesPerSecond) {
 
 export function createCycleDetector(direction: 1 | -1, minSwing: number, tuning = CYCLE_TUNING) {
   let moving = false;
-  let low = Infinity, lowAt = 0, high = -Infinity, highAt = 0;
+  let low = Infinity, lowAt = 0, high = -Infinity, highAt = 0, trough = Infinity, troughAt = 0;
   const recent: number[] = [];
   const typicalRom = () => [...recent].sort((a, b) => a - b)[Math.floor(recent.length / 2)] ?? 0;
-  const threshold = () => Math.max(minSwing, typicalRom() * tuning.recentRangeShare);
+  const threshold = () => Math.max(minSwing, recent.length < tuning.learnCycles ? 0 : typicalRom() * tuning.recentRangeShare);
   return {
     /** Swing of the cycle in progress, degrees; 0 while resting. */
     swing: () => (moving ? high - low : 0),
@@ -63,12 +67,17 @@ export function createCycleDetector(direction: 1 | -1, minSwing: number, tuning 
         // The rep starts when the joint leaves rest, not when it first got there.
         if (value <= low + 3) lowAt = timestamp;
         if (value - low < threshold()) return null;
-        moving = true; high = value; highAt = timestamp;
+        moving = true; high = trough = value; highAt = troughAt = timestamp;
         return null;
       }
-      if (value > high) { high = value; highAt = timestamp; return null; }
+      if (value > high) { high = trough = value; highAt = troughAt = timestamp; return null; }
+      if (value < trough) { trough = value; troughAt = timestamp; }
       const rom = high - low;
-      if (high - value < rom * tuning.returnFraction) return null;
+      if (high - value < rom * tuning.returnFraction) {
+        // Standing up, sitting down or turning never comes back. Count from the new position instead of waiting for the old one.
+        if (value - trough >= minSwing * tuning.rebase) { low = trough; lowAt = troughAt; high = trough = value; highAt = troughAt = timestamp; }
+        return null;
+      }
       const cycle = { startedAt: lowAt, peakAt: highAt, endedAt: timestamp, restAngle: low * direction, peakAngle: high * direction, rom };
       recent.push(rom);
       if (recent.length > tuning.recentCycles) recent.shift();

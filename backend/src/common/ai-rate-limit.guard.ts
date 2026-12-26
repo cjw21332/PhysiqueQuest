@@ -33,8 +33,9 @@ export class AiRateLimitGuard implements CanActivate {
     } catch { this.indexReady = undefined; throw new ServiceUnavailableException('AI request limits are temporarily unavailable.'); }
     if (counts[0] > perUser || counts[1] > total) {
       const reset = counts[1] > total ? (day + 1) * 86400000 : (hour + 1) * 3600000;
+      const minutes = Math.max(1, Math.ceil((reset - now) / 60000));
       res.setHeader('Retry-After', String(Math.max(1, Math.ceil((reset - now) / 1000))));
-      throw new HttpException('AI request limit reached. Please try again later.', 429);
+      throw new HttpException(`AI request limit reached. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`, 429);
     }
     return true;
   }

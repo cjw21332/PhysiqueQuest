@@ -141,11 +141,13 @@
 .pf-photo { display: grid; place-items: center; width: 144px; height: 144px; margin: 4px auto 16px; overflow: hidden; border-radius: 50%; background: var(--soft); color: var(--muted); }
 :is(.f-day, .f-stars button, .pf-switch, .f-check input):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-.wn-list { margin: 4px 0 12px; padding: 0; list-style: none; }
-.wn-list li { display: flex; gap: 14px; padding: 14px 0; border-bottom: var(--hairline); }
+.wn-list { margin: 0; padding: 0; list-style: none; }
+.wn-list li { display: flex; gap: 16px; padding: 16px 0; }
+.wn-list li + li { border-top: var(--hairline); }
+.wn-list li:last-child { padding-bottom: 0; }
 .wn-list svg { flex: none; margin-top: 1px; color: var(--green); }
-.wn-list strong { display: block; font-weight: 650; }
-.wn-list small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--t-sub); line-height: 1.45; }
+.wn-list h3 { margin: 0; font-size: 1.125rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.35; text-wrap: balance; }
+.wn-list p { margin: 4px 0 0; color: var(--muted); font-size: var(--t-body); line-height: 1.5; text-wrap: pretty; }
 
 /* Legal text */
 .policy-page { height: 100dvh; overflow-y: auto; }

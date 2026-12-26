@@ -3,6 +3,7 @@ import { titleCase } from '../../lib/titleCase';
 
 import { useEffect, useState } from 'react';
 import { api, type FoodCandidate } from '../../lib/api';
+import { mergeFoods, phoneFoods } from '../../lib/foodLibrary';
 
 export default function FoodNameSearch({ value, disabled, onChange, onSelect, hint = '' }: { value: string; disabled: boolean; onChange: (value: string) => void; onSelect: (food: FoodCandidate) => void; hint?: string }) {
   const [query, setQuery] = useState('');
@@ -13,10 +14,12 @@ export default function FoodNameSearch({ value, disabled, onChange, onSelect, hi
   useEffect(() => {
     if (!query.trim()) { setResults([]); setLoading(false); setError(''); return; }
     let active = true;
-    setLoading(true); setResults([]); setError('');
+    const own = phoneFoods(query);
+    setLoading(!own.length); setResults(own); setError('');
+    if (own.length >= 5) return;
     const timer = setTimeout(async () => {
-      try { const response = await api.searchFoods(query.trim()); if (active) setResults(response.candidates.slice(0, 5)); }
-      catch (err) { if (active) setError(err instanceof Error ? err.message : 'Food search unavailable. Try again.'); }
+      try { const response = await api.searchFoods(query.trim()); if (active) setResults(mergeFoods(own, response.candidates)); }
+      catch (err) { if (active && !own.length) setError(err instanceof Error ? err.message : 'Food search unavailable. Try again.'); }
       finally { if (active) setLoading(false); }
     }, 400);
     return () => { active = false; clearTimeout(timer); };

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { currentDeadline, remainingMs } from '../../common/foodscan/deadline-context.js';
-import { AppError, ErrorCode, serviceUnavailable, upstreamTimeout } from '../../common/foodscan/errors.js';
+import { AppError, ErrorCode, providerRateLimited, serviceUnavailable, upstreamTimeout } from '../../common/foodscan/errors.js';
 import { openAIResponse, OpenAIRequestError, OPENAI_MODEL } from '../../common/openai.js';
 import type { ImageMimeType } from '../foodscan.schemas.js';
 import type { TokenUsage } from '../foodscan-usage.service.js';
@@ -31,7 +31,7 @@ export async function readNutritionLabel(base64: string, mimeType: ImageMimeType
   } catch (error) {
     if (!received) onUsage?.(null);
     if (deadline?.signal.aborted || timeout.aborted) throw upstreamTimeout('vision model');
-    if (error instanceof OpenAIRequestError && error.status === 429) throw new AppError(ErrorCode.PROVIDER_RATE_LIMITED, 'The food scanner is busy right now. Wait a moment, then try again.');
+    if (error instanceof OpenAIRequestError && error.status === 429) throw providerRateLimited(error.code);
     if (error instanceof OpenAIRequestError && [0, 401, 403].includes(error.status)) throw serviceUnavailable('Vision provider is not configured or rejected its credentials');
     if (error instanceof z.ZodError || error instanceof SyntaxError) throw new AppError(ErrorCode.INVALID_REQUEST, LABEL_UNREADABLE);
     throw new AppError(ErrorCode.UPSTREAM_UNAVAILABLE, 'Could not read this label right now. Please try again.');

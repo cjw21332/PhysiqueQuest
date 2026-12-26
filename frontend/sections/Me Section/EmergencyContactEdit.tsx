@@ -49,7 +49,7 @@ export default function EmergencyContactEdit({ profile, onBack, onSave, error }:
       error={error}
     >
       <div className="k-notice">
-        <p>PhysiqueQuest will not contact this person on its own: inactivity alerts are not active during manual workouts. It is not an emergency service.</p>
+        <p>During camera tracking on Android, your phone texts this person if you stop moving and don’t answer. The text includes your location if you allow it. It needs signal, load and SMS permission. Nobody is contacted during other workouts. PhysiqueQuest is not an emergency service.</p>
       </div>
 
       <label className="k-field">

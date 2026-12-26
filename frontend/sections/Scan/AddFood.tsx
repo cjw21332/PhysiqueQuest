@@ -4,6 +4,7 @@ import { titleCase } from '../../lib/titleCase';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { mealNames, type MealName } from './types';
 import { api, type FoodCandidate, type FoodDetail } from '../../lib/api';
+import { mergeFoods, phoneFoods } from '../../lib/foodLibrary';
 import { Icon } from '../Home/icons';
 import { previewFoods } from './nutritionPresentation';
 import { recentFoodNames } from './recentFoods';
@@ -17,6 +18,7 @@ type SavedFood = {
   protein: number | null;
   carbs: number | null;
   fat: number | null;
+  fiber?: number;
   per: string;
   group: string;
   fdcId: number;
@@ -74,13 +76,15 @@ export default function AddFood({
     const trimmed = search.trim();
     latestQueryRef.current = trimmed;
     if (!trimmed) { setResults([]); setLoading(false); setError(''); return; }
-    setLoading(true);
+    const own = phoneFoods(trimmed);
+    if (own.length >= 5) { setLoading(false); return; }
+    setLoading(!own.length);
     setError('');
     try {
       const response = await api.searchFoods(trimmed);
-      if (latestQueryRef.current === trimmed) setResults(response.candidates.slice(0, 5));
+      if (latestQueryRef.current === trimmed) setResults(mergeFoods(own, response.candidates));
     } catch (err) {
-      if (latestQueryRef.current === trimmed) {
+      if (latestQueryRef.current === trimmed && !own.length) {
         setResults([]);
         setError(err instanceof Error ? err.message : 'Food search is unavailable. Try again.');
       }
@@ -100,9 +104,10 @@ export default function AddFood({
     setDetailLoading(false);
     setSelected(null);
     if (query.trim()) {
-      setResults([]);
+      const own = phoneFoods(query);
+      setResults(own);
       setError('');
-      setLoading(true);
+      setLoading(!own.length);
       debounceRef.current = setTimeout(() => void fetchResults(query), 500);
     } else { setResults([]); setLoading(false); setError(''); }
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
@@ -136,6 +141,7 @@ export default function AddFood({
     protein: macros.protein_g === null ? null : macros.protein_g * scale,
     carbs: macros.carbs_g === null ? null : macros.carbs_g * scale,
     fat: macros.fat_g === null ? null : macros.fat_g * scale,
+    fiber: macros.fiber_g == null ? null : macros.fiber_g * scale,
   } : null, [macros, scale]);
 
   const useRecent = (food: string) => {
@@ -153,6 +159,7 @@ export default function AddFood({
       protein: calculated.protein === null ? null : round(calculated.protein),
       carbs: calculated.carbs === null ? null : round(calculated.carbs),
       fat: calculated.fat === null ? null : round(calculated.fat),
+      ...(calculated.fiber === null ? {} : { fiber: round(calculated.fiber) }),
       per: 'per 100 g',
       group: selected.data_type,
       fdcId: selected.fdc_id,

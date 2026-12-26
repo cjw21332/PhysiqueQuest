@@ -1,3 +1,4 @@
+import { phoneFoodDetail } from './foodLibrary';
 import { changeJournal, journals, recordAction, workoutHistorySnapshot } from './workoutJournal';
 // API client configuration
 import { appVersionHeaders, clearAuthSession, session } from './session';
@@ -235,6 +236,7 @@ export interface ScannedMacros {
   protein_g: number | null;
   carbs_g: number | null;
   fat_g: number | null;
+  fiber_g?: number | null;
 }
 
 export interface FoodCandidate {
@@ -291,6 +293,9 @@ export interface ScannedItem {
   portion_method?: 'visual_estimate';
   portion_confidence?: null;
   region_confidence?: null;
+  localName?: string;
+  searchTerms?: string[];
+  isComposite?: boolean;
   weight_min_g?: null;
   weight_max_g?: null;
 }
@@ -304,6 +309,12 @@ export interface ScanAnalysis {
   totals: { [K in keyof ScannedMacros]: number | null };
   /** True when some USDA lookups failed and macros may be incomplete. */
   degraded: boolean;
+  /** Items whose nutrition is still being looked up. Absent from older servers. */
+  pending?: number[];
+  /** Usual serving of each item, null when unknown. Absent from older servers. */
+  servings?: ({ serving: string; serving_g: number } | null)[];
+  /** At most one question; answering no swaps the item for `if_no`. */
+  question?: { item: number; text: string; if_no: Required<Pick<ScannedItem, 'fdc_id' | 'description' | 'nutrition_source' | 'per_100g'>> };
 }
 
 export class ApiRequestError extends Error {
@@ -609,6 +620,8 @@ class ApiClient {
     });
   }
 
+  /** The profile last loaded on this phone. Tracking works offline, and its alarm must still know who to text. */
+  savedProfile() { return deviceCache.get('profile').data ?? null; }
   async getProfile(force = false) {
     return deviceCache.fetch('profile', () => this.request<any>('/profile', {
       method: 'GET',
@@ -950,6 +963,8 @@ class ApiClient {
     location?: { lat: number; lng: number; accuracyMeters: number; capturedAt: string };
     workoutSessionId?: string;
     exerciseId?: string;
+    /** How the Android app's own text to the emergency contact went. */
+    phoneText?: 'sent' | 'failed' | 'unknown';
   }) {
     return this.request<AlertRecord>('/safety/alerts', { method: 'POST', body: JSON.stringify(payload) });
   }
@@ -1005,12 +1020,28 @@ class ApiClient {
     description?: string,
     signal?: AbortSignal
   ) {
-    return this.request<ScanAnalysis>('/nutrition/scan', {
+    const send = (path: string) => this.request<ScanAnalysis>(path, {
       method: 'POST',
       timeoutMs,
       signal,
       body: JSON.stringify({ image: image.base64, mimeType: image.mimeType, ...(description?.trim() ? { description: description.trim() } : {}) }),
     });
+    // Names first, numbers second (scanNutrition). A server without that route still answers the whole scan at once.
+    return send('/nutrition/scan/names').catch(error => {
+      if (error instanceof ApiRequestError && error.statusCode === 404) return send('/nutrition/scan');
+      throw error;
+    });
+  }
+
+  /** Fills in the items a scan left pending. A food that cannot be looked up stays without nutrition. */
+  async scanNutrition(analysis: ScanAnalysis, signal?: AbortSignal): Promise<ScanAnalysis> {
+    const pending = analysis.pending ?? [];
+    type Matches = { matches: (Partial<ScannedItem> | null)[]; degraded: boolean };
+    const found = await this.request<Matches>('/nutrition/scan/nutrition', { method: 'POST', timeoutMs: 20_000, signal,
+      body: JSON.stringify({ items: pending.map(index => { const { evidence_ref, localName, searchTerms, isComposite } = analysis.items[index]; return { evidence_ref, localName, searchTerms, isComposite }; }) }) })
+      .catch((error): Matches => { if (signal?.aborted) throw error; return { matches: [], degraded: true }; });
+    const items = analysis.items.map((item, index) => ({ ...item, ...(pending.includes(index) ? found.matches?.[pending.indexOf(index)] ?? {} : {}) }));
+    return { ...analysis, items, pending: [], degraded: analysis.degraded || found.degraded };
   }
 
   /** Reads one serving from a photographed Nutrition Facts panel; returns the same shape as a food scan so the review flow is shared. */
@@ -1023,7 +1054,9 @@ class ApiClient {
   }
 
 
-  async getFoodDetail(fdcId: number) {
+  async getFoodDetail(fdcId: number): Promise<FoodDetail> {
+    const own = phoneFoodDetail(fdcId);
+    if (own) return own;
     return this.request<FoodDetail>(`/nutrition/foods/${encodeURIComponent(fdcId)}`);
   }
 

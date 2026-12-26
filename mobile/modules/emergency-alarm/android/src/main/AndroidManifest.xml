@@ -1,3 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+  <!-- Texts the person's emergency contact when the tracker alarm goes unanswered. Google Play needs a permissions declaration for this. -->
+  <uses-permission android:name="android.permission.SEND_SMS" />
+  <uses-feature android:name="android.hardware.telephony" android:required="false" />
 </manifest>

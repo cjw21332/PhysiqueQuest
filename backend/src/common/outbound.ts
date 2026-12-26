@@ -1,3 +1,6 @@
+/** Refuse redirects. Cloudflare's fetch rejects 'error'; 'manual' hands back the 3xx, which callers treat as a failure (not ok). */
+export const refuseRedirect: RequestRedirect = globalThis.navigator?.userAgent === 'Cloudflare-Workers' ? 'manual' : 'error';
+
 type Circuit = { failures: number; openUntil: number; probing: boolean };
 const circuits = new Map<string, Circuit>();
 export function resetOutboundCircuits() { circuits.clear(); }
@@ -21,5 +24,5 @@ export async function withCircuit<T>(key: string, operation: () => Promise<T>, f
 }
 export async function outboundFetch(url: string, options: RequestInit = {}) {
   const origin = new URL(url).origin;
-  return withCircuit(origin, () => fetch(url, { ...options, redirect: 'error', signal: options.signal ?? AbortSignal.timeout(10_000) }), response => response.status === 429 || response.status >= 500);
+  return withCircuit(origin, () => fetch(url, { ...options, redirect: refuseRedirect, signal: options.signal ?? AbortSignal.timeout(10_000) }), response => response.status === 429 || response.status >= 500);
 }

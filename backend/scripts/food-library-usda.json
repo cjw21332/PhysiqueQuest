@@ -1,0 +1,505 @@
+{
+ "Rice, white, long-grain, regular, unenriched, cooked without salt": {
+  "id": 169757,
+  "f": 0.28,
+  "c": 28.2,
+  "kcal": 130,
+  "p": 2.69,
+  "fib": 0.4
+ },
+ "Rice, brown, medium-grain, cooked (Includes foods for USDA's Food Distribution Program)": {
+  "id": 168875,
+  "fib": 1.8,
+  "p": 2.32,
+  "f": 0.83,
+  "c": 23.5,
+  "kcal": 112
+ },
+ "Chicken, broilers or fryers, thigh, meat and skin, cooked, stewed": {
+  "id": 173626,
+  "p": 23.3,
+  "fib": 0,
+  "f": 14.7,
+  "c": 0,
+  "kcal": 232
+ },
+ "Chicken, broilers or fryers, drumstick, meat and skin, cooked, stewed": {
+  "id": 173613,
+  "f": 10.6,
+  "c": 0,
+  "kcal": 204,
+  "p": 25.3,
+  "fib": 0
+ },
+ "Chicken, broilers or fryers, wing, meat and skin, cooked, stewed": {
+  "id": 173631,
+  "f": 16.8,
+  "c": 0,
+  "kcal": 249,
+  "p": 22.8,
+  "fib": 0
+ },
+ "Chicken, broilers or fryers, meat and skin, cooked, stewed": {
+  "id": 171051,
+  "fib": 0,
+  "p": 24.7,
+  "f": 12.6,
+  "c": 0,
+  "kcal": 219
+ },
+ "Chicken, broilers or fryers, leg, meat and skin, cooked, roasted": {
+  "id": 173617,
+  "fib": 0,
+  "f": 8.99,
+  "c": 0,
+  "kcal": 184,
+  "p": 24
+ },
+ "Chicken, broilers or fryers, meat and skin, cooked, fried, flour": {
+  "id": 171449,
+  "p": 28.6,
+  "fib": 0.1,
+  "f": 14.9,
+  "c": 3.15,
+  "kcal": 269
+ },
+ "Chicken, broilers or fryers, breast, meat only, cooked, roasted": {
+  "id": 171477,
+  "f": 3.57,
+  "c": 0,
+  "kcal": 165,
+  "p": 31,
+  "fib": 0
+ },
+ "Pork, fresh, shoulder, whole, separable lean and fat, cooked, roasted": {
+  "id": 167844,
+  "fib": 0,
+  "p": 23.3,
+  "f": 21.4,
+  "c": 0,
+  "kcal": 292
+ },
+ "Pork, fresh, loin, whole, separable lean and fat, cooked, broiled": {
+  "id": 167820,
+  "f": 13.9,
+  "c": 0,
+  "kcal": 242,
+  "p": 27.3,
+  "fib": 0
+ },
+ "Pork, fresh, spareribs, separable lean and fat, cooked, roasted": {
+  "id": 169178,
+  "f": 30.9,
+  "p": 20.9,
+  "c": 0,
+  "kcal": 361,
+  "fib": 0
+ },
+ "Pork, fresh, ground, cooked": {
+  "id": 167903,
+  "f": 20.8,
+  "c": 0,
+  "kcal": 297,
+  "p": 25.7,
+  "fib": 0
+ },
+ "Pork, fresh, shoulder, whole, separable lean and fat, raw": {
+  "id": 167843,
+  "f": 18,
+  "c": 0,
+  "kcal": 236,
+  "fib": 0,
+  "p": 17.2
+ },
+ "Beef, chuck, arm pot roast, separable lean and fat, trimmed to 0\" fat, all grades, cooked, braised": {
+  "id": 170213,
+  "c": 0,
+  "fib": 0,
+  "kcal": 297,
+  "f": 19.2,
+  "p": 28.9
+ },
+ "Beef, flank, steak, separable lean and fat, trimmed to 0\" fat, choice, cooked, broiled": {
+  "id": 169435,
+  "c": 0,
+  "fib": 0,
+  "f": 9.31,
+  "p": 27.6,
+  "kcal": 202
+ },
+ "Fish, tilapia, cooked, dry heat": {
+  "id": 175177,
+  "p": 26.2,
+  "fib": 0,
+  "f": 2.65,
+  "c": 0,
+  "kcal": 128
+ },
+ "Fish, milkfish, cooked, dry heat": {
+  "id": 171995,
+  "f": 8.63,
+  "c": 0,
+  "kcal": 190,
+  "fib": 0,
+  "p": 26.3
+ },
+ "Fish, tuna, light, canned in water, without salt, drained solids": {
+  "id": 171986,
+  "p": 25.5,
+  "f": 0.82,
+  "kcal": 116,
+  "c": 0,
+  "fib": 0
+ },
+ "Fish, sardine, Pacific, canned in tomato sauce, drained solids with bone": {
+  "id": 175140,
+  "fib": 0.1,
+  "p": 20.9,
+  "f": 10.4,
+  "c": 0.54,
+  "kcal": 185
+ },
+ "Crustaceans, shrimp, cooked": {
+  "id": 175180,
+  "p": 24,
+  "f": 0.28,
+  "c": 0.2,
+  "kcal": 99
+ },
+ "Egg, whole, cooked, hard-boiled": {
+  "id": 173424,
+  "fib": 0,
+  "kcal": 155,
+  "p": 12.6,
+  "f": 10.6,
+  "c": 1.12
+ },
+ "Egg, whole, cooked, fried": {
+  "id": 173423,
+  "fib": 0,
+  "p": 13.6,
+  "f": 14.8,
+  "c": 0.83,
+  "kcal": 196
+ },
+ "Egg, whole, cooked, scrambled": {
+  "id": 172187,
+  "fib": 0,
+  "p": 9.99,
+  "f": 11,
+  "c": 1.61,
+  "kcal": 149
+ },
+ "Egg, whole, raw, fresh": {
+  "id": 171287,
+  "kcal": 143,
+  "p": 12.6,
+  "f": 9.51,
+  "c": 0.72,
+  "fib": 0
+ },
+ "Pasta, cooked, unenriched, without added salt": {
+  "id": 168928,
+  "f": 0.93,
+  "p": 5.8,
+  "fib": 1.8,
+  "c": 30.9,
+  "kcal": 158
+ },
+ "Noodles, egg, unenriched, cooked, without added salt": {
+  "id": 168926,
+  "c": 25.2,
+  "kcal": 138,
+  "fib": 1.2,
+  "p": 4.54,
+  "f": 2.07
+ },
+ "Rice noodles, cooked": {
+  "id": 168914,
+  "fib": 1,
+  "f": 0.2,
+  "c": 24,
+  "kcal": 108,
+  "p": 1.79
+ },
+ "Noodles, egg, dry, unenriched": {
+  "id": 169755,
+  "c": 71.3,
+  "kcal": 384,
+  "f": 4.44,
+  "fib": 3.3,
+  "p": 14.2
+ },
+ "Oil, soybean, salad or cooking": {
+  "id": 171411,
+  "p": 0,
+  "fib": 0,
+  "f": 100,
+  "c": 0,
+  "kcal": 884
+ },
+ "Soy sauce made from soy (tamari)": {
+  "id": 174278,
+  "c": 5.57,
+  "kcal": 60,
+  "p": 10.5,
+  "fib": 0.8,
+  "f": 0.1
+ },
+ "Vinegar, cider": {
+  "id": 173469,
+  "fib": 0,
+  "f": 0,
+  "p": 0,
+  "c": 0.93,
+  "kcal": 21
+ },
+ "Sugars, granulated": {
+  "id": 169655,
+  "p": 0,
+  "f": 0,
+  "kcal": 387,
+  "c": 100,
+  "fib": 0
+ },
+ "Sauce, fish, ready-to-serve": {
+  "id": 174531,
+  "f": 0.01,
+  "c": 3.64,
+  "kcal": 35,
+  "p": 5.06,
+  "fib": 0
+ },
+ "Tomato products, canned, sauce": {
+  "id": 170054,
+  "p": 1.2,
+  "kcal": 24,
+  "f": 0.3,
+  "c": 5.31,
+  "fib": 1.5
+ },
+ "Tomatoes, red, ripe, cooked": {
+  "id": 170050,
+  "c": 4.01,
+  "kcal": 18,
+  "p": 0.95,
+  "fib": 0.7,
+  "f": 0.11
+ },
+ "Onions, cooked, boiled, drained, without salt": {
+  "id": 170001,
+  "c": 10.2,
+  "kcal": 44,
+  "p": 1.36,
+  "fib": 1.4,
+  "f": 0.19
+ },
+ "Garlic, raw": {
+  "id": 169230,
+  "c": 33.1,
+  "kcal": 149,
+  "fib": 2.1,
+  "p": 6.36,
+  "f": 0.5
+ },
+ "Potatoes, boiled, cooked without skin, flesh, without salt": {
+  "id": 170440,
+  "c": 20,
+  "kcal": 86,
+  "f": 0.1,
+  "p": 1.71,
+  "fib": 1.8
+ },
+ "Carrots, cooked, boiled, drained, without salt": {
+  "id": 170394,
+  "f": 0.18,
+  "p": 0.76,
+  "fib": 3,
+  "c": 8.22,
+  "kcal": 35
+ },
+ "Cabbage, cooked, boiled, drained, without salt": {
+  "id": 169976,
+  "p": 1.27,
+  "fib": 1.9,
+  "f": 0.06,
+  "c": 5.51,
+  "kcal": 23
+ },
+ "Radishes, oriental, cooked, boiled, drained, without salt": {
+  "id": 168452,
+  "c": 3.43,
+  "kcal": 17,
+  "f": 0.24,
+  "fib": 1.6,
+  "p": 0.67
+ },
+ "Beans, snap, green, cooked, boiled, drained, without salt": {
+  "id": 169141,
+  "c": 7.88,
+  "kcal": 35,
+  "fib": 3.2,
+  "p": 1.89,
+  "f": 0.28
+ },
+ "Eggplant, cooked, boiled, drained, without salt": {
+  "id": 169229,
+  "c": 8.73,
+  "kcal": 35,
+  "p": 0.83,
+  "fib": 2.5,
+  "f": 0.23
+ },
+ "Squash, winter, acorn, cooked, baked, without salt": {
+  "id": 169293,
+  "fib": 4.4,
+  "f": 0.14,
+  "c": 14.6,
+  "kcal": 56,
+  "p": 1.12
+ },
+ "Balsam-pear (bitter gourd), pods, cooked, boiled, drained, without salt": {
+  "id": 168394,
+  "c": 4.32,
+  "kcal": 19,
+  "f": 0.18,
+  "p": 0.84,
+  "fib": 2
+ },
+ "Okra, cooked, boiled, drained, without salt": {
+  "id": 169261,
+  "fib": 2.5,
+  "f": 0.21,
+  "c": 4.51,
+  "kcal": 22,
+  "p": 1.87
+ },
+ "Papayas, raw": {
+  "id": 169926,
+  "p": 0.47,
+  "fib": 1.7,
+  "f": 0.26,
+  "c": 10.8,
+  "kcal": 43
+ },
+ "Tamarinds, raw": {
+  "id": 167763,
+  "fib": 5.1,
+  "p": 2.8,
+  "f": 0.6,
+  "c": 62.5,
+  "kcal": 239
+ },
+ "Drumstick leaves, cooked, boiled, drained, without salt": {
+  "id": 168417,
+  "c": 11.2,
+  "kcal": 60,
+  "f": 0.93,
+  "fib": 2,
+  "p": 5.27
+ },
+ "Mung beans, mature seeds, cooked, boiled, without salt": {
+  "id": 174257,
+  "c": 19.2,
+  "kcal": 105,
+  "f": 0.38,
+  "p": 7.02,
+  "fib": 7.6
+ },
+ "Taro leaves, cooked, steamed, without salt": {
+  "id": 168488,
+  "fib": 2,
+  "f": 0.41,
+  "c": 4.02,
+  "kcal": 24,
+  "p": 2.72
+ },
+ "Nuts, coconut milk, raw (liquid expressed from grated meat and water)": {
+  "id": 170172,
+  "p": 2.29,
+  "fib": 2.2,
+  "f": 23.8,
+  "c": 5.54,
+  "kcal": 230
+ },
+ "Tofu, extra firm, prepared with nigari": {
+  "id": 174290,
+  "p": 9.98,
+  "fib": 1,
+  "f": 5.26,
+  "c": 1.18,
+  "kcal": 83
+ },
+ "Bananas, raw": {
+  "id": 173944,
+  "c": 22.8,
+  "kcal": 89,
+  "fib": 2.6,
+  "p": 1.09,
+  "f": 0.33
+ },
+ "Beverages, Whey protein powder isolate": {
+  "id": 173177,
+  "f": 1.16,
+  "c": 29.1,
+  "kcal": 359,
+  "p": 58.1,
+  "fib": 0
+ },
+ "Frankfurter, meat, heated": {
+  "id": 174615,
+  "fib": 0,
+  "p": 9.77,
+  "f": 24.3,
+  "c": 4.9,
+  "kcal": 278
+ },
+ "Bread, white, commercially prepared (includes soft bread crumbs)": {
+  "id": 174924,
+  "fib": 2.7,
+  "f": 3.33,
+  "c": 49.4,
+  "kcal": 266,
+  "p": 8.85
+ },
+ "Chicken, broilers or fryers, thigh, meat only, cooked, stewed": {
+  "id": 172389,
+  "p": 25,
+  "fib": 0,
+  "f": 9.79,
+  "c": 0,
+  "kcal": 195
+ },
+ "Chicken, broilers or fryers, drumstick, meat only, cooked, stewed": {
+  "id": 172377,
+  "f": 5.71,
+  "c": 0,
+  "kcal": 169,
+  "p": 27.5,
+  "fib": 0
+ },
+ "Chicken, broilers or fryers, wing, meat only, cooked, stewed": {
+  "id": 172393,
+  "kcal": 181,
+  "f": 7.18,
+  "c": 0,
+  "p": 27.2,
+  "fib": 0
+ },
+ "Chicken, broilers or fryers, meat only, cooked, stewed": {
+  "id": 171451,
+  "p": 27.3,
+  "fib": 0,
+  "f": 6.71,
+  "c": 0,
+  "kcal": 177
+ },
+ "Chicken, broilers or fryers, leg, meat only, cooked, roasted": {
+  "id": 172380,
+  "f": 7.8,
+  "c": 0,
+  "kcal": 174,
+  "p": 24.2,
+  "fib": 0
+ }
+}

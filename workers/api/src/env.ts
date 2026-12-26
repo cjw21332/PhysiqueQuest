@@ -11,6 +11,11 @@ export type Env = {
   GOOGLE_WEB_CLIENT_ID: string;
   MONGODB_URI?: string;
   MONGO_HOLDER: DurableObjectNamespace;
+  FOOD_SCANNER?: DurableObjectNamespace;
+  /** Worker secrets for the food scanner; while either is unset, scans pass through to Render. */
+  OPENAI_API_KEY?: string;
+  USDA_API_KEY?: string;
+  OPENAI_MODEL?: string;
   // Copied from the Render service so session cookies and origin checks behave the same (backend/src/auth/session-cookie.ts).
   NODE_ENV?: string;
   CORS_ALLOWED_ORIGINS?: string;

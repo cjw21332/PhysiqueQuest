@@ -141,6 +141,10 @@ span.sn-add { display: inline-flex; align-items: center; gap: 6px; color: var(--
 .sn-items .unmatched .sn-item-name small:first-of-type { color: var(--amber); font-weight: 600; }
 .sn-items .excluded :is(.sn-item-name, .k-field, details) { opacity: .5; }
 .sn-items .excluded .sn-item-name b { text-decoration: line-through; }
+.sn-servings { display: grid; gap: 6px; }
+.sn-servings .k-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.sn-servings .k-chip { justify-content: center; min-width: 0; padding: 0 4px; }
+.sn-question h3 { font-size: 1rem; font-weight: 650; }
 .sn-item-actions { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .sn-progress { display: block; height: 8px; margin-top: 12px; }
 .sn-wait { display: flex; align-items: center; gap: 10px; }

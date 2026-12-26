@@ -22,7 +22,7 @@ const components = async (file, react = React) => {
   const calorieProgress = await load('sections/Home/CalorieProgress.tsx');
   const nutrientTotal = await load('sections/Scan/nutrientTotal.ts');
   const additionalNutrition = await load('sections/Scan/AdditionalNutrition.tsx', name => name === './nutrientTotal' ? nutrientTotal : require(name));
-  const foodNameSearch = await load('sections/Scan/FoodNameSearch.tsx', name => name === '../../lib/api' ? { api: {} } : name.endsWith('/titleCase') ? { titleCase } : require(name));
+  const foodNameSearch = await load('sections/Scan/FoodNameSearch.tsx', name => name === '../../lib/api' ? { api: {} } : name.endsWith('/foodLibrary') ? { phoneFoods: () => [], mergeFoods: (own, found) => [...own, ...found].slice(0, 5) } : name.endsWith('/titleCase') ? { titleCase } : require(name));
   const mealDiary = await load('sections/Scan/MealDiary.tsx', name => name === '../Home/icons' ? icons : name === './types' ? types : name === './nutrientTotal' ? nutrientTotal : name.endsWith('/titleCase') ? { titleCase } : require(name));
   const waterTracker = await load('sections/Scan/WaterTracker.tsx', name => name === '../Home/icons' ? icons : require(name));
   const sheet = await load('components/Sheet.tsx', name => name === '../sections/Home/icons' ? icons : name === './sheet.css' ? {} : require(name));
@@ -54,7 +54,7 @@ test('typed food names use debounced backend search and ignore obsolete results'
   const react = { ...React, useState(initial) { const index = cursor++; if (!(index in state)) state[index] = initial; return [state[index], value => { state[index] = typeof value === 'function' ? value(state[index]) : value; }]; }, useEffect(callback) { effect = callback; } };
   const calls = [];
   const api = { searchFoods(query) { return new Promise(resolve => { calls.push({ query, resolve }); }); } };
-  const { default: Search } = await load('sections/Scan/FoodNameSearch.tsx', name => name === 'react' ? react : name === '../../lib/api' ? { api } : name.endsWith('/titleCase') ? { titleCase } : require(name));
+  const { default: Search } = await load('sections/Scan/FoodNameSearch.tsx', name => name === 'react' ? react : name === '../../lib/api' ? { api } : name.endsWith('/foodLibrary') ? { phoneFoods: () => [], mergeFoods: (own, found) => [...own, ...found].slice(0, 5) } : name.endsWith('/titleCase') ? { titleCase } : require(name));
   let value = 'Rice'; let selected;
   const render = () => { cursor = 0; return Search({ value, disabled: false, onChange(next) { value = next; }, onSelect(food) { selected = food; } }); };
   const find = (node, type) => {

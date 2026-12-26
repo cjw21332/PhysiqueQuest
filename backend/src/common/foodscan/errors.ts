@@ -136,6 +136,12 @@ export const rateLimited = (message: string, retryAfterSeconds: number) => {
   return err;
 };
 
+/** Spent credit does not clear by waiting, so it must not read like a short rate limit. */
+export const providerRateLimited = (providerCode?: string) =>
+  new AppError(ErrorCode.PROVIDER_RATE_LIMITED, providerCode === 'insufficient_quota' || providerCode?.startsWith('billing_')
+    ? 'The food scanner is paused right now. Search for the food or add it manually instead.'
+    : 'The food scanner is busy right now. Wait a moment, then try again.');
+
 export function statusForCode(code: ErrorCodeValue): number {
   return STATUS_BY_CODE[code];
 }

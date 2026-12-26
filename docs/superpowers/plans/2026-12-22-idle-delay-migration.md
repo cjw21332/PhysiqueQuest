@@ -1,6 +1,6 @@
 # Idle delay: findings, measured timings, and the off-Render migration
 
-Date: 2026-12-21/22 (UTC times below). Status: deployed to **staging only** on the owner's go-ahead: version `052b998c`, rollback target `97fac182`. The staging results are in §4a. **Production P1 and P3 are done** (§5a, §5b). The P4 code is in (§5c) and ships with the next APK build. Nothing has been pushed or committed.
+Date: 2026-12-21/22 (UTC times below). Status: deployed to **staging only** on the owner's go-ahead: version `052b998c`, rollback target `97fac182`. The staging results are in §4a. **Production P1 and P3 are done** (§5a, §5b). Commit `7a37708` is pushed, and the owner confirmed the Render redeploy. Post-deploy smoke: Render API `/health`, `/ready` and `/api/config`, Render web `/launch`, and Render coach `sync-status` all return 200; Worker `/ready` 200, and the edge catalog 200. The P4 code is in (§5c) and ships with the next APK build. Nothing has been pushed or committed.
 
 **Not met yet:**
 - **Signed-in timings after idle (task item 4).** There are no real login, sync or coach timings from the app after a long idle; §2 has endpoint-level probes only. These timings need the staging run (§4) with the owner signed in on the device.

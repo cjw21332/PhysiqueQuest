@@ -14,6 +14,7 @@ test('both Expo entry directories support the bundled pose model', () => {
   assert.ok(config.resolver.assetExts.includes('task'));
   assert.ok(rootConfig.resolver.assetExts.includes('task'));
   assert.ok(existsSync(path.join(mobile, 'assets/pose_landmarker_lite.task')));
+  assert.ok(existsSync(path.join(mobile, 'assets/pose_landmarker_full.task')));
 });
 
 test('Metro can see every shared source imported by the native camera entry points', () => {

@@ -4,13 +4,21 @@ main = "src/index.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
+# The food scanner is the backend's own code; its few Nest imports resolve to a small shim.
+[alias]
+"backend-scanner" = "../../backend/src/foodscan/edge-scanner.ts"
+"backend-analytics" = "../../backend/src/analytics/queries.ts"
+"@nestjs/common" = "./src/foodscan/nest-shim.ts"
+"@nestjs/config" = "./src/foodscan/nest-shim.ts"
+
 [vars]
 ORIGIN_URL = "https://physiquequest-api.onrender.com"
 # Standalone coach service behind /api/coach-service/* (key coach-service answers catalog reads from Atlas).
 COACH_ORIGIN_URL = "https://physiquequest-coach.onrender.com"
-# Re-enabled 2026-12-16 after the idle-shutdown fix; leaderboard and activity wait for a day under 50% of the DO duration allowance.
+# Re-enabled 2026-12-16 after the idle-shutdown fix. leaderboard and activity on 2026-12-25: one 128 MB holder awake all day is
+# about 10,800 GB-s, under the Free plan's 13,000 a day, so more routes on the same holder cannot use the allowance up alone.
 # coach-service on 2026-12-21 (P3, staging parity 22/22): catalog reads from Atlas; plan generation still goes to Render coach.
-MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan,coach-service"
+MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan,leaderboard,activity,coach-service,foodscan,notifications,analytics,safety"
 AI_RATE_LIMIT_PER_USER_HOUR = "30"
 AI_RATE_LIMIT_GLOBAL_DAY = "500"
 # One holder per environment (2026-12-16): ~11 users, and every extra holder spends the Free plan's Durable Objects duration.
@@ -21,11 +29,16 @@ CORS_ALLOWED_ORIGINS = "https://appassets.androidplatform.net,https://physiquequ
 COOKIE_SAMESITE = "none"
 COOKIE_SECURE = "true"
 GOOGLE_WEB_CLIENT_ID = "390685281626-3g9bucvvl5t3sfjg3e6tj0gvaupsdcl5.apps.googleusercontent.com"
-# Secrets (wrangler secret put): JWT_SECRET, MONGODB_URI
+# Secrets (wrangler secret put): JWT_SECRET, MONGODB_URI, HEALTH_DATA_ENCRYPTION_KEY, and OPENAI_API_KEY + USDA_API_KEY for
+# foodscan (while either is missing, scans go to Render).
 
 [[durable_objects.bindings]]
 name = "MONGO_HOLDER"
 class_name = "MongoHolder"
+
+[[durable_objects.bindings]]
+name = "FOOD_SCANNER"
+class_name = "FoodScanner"
 
 # Monday 00:05 UTC: the weekly ranker pass (src/cron.ts), just after the competition week starts.
 [triggers]
@@ -35,6 +48,10 @@ crons = ["5 0 * * 1"]
 tag = "v1"
 new_sqlite_classes = ["MongoHolder"]
 
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["FoodScanner"]
+
 [observability]
 enabled = true
 
@@ -43,6 +60,10 @@ name = "pq-api-staging"
 [[env.staging.durable_objects.bindings]]
 name = "MONGO_HOLDER"
 class_name = "MongoHolder"
+
+[[env.staging.durable_objects.bindings]]
+name = "FOOD_SCANNER"
+class_name = "FoodScanner"
 
 # Staging shares the production database: one weekly pass (production's) is enough.
 [env.staging.triggers]
@@ -59,7 +80,7 @@ not_found_handling = "404-page"
 ORIGIN_URL = "https://physiquequest-api.onrender.com"
 # Standalone coach service behind /api/coach-service/* (key coach-service answers catalog reads from Atlas).
 COACH_ORIGIN_URL = "https://physiquequest-coach.onrender.com"
-MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan,leaderboard,activity,coach-service"
+MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan,leaderboard,activity,coach-service,foodscan,notifications,analytics,safety"
 AI_RATE_LIMIT_PER_USER_HOUR = "30"
 AI_RATE_LIMIT_GLOBAL_DAY = "500"
 # One holder per environment (2026-12-16): ~11 users, and every extra holder spends the Free plan's Durable Objects duration.

@@ -1,3 +1,4 @@
+import { libraryFood } from './food-library.js';
 import { Injectable } from '@nestjs/common';
 import { FoodScanConfigService } from '../../common/foodscan/foodscan-config.js';
 import { notFound, serviceUnavailable } from '../../common/foodscan/errors.js';
@@ -39,7 +40,9 @@ export interface NutrientResult {
   protein_g_per_100g: number | null;
   carbs_g_per_100g: number | null;
   fat_g_per_100g: number | null;
+  fiber_g_per_100g?: number | null;
   servingSizeG?: number;
+  source?: string;
 }
 
 /**
@@ -153,6 +156,8 @@ export class UsdaService {
   }
 
   async getNutrients(fdcId: number): Promise<NutrientResult> {
+    const own = libraryFood(fdcId);
+    if (own) return own;
     this.requireConfigured();
     const cached = detailCache.get(String(fdcId));
     if (cached) return cached;

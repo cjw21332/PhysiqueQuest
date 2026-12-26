@@ -16,13 +16,13 @@ import Volume2 from 'lucide-react-native/icons/volume-2';
 import VolumeX from 'lucide-react-native/icons/volume-x';
 import Wrench from 'lucide-react-native/icons/wrench';
 import Svg, { Path } from 'react-native-svg';
-import Animated, { cancelAnimation, useAnimatedProps, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import NativeTrackingCamera, { type NativeTrackingOptions } from './NativeTrackingCamera';
 import { createPoseStartGate, framingHint, trackingView } from './poseStartGate';
 import { createCameraRecovery, cameraRecoveryMessage, type CameraRecoveryState } from '../shared/cameraRecovery';
 import { createPoseSessionClock, POSE_ISSUES, repSlowdown, type NativePoseSummary, type PoseIssueId, type TrackedSetPlan } from '../shared/poseSessionSummary';
 import { createLandmarkFilter } from '../shared/landmarkFilter';
-import { POSE_HOLD_MS } from './poseOverlay';
+import { createPoseMotion, jointSlot, livePath, POSE_END_MS, poseOpacity, segmentPath, type PoseMotion } from './poseMotion';
 import { createStablePoseSegments } from './poseSegments';
 import { createLiftTrace } from './liftTrace';
 import { createPoseCueController, type PoseCue } from './poseCue';
@@ -31,7 +31,7 @@ import { createRiskMonitor, type RiskAlert } from './poseRisk';
 import { exerciseIntensity, SAFETY_PROFILE } from '../shared/exerciseIntensity';
 import { startNativeAlarm, stopNativeAlarm } from './inactivity/nativeAlarm';
 import { createMovementDetector } from './inactivity/movement.mjs';
-import PoseAlarmScreen, { SafetyCheckScreen } from './PoseAlarmScreen';
+import PoseAlarmScreen, { SafetyCheckScreen, type Delivery } from './PoseAlarmScreen';
 import {
   createExerciseCounter,
   isPatternId,
@@ -42,7 +42,7 @@ import {
   type PatternId,
 } from '../shared/exerciseEngine';
 
-type Props = { token?: string; exercise: string; name: string; pattern: string; support?: string; contactName?: string; age?: number; override?: ExerciseConfigOverride; set?: TrackedSetPlan; close: (summary?: NativePoseSummary) => void; onSafetyAlarm: () => void; onSafetyStop: () => void; deliveryStatus: 'idle' | 'pending' | 'delivered' | 'failed' };
+type Props = { token?: string; exercise: string; name: string; pattern: string; support?: string; contactName?: string; /** This phone can text the contact by itself. */ willText?: boolean; age?: number; override?: ExerciseConfigOverride; set?: TrackedSetPlan; close: (summary?: NativePoseSummary) => void; /** The "Are you okay?" countdown began. */ onSafetyCheck?: () => void; onSafetyAlarm: () => void; onSafetyStop: () => void; deliveryStatus: Delivery };
 
 const supportLabel = (support?: string) => {
   if (support === 'FULLY_SUPPORTED') return 'Camera tracking available';
@@ -60,6 +60,7 @@ const bones = [
   [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
   [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28],
 ] as const;
+const boneSlots = bones.map(([a, b]) => [jointSlot(a), jointSlot(b)]);
 const faultJoints: Record<string, readonly number[]> = {
   uneven_bar: [11, 12, 13, 14, 15, 16], body_line: [11, 12, 23, 24, 27, 28], spine_neutral: [11, 12, 23, 24],
   knee_valgus: [23, 24, 25, 26, 27, 28], knee_over_toe: [25, 26, 27, 28], torso_swing: [11, 12, 23, 24],
@@ -72,7 +73,7 @@ const mapPoint = (landmark: { x: number; y: number } | undefined, width: number,
 const CAPTURE_CLOCK_RESET_MS = 2000;
 const STATUS_HOLD_MS = 1200;
 
-export default function PoseTrackerNative({ name, pattern, support, contactName, age, override, set, close, onSafetyAlarm, onSafetyStop, deliveryStatus }: Props) {
+export default function PoseTrackerNative({ name, pattern, support, contactName, willText, age, override, set, close, onSafetyCheck, onSafetyAlarm, onSafetyStop, deliveryStatus }: Props) {
   const intensity = exerciseIntensity(name, pattern, isPatternId(pattern) && patternSpec(pattern).mode === 'hold');
   const safetyProfile = SAFETY_PROFILE[intensity];
   const insets = useSafeAreaInsets();
@@ -88,12 +89,11 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
   const [recoveryState, setRecoveryState] = useState<CameraRecoveryState>({phase:'idle',attempt:0});
   const [snapshot, setSnapshot] = useState<EngineSnapshot | null>(null);
   const [status, setStatus] = useState('Getting your camera ready…');
-  const skeletonPath = useSharedValue('');
-  const skeletonOpacity = useSharedValue(0);
-  const faultPath = useSharedValue('');
-  const tracePath = useSharedValue('');
-  const cranePath = useSharedValue('');
-  const torsoPath = useSharedValue('');
+  // The skeleton moves between results: the UI thread reads where each joint is, poseAge ms after the last one.
+  const pose = useSharedValue<(PoseMotion & { bones: number[][]; faults: number[][] }) | null>(null);
+  const poseAge = useSharedValue(POSE_END_MS);
+  const lift = useSharedValue<{ path: string; crane: string; live: number[]; torso: number[] } | null>(null);
+  const poseMotion = useRef(createPoseMotion());
   const screenPoints = useRef<({ x: number; y: number; visibility?: number } | undefined)[]>([]);
   const [torsoAngle, setTorsoAngle] = useState<number | null>(null);
   const recentRepTimes = useRef<number[]>([]);
@@ -104,11 +104,11 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
   const [cadence, setCadence] = useState<number | null>(null);
   const lastCaptureTime = useRef<number | null>(null);
   const stableSegments = useRef(createStablePoseSegments(bones, DRAW_VISIBILITY, 300, DRAW_APPEAR));
-  const animatedSkeleton = useAnimatedProps(() => ({ d: skeletonPath.value, opacity: skeletonOpacity.value }));
-  const animatedFault = useAnimatedProps(() => ({ d: faultPath.value, opacity: skeletonOpacity.value }));
-  const animatedTrace = useAnimatedProps(() => ({ d: tracePath.value }));
-  const animatedCrane = useAnimatedProps(() => ({ d: cranePath.value }));
-  const animatedTorso = useAnimatedProps(() => ({ d: torsoPath.value, opacity: skeletonOpacity.value }));
+  const animatedSkeleton = useAnimatedProps(() => ({ d: segmentPath(pose.value, pose.value?.bones, poseAge.value), opacity: poseOpacity(poseAge.value) }));
+  const animatedFault = useAnimatedProps(() => ({ d: segmentPath(pose.value, pose.value?.faults, poseAge.value), opacity: poseOpacity(poseAge.value) }));
+  const animatedTrace = useAnimatedProps(() => ({ d: lift.value ? lift.value.path + livePath(pose.value, lift.value.live, poseAge.value) : '' }));
+  const animatedCrane = useAnimatedProps(() => ({ d: lift.value?.crane ?? '' }));
+  const animatedTorso = useAnimatedProps(() => ({ d: lift.value?.torso.length ? segmentPath(pose.value, [lift.value.torso], poseAge.value) : '', opacity: poseOpacity(poseAge.value) }));
   const cueController = useRef(createPoseCueController());
   const activeCue = useRef<PoseCue | null>(null);
   const [cue, setCue] = useState<PoseCue | null>(null);
@@ -170,6 +170,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
       if (!safetyEnabled.current) return;
       const next = safety.current.tick(performance.now());
       if (next.phase !== safetyPhaseRef.current) {
+        if (next.phase === 'countdown') onSafetyCheck?.();
         if (next.phase === 'alarm') { speechGeneration.current++; void Speech.stop(); setAlarmSound(startNativeAlarm()); onSafetyAlarm(); }
         if (safetyPhaseRef.current === 'countdown' && next.phase === 'monitoring') void Speech.stop();
         safetyPhaseRef.current = next.phase;
@@ -185,7 +186,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
       }
     }, 250);
     return () => { clearInterval(timer); stopNativeAlarm(); deactivateKeepAwake('pose-safety'); };
-  }, [onSafetyAlarm]);
+  }, [onSafetyAlarm, onSafetyCheck]);
 
   useEffect(() => {
     let active = true;
@@ -270,12 +271,12 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     setCadence(null);
     lastCaptureTime.current = null;
     stableSegments.current.reset();
-    cancelAnimation(skeletonOpacity);
-    skeletonOpacity.value = 0;
-    skeletonPath.value = '';
-    faultPath.value = '';
+    poseMotion.current.reset();
+    cancelAnimation(poseAge);
+    poseAge.value = POSE_END_MS;
+    pose.value = null;
     liftTrace.reset();
-    tracePath.value = cranePath.value = torsoPath.value = '';
+    lift.value = null;
     setTorsoAngle(null);
     if (counting.current) counter.current?.suspend();
     counting.current = false;
@@ -319,7 +320,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     if (detail.type === 'subject-changed') {
       // Someone else, or a moved phone. Drop the rep in progress, keep the count and carry on without a new countdown.
       console.log('Pose tracking: person moved or changed');
-      landmarkFilter.reset(); stableSegments.current.reset(); liftTrace.reset();
+      landmarkFilter.reset(); stableSegments.current.reset(); poseMotion.current.reset(); liftTrace.reset();
       if (counting.current) counter.current?.suspend();
       return;
     }
@@ -334,7 +335,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     if (detail.type !== 'frame') return;
     const frame = detail.frame as {
       joints?: readonly { x: number; y: number; visibility?: number }[];
-      aspect?: number; width?: number; height?: number; timestamp?: number;
+      aspect?: number; width?: number; height?: number; timestamp?: number; latencyMs?: number;
     } | undefined;
     const captureTime = frame?.timestamp;
     if (typeof captureTime === 'number' && Number.isFinite(captureTime)) {
@@ -355,25 +356,23 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
       missed(ts, framingHint(patternId, 'NOT_VISIBLE', override?.mode));
       return;
     }
-    // Smooth only the drawing and framing guidance. Filtering joint positions
-    // before measuring angles can flatten the bottom of continuous reps.
+    // Smooth only the framing guidance and stillness check. Filtering joint positions
+    // before measuring angles can flatten the bottom of continuous reps, and it makes the drawing lag.
     const measurementJoints = frame.joints;
     frame.joints = landmarkFilter.update(measurementJoints, ts);
     if (frame.width && frame.height && viewSize.width && viewSize.height) {
       const scale = Math.max(viewSize.width / frame.width, viewSize.height / frame.height);
       const ox = (viewSize.width - frame.width * scale) / 2, oy = (viewSize.height - frame.height * scale) / 2;
-      const points = frame.joints;
-      const mapped = points.map(point => { const mappedPoint = mapPoint(point, frame.width!, frame.height!, scale, ox, oy); return mappedPoint && point ? { ...mappedPoint, visibility: point.visibility } : undefined; });
+      const mapped = measurementJoints.map(point => { const mappedPoint = mapPoint(point, frame.width!, frame.height!, scale, ox, oy); return mappedPoint && point ? { ...mappedPoint, visibility: point.visibility } : undefined; });
       screenPoints.current = mapped;
       const paths = stableSegments.current.update(mapped, ts);
-      const path = paths.join('');
-      if (path) {
-        skeletonPath.value = path;
+      const motion = poseMotion.current.update(mapped, ts, frame.latencyMs);
+      if (paths.some(Boolean)) {
         const highlighted = faultJoints[activeCue.current?.id ?? ''] ?? [];
-        faultPath.value = bones.map(([a,b], index) => highlighted.includes(a) && highlighted.includes(b) ? paths[index] : '').join('');
-        cancelAnimation(skeletonOpacity);
-        skeletonOpacity.value = 1;
-        skeletonOpacity.value = withDelay(POSE_HOLD_MS, withTiming(0, { duration: 150 }));
+        pose.value = { ...motion, bones: boneSlots.filter((_, index) => paths[index]), faults: boneSlots.filter((_, index) => paths[index] && bones[index].every(joint => highlighted.includes(joint))) };
+        // Runs only until the held skeleton has faded, so nothing is redrawn while nobody is in view.
+        poseAge.value = 0;
+        poseAge.value = withTiming(POSE_END_MS, { duration: POSE_END_MS, easing: Easing.linear, reduceMotion: ReduceMotion.Never });
       }
     }
     const aspect = typeof frame.aspect === 'number' && frame.aspect > 0 ? frame.aspect : 1;
@@ -401,9 +400,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     clock.current.start();
     const next = counter.current.update({ landmarks: measurementJoints, timestamp: ts, aspect });
     const trace = liftTrace.update(screenPoints.current, next.phase, next.counted);
-    tracePath.value = trace.path;
-    cranePath.value = trace.crane;
-    torsoPath.value = trace.torso;
+    lift.value = { path: trace.path, crane: trace.crane, live: trace.live.map(jointSlot), torso: trace.torso.map(jointSlot) };
     if (next.counted) {
       safety.current.rep(ts);
       recentRepTimes.current = [...recentRepTimes.current.filter(time => ts - time <= 20000), ts].slice(-4);
@@ -504,7 +501,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
         </View>
       </View>
 
-      <View style={[styles.camera, { minHeight: landscape ? 160 : 260 }]} onLayout={event => setViewSize(event.nativeEvent.layout)}>
+      <View style={[styles.camera, { minHeight: landscape ? 160 : 260 }]} onLayout={event => { poseMotion.current.reset(); stableSegments.current.reset(); setViewSize(event.nativeEvent.layout); }}>
         {permission && appActive && !paused && recovery.current?.current(cameraTicket) && (recoveryState.phase==='acquiring' || recoveryState.phase==='recovering' || recoveryState.phase==='ready') && <NativeTrackingCamera
           key={`${facing}:${cameraGeneration}`}
           options={options}
@@ -598,7 +595,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
         </View>
       </View>}
 
-      {safetyPhase === 'countdown' && <SafetyCheckScreen exercise={name} contactName={contactName} stillSeconds={stillSeconds} seconds={safetySeconds} total={safetyProfile.countdownMs / 1000} onOkay={() => { speechGeneration.current++; void Speech.stop(); safety.current.okay(performance.now()); safetyPhaseRef.current = 'monitoring'; setSafetyPhase('monitoring'); }}/>}
+      {safetyPhase === 'countdown' && <SafetyCheckScreen exercise={name} contactName={contactName} willText={willText} stillSeconds={stillSeconds} seconds={safetySeconds} total={safetyProfile.countdownMs / 1000} onOkay={() => { speechGeneration.current++; void Speech.stop(); safety.current.okay(performance.now()); safetyPhaseRef.current = 'monitoring'; setSafetyPhase('monitoring'); }}/>}
       {safetyPhase === 'alarm' && <PoseAlarmScreen exercise={name} contactName={contactName} deliveryStatus={deliveryStatus} alarmSound={alarmSound} onStop={() => { onSafetyStop(); finishSession(); }}/>}
     </View>
   );

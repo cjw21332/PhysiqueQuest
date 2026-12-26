@@ -26,6 +26,11 @@ describe('catalog-derived overrides', () => {
     expect(coverage.counts.PARTIALLY_SUPPORTED + coverage.counts.NOT_YET_VALIDATED + coverage.counts.UNSUPPORTED).toBe(1500);
   });
 
+  it('gives every exercise in the library a tracker', () => {
+    expect(coverage.records.filter(record => !record.pattern || !isPatternId(record.pattern)).map(record => record.name)).toEqual([]);
+    expect(coverage.counts.UNSUPPORTED).toBe(0);
+  });
+
   it('only attaches overrides to implemented, non-unsupported patterns', () => {
     for (const record of coverage.records) {
       if (!record.override) continue;
@@ -55,7 +60,7 @@ describe('catalog-derived overrides', () => {
 
   it('never changes the counting mode of an isometric hold', () => {
     for (const record of coverage.records) {
-      if (record.pattern === 'core_isometric' || record.pattern === 'squat_hold') {
+      if (['core_isometric', 'squat_hold', 'timed_hold', 'timed_activity', 'whole_body'].includes(record.pattern ?? '')) {
         expect(record.override?.mode).toBeUndefined();
       }
     }

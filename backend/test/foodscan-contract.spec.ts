@@ -12,6 +12,9 @@ import {
   foodDetailResponseSchema,
   foodSearchResponseSchema,
 } from '../src/foodscan/foodscan.schemas.js';
+
+// These cover the online lookup, so the built-in food library stays out of the way.
+vi.mock('../src/foodscan/services/food-library.js', async original => ({ ...await original<object>(), libraryFoodByName: () => undefined }));
 import { AI_VISION_PROVIDER } from '../src/foodscan/services/vision-provider.js';
 import type { VisionProvider } from '../src/foodscan/services/vision-provider.js';
 import { UsdaService } from '../src/foodscan/services/usda.service.js';

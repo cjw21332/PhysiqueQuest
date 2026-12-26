@@ -20,7 +20,7 @@ describe('shared AI quota', () => {
   it('rejects exhausted quotas with a retry header', async () => {
     vi.mocked(consumeQuota).mockResolvedValueOnce([31, 1]);
     const { context, response } = fixture();
-    await expect(new AiRateLimitGuard(connection as never).canActivate(context)).rejects.toMatchObject({ status: 429 });
+    await expect(new AiRateLimitGuard(connection as never).canActivate(context)).rejects.toMatchObject({ status: 429, message: expect.stringMatching(/Try again in \d+ minutes?\./) });
     expect(response.setHeader).toHaveBeenCalledWith('Retry-After', expect.any(String));
   });
   it('fails closed if quota storage is unavailable', async () => {

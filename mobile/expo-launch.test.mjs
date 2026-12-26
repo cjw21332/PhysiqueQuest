@@ -34,6 +34,7 @@ test('Expo Go never probes or imports the custom pose module during app startup'
     if (name === 'expo-mediapipe-pose') { nativeImports++; throw new Error('Custom native module unavailable'); }
     if (name === 'expo-asset') return { Asset: {} };
     if (name === 'react-native') return {};
+    if (name === './poseModel') return {};
     if (name.endsWith('/repCounter')) return { jointIndices() {} };
     if (name.endsWith('/cameraReadiness')) return sharedModule.exports;
     if (name.endsWith('/poseConfig') || name.endsWith('/poseSubject')) return {};

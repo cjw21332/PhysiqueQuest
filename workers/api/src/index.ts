@@ -8,3 +8,4 @@ export default {
   scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) { ctx.waitUntil(weeklyRankerPass(env)); },
 };
 export { MongoHolder } from './holder';
+export { FoodScanner } from './foodscan/scanner';

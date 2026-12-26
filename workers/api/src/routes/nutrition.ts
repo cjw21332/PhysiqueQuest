@@ -1,5 +1,5 @@
 // Port of backend nutrition/nutrition.controller.ts + nutrition.service.ts (port map §2.4), collection `nutrition`.
-// Left on Render: POST /nutrition/plan/recommend (AI), POST /nutrition/meals/from-scan, and the FoodScan routes.
+// Left on Render: POST /nutrition/plan/recommend (AI). Scan saves, scans and food search are in routes/foodscan.ts.
 import { ObjectId } from 'bson';
 import { dataRoutes, fencedWrite, ok, readBody } from '../http/edge';
 import { validate } from '../http/validate';

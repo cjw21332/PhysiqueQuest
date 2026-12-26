@@ -4,14 +4,11 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import Sheet from './Sheet';
 
-export const WHATS_NEW_VERSION = '1.9.9';
+export const WHATS_NEW_VERSION = '1.9.13';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'camera', title: 'Track with camera', text: 'It learns your own range as you lift, and keeps counting when part of you is out of view. Your log gets every rep, with the full ones shown.' },
-  { icon: 'eye', title: 'Review a video', text: 'Upload a set and say which exercise it is. You get the path, speed, a call on every rep and what to fix first.' },
-  { icon: 'dumbbell', title: 'Weights filled in for you', text: 'Based on your last sessions. They go up when you hit your reps in every set, and you can always change them.' },
-  { icon: 'pulse', title: 'Watches how you are doing', text: 'It warns you about risky form and slowing reps, and gives you more rest when you tire.' },
-  { icon: 'book-open', title: 'App tour', text: 'A quick look at the main features. Open it in Profile.' },
-  { icon: 'shield', title: 'Safety on every tracked set', text: 'If you stop moving, it checks on you, then tries to alert your emergency contact.' },
+  { icon: 'search', title: 'Filipino foods built in', text: 'Adobo, sinigang, tinola, sinangag and more appear as you type, even offline. The recipes are standard estimates.' },
+  { icon: 'camera', title: 'Meals split into parts', text: 'A scan names each food first, then adds the numbers. What you type about the meal comes before the photo.' },
+  { icon: 'edit', title: 'Fix a portion in one tap', text: 'Pick ½, 1, 1½, 2 or 3 servings instead of guessing the grams.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).
@@ -45,8 +42,7 @@ export default function WhatsNew({ onClose }: { onClose: () => void }) {
 
   if (!open) return null;
   const close = () => { showThisLaunch = false; setOpen(false); onClose(); };
-  return <Sheet title="What's new" onClose={close} footer={<button type="button" className="pq-button is-primary" onClick={close}>Got it</button>}>
-    <ul className="wn-list">{WHATS_NEW.map(item => <li key={item.title}><Icon name={item.icon} size={22}/><span><strong>{item.title}</strong><small>{item.text}</small></span></li>)}</ul>
-    <p className="k-note">Version {WHATS_NEW_VERSION}</p>
+  return <Sheet title="What's new" subtitle={`Version ${WHATS_NEW_VERSION}`} onClose={close} footer={<button type="button" className="pq-button is-primary" onClick={close}>Got it</button>}>
+    <ul className="wn-list">{WHATS_NEW.map(item => <li key={item.title}><Icon name={item.icon} size={24}/><div><h3>{item.title}</h3><p>{item.text}</p></div></li>)}</ul>
   </Sheet>;
 }

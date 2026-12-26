@@ -64,6 +64,11 @@ export type PatternId =
   | 'leg_abduction'
   | 'hip_adduction'
   | 'core_isometric'
+  | 'wrist_curl'
+  | 'shrug'
+  | 'whole_body'
+  | 'timed_hold'
+  | 'timed_activity'
   | 'jumping_jack'
   | 'mountain_climber'
   | 'high_knees';
@@ -99,6 +104,10 @@ export type PatternSpec = {
   mode: CountingMode;
   /** The end positions depend on the person or setup, so only the range moved is judged. */
   ownRange?: boolean;
+  /** No single joint tells this movement; the rhythm of the whole body is counted. */
+  wholeBody?: boolean;
+  /** The working part is small, so the rest of the body hardly moves during a real rep. */
+  smallMotion?: boolean;
   hold?: { minAngle: number; maxAngle: number; minHoldMs: number; maxDriftDeg: number };
   form: readonly FormRuleId[];
   cue: { start: string; working: string; peak: string; lost: string };
@@ -134,7 +143,7 @@ export function resolvePatternSpec(id: PatternId, override?: ExerciseConfigOverr
   const minRepMs = finite(override.minRepMs, base.minRepMs, 200, Math.max(200, maxRepMs - 100));
   const spec: PatternSpec = {
     ...base,
-    mode: base.mode === 'hold' ? 'hold' : override.mode === 'per_side' || override.mode === 'bilateral' ? override.mode : base.mode,
+    mode: base.mode === 'hold' || base.wholeBody ? base.mode : override.mode === 'per_side' || override.mode === 'bilateral' ? override.mode : base.mode,
     camera: override.view === 'front' || override.view === 'side' ? override.view : base.camera,
     visibility: finite(override.visibility, base.visibility, 0.2, 0.9),
     minRom: finite(override.minRom, base.minRom, 5, 120),
@@ -278,6 +287,17 @@ function facingRatio(frame: PoseFrame, floor: number): number | null {
   return thigh > 0 && gap(LM.leftHip, LM.rightHip) > 0 ? gap(LM.leftHip, LM.rightHip) / thigh / 0.6 : null;
 }
 
+const HIPS: readonly number[] = [LM.leftHip, LM.rightHip], SHOULDERS: readonly number[] = [LM.leftShoulder, LM.rightShoulder];
+/** Raises are measured against the torso. With the hips out of the picture, straight down from the shoulder stands in for it. */
+export const hipOptional = ([hip, shoulder]: readonly number[]) => HIPS.includes(hip) && SHOULDERS.includes(shoulder);
+export function workingAngle(frame: Pick<PoseFrame, 'landmarks' | 'aspect'>, joints: readonly [number, number, number], visibility: number): number | null {
+  const angle = jointAngle(frame, joints, visibility), shoulder = frame.landmarks[joints[1]];
+  if (angle !== null || !hipOptional(joints) || !shoulder) return angle;
+  const landmarks = [...frame.landmarks];
+  landmarks[joints[0]] = { ...shoulder, y: shoulder.y + 0.3 };
+  return jointAngle({ landmarks, aspect: frame.aspect }, joints, visibility);
+}
+
 function progressOf(spec: PatternSpec, angle: number) {
   const span = spec.peakAngle - spec.startAngle;
   if (span === 0) return 0;
@@ -387,7 +407,7 @@ class PatternCounter {
   /** Every repetition of the set with its range per side. `readable` is false when the camera angle hides depth. */
   private record: { peakAt: number; rom: Partial<Record<SideName, number>>; readable: boolean }[] = [];
   private lastFull = true;
-  private meter = createMotionMeter(0.05, 60);
+  private meter: ReturnType<typeof createMotionMeter>;
   private movedAt = -Infinity;
   private body: ReturnType<typeof createBodyCounter>;
   /** Share of recent frames in which the working joint could be measured. */
@@ -404,6 +424,7 @@ class PatternCounter {
   private holds = 0;
   private holdingSince = -1;
   private holdStartAngle = 0;
+  private holdSeenAt = -Infinity;
   private lastTimestamp = -Infinity;
   private faults: FormFault[] = [];
   private feedback: 'depth' | 'tempo' | undefined;
@@ -423,6 +444,7 @@ class PatternCounter {
     this.visibility = options.visibility ?? resolved.visibility;
     this.sides = { left: freshSide(this.spec), right: freshSide(this.spec) };
     this.body = createBodyCounter(usesArms(this.spec));
+    this.meter = createMotionMeter(this.spec.smallMotion ? 0.015 : 0.05, 60);
   }
 
   reset() {
@@ -487,7 +509,7 @@ class PatternCounter {
     const ratio = facingRatio(frame, 0.5);
     if (ratio !== null) this.facing = this.facing === null ? ratio : this.facing + (ratio - this.facing) * 0.1;
     // Require sustained, high-confidence evidence. Occlusion is not bad form.
-    const measurable = jointAngle(frame, this.spec.joints.left, this.visibility) !== null || jointAngle(frame, this.spec.joints.right, this.visibility) !== null;
+    const measurable = workingAngle(frame, this.spec.joints.left, this.visibility) !== null || workingAngle(frame, this.spec.joints.right, this.visibility) !== null;
     const candidates = measurable ? screenForm(this.spec, frame, this.actualView(), Math.max(.8, this.visibility)) : [];
     const present = new Set(candidates.map(fault => fault.rule));
     for (const rule of this.faultSince.keys()) if (!present.has(rule)) this.faultSince.delete(rule);
@@ -501,8 +523,8 @@ class PatternCounter {
 
     const shownBefore = this.shown.total;
     let ownJoint = false;
-    const leftAngle = jointAngle(frame, this.spec.joints.left, this.visibility);
-    const rightAngle = jointAngle(frame, this.spec.joints.right, this.visibility);
+    const leftAngle = workingAngle(frame, this.spec.joints.left, this.visibility);
+    const rightAngle = workingAngle(frame, this.spec.joints.right, this.visibility);
 
     if (this.meter.moved(frame.landmarks, ts, frame.aspect) !== false) this.movedAt = ts;
     this.seen.frames += 1;
@@ -517,7 +539,7 @@ class PatternCounter {
     if (this.sides[other].trust > this.sides[this.lead].trust + 0.1) this.lead = other;
     for (const [name, angle] of [['left', leftAngle], ['right', rightAngle]] as const) {
       const cycle = this.stepSide(name, angle, ts);
-      if (cycle && (this.spec.mode === 'per_side' || name === this.lead)) { this.judge(name, cycle); ownJoint = true; }
+      if (cycle && !this.spec.wholeBody && (this.spec.mode === 'per_side' || name === this.lead)) { this.judge(name, cycle); ownJoint = true; }
     }
     if (moved) this.tally();
     this.settle(ts, ownJoint);
@@ -533,10 +555,10 @@ class PatternCounter {
       // first in the array.
       const rank = (side: SideState) => side.phase === 'peak' ? 4 : side.phase === 'working' ? 3 : side.phase === 'returning' ? 2 : side.phase === 'start' ? 1 : 0;
       const side = rank(right) > rank(left) ? right : left;
-      const angle = side.lastAngle ?? jointAngle(frame, this.spec.joints[side === left ? 'left' : 'right'], this.visibility);
+      const angle = side.lastAngle ?? workingAngle(frame, this.spec.joints[side === left ? 'left' : 'right'], this.visibility);
       return this.sideSnapshot(side, angle);
     }
-    const angle = jointAngle(frame, this.spec.joints[this.lead], this.visibility);
+    const angle = workingAngle(frame, this.spec.joints[this.lead], this.visibility);
     return this.sideSnapshot(this.sides[this.lead], angle);
   }
 
@@ -623,7 +645,7 @@ class PatternCounter {
     }
     // One side at a time is not a whole-body rhythm, so those exercises stay with their own joint.
     if (this.spec.mode !== 'bilateral') return;
-    const lead = this.reps + this.partials, clear = this.seen.joint >= this.seen.frames * ENGINE_THRESHOLDS.jointSeenShare;
+    const lead = this.reps + this.partials, clear = !this.spec.wholeBody && this.seen.joint >= this.seen.frames * ENGINE_THRESHOLDS.jointSeenShare;
     const body = this.body.count(clear ? lead : undefined);
     // The working joint is the better judge of range; the rest of the body only overrules it on a real miscount.
     if (body && (clear ? Math.abs(body.total - lead) > 1 : body.total > lead)) { this.reps = body.full; this.partials = body.total - body.full; }
@@ -647,10 +669,14 @@ class PatternCounter {
     this.lastTimestamp = ts;
     const angle = left ?? right;
     if (angle === null) {
+      // One unreadable frame is not the end of a hold.
+      if (this.holdingSince >= 0 && ts - this.holdSeenAt <= ENGINE_THRESHOLDS.holdGapMs) return this.holdSnapshot(this.sides.left.lastAngle);
       if (this.holdingSince >= 0) this.finishHold();
       this.sides.left.phase = 'lost';
       return this.holdSnapshot(null);
     }
+    this.holdSeenAt = ts;
+    this.sides.left.lastAngle = angle;
     const inZone = angle >= hold.minAngle && angle <= hold.maxAngle;
     if (!inZone) {
       if (this.holdingSince >= 0) this.finishHold();

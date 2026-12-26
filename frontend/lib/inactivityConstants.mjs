@@ -4,6 +4,8 @@ export const LOCATION_TIMEOUT_MS = 5000;
 
 const ERROR_TEXT = {
   PROVIDER_NOT_CONFIGURED: 'alert provider is not configured.',
+  PHONE_TEXT_FAILED: 'the phone could not send the text.',
+  PHONE_TEXT_UNCONFIRMED: 'the phone could not confirm the text was sent.',
   CONTACT_NOT_CONFIGURED: 'no emergency contact is saved.',
   DELIVERY_NOT_CONFIRMED: 'the provider did not confirm delivery.',
 };

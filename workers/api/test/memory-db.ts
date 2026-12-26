@@ -19,6 +19,7 @@ function matchValue(actual: unknown, expected: unknown): boolean {
       if (op === '$type') return v === 'date' ? actual instanceof Date : v === 'string' ? typeof actual === 'string' : (() => { throw new Error('memoryDb: $type ' + String(v)); })();
       // Like MongoDB, $in and $regex match an array field when any element matches.
       if (op === '$in') return (v as unknown[]).some(x => Array.isArray(actual) ? actual.some(a => matchValue(a, x)) : matchValue(actual, x));
+      if (op === '$nin') return !matchValue(actual, { $in: v });
       if (op === '$options') return true;
       if (op === '$regex') return (Array.isArray(actual) ? actual : [actual]).some(x => typeof x === 'string' && new RegExp(v as string, ((expected as Doc).$options as string) ?? '').test(x));
       throw new Error(`memoryDb: unsupported operator ${op}`);
@@ -103,14 +104,20 @@ function apply(row: Doc, update: Doc | Doc[], inserting: boolean, filter: Doc = 
     const i = (getPath(row, arr) as Doc[]).findIndex(el => !cond || matches(el, { [cond[0].slice(arr.length + 1)]: cond[1] }));
     return key.replace('.$.', `.${i}.`);
   };
-  for (const [k, v] of Object.entries((update.$set ?? {}) as Doc)) setPath(row, positional(k), v);
+  for (const [k, v] of Object.entries((update.$set ?? {}) as Doc)) {
+    const [list, field] = k.split('.$[].');
+    if (field) for (const item of (getPath(row, list) as Doc[] | undefined) ?? []) setPath(item, field, v);
+    else setPath(row, positional(k), v);
+  }
   for (const [k, cond] of Object.entries((update.$pull ?? {}) as Doc)) {
     const list = (getPath(row, k) as unknown[] | undefined) ?? [];
     setPath(row, k, list.filter(el => !(isOps(cond) || typeof cond !== 'object' || cond === null ? matchValue(el, cond) : matches(el as Doc, cond as Doc))));
   }
   if (inserting) for (const [k, v] of Object.entries((update.$setOnInsert ?? {}) as Doc)) setPath(row, k, v);
   for (const [k, n] of Object.entries((update.$inc ?? {}) as Record<string, number>)) setPath(row, k, ((getPath(row, k) as number) ?? 0) + n);
-  for (const [k, v] of Object.entries((update.$push ?? {}) as Doc)) setPath(row, k, [...((getPath(row, k) as unknown[]) ?? []), v]);
+  const each = (v: unknown) => (isOps(v) && '$each' in v ? v.$each as unknown[] : [v]);
+  for (const [k, v] of Object.entries((update.$push ?? {}) as Doc)) setPath(row, k, [...((getPath(row, k) as unknown[]) ?? []), ...each(v)]);
+  for (const [k, v] of Object.entries((update.$addToSet ?? {}) as Doc)) setPath(row, k, [...new Set([...((getPath(row, k) as unknown[]) ?? []), ...each(v)])]);
 }
 
 /** MongoDB projections: inclusion (_id kept unless 0) and $slice; a $slice-only projection keeps every field. */
@@ -156,7 +163,7 @@ export function memoryDb(seed: Record<string, Doc[]> = {}, aggregates: Record<st
         return clone(sorted.slice(from, options.limit ? from + options.limit : undefined).map(row => project(row, options.projection)));
       },
       async countDocuments(filter) { return rows().filter(x => matches(x, filter)).length; },
-      async insertOne(doc) { rows().push(clone(doc)); return { insertedId: doc._id }; },
+      async insertOne(doc) { if (doc._id !== undefined && rows().some(row => String(row._id) === String(doc._id))) throw new Error('E11000 duplicate key error'); rows().push(clone(doc)); return { insertedId: doc._id }; },
       // Aggregations run on Atlas; tests stub the result per collection via aggregates[name].
       async aggregate(pipeline) { const stub = aggregates[name]; if (!stub) throw new Error('memoryDb: no aggregate stub for ' + name); return clone(stub(pipeline)); },
       async updateOne(filter, update) {

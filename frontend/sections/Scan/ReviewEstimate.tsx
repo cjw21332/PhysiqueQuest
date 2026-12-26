@@ -16,6 +16,9 @@ const WAITING_HINTS = [
   { after: 45, text: `Still working. We stop waiting at ${SCAN_TIMEOUT_MS / 1000} seconds and you can try again.` },
 ];
 const portions = [.5, 1, 1.5, 2];
+const SERVINGS = [[.5, '½'], [1, '1'], [1.5, '1½'], [2, '2'], [3, '3']] as const;
+/** Published photo estimates miss the weight by about a third, so the range is honest about that. */
+const likelyRange = (grams: number) => [.7, 1.3].map(share => Math.max(5, Math.round(grams * share / 5) * 5)).join(' to ');
 const massUnits = { g: 1, kg: 1000, oz: 28.349523125, lb: 453.59237 } as const;
 type MassUnit = keyof typeof massUnits;
 
@@ -43,10 +46,11 @@ export default function ReviewEstimate({ imageUrl, status, analysis, error, onBa
   const [draftDetail, setDraftDetail] = useState<FoodDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState('');
+  const [answer, setAnswer] = useState<'yes' | 'no' | null>(null);
   const detailRequest = useRef(0);
   const items = [...(analysis?.items ?? []).map((item, index) => replacements[index] ?? item), ...added];
   const saveable = items.map((item, index) => ({ item, index }));
-  useEffect(() => { setExcluded([]); setWeights({}); setReplacements({}); setAdded([]); setEditing(null); detailRequest.current++; setPortion(1); setSaveError(''); }, [analysis]);
+  useEffect(() => { setAnswer(null); setExcluded([]); setWeights({}); setReplacements({}); setAdded([]); setEditing(null); detailRequest.current++; setPortion(1); setSaveError(''); }, [analysis?.request_id]); // Numbers arriving after the names must not undo a correction.
   useEffect(() => {
     if (status !== 'loading') { setElapsed(0); return; }
     const startedAt = Date.now(); setElapsed(0);
@@ -71,6 +75,26 @@ export default function ReviewEstimate({ imageUrl, status, analysis, error, onBa
   const totals = { kcal: total('kcal'), protein: total('protein_g'), carbs: total('carbs_g'), fat: total('fat_g') };
   const incomplete = Object.values(totals).some(value => value === null);
   const toggle = (index: number) => setExcluded(current => current.includes(index) ? current.filter(value => value !== index) : [...current, index]);
+  /** Foods still waiting for their numbers, unless the user already replaced or excluded them. */
+  const waiting = (index: number) => !!analysis?.pending?.includes(index) && !replacements[index];
+  const stillWaiting = items.some((_, index) => waiting(index) && !excluded.includes(index));
+  const question = analysis?.question, asked = question && analysis.items[question.item];
+  const askable = !!question && !!asked && !excluded.includes(question.item) && [asked.fdc_id, question.if_no.fdc_id].includes(items[question.item]?.fdc_id);
+  const reply = (value: 'yes' | 'no') => {
+    if (!question || !asked) return;
+    setAnswer(value);
+    setReplacements(current => {
+      const next = { ...current };
+      if (value === 'yes') { delete next[question.item]; return next; }
+      const { evidence } = asked, { per_100g: per } = question.if_no;
+      const swapped: ScannedItem = { ...asked, ...question.if_no, food_name: question.if_no.description, identification_method: 'corrected',
+        evidence: { name: 'user_confirmed', quantity: evidence?.quantity ?? 'unknown', preparation: evidence?.preparation ?? 'unknown', added_oil: evidence?.added_oil ?? 'unknown' } };
+      next[question.item] = { ...swapped, ...Object.fromEntries((['kcal', 'protein_g', 'carbs_g', 'fat_g'] as const).map(key => [key, per[key] === null ? null : per[key]! * asked.est_weight_g / 100])) };
+      return next;
+    });
+  };
+  /** The usual serving still applies after answering the question, not after choosing another food. */
+  const servingOf = (index: number) => { const original = analysis?.items[index]; return original && (items[index].fdc_id === original.fdc_id || (question?.item === index && items[index].fdc_id === question.if_no.fdc_id)) ? analysis?.servings?.[index] : undefined; };
   const openEditor = (index: number | 'new') => {
     detailRequest.current++; setDetailLoading(false); setDetailError(''); setDraftDetail(null);
     setDraftName(index === 'new' ? '' : items[index].food_name);
@@ -133,12 +157,15 @@ export default function ReviewEstimate({ imageUrl, status, analysis, error, onBa
         {status === 'loading' && <div className="k-group is-pad" role="status"><h3>{label ? 'Reading the label' : 'Analysing your meal'}</h3><p className="sn-wait" aria-hidden="true"><span className="sn-spinner"/><span>Waiting for the result · {elapsed}s</span></p>{hint && <p className="k-note">{hint}</p>}<span className="k-track sn-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, elapsed / (SCAN_TIMEOUT_MS / 1000) * 100)}%` }}/></span></div>}
         {status === 'error' && <div className="k-notice is-danger sn-stack" role="alert"><b>{label ? 'Could not read this label' : 'Could not analyse this photo'}</b><p>{error}</p><button type="button" className="pq-button" onClick={onRetry}>Try again</button></div>}
         {status === 'ready' && !items.length && <div className="k-empty"><strong>No food recognised</strong><p>Try a clearer shot, or enter the meal manually.</p></div>}
+        {status === 'ready' && question && askable && <section className="k-group is-pad sn-choice sn-question"><h3 id="scan-question">{question.text}</h3><p className="sn-small">{titleCase(asked!.food_name)}. This changes the calories.</p><div className="k-chips" role="group" aria-labelledby="scan-question">{(['yes', 'no'] as const).map(value => <button type="button" key={value} className="k-chip" aria-pressed={answer === value} onClick={() => reply(value)}>{value === 'yes' ? 'Yes' : 'No'}</button>)}</div></section>}
         {status === 'ready' && !!items.length && <div><div className="k-head"><h3>Foods in your meal</h3><span>{included.length} included</span></div><ul className="k-group sn-items">
-          {items.map((item, index) => <li key={index} className={`${item.found ? '' : 'unmatched'} ${excluded.includes(index) ? 'excluded' : ''}`}>
-            <span className="sn-item-name"><b>{titleCase(item.food_name)}</b><small>{item.found ? (item.description || item.food_name) : 'Nutrition unavailable'}</small>{!label && item.identification_method !== 'manual' && item.identification_method !== 'corrected' && item.confidence > 0 && <small className={item.confidence < .8 ? 'sn-warn-text' : undefined}>Estimate · {item.confidence >= .8 ? 'high' : item.confidence >= .5 ? 'medium' : 'low'} confidence</small>}</span>
+          {items.map((item, index) => <li key={index} className={`${item.found || waiting(index) ? '' : 'unmatched'} ${excluded.includes(index) ? 'excluded' : ''}`}>
+            <span className="sn-item-name"><b>{titleCase(item.food_name)}</b><small>{item.found ? (item.description || item.food_name) : waiting(index) ? 'Looking up nutrition…' : 'Nutrition unavailable'}</small>{!label && item.identification_method !== 'manual' && item.identification_method !== 'corrected' && item.confidence > 0 && <small className={item.confidence < .8 ? 'sn-warn-text' : undefined}>Estimate · {item.confidence >= .8 ? 'high' : item.confidence >= .5 ? 'medium' : 'low'} confidence</small>}</span>
             <label className="k-field"><span className="k-label">{label ? 'Serving size (g)' : 'Estimated weight (g)'}</span><input className="k-input" type="number" min="1" max="5000" step="any" inputMode="decimal" value={weights[index] ?? item.est_weight_g} onChange={event => setWeights(current => ({ ...current, [index]: event.target.value }))} aria-label={`${label ? 'Serving size' : 'Estimated weight'} for ${item.food_name} in grams`}/></label>
+            {!label && !item.weight_corrected && weights[index] === undefined && item.evidence?.quantity !== 'user_confirmed' && item.identification_method !== 'manual' && <p className="sn-small">Judged from the photo. Likely {likelyRange(item.est_weight_g)} g.</p>}
+            {(() => { const usual = servingOf(index); return usual && <div className="sn-servings"><span className="sn-small" id={`serving-${index}`}>{usual.serving} is about {usual.serving_g} g. How many?</span><div className="k-chips" role="group" aria-labelledby={`serving-${index}`}>{SERVINGS.map(([count, text]) => { const grams = String(Math.round(usual.serving_g * count)); return <button type="button" key={count} className="k-chip" aria-pressed={weights[index] === grams} onClick={() => setWeights(current => ({ ...current, [index]: grams }))}>{text}</button>; })}</div></div>; })()}
             <div className="sn-item-actions"><button type="button" className="k-text" onClick={() => openEditor(index)}><Icon name="edit" size={15}/> Change food</button><button type="button" className="k-text" onClick={() => toggle(index)}><Icon name={excluded.includes(index) ? 'plus' : 'minus-circle'} size={15}/> {excluded.includes(index) ? 'Restore' : 'Exclude'}</button></div>
-            {item.found && <details><summary>Nutrition details</summary><p className="sn-small">{(() => { const corrected = scaleScannedItems([item], (Number(weights[index] ?? item.est_weight_g) || item.est_weight_g) / item.est_weight_g * portion)[0]; return [corrected.kcal != null && `${Math.round(corrected.kcal)} kcal`, corrected.protein_g != null && `${corrected.protein_g.toFixed(1)} g protein`, corrected.carbs_g != null && `${corrected.carbs_g.toFixed(1)} g carbs`, corrected.fat_g != null && `${corrected.fat_g.toFixed(1)} g fat`].filter(Boolean).join(' · '); })()}</p></details>}
+            {item.found && <details><summary>Nutrition details</summary><p className="sn-small">{(() => { const corrected = scaleScannedItems([item], (Number(weights[index] ?? item.est_weight_g) || item.est_weight_g) / item.est_weight_g * portion)[0]; return [corrected.kcal != null && `${Math.round(corrected.kcal)} kcal`, corrected.protein_g != null && `${corrected.protein_g.toFixed(1)} g protein`, corrected.carbs_g != null && `${corrected.carbs_g.toFixed(1)} g carbs`, corrected.fat_g != null && `${corrected.fat_g.toFixed(1)} g fat`, corrected.per_100g?.fiber_g != null && `${(corrected.per_100g.fiber_g * corrected.est_weight_g / 100).toFixed(1)} g fiber`].filter(Boolean).join(' · '); })()}</p></details>}
           </li>)}</ul>{analysis?.degraded && <p className="k-notice">Some nutrition lookups failed. These values may be incomplete.</p>}</div>}
         {status === 'ready' && <button type="button" className="pq-button" onClick={() => openEditor('new')}><Icon name="plus" size={17}/> Add missing food</button>}
         {editing !== null && <section className="k-group is-pad sn-editor" aria-label={editing === 'new' ? 'Add missing food' : 'Change food'}>
@@ -161,10 +188,10 @@ export default function ReviewEstimate({ imageUrl, status, analysis, error, onBa
       {status === 'ready' && items.length > 0 && <p className="k-notice">{label ? 'Values are read from the label for one serving. Check them against the package before saving.' : 'Food and portion sizes are estimates. Check them before saving.'}</p>}
       <section className="sn-choice"><h3>Meal</h3><div className="k-chips">{mealNames.map(option => <button type="button" key={option} aria-pressed={meal === option} className="k-chip" onClick={() => setMeal(option)}>{option}</button>)}</div></section>
       <section className="sn-choice"><h3>Portion size (all foods)</h3><div className="k-chips">{portions.map(value => <button type="button" key={value} aria-pressed={portion === value} className="k-chip" onClick={() => setPortion(value)}>{value}×</button>)}</div></section>
-      {status === 'ready' && <section><div className="k-head"><h3>Meal nutrition</h3></div>{included.length > 0 && incomplete && <p className="sn-small sn-warn-text">Some foods have no nutrition match. Totals show known values only.</p>}<div className="k-group sn-values sn-totals">{([['Calories', totals.kcal, 'kcal', 'kcal'], ['Protein', totals.protein, 'g', 'protein_g'], ['Carbohydrates', totals.carbs, 'g', 'carbs_g'], ['Fat', totals.fat, 'g', 'fat_g']] as const).map(([label, value, unit, key]) => { const known = value === null ? knownTotal(key) : null; return <div key={label} data-macro={key} className={value === null ? 'is-missing' : undefined}><span>{label}</span><span><b>{value !== null ? `${Math.round(value)} ${unit}` : known !== null ? `${Math.round(known)} ${unit} known` : 'Unavailable'}</b>{value === null && known !== null && <small> · Incomplete</small>}</span></div>; })}</div></section>}
+      {status === 'ready' && <section><div className="k-head"><h3>Meal nutrition</h3></div>{stillWaiting ? <p className="sn-small" role="status">Adding the numbers for some foods. You can check names and amounts now.</p> : included.length > 0 && incomplete && <p className="sn-small sn-warn-text">Some foods have no nutrition match. Totals show known values only.</p>}<div className="k-group sn-values sn-totals">{([['Calories', totals.kcal, 'kcal', 'kcal'], ['Protein', totals.protein, 'g', 'protein_g'], ['Carbohydrates', totals.carbs, 'g', 'carbs_g'], ['Fat', totals.fat, 'g', 'fat_g']] as const).map(([label, value, unit, key]) => { const known = value === null ? knownTotal(key) : null; return <div key={label} data-macro={key} className={value === null ? 'is-missing' : undefined}><span>{label}</span><span><b>{value !== null ? `${Math.round(value)} ${unit}` : known !== null ? `${Math.round(known)} ${unit} known` : 'Unavailable'}</b>{value === null && known !== null && <small> · Incomplete</small>}</span></div>; })}</div></section>}
       {saveError && <p className="k-error" role="alert">{saveError}</p>}
       {invalidWeight && <p className="k-error" role="alert">Enter a weight between 1 and 5000 g for each included food.</p>}
     </div>
-    <footer className="k-dock"><button type="button" className="pq-button" onClick={() => onAddManual(meal)}>Add manually</button><button type="button" className="pq-button is-primary" disabled={saving || editing !== null || status !== 'ready' || !included.length || invalidWeight} onClick={()=>void save()}>{saving ? 'Saving…' : 'Save meal'}</button></footer>
+    <footer className="k-dock"><button type="button" className="pq-button" onClick={() => onAddManual(meal)}>Add manually</button><button type="button" className="pq-button is-primary" disabled={saving || editing !== null || status !== 'ready' || !included.length || invalidWeight || stillWaiting} onClick={()=>void save()}>{saving ? 'Saving…' : stillWaiting ? 'Adding numbers…' : 'Save meal'}</button></footer>
   </div>;
 }

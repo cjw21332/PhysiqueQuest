@@ -7,15 +7,19 @@ import { mapConcurrent } from '../common/foodscan/http.service.js';
 import { AI_VISION_PROVIDER, type VisionProvider, type DetectedItem } from './services/vision-provider.js';
 import { UsdaService } from './services/usda.service.js';
 import { foodSearchTerms } from './services/food-synonyms.js';
+import { libraryFoodByName, mealGuides, searchLibrary } from './services/food-library.js';
 import { researchedRecipeByName } from './services/researched-recipes.js';
 import { researchNutrition } from './services/web-nutrition.js';
 import { labelItemFromReading, LABEL_UNREADABLE, readNutritionLabel } from './services/nutrition-label.js';
-import { issueEvidenceProof } from './services/evidence-proof.js';
+import { issueEvidenceProof, readEvidenceProof } from './services/evidence-proof.js';
 import { attributeEvidence } from './services/evidence-attribution.js';
 import type { TokenUsage } from './foodscan-usage.service.js';
 import {
   analyzeRequestSchema,
   analyzeResponseSchema,
+  nutritionRequestSchema,
+  type ScanMatch,
+  type ScanNutritionResponse,
   FoodScanSchemasService,
   ImagePayloadError,
   type AnalyzedItem,
@@ -64,6 +68,22 @@ function imageErrorToAppError(err: ImagePayloadError): AppError {
   }
 }
 
+type Named = Pick<DetectedItem, 'food_name' | 'localName' | 'searchTerms' | 'isComposite'>;
+type Match = Awaited<ReturnType<UsdaService['lookupFood']>> | Awaited<ReturnType<typeof researchNutrition>> | ReturnType<typeof researchedRecipeByName>;
+/** Foods the app has its own record for; needs no network. */
+const knownFood = (food: Named): Match => researchedRecipeByName(food.food_name, [...(food.searchTerms ?? []), ...(food.localName ? [food.localName] : [])]) ?? libraryFoodByName(food.food_name, food.localName);
+
+function nutritionOf(grams: number, nut: NonNullable<Match>): ScanMatch {
+  const factor = grams / 100, fiber = 'fiber_g_per_100g' in nut ? { fiber_g: nut.fiber_g_per_100g } : {};
+  return {
+    found: true,
+    ...('fdcId' in nut ? { fdc_id: nut.fdcId, ...('source' in nut && nut.source ? { nutrition_source: nut.source } : {}) } : { nutrition_ref: nut.nutrition_ref, nutrition_source: nut.source, ...('reference_ingredients' in nut && Array.isArray(nut.reference_ingredients) ? { reference_ingredients: nut.reference_ingredients } : {}) }),
+    description: titleCase(nut.description),
+    kcal: scale(nut.kcal_per_100g, factor), protein_g: scale(nut.protein_g_per_100g, factor), carbs_g: scale(nut.carbs_g_per_100g, factor), fat_g: scale(nut.fat_g_per_100g, factor),
+    per_100g: { kcal: nut.kcal_per_100g, protein_g: nut.protein_g_per_100g, carbs_g: nut.carbs_g_per_100g, fat_g: nut.fat_g_per_100g, ...fiber },
+  };
+}
+
 @Injectable()
 export class FoodScanService {
   private readonly logger = new Logger(FoodScanService.name);
@@ -94,7 +114,7 @@ export class FoodScanService {
     return analyzeResponseSchema.parse({ request_id: requestId, items: [item], unmatched: [], totals, degraded: false });
   }
 
-  async analyze(rawBody: unknown, requestId: string, onUsage?: (usage: TokenUsage | null) => void, userId?: string): Promise<AnalyzeResponse> {
+  async analyze(rawBody: unknown, requestId: string, onUsage?: (usage: TokenUsage | null) => void, userId?: string, namesFirst = false): Promise<AnalyzeResponse> {
     const cfg = this.config.value;
 
     // Validation runs before any credential or provider is touched, so a
@@ -131,6 +151,74 @@ export class FoodScanService {
       return analyzeResponseSchema.parse(empty);
     }
 
+    // The app can ask for the names first: known foods are priced at once and `pending` lists the rest for scanNutrition().
+    const known = namesFirst && userId ? detected.map(knownFood) : undefined;
+    const pending = known?.flatMap((match, index) => (match ? [] : [index])) ?? [];
+    const { results, degraded } = known && pending.length ? { results: known, degraded: false } : await this.lookupNutrition(detected, requestId, onUsage, userId);
+
+    const items: AnalyzedItem[] = [];
+    const unmatched: string[] = [];
+
+    const scan = { id: randomUUID(), image: createHash('sha256').update(image.base64).digest('hex'), analysis: createHash('sha256').update(JSON.stringify(detected)).digest('hex') };
+    detected.forEach((d, i) => {
+      const nut = results[i];
+      const evidence = attributeEvidence(d, body.description);
+      const evidence_ref = userId ? issueEvidenceProof(userId, d.food_name, d.est_weight_g, evidence, scan) : undefined;
+      if (!nut) {
+        unmatched.push(d.food_name);
+        items.push({
+          food_name: d.food_name,
+          est_weight_g: d.est_weight_g,
+          confidence: d.confidence,
+          localName: d.localName, searchTerms: d.searchTerms, isComposite: d.isComposite, portionDescription: d.portionDescription,
+          portion_method: 'visual_estimate', portion_confidence: null, region_confidence: null, weight_min_g: null, weight_max_g: null,
+          found: false,
+          evidence,
+          ...(evidence_ref ? { evidence_ref } : {}),
+          kcal: null, protein_g: null, carbs_g: null, fat_g: null,
+        });
+        return;
+      }
+
+      items.push({
+        // Preserve the model's exact item label: scan results are sent back to
+        // the meal endpoint verbatim, so changing this field breaks the contract.
+        food_name: d.food_name,
+        est_weight_g: d.est_weight_g,
+        confidence: d.confidence,
+        localName: d.localName, searchTerms: d.searchTerms, isComposite: d.isComposite, portionDescription: d.portionDescription,
+        portion_method: 'visual_estimate', portion_confidence: null, region_confidence: null, weight_min_g: null, weight_max_g: null,
+        evidence,
+        ...(evidence_ref ? { evidence_ref } : {}),
+        ...nutritionOf(d.est_weight_g, nut),
+      });
+    });
+
+    const total = (key: 'kcal' | 'protein_g' | 'carbs_g' | 'fat_g') =>
+      items.some(item => item[key] === null) ? null : round(items.reduce((sum, item) => sum + item[key]!, 0));
+    const response: AnalyzeResponse = {
+      request_id: requestId,
+      items,
+      unmatched,
+      totals: {
+        kcal: total('kcal'),
+        protein_g: total('protein_g'),
+        carbs_g: total('carbs_g'),
+        fat_g: total('fat_g'),
+      },
+      degraded,
+      ...mealGuides(items, body.description),
+      ...(pending.length ? { pending } : {}),
+    };
+
+    this.logger.log(
+      `analysis_completed request_id=${requestId} duration_ms=${Date.now() - visionStarted}`
+    );
+
+    return analyzeResponseSchema.parse(response);
+  }
+
+  private async lookupNutrition(detected: Named[], requestId: string, onUsage?: (usage: TokenUsage | null) => void, userId?: string): Promise<{ results: Match[]; degraded: boolean }> {
     // Bounded concurrency instead of a serial await loop, which made an
     // eight-item photo cost sixteen sequential round trips.
     let degraded = false;
@@ -139,13 +227,13 @@ export class FoodScanService {
     const nutritionBudget = Math.max(0, Math.min(10_000, remainingMs(deadline) - 1500));
     const nutritionAbort = new AbortController();
     let nutritionTimer: ReturnType<typeof setTimeout> | undefined;
-    const results: Array<Awaited<ReturnType<UsdaService['lookupFood']>> | Awaited<ReturnType<typeof researchNutrition>> | ReturnType<typeof researchedRecipeByName>> = new Array(detected.length);
+    const results: Match[] = new Array(detected.length);
     const lookup = runWithDeadline({ signal: nutritionAbort.signal, deadlineAt: Date.now() + nutritionBudget }, () => mapConcurrent(detected.map((food, index) => ({ food, index })), USDA_CONCURRENCY, async ({ food: d, index }) => {
       const result = await (async () => {
       if (nutritionAbort.signal.aborted) return undefined;
       try {
-        const reviewed = researchedRecipeByName(d.food_name, [...(d.searchTerms ?? []), ...(d.localName ? [d.localName] : [])]);
-        if (reviewed) return reviewed;
+        const known = knownFood(d);
+        if (known) return known;
         const genericTokens = new Set(['chicken', 'turkey', 'shrimp', 'prawns', 'seafood', 'vegetable', 'vegetables', 'cooked', 'fried', 'grilled', 'stewed', 'soup', 'with']);
         const nameTokens = foodSearchTerms(d.food_name)[0].split(' ').filter(token => token.length >= 5 && !genericTokens.has(token));
         // A generic ingredient alias for a mixed dish is not a reliable match
@@ -192,86 +280,35 @@ export class FoodScanService {
       (await lookup).forEach((value, index) => { results[index] = value; });
     }
     if (nutritionTimer) clearTimeout(nutritionTimer);
+    return { results, degraded };
+  }
 
-    const items: AnalyzedItem[] = [];
-    const unmatched: string[] = [];
+  /** The scan a second request belongs to, or null when its first food was not signed for this user. */
+  scanIdOf(rawBody: unknown, userId: string): string | null {
+    const parsed = nutritionRequestSchema.safeParse(rawBody);
+    return parsed.success ? readEvidenceProof(parsed.data.items[0].evidence_ref, userId)?.scan?.id ?? null : null;
+  }
 
-    const scan = { id: randomUUID(), image: createHash('sha256').update(image.base64).digest('hex'), analysis: createHash('sha256').update(JSON.stringify(detected)).digest('hex') };
-    detected.forEach((d, i) => {
-      const nut = results[i];
-      const evidence = attributeEvidence(d, body.description);
-      const evidence_ref = userId ? issueEvidenceProof(userId, d.food_name, d.est_weight_g, evidence, scan) : undefined;
-      if (!nut) {
-        unmatched.push(d.food_name);
-        items.push({
-          food_name: d.food_name,
-          est_weight_g: d.est_weight_g,
-          confidence: d.confidence,
-          localName: d.localName, searchTerms: d.searchTerms, isComposite: d.isComposite, portionDescription: d.portionDescription,
-          portion_method: 'visual_estimate', portion_confidence: null, region_confidence: null, weight_min_g: null, weight_max_g: null,
-          found: false,
-          evidence,
-          ...(evidence_ref ? { evidence_ref } : {}),
-          kcal: null, protein_g: null, carbs_g: null, fat_g: null,
-        });
-        return;
-      }
-
-      const factor = d.est_weight_g / 100;
-      const macros = {
-        kcal: scale(nut.kcal_per_100g, factor),
-        protein_g: scale(nut.protein_g_per_100g, factor),
-        carbs_g: scale(nut.carbs_g_per_100g, factor),
-        fat_g: scale(nut.fat_g_per_100g, factor),
-      };
-
-      items.push({
-        // Preserve the model's exact item label: scan results are sent back to
-        // the meal endpoint verbatim, so changing this field breaks the contract.
-        food_name: d.food_name,
-        est_weight_g: d.est_weight_g,
-        confidence: d.confidence,
-        localName: d.localName, searchTerms: d.searchTerms, isComposite: d.isComposite, portionDescription: d.portionDescription,
-        portion_method: 'visual_estimate', portion_confidence: null, region_confidence: null, weight_min_g: null, weight_max_g: null,
-        found: true,
-        evidence,
-        ...(evidence_ref ? { evidence_ref } : {}),
-        ...('fdcId' in nut ? { fdc_id: nut.fdcId } : { nutrition_ref: nut.nutrition_ref, nutrition_source: nut.source, ...('reference_ingredients' in nut && Array.isArray(nut.reference_ingredients) ? { reference_ingredients: nut.reference_ingredients as string[] } : {}) }),
-        description: titleCase(nut.description),
-        ...macros,
-        per_100g: {
-          kcal: nut.kcal_per_100g,
-          protein_g: nut.protein_g_per_100g,
-          carbs_g: nut.carbs_g_per_100g,
-          fat_g: nut.fat_g_per_100g,
-        },
-      });
+  /** Second half of a names-first scan. Only foods signed by that one scan are looked up, under the names it found. */
+  async scanNutrition(rawBody: unknown, requestId: string, scanId: string, onUsage: ((usage: TokenUsage | null) => void) | undefined, userId: string): Promise<ScanNutritionResponse> {
+    const { items } = nutritionRequestSchema.parse(rawBody);
+    const named = items.map(({ evidence_ref, ...rest }) => {
+      const proof = readEvidenceProof(evidence_ref, userId);
+      if (proof?.scan?.id !== scanId) throw new AppError(ErrorCode.INVALID_REQUEST, 'The food evidence has expired or is invalid. Scan the meal again.');
+      return { ...rest, food_name: proof.name, est_weight_g: proof.grams };
     });
-
-    const total = (key: 'kcal' | 'protein_g' | 'carbs_g' | 'fat_g') =>
-      items.some(item => item[key] === null) ? null : round(items.reduce((sum, item) => sum + item[key]!, 0));
-    const response: AnalyzeResponse = {
-      request_id: requestId,
-      items,
-      unmatched,
-      totals: {
-        kcal: total('kcal'),
-        protein_g: total('protein_g'),
-        carbs_g: total('carbs_g'),
-        fat_g: total('fat_g'),
-      },
-      degraded,
-    };
-
-    this.logger.log(
-      `analysis_completed request_id=${requestId} duration_ms=${Date.now() - visionStarted}`
-    );
-
-    return analyzeResponseSchema.parse(response);
+    const { results, degraded } = await this.lookupNutrition(named, requestId, onUsage, userId);
+    return { request_id: requestId, matches: results.length ? named.map((food, index) => (results[index] ? nutritionOf(food.est_weight_g, results[index]!) : null)) : named.map(() => null), degraded };
   }
 
   async searchFoods(q: string, requestId: string): Promise<{ request_id: string; candidates: FoodCandidate[] }> {
-    const candidates = await this.usda.searchCandidates(foodSearchTerms(q)[0], 8);
+    const own: FoodCandidate[] = searchLibrary(q).map(food => ({ fdc_id: food.fdcId, id: `library:${food.fdcId}`, source: 'PhysiqueQuest', description: food.description, data_type: food.dataType }));
+    // Add food shows five; a full list from the library needs no online search.
+    let candidates = own;
+    if (own.length < 5) {
+      try { candidates = [...own, ...(await this.usda.searchCandidates(foodSearchTerms(q)[0], 8)).filter(food => own.every(item => item.fdc_id !== food.fdc_id))].slice(0, 8); }
+      catch (error) { if (!own.length) throw error; }
+    }
 
     this.logger.log(`food_search request_id=${requestId} result_count=${candidates.length}`);
 
@@ -285,7 +322,7 @@ export class FoodScanService {
       request_id: requestId,
       fdc_id: nut.fdcId,
       id: `usda:${nut.fdcId}`,
-      source: 'USDA',
+      source: nut.source ? 'PhysiqueQuest' : 'USDA',
       description: nut.description,
       data_type: nut.dataType,
       ...(nut.servingSizeG ? { serving_size_g: nut.servingSizeG } : {}),
@@ -294,6 +331,7 @@ export class FoodScanService {
         protein_g: nut.protein_g_per_100g,
         carbs_g: nut.carbs_g_per_100g,
         fat_g: nut.fat_g_per_100g,
+        ...(nut.fiber_g_per_100g === undefined ? {} : { fiber_g: nut.fiber_g_per_100g }),
       },
     };
   }

@@ -67,6 +67,7 @@ export class ScannedMacrosDto {
   @IsOptional() @IsNumber() @Min(0) protein_g: number | null;
   @IsOptional() @IsNumber() @Min(0) carbs_g: number | null;
   @IsOptional() @IsNumber() @Min(0) fat_g: number | null;
+  @IsOptional() @IsNumber() @Min(0) fiber_g?: number | null;
 }
 
 export class FoodEvidenceDto {

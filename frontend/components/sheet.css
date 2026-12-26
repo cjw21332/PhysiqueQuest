@@ -4,6 +4,7 @@
 .pq-sheet-body { display: flex; flex-direction: column; max-height: inherit; }
 .pq-sheet-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 12px 8px var(--gutter); }
 .pq-sheet-head h2 { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; overflow-wrap: anywhere; }
+.pq-sheet-subtitle { margin: 2px 0 0; color: var(--green); font-size: var(--t-body); font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .pq-sheet-close { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); }
 .pq-sheet-scroll { min-height: 0; padding: 0 var(--gutter) 20px; overflow-y: auto; overscroll-behavior: contain; }
 .pq-sheet-description { margin: 0 0 16px; color: var(--muted); font-size: var(--t-body); line-height: 1.5; }

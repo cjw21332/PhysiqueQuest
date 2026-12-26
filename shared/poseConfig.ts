@@ -16,6 +16,8 @@ export const LM = {
   rightKnee: 26,
   leftAnkle: 27,
   rightAnkle: 28,
+  leftIndex: 19,
+  rightIndex: 20,
   leftHeel: 29,
   rightHeel: 30,
   leftFootIndex: 31,
@@ -192,7 +194,7 @@ export const SPECS: Record<PatternId, PatternSpec> = {
       start: 'Face the camera with arms at your sides.',
       working: 'Raise out to the side without shrugging.',
       peak: 'About shoulder height, then lower.',
-      lost: 'Move so hip, shoulder and elbow stay visible.',
+      lost: 'Keep your shoulders and elbows in view.',
     },
   },
   front_raise: {
@@ -204,7 +206,7 @@ export const SPECS: Record<PatternId, PatternSpec> = {
       start: 'Stand side-on with arms down.',
       working: 'Raise forward without leaning back.',
       peak: 'About shoulder height, then lower.',
-      lost: 'Move so hip, shoulder and elbow stay visible.',
+      lost: 'Keep your shoulders and elbows in view.',
     },
   },
   calf_raise: {
@@ -297,10 +299,10 @@ export const SPECS: Record<PatternId, PatternSpec> = {
     startAngle: 150, peakAngle: 50, peakThreshold: 0.8,
     minRom: 35, minRepMs: 400, maxRepMs: 9000, dwellMs: 0, visibility: 0.5, mode: 'per_side', ownRange: true,
     form: [], cue: {
-      start: 'Set up side-on with hip, shoulder and elbow visible.',
+      start: 'Set up side-on with your shoulder and elbow visible.',
       working: 'Move from the shoulder with long arms.',
       peak: 'Pause, then return under control.',
-      lost: 'Keep hip, shoulder and elbow visible.',
+      lost: 'Keep your shoulder and elbow in view.',
     },
   },
   upright_row: {
@@ -352,6 +354,68 @@ export const SPECS: Record<PatternId, PatternSpec> = {
       lost: 'Move so shoulder, hip and ankle stay visible.',
     },
   },
+  wrist_curl: {
+    id: 'wrist_curl', label: 'Wrist curl', camera: 'side',
+    joints: { left: [LM.leftElbow, LM.leftWrist, LM.leftIndex], right: [LM.rightElbow, LM.rightWrist, LM.rightIndex] },
+    startAngle: 170, peakAngle: 120, peakThreshold: 0.7,
+    minRom: 30, minRepMs: 400, maxRepMs: 9000, dwellMs: 0, visibility: 0.5, mode: 'per_side', ownRange: true, smallMotion: true,
+    form: [], cue: {
+      start: 'Bring your forearm and hand close to the camera, side-on.',
+      working: 'Bend at the wrist only.',
+      peak: 'Lower under control.',
+      lost: 'Keep your elbow, wrist and fingers in view.',
+    },
+  },
+  shrug: {
+    id: 'shrug', label: 'Shrug', camera: 'front',
+    joints: { left: [LM.leftEar, LM.leftShoulder, LM.rightShoulder], right: [LM.rightEar, LM.rightShoulder, LM.leftShoulder] },
+    startAngle: 60, peakAngle: 40, peakThreshold: 0.7,
+    minRom: 15, minRepMs: 400, maxRepMs: 9000, dwellMs: 0, visibility: 0.5, mode: 'bilateral', ownRange: true, smallMotion: true,
+    form: [], cue: {
+      start: 'Face the camera with your head and shoulders close and clear.',
+      working: 'Lift your shoulders straight up.',
+      peak: 'Pause, then lower under control.',
+      lost: 'Keep your head and both shoulders in view.',
+    },
+  },
+  whole_body: {
+    id: 'whole_body', label: 'Whole-body movement', camera: 'front',
+    joints: { left: [LM.leftHip, LM.leftShoulder, LM.leftElbow], right: [LM.rightHip, LM.rightShoulder, LM.rightElbow] },
+    startAngle: 20, peakAngle: 90, peakThreshold: 0.7,
+    minRom: 20, minRepMs: 400, maxRepMs: 15000, dwellMs: 0, visibility: 0.5, mode: 'bilateral', ownRange: true, wholeBody: true,
+    form: [], cue: {
+      start: 'Step back until your whole body is in view.',
+      working: 'Repeat the movement at a steady rhythm. The count appears after three reps.',
+      peak: 'Return to where you started.',
+      lost: 'Step back until your whole body is in view.',
+    },
+  },
+  timed_hold: {
+    id: 'timed_hold', label: 'Timed hold', camera: 'side',
+    joints: { left: [LM.leftShoulder, LM.leftHip, LM.leftKnee], right: [LM.rightShoulder, LM.rightHip, LM.rightKnee] },
+    startAngle: 170, peakAngle: 90, peakThreshold: 0.8,
+    minRom: 0, minRepMs: 0, maxRepMs: 0, dwellMs: 0, visibility: 0.45, mode: 'hold',
+    hold: { minAngle: 0, maxAngle: 200, minHoldMs: 5000, maxDriftDeg: 30 },
+    form: [], cue: {
+      start: 'Show your shoulders, hips and knees, then ease into position.',
+      working: 'Ease into position without forcing it.',
+      peak: 'Breathe steadily; the timer runs while you hold.',
+      lost: 'Keep your shoulders, hips and knees in view.',
+    },
+  },
+  timed_activity: {
+    id: 'timed_activity', label: 'Timed activity', camera: 'side',
+    joints: { left: [LM.leftShoulder, LM.leftHip, LM.leftKnee], right: [LM.rightShoulder, LM.rightHip, LM.rightKnee] },
+    startAngle: 170, peakAngle: 90, peakThreshold: 0.8,
+    minRom: 0, minRepMs: 0, maxRepMs: 0, dwellMs: 0, visibility: 0.45, mode: 'hold',
+    hold: { minAngle: 0, maxAngle: 200, minHoldMs: 10000, maxDriftDeg: 200 },
+    form: [], cue: {
+      start: 'Place the phone so your shoulders, hips and knees stay in view.',
+      working: 'Keep going at a pace you can hold.',
+      peak: 'Keep going; the timer runs while you are in view.',
+      lost: 'Move back into view to keep the timer running.',
+    },
+  },
   jumping_jack: {
     id: 'jumping_jack', label: 'Jumping jack', camera: 'front',
     joints: { left: [LM.leftHip, LM.leftShoulder, LM.leftElbow], right: [LM.rightHip, LM.rightShoulder, LM.rightElbow] },
@@ -391,7 +455,7 @@ export const SPECS: Record<PatternId, PatternSpec> = {
 };
 
 
-export const TRACKING_FRAME_RATES = { fast: 15, normal: 10, fastDegraded: 10, normalDegraded: 5, slowInferenceMs: 80, preview: 30, readiness: 5, readinessDegraded: 2.5 } as const;
+export const TRACKING_FRAME_RATES = { fast: 15, normal: 10, fastDegraded: 10, normalDegraded: 5, slowInferenceMs: 80, recoveredInferenceMs: 60, recoverAfterMs: 5000, paceFrames: 9, preview: 30, readiness: 5, readinessDegraded: 2.5 } as const;
 export const FRAME_GUIDANCE = { bodyVisibility: 0.5, bodyPoints: 6, visibility: 0.4, armSpan: 0.12, minHeight: 0.35, maxHeight: 0.95 } as const;
 export const POSE_HOLD_MS = 600;
 /** A bone appears once both ends are clearly seen and stays until one is really lost, so it cannot blink at the edge. */
@@ -404,7 +468,7 @@ export const GATE_TIMING = { startMs: 3000, resumeMs: 700, flickerMs: 2000, lost
 export const MIN_DRAW_LANDMARKS = 29;
 export const CUE_PRIORITY = { alignment: 3, depth: 2, tempo: 1 } as const;
 export const FILTER_RESET_MS = 1500;
-export const ENGINE_THRESHOLDS = { lostMs: 3000, catchUpMs: 700, partialRomShare: 0.3, frontRatio: 0.4, jointSeenShare: 0.6, leastRomShare: 0.5, fastestShare: 0.7, slowestShare: 2, sameRepMs: 180, sameRepShare: 0.35, glitchTrust: 0.7, kneeValgusTorso: 0.375, kneeToeTorso: 0.667, bodyLineDegrees: 155, spineDegrees: 150, torsoLeanRatio: 0.28, barTiltDegrees: 30 } as const;
+export const ENGINE_THRESHOLDS = { lostMs: 3000, holdGapMs: 1000, catchUpMs: 700, partialRomShare: 0.3, frontRatio: 0.4, jointSeenShare: 0.6, leastRomShare: 0.5, fastestShare: 0.7, slowestShare: 2, sameRepMs: 180, sameRepShare: 0.35, glitchTrust: 0.7, kneeValgusTorso: 0.375, kneeToeTorso: 0.667, bodyLineDegrees: 155, spineDegrees: 150, torsoLeanRatio: 0.28, barTiltDegrees: 30 } as const;
 export const LANDMARK_FILTER_DEFAULTS = {
   slow: { minCutoff: 1.5, beta: 3 },
   fast: { minCutoff: 1.5, beta: 0.05 },

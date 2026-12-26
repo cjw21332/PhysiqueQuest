@@ -32,6 +32,12 @@ describe('food photo recognition boundary', () => {
     vi.mocked(openAIResponse).mockRejectedValue(new OpenAIRequestError(400));
     await expect(create().detectFoods('test', 'image/jpeg')).rejects.toMatchObject({ code: 'INVALID_REQUEST', message: 'This photo could not be processed. Try a different photo or retake it.' });
   });
+  it('tells an exhausted provider quota apart from a short rate limit', async () => {
+    vi.mocked(openAIResponse).mockRejectedValue(new OpenAIRequestError(429, 'insufficient_quota'));
+    await expect(create().detectFoods('test', 'image/jpeg')).rejects.toMatchObject({ code: 'PROVIDER_RATE_LIMITED', message: expect.stringContaining('food scanner is paused') });
+    vi.mocked(openAIResponse).mockRejectedValue(new OpenAIRequestError(429));
+    await expect(create().detectFoods('test', 'image/jpeg')).rejects.toMatchObject({ code: 'PROVIDER_RATE_LIMITED', message: expect.stringContaining('food scanner is busy') });
+  });
   it('retries an incomplete response within the scan budget', async () => {
     vi.mocked(openAIResponse).mockRejectedValueOnce(new Error('Incomplete OpenAI response')).mockResolvedValueOnce({ content: '{"items":[]}', usage: undefined });
     await expect(create().detectFoods('test', 'image/jpeg')).resolves.toEqual([]);

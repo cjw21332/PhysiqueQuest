@@ -6,12 +6,13 @@ import { parseNativePoseSummary, POSE_ISSUES, type PoseIssueId } from '../../../
 import { patternSpec, isPatternId } from '../../../shared/exerciseEngine';
 import { titleCase } from '../../lib/titleCase';
 import { fatigueOf, totalReps, type Energy, type TrackedResult } from '../../lib/trackedSet';
-import { usePoseSafetyRelay } from '../../hooks/usePoseSafetyRelay';
+import { emergencyTextDetails, usePoseSafetyRelay } from '../../hooks/usePoseSafetyRelay';
 import { Icon } from '../Home/icons';
 import EquipmentCheck from './EquipmentCheck';
 import { postToHost } from './LiveSession';
 
-const CONSENT_KEY = 'physiquequest-camera-tracking-consent';
+// "-3": asked again since the phone itself texts the contact, with the location.
+const CONSENT_KEY = 'physiquequest-camera-tracking-consent-3';
 const ENERGY: { key: Energy; label: string }[] = [{ key: 'good', label: 'Good' }, { key: 'low', label: 'Low energy' }, { key: 'unwell', label: 'Unwell' }];
 const REPS = (n: number) => `${n} ${n === 1 ? 'rep' : 'reps'}`;
 
@@ -66,11 +67,11 @@ export default function TrackedSetPanel({ exercise, workoutId, setNumber, load, 
     if (live.current || !supported || setNumber === undefined) return;
     live.current = true; newAlert();
     try { localStorage.setItem(CONSENT_KEY, '1'); } catch { /* Asked again next time. */ }
-    const profile = await api.getProfile().catch(() => null);
+    const profile = await api.getProfile().catch(() => api.savedProfile());
     if (!live.current) return;
     const age = Number(profile?.age);
     postToHost({ type: 'posetracker-native-start', exercise: exercise.exerciseId, name: titleCase(exercise.name).slice(0, 160), pattern, support: config.nativeSupport ?? 'NOT_YET_VALIDATED',
-      contactName: typeof profile?.contactName === 'string' ? profile.contactName.slice(0, 100) : undefined, age: Number.isInteger(age) ? age : undefined, override: config.nativeOverride ?? null,
+      contactName: typeof profile?.contactName === 'string' ? profile.contactName.slice(0, 100) : undefined, ...emergencyTextDetails(profile), age: Number.isInteger(age) ? age : undefined, override: config.nativeOverride ?? null,
       set: { label: `Set ${setNumber} of ${exercise.sets}`, load, targetReps: target.seconds ? 0 : target.reps, targetSeconds: target.seconds ?? 0 } });
   };
 
@@ -104,7 +105,7 @@ export default function TrackedSetPanel({ exercise, workoutId, setNumber, load, 
     </div>}
 
     <details className="wo-track-equipment" open={equipmentIssue || undefined}><summary>Check your equipment</summary><EquipmentCheck issue={equipmentIssue} onIssue={setEquipmentIssue}/></details>
-    {!agreed && <label className="wo-track-consent"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)}/><span>I agree to camera tracking. Video stays on this phone and is not saved. If I stop moving, the app counts down, sounds an alarm and tries to notify my emergency contact.</span></label>}
+    {!agreed && <label className="wo-track-consent"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)}/><span>I agree to camera tracking. Video stays on this phone and is not saved. If I stop moving, the app counts down, sounds an alarm and tries to notify my emergency contact. On Android, this phone texts them my location, which may use my load.</span></label>}
     <button type="button" className={`pq-button${counted ? '' : ' is-primary'}`} disabled={disabled || Boolean(blocked)} aria-describedby="wo-track-help" onClick={() => void start()}><Icon name="camera" size={20}/>{result ? 'Track again' : `Track set ${setNumber}`}</button>
     <p id="wo-track-help" className="wo-tip">{blocked || `Prop your phone up${side ? ', stand side-on' : ' facing you'} and keep your head and working joints in view.`}</p>
   </section>;

@@ -17,10 +17,11 @@ import { ScanContentTypeGuard } from '../common/foodscan/scan-content-type.guard
 import { ScanRateLimitGuard } from '../common/foodscan/scan-rate-limit.guard.js';
 import type { ScanRequest } from '../common/foodscan/scan-request.js';
 import { FoodScanService } from './foodscan.service.js';
-import type { AnalyzeResponse } from './foodscan.schemas.js';
+import type { AnalyzeResponse, ScanNutritionResponse } from './foodscan.schemas.js';
 import { FoodScanUsageService, type TokenUsage } from './foodscan-usage.service.js';
+import { usageTotals } from './usage-totals.js';
 import { FoodScanConfigService } from '../common/foodscan/foodscan-config.js';
-import { AppError } from '../common/foodscan/errors.js';
+import { AppError, ErrorCode } from '../common/foodscan/errors.js';
 import { OPENAI_MODEL } from '../common/openai.js';
 import { AiRateLimitGuard } from '../common/ai-rate-limit.guard.js';
 
@@ -53,35 +54,50 @@ export class FoodScanController {
   @Post()
   @HttpCode(HttpStatus.OK)
   async analyze(@Req() req: ScanRequest, @Body() body: unknown): Promise<AnalyzeResponse> {
-    return this.tracked(req, onUsage => this.service.analyze(body, req.requestId ?? 'unknown', onUsage, req.user!.userId));
+    return tracked(this.usage, req.user!.userId, req.requestId ?? 'unknown', onUsage => this.service.analyze(body, req.requestId ?? 'unknown', onUsage, req.user!.userId));
+  }
+
+  /** POST /api/nutrition/scan/names: the same scan, answered as soon as the foods are named. The rest follows from nutrition/scan/nutrition. */
+  @Post('names')
+  @HttpCode(HttpStatus.OK)
+  async names(@Req() req: ScanRequest, @Body() body: unknown): Promise<AnalyzeResponse> {
+    return tracked(this.usage, req.user!.userId, req.requestId ?? 'unknown', onUsage => this.service.analyze(body, req.requestId ?? 'unknown', onUsage, req.user!.userId, true));
   }
 
   /** POST /api/nutrition/scan/label: reads a Nutrition Facts panel. Same guards, rate limits and usage records as a food scan. */
   @Post('label')
   @HttpCode(HttpStatus.OK)
   async analyzeLabel(@Req() req: ScanRequest, @Body() body: unknown): Promise<AnalyzeResponse> {
-    return this.tracked(req, onUsage => this.service.analyzeLabel(body, req.requestId ?? 'unknown', onUsage, req.user!.userId));
+    return tracked(this.usage, req.user!.userId, req.requestId ?? 'unknown', onUsage => this.service.analyzeLabel(body, req.requestId ?? 'unknown', onUsage, req.user!.userId));
   }
+}
 
-  private async tracked(req: ScanRequest, run: (onUsage: (usage: TokenUsage | null) => void) => Promise<AnalyzeResponse>): Promise<AnalyzeResponse> {
-    const requestId = req.requestId ?? 'unknown';
-    const id = await this.usage.begin(req.user!.userId, requestId, process.env.OPENAI_MODEL?.trim() || OPENAI_MODEL);
-    let observed: TokenUsage | null = null;
-    let incompleteUsage = false;
-    try {
-      const result = await run(usage => {
-        if (!usage) { incompleteUsage = true; return; }
-        if (!observed) observed = usage;
-        else {
-          const add = (a: number | null, b: number | null) => a === null || b === null ? null : a + b;
-          observed = { input: add(observed.input, usage.input), output: add(observed.output, usage.output), total: add(observed.total, usage.total) };
-        }
-      });
-      await this.usage.finish(id, 'success', observed, undefined, !incompleteUsage);
-      return result;
-    } catch (error) {
-      await this.usage.finish(id, 'failure', observed, error instanceof AppError ? error.code : 'invalid_or_internal', !incompleteUsage);
-      throw error;
-    }
+/** Second half of a names-first scan. Not counted as another AI request: the usage row, named after the scan, lets it run once. */
+@Controller('nutrition/scan/nutrition')
+@UseGuards(JwtAuthGuard, ScanContentTypeGuard, ScanRateLimitGuard)
+@UseFilters(AppExceptionFilter)
+@UseInterceptors(RequestContextInterceptor, DeadlineInterceptor)
+export class FoodScanNutritionController {
+  constructor(private readonly service: FoodScanService, private readonly usage: FoodScanUsageService) {}
+
+  @Post()
+  @HttpCode(HttpStatus.OK)
+  async nutrition(@Req() req: ScanRequest, @Body() body: unknown): Promise<ScanNutritionResponse> {
+    const userId = req.user!.userId, scanId = this.service.scanIdOf(body, userId);
+    if (!scanId) throw new AppError(ErrorCode.INVALID_REQUEST, 'The food evidence has expired or is invalid. Scan the meal again.');
+    return tracked(this.usage, userId, `nutrition:${scanId}`, onUsage => this.service.scanNutrition(body, req.requestId ?? 'unknown', scanId, onUsage, userId));
+  }
+}
+
+async function tracked<T>(usage: FoodScanUsageService, userId: string, usageKey: string, run: (onUsage: (usage: TokenUsage | null) => void) => Promise<T>): Promise<T> {
+  const id = await usage.begin(userId, usageKey, process.env.OPENAI_MODEL?.trim() || OPENAI_MODEL);
+  const tokens = usageTotals();
+  try {
+    const result = await run(tokens.add);
+    await usage.finish(id, 'success', tokens.observed, undefined, tokens.complete);
+    return result;
+  } catch (error) {
+    await usage.finish(id, 'failure', tokens.observed, error instanceof AppError ? error.code : 'invalid_or_internal', tokens.complete);
+    throw error;
   }
 }

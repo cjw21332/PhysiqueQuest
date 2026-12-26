@@ -15,7 +15,7 @@ import { NUTRITION_ID, noticePath } from './notices.mjs';
 import { NOTICE_MESSAGES, clearNotices, handleNotice } from './phoneNotices';
 import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, Linking, NativeModules, Platform, ToastAndroid, TurboModuleRegistry } from 'react-native';
+import { Alert, AppState, BackHandler, Linking, NativeModules, Platform, ToastAndroid, TurboModuleRegistry } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import {
   ActivityIndicator,
@@ -34,7 +34,11 @@ import { WebView } from 'react-native-webview';
 import * as WebBrowser from 'expo-web-browser';
 import { backendIsReady, isTrustedWebViewUrl, isTrustedWebViewNavigation, normalizeFrontendUrl, resolveApiUrl, resolveFrontendUrl, selectConfiguredUrl } from './connection.mjs';
 import { performanceGuardScript } from './performance-guard.mjs';
+import { createEmergencyAlert, emergencyMessage, mapMessage, textableNumber } from './inactivity/emergencyAlert.mjs';
+import { askLocation, startPlaceSearch, type Place } from './inactivity/emergencyLocation';
+import { sendEmergencyText, textAllowed } from './inactivity/nativeAlarm';
 import { createNativeMonitor } from './inactivity/nativeMonitor';
+import type { Delivery } from './PoseAlarmScreen';
 import NativeTrackingCamera, { nativePoseAvailable, poseScript, type NativeTrackingOptions } from './NativeTrackingCamera';
 import PoseTrackerNative from './PoseTrackerNative';
 import { parseTrackedSetPlan, type TrackedSetPlan } from '../shared/poseSessionSummary';
@@ -168,6 +172,18 @@ function buildInsetsScript(insets: { top: number; bottom: number; left: number; 
   }catch(e){}})();true;`;
 }
 
+/** Said before tracking starts, once per launch. Phones that installed the app outside Google Play can block SMS until it is allowed by hand. */
+const warnNoText = (contact?: string) => new Promise<void>(done => Alert.alert(
+  `This phone can’t text ${contact || 'your emergency contact'}`,
+  'If you stop moving, only the alarm will sound here. To turn texts on, open Settings, then Permissions, then SMS, and choose Allow. If that is blocked, tap the three dots in Settings and choose “Allow restricted settings” first.',
+  [{ text: 'Open Settings', onPress: () => {
+    // Tracking waits until the person is back, so an SMS permission given there counts for this set.
+    const back = AppState.addEventListener('change', state => { if (state === 'active') { back.remove(); done(); } });
+    void Linking.openSettings().catch(() => { back.remove(); done(); });
+  } }, { text: 'Track without texts', onPress: () => done() }],
+  { cancelable: false },
+));
+
 /** Delivers a host event to the WebView as the `physiquequest-inactivity` CustomEvent. */
 function buildInactivityScript(detail: Record<string, unknown>) {
   const payload = JSON.stringify(detail).replace(/</g, '\\u003c');
@@ -270,20 +286,38 @@ function AppContent() {
   // The blocked-camera notice shows only after a camera feature asked for access, not on every screen.
   const [cameraNoticeWanted, setCameraNoticeWanted] = useState(false);
   const [cameraPreview, setCameraPreview] = useState<NativeCameraPreview | null>(null);
-  const [providerSession, setProviderSession] = useState<{token?:string;exercise:string;name:string;pattern:string;support:string;contactName?:string;age?:number;override?:ExerciseConfigOverride;set?:TrackedSetPlan}|null>(null);
-  const [poseDeliveryStatus, setPoseDeliveryStatus] = useState<'idle' | 'pending' | 'delivered' | 'failed'>('idle');
+  const [providerSession, setProviderSession] = useState<{token?:string;exercise:string;name:string;pattern:string;support:string;contactName?:string;willText?:boolean;age?:number;override?:ExerciseConfigOverride;set?:TrackedSetPlan}|null>(null);
+  const [poseDeliveryStatus, setPoseDeliveryStatus] = useState<Delivery>('idle');
+  // Who to text if the tracker alarm goes unanswered. It stays here, so the text needs no page, internet or server.
+  const emergencyContact = useRef<{ number: string | null; person?: string; exercise: string }>({ number: null, exercise: '' });
+  const trackerRequest = useRef(0);
+  const textWarned = useRef(false);
+  const [emergency] = useState(() => createEmergencyAlert({
+    sendText: sendEmergencyText,
+    setStatus: setPoseDeliveryStatus,
+    relay: event => webRef.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('physiquequest-pose-safety',{detail:${JSON.stringify(event)}}));true;`),
+  }));
+  // Watched from when the "Are you okay?" countdown starts, so the text gets the best fix so far, not the first coarse one.
+  const placeSearch = useRef<{ best(): Place | null; stop(): void } | null>(null);
+  const stopPlaceSearch = useCallback(() => { placeSearch.current?.stop(); placeSearch.current = null; }, []);
+  const poseSafetyCheck = useCallback(() => { stopPlaceSearch(); if (emergencyContact.current.number) placeSearch.current = startPlaceSearch(); }, [stopPlaceSearch]);
   const poseSafetyAlarm = useCallback(() => {
-    setPoseDeliveryStatus('pending');
-    webRef.current?.injectJavaScript("window.dispatchEvent(new CustomEvent('physiquequest-pose-safety',{detail:{type:'alarm'}}));true;");
-  }, []);
-  const poseSafetyStop = useCallback(() => {
-    webRef.current?.injectJavaScript("window.dispatchEvent(new CustomEvent('physiquequest-pose-safety',{detail:{type:'stop'}}));true;");
-  }, []);
+    const { number, person, exercise } = emergencyContact.current, at = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const search = placeSearch.current ?? (placeSearch.current = startPlaceSearch());
+    void emergency.alarm({ number, message: async () => {
+      // The text never waits more than a few seconds for a first fix; without one it goes out anyway.
+      let location = search.best();
+      for (let waited = 0; !location && waited < 5_000; waited += 250) { await new Promise(resolve => setTimeout(resolve, 250)); location = search.best(); }
+      return emergencyMessage({ person, exercise, at, location });
+    }, followUp: async () => { const link = mapMessage(search.best()); search.stop(); return link; } });
+  }, [emergency]);
+  const poseSafetyStop = useCallback(() => { stopPlaceSearch(); emergency.stop(); }, [emergency, stopPlaceSearch]);
   const closeProviderSession = useCallback((summary?: NativePoseSummary) => {
+    stopPlaceSearch();
     setProviderSession(null);
     const detail = JSON.stringify(summary ?? null).replace(/</g, '\\u003c');
     webRef.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('physiquequest-posetracker-closed',{detail:${detail}}));true;`);
-  }, []);
+  }, [stopPlaceSearch]);
   const [foodCamera, setFoodCamera] = useState<FoodCameraRequest | null>(null);
   const [framing,setFraming]=useState<ReadinessCheck>({status:'unknown',reason:'pending'});
   // Android Back never closes the app by accident: the page closes its top popup or goes back a
@@ -631,6 +665,8 @@ function AppContent() {
               ask?: boolean;
               support?: string;
               contactName?: string;
+              contactPhone?: string;
+              personName?: string;
               age?: unknown;
               override?: unknown;
               status?: string;
@@ -697,10 +733,22 @@ function AppContent() {
             if (message.type === 'posetracker-native-start' && typeof message.exercise === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(message.exercise) && typeof message.name === 'string' && message.name.length <= 160 && typeof message.pattern === 'string' && /^[a-z_]{1,40}$/.test(message.pattern) && ['FULLY_SUPPORTED','PARTIALLY_SUPPORTED','NOT_YET_VALIDATED'].includes(message.support ?? '')) {
               stopNativeCamera();
               setPoseDeliveryStatus('idle');
-              setProviderSession({token:typeof message.token === 'string' && message.token.length <= 200 ? message.token : undefined,exercise:message.exercise,name:message.name,pattern:message.pattern,support:message.support!,contactName:typeof message.contactName === 'string' && message.contactName.length <= 100 ? message.contactName : undefined,age:Number.isInteger(message.age) && (message.age as number) >= 13 && (message.age as number) <= 120 ? message.age as number : undefined,override:message.override&&typeof message.override==='object'&&!Array.isArray(message.override)?message.override as ExerciseConfigOverride:undefined,set:parseTrackedSetPlan((message as {set?:unknown}).set)});
+              emergency.reset();
+              const number = textableNumber(message.contactPhone), request = ++trackerRequest.current;
+              const session = {token:typeof message.token === 'string' && message.token.length <= 200 ? message.token : undefined,exercise:message.exercise,name:message.name,pattern:message.pattern,support:message.support!,contactName:typeof message.contactName === 'string' && message.contactName.length <= 100 ? message.contactName : undefined,age:Number.isInteger(message.age) && (message.age as number) >= 13 && (message.age as number) <= 120 ? message.age as number : undefined,override:message.override&&typeof message.override==='object'&&!Array.isArray(message.override)?message.override as ExerciseConfigOverride:undefined,set:parseTrackedSetPlan((message as {set?:unknown}).set)};
+              // Android asks about SMS now, before the camera opens: in an emergency nobody may be there to answer.
+              void (async () => {
+                let willText = number ? await textAllowed(true) : false;
+                if (number && !willText && Platform.OS === 'android' && !textWarned.current && request === trackerRequest.current) { textWarned.current = true; await warnNoText(session.contactName); willText = await textAllowed(); }
+                if (willText && request === trackerRequest.current) await askLocation(); // refused is fine: the text goes out without it
+                if (request !== trackerRequest.current) return; // stopped or replaced while Android was asking
+                stopPlaceSearch();
+                emergencyContact.current = { number: willText ? number : null, person: typeof message.personName === 'string' ? message.personName : undefined, exercise: session.name };
+                setProviderSession({ ...session, willText });
+              })();
             }
-            if (message.type === 'posetracker-native-stop') setProviderSession(null);
-            if (message.type === 'pose-safety-status' && providerSession && ['pending', 'delivered', 'failed'].includes(message.status ?? '')) setPoseDeliveryStatus(message.status as 'pending' | 'delivered' | 'failed');
+            if (message.type === 'posetracker-native-stop') { trackerRequest.current++; stopPlaceSearch(); setProviderSession(null); }
+            if (message.type === 'pose-safety-status' && providerSession && !emergency.ownsStatus && ['pending', 'delivered', 'failed'].includes(message.status ?? '')) setPoseDeliveryStatus(message.status as 'pending' | 'delivered' | 'failed');
             if (message.type === 'food-camera-start' || message.type === 'camera-start') setCameraNoticeWanted(true);
             if (message.type === 'food-camera-start' && typeof message.requestId === 'string' && message.requestId.length <= 100 && message.mode === 'photo' && isCameraFrame(message.frame)) {
               stopNativeCamera();
@@ -786,7 +834,7 @@ function AppContent() {
           setError(true);
         }}
       /> : null}
-      {providerSession && <PoseTrackerNative key={`${providerSession.exercise}:${providerSession.pattern}`} {...providerSession} close={closeProviderSession} onSafetyAlarm={poseSafetyAlarm} onSafetyStop={poseSafetyStop} deliveryStatus={poseDeliveryStatus}/>}
+      {providerSession && <PoseTrackerNative key={`${providerSession.exercise}:${providerSession.pattern}`} {...providerSession} close={closeProviderSession} onSafetyCheck={poseSafetyCheck} onSafetyAlarm={poseSafetyAlarm} onSafetyStop={poseSafetyStop} deliveryStatus={poseDeliveryStatus}/>}
       {foodCamera && <FoodScannerCamera key={foodCamera.requestId} request={foodCamera} finish={result => {
         const detail = JSON.stringify({ ...result, requestId: foodCamera.requestId }).replace(/</g, '\\u003c');
         if (result.type !== 'ready') setFoodCamera(null);

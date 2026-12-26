@@ -104,7 +104,7 @@ describe('GET /api/coach/plan', () => {
     const { db } = await seed({ rateLimits: [{ _id: await sha(`ai:user:${userId}:${hour}`), hits: 30, expiresAt: new Date() }] });
     const res = await call(db, 'GET', '/api/coach/plan');
     expect(res.status).toBe(429);
-    expect(await res.json()).toMatchObject({ statusCode: 429, code: 'HTTP_429', message: 'AI request limit reached. Please try again later.' });
+    expect(await res.json()).toMatchObject({ statusCode: 429, code: 'HTTP_429', message: expect.stringMatching(/^AI request limit reached\. Try again in \d+ minutes?\.$/) });
     const retry = Number(res.headers.get('retry-after'));
     expect(retry).toBeGreaterThanOrEqual(1);
     expect(retry).toBeLessThanOrEqual(3600);

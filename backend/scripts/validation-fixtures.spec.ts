@@ -10,7 +10,7 @@ import { CreateProfileDto, UpdateProfileDto } from '../src/profile/dto/profile.d
 import { ProfilePhotoDto } from '../src/profile/profile.controller.js';
 import { UpdateSettingsDto } from '../src/settings/dto/settings.dto.js';
 import { CreateProgressDto } from '../src/progress/dto/progress.dto.js';
-import { DietaryPlanDto, MealDto, WaterDto } from '../src/nutrition/dto/nutrition.dto.js';
+import { DietaryPlanDto, MealDto, MealFromScanDto, WaterDto } from '../src/nutrition/dto/nutrition.dto.js';
 import { ApplyRecordingDto, CancelWorkoutDto, CompleteWorkoutDto, CreateWorkoutDto, PauseWorkoutDto, RecordedWorkoutDto, SaveSetDto, UpdateRoutineDto } from '../src/workouts/dto/workout.dto.js';
 
 const OUT = new URL('../../workers/api/test/fixtures/validation/', import.meta.url);
@@ -51,6 +51,8 @@ const routine: Body = { routineName: 'Push', expectedRevision: 2, exercises: [{ 
 const apply: Body = { programVersion: 'a'.repeat(64), dayIndex: 1, scheduledDate: '2026-12-15', timezone: 'Asia/Manila', exerciseId: 'bench', exercises: [exercise] };
 const complete: Body = { endedAt: '2026-12-15T09:00:00.000Z', durationSeconds: 3600, exerciseResults: [{ exerciseId: 'bench', reps: 24, loadKg: 60 }], expectedRevision: 3 };
 const recorded: Body = { requestKey: 'rec-12345', exercise, result: setResult, performedAt: '2026-12-15T08:00:00.000Z', timezone: 'Asia/Manila' };
+const scanned: Body = { food_name: ' Rice ', found: true, evidence: { name: 'visually_identified', quantity: 'estimated', preparation: 'unknown', added_oil: 'unknown' }, evidence_ref: 'ev1.a.b', preparation_correction: 'boiled', added_oil_correction: 'none', entered_quantity: 150, entered_unit: 'g', fdc_id: 1001, nutrition_ref: 'web:x', nutrition_source: 'USDA', reference_ingredients: ['rice'], description: 'Rice, cooked', kcal: 200, protein_g: 4, carbs_g: 45, fat_g: 0.5, est_weight_g: 150, confidence: 0.9, localName: 'kanin', searchTerms: ['rice'], isComposite: false, portionDescription: '1 cup', identification_method: 'ai', weight_corrected: false, portion_method: 'visual_estimate', portion_confidence: null, region_confidence: null, weight_min_g: null, weight_max_g: null, per_100g: { kcal: 130, protein_g: 2.7, carbs_g: 28, fat_g: 0.3 } };
+const fromScan: Body = { idempotency_key: 'a'.repeat(20), items: [scanned], meal: 'Lunch', date: '2026-12-10', time: '12:30' };
 const cases: Array<[string, new () => object, Body[]]> = [
   ['CreateWorkoutDto', CreateWorkoutDto, [...mutations(create), ...listCases('exercises', create, exercise), { ...create, exerciseIds: ['a', 'a'] }, { ...create, exerciseIds: [''] }, { ...create, timezone: 'Mars/Base' }, { ...create, routineName: '   ' }, { ...create, startedAt: '2026-12-15 08:00:00Z' }]],
   ['PauseWorkoutDto', PauseWorkoutDto, [...mutations({ paused: true, occurredAt: '2026-12-15T08:30:00.000Z', expectedRevision: 1 }), { paused: 'yes', occurredAt: '2026-12-15' }]],
@@ -61,6 +63,9 @@ const cases: Array<[string, new () => object, Body[]]> = [
   ['CompleteWorkoutDto', CompleteWorkoutDto, [...mutations(complete), ...listCases('exerciseResults', complete, (complete.exerciseResults as Body[])[0])]],
   ['RecordedWorkoutDto', RecordedWorkoutDto, [...mutations(recorded), ...nestedCases('exercise', recorded, exercise), ...nestedCases('result', recorded, setResult)]],
   ['MealDto', MealDto, [...mutations(meal), { name: 'Egg', meal: 'Breakfast' }, { name: 'Egg', meal: 'Breakfast', calories: null, date: '2026-02-30' }, { name: 'Egg', meal: 'Breakfast', barcode: '1234567' }, { name: 'Egg', meal: 'Breakfast', servingQuantity: 0 }, { name: 'Egg', meal: 'Breakfast', fdcId: 1.5 }]],
+  ['MealFromScanDto', MealFromScanDto, [...mutations(fromScan), ...listCases('items', fromScan, scanned),
+    ...nestedCases('evidence', scanned, scanned.evidence as Body).map(item => ({ ...fromScan, items: [item] })), ...nestedCases('per_100g', scanned, scanned.per_100g as Body).map(item => ({ ...fromScan, items: [item] })),
+    { ...fromScan, items: [{ ...scanned, searchTerms: ['x'.repeat(121)] }] }, { ...fromScan, items: [{ ...scanned, searchTerms: Array(9).fill('a') }] }, { ...fromScan, items: Array(51).fill({ food_name: 'Egg', found: false }) }]],
   ['WaterDto', WaterDto, [...mutations({ date: '2026-12-10', glasses: 8 }), { date: '2026-12-10', glasses: 31 }, { date: '2026-12-10', glasses: 2.5 }, { date: '2026-12-10T00:00:00Z', glasses: 1 }]],
   ['DietaryPlanDto', DietaryPlanDto, [...mutations({ goal: 'Maintenance', calories: 2200, protein: 30, carbs: 45, fat: 25, activity: 'Moderate', startedAt: '2026-12-01T00:00:00.000Z' }), { goal: 'Maintenance', calories: 999, protein: 0, carbs: 81, fat: 25 }, { goal: 'Bulk', calories: 2200.5, protein: 30, carbs: 45, fat: 25 }]],
   ['CreateProfileDto', CreateProfileDto, mutations(profile)],

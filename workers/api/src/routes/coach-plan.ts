@@ -45,7 +45,8 @@ export async function consumeAiQuota(c: C, db: Db): Promise<Response | null> {
   } catch { throw httpError(503, 'AI request limits are temporarily unavailable.'); }
   if (counts[0] <= perUser && counts[1] <= total) return null;
   const reset = counts[1] > total ? (day + 1) * 86400000 : (hour + 1) * 3600000;
-  const body = httpException(429, 'AI request limit reached. Please try again later.').body;
+  const minutes = Math.max(1, Math.ceil((reset - now) / 60000));
+  const body = httpException(429, `AI request limit reached. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`).body;
   return c.json(errorEnvelope(429, body, c.get('requestId')), 429, { 'Retry-After': String(Math.max(1, Math.ceil((reset - now) / 1000))) });
 }
 

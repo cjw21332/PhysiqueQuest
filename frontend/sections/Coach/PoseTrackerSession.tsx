@@ -7,11 +7,11 @@ import { ApiNetworkError } from '../../lib/apiErrors.mjs';
 import { canTrack, reconcileNativeTrackingConfig, resolveTrackingConfig, unsupportedTrackingMessage, type TrackingConfig } from '../../../backend/src/pose-tracker/exercise-registry';
 import { initialTrackingState, reduceProviderEvent, safeProviderError, trackingUrl, trustedProviderEvent } from '../../services/poseTracker/bridge';
 import './posetracker.css';
-import { usePoseSafetyRelay } from '../../hooks/usePoseSafetyRelay';
+import { emergencyTextDetails, usePoseSafetyRelay } from '../../hooks/usePoseSafetyRelay';
 import GenericTrackingSession from './GenericTrackingSession';
 import { titleCase } from '../../lib/titleCase';
 import { Icon } from '../Home/icons';
-import { isPatternId } from '../../../shared/exerciseEngine';
+import { isPatternId, patternSpec } from '../../../shared/exerciseEngine';
 import type { GeneratedAngleConfig } from '../../../backend/src/pose-tracker/exercise-registry';
 // The local pattern engine supplies measurements; this empty generic fallback
 // is never used for counting when a pattern is selected.
@@ -103,8 +103,8 @@ export default function PoseTrackerSession({exercise,onExit,adminTest=false,onVe
       if(current!==generation.current)return;
       const nativeConfig=reconcileNativeTrackingConfig(response.config,resolveTrackingConfig(exercise));
       if(window.ReactNativeWebView && nativeConfig.nativePattern){
-        const profile=await api.getProfile().catch(()=>null);if(current!==generation.current)return;
-        nativeLive.current=true;setConfig(nativeConfig);window.ReactNativeWebView.postMessage(JSON.stringify({type:'posetracker-native-start',exercise:exercise._id,name:exercise.name,pattern:nativeConfig.nativePattern,support:nativeConfig.nativeSupport??'NOT_YET_VALIDATED',contactName:typeof profile?.contactName==='string'?profile.contactName.slice(0,100):undefined,age:Number.isInteger(Number(profile?.age))?Number(profile.age):undefined,override:nativeConfig.nativeOverride??null}));setStage('active');return;
+        const profile=await api.getProfile().catch(()=>api.savedProfile());if(current!==generation.current)return;
+        nativeLive.current=true;setConfig(nativeConfig);window.ReactNativeWebView.postMessage(JSON.stringify({type:'posetracker-native-start',exercise:exercise._id,name:exercise.name,pattern:nativeConfig.nativePattern,support:nativeConfig.nativeSupport??'NOT_YET_VALIDATED',contactName:typeof profile?.contactName==='string'?profile.contactName.slice(0,100):undefined,...emergencyTextDetails(profile),age:Number.isInteger(Number(profile?.age))?Number(profile.age):undefined,override:nativeConfig.nativeOverride??null}));setStage('active');return;
       }
       const url=trackingUrl(response.config,response.token ?? '',response.developerOutputs,adminTest,Boolean(window.ReactNativeWebView)&&/Android/i.test(navigator.userAgent));setConfig(nativeConfig);started.current=performance.now();lastMessage.current=Date.now();setSrc(url);
     }catch{if(current===generation.current){live.current=false;setStage('setup');setError('Could not start PoseTracker. Check the camera, connection, and account configuration, then retry.');}}
@@ -120,7 +120,7 @@ export default function PoseTrackerSession({exercise,onExit,adminTest=false,onVe
       <div className="pose-live-bottom"><div className="pose-live-status" role="status">{state.status}<span>{formatDuration(seconds)}</span></div><button type="button" className="pose-live-stop" onClick={()=>finish()}>End session</button></div>
     </div>
   </section>;
-  const intensity = exerciseIntensity(exercise.name, config.nativePattern ?? '');
+  const intensity = exerciseIntensity(exercise.name, config.nativePattern ?? '', isPatternId(config.nativePattern) && patternSpec(config.nativePattern).mode === 'hold');
   const safetyEvents = nativeSummary?.issues?.filter(issue => SAFETY_ISSUES.includes(issue.id)) ?? [];
   const formIssues = nativeSummary?.issues?.filter(issue => !SAFETY_ISSUES.includes(issue.id)) ?? [];
   if (stage === 'summary') return <section className="pose-tracker-session pose-results-page" aria-labelledby="pose-summary-title">
@@ -157,7 +157,7 @@ export default function PoseTrackerSession({exercise,onExit,adminTest=false,onVe
       <li className="pose-step"><span className="pose-step-num" aria-hidden="true">{stage === 'setup' ? 3 : 2}</span><div><strong>Safety during your set</strong><p>{native ? INTENSITY_COPY[intensity] : 'Live injury-risk stops, fatigue prompts and the still-body check run with on-device tracking in the PhysiqueQuest phone app.'}</p><p className="pose-step-muted">{allowed ? `Repetition counts are estimates and may be inaccurate.${config.validationStatus !== 'verified' && config.nativeSupport !== 'FULLY_SUPPORTED' ? ' This exercise has not been validated on real recordings.' : ''}` : unsupportedTrackingMessage} Stop if you feel pain, dizziness or sharp discomfort.</p></div></li>
     </ol>
     {adminTest && <details><summary>Tracking details</summary><ul>{config.limitations.map((s,i)=><li key={i}>{s}</li>)}</ul></details>}
-    {allowed&&stage==='setup'&&<div className="pose-consent"><h3>Before you start</h3><p>{native?'Camera images and videos are processed on this phone and are not uploaded or retained by PhysiqueQuest. After tracking starts, if neither body nor phone movement is detected, a countdown is followed by an alarm and an attempt to notify your saved emergency contact. Monitoring continues when you leave the camera frame and stops when tracking is paused. No location is shared.':'PoseTracker is a third-party service. Authentication and usage information may be sent to it. PhysiqueQuest does not retain camera frames from this session. Read the '}{!native&&<a href="https://www.posetracker.com/privacy-policy" target="_blank" rel="noopener noreferrer">PoseTracker privacy policy</a>}{!native&&'.'}</p><label><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/> <span>{native?'I agree to camera analysis and the inactivity alert described above.':'I agree to use my camera with PoseTracker.'}</span></label></div>}
+    {allowed&&stage==='setup'&&<div className="pose-consent"><h3>Before you start</h3><p>{native?'Camera images and videos are processed on this phone and are not uploaded or retained by PhysiqueQuest. After tracking starts, if neither body nor phone movement is detected, a countdown is followed by an alarm and an attempt to notify your saved emergency contact. On Android, this phone texts them your location, which may use your load. Monitoring continues when you leave the camera frame and stops when tracking is paused. Your location is looked up only for that text and is not sent to PhysiqueQuest.':'PoseTracker is a third-party service. Authentication and usage information may be sent to it. PhysiqueQuest does not retain camera frames from this session. Read the '}{!native&&<a href="https://www.posetracker.com/privacy-policy" target="_blank" rel="noopener noreferrer">PoseTracker privacy policy</a>}{!native&&'.'}</p><label><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/> <span>{native?'I agree to camera analysis and the inactivity alert described above.':'I agree to use my camera with PoseTracker.'}</span></label></div>}
       <div className="pose-actions">{allowed&&stage==='setup'&&<button type="button" className="primary" disabled={equipmentIssue || !consent} onClick={()=>void start()}><Icon name="camera" size={18}/> Start tracking</button>}{(stage==='active'||stage==='starting')&&<button type="button" className="secondary" onClick={()=>finish()}>Stop tracking</button>}</div>
     {src&&<iframe ref={frame} src={src} title={`PoseTracker: ${exercise.name}`} allow="camera https://app.posetracker.com" referrerPolicy="no-referrer" onLoad={()=>{metrics.current.iframeLoadMs=performance.now()-started.current;}} onError={()=>{setError('The tracking page could not load.');finish(true);}}/>}
 

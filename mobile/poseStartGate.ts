@@ -1,5 +1,5 @@
 import { FRAME_GUIDANCE, GATE_TIMING } from '../shared/poseConfig';
-import { isPatternId, patternSpec, usesArms } from '../shared/exerciseEngine';
+import { hipOptional, isPatternId, patternSpec, usesArms } from '../shared/exerciseEngine';
 export { FRAME_GUIDANCE } from '../shared/poseConfig';
 export type FrameStatus = 'OK' | 'TOO_CLOSE' | 'TOO_FAR' | 'NOT_VISIBLE';
 export function requiredLandmarks(pattern: string): number[] {
@@ -19,7 +19,7 @@ export function frameStatus(pattern: string, points: readonly { x: number; y: nu
     const p = points[index];
     return p && Number.isFinite(p.x) && Number.isFinite(p.y) && (p.visibility ?? 1) >= FRAME_GUIDANCE.visibility && (p.presence ?? 1) >= FRAME_GUIDANCE.visibility;
   };
-  const groups = spec ? [spec.joints.left, spec.joints.right] : [requiredLandmarks(pattern)];
+  const groups = spec ? [spec.joints.left, spec.joints.right].map(joints => (hipOptional(joints) && !credible(joints[0]) ? joints.slice(1) : joints)) : [requiredLandmarks(pattern)];
   const visible = groups.filter(group => group.every(credible));
   const selected = visible.find(group => group.every(index => points[index].x > 0 && points[index].x < 1 && points[index].y > 0 && points[index].y < 1)) ?? visible[0];
   if (!selected) return 'NOT_VISIBLE';
@@ -55,6 +55,8 @@ export function trackingView(pattern: string, points: Points, mode?: string): Fr
 export function framingHint(pattern: string, status: FrameStatus, mode?: string): string {
   if (status === 'TOO_FAR') return 'Move closer';
   const spec = isPatternId(pattern) ? patternSpec(pattern) : null;
+  if (pattern === 'shrug') return 'Keep your head and shoulders in view';
+  if (spec && hipOptional(spec.joints.left)) return 'Keep your shoulders and elbows in view';
   if (spec && usesArms(spec)) return (mode ?? spec.mode) === 'bilateral' ? 'Keep your shoulders and elbows in view' : 'Keep the working shoulder, elbow and hand in view';
   // The pose model finds people by head and shoulders; framing only the legs loses them (17% vs 80% of sets within one rep).
   if (spec?.joints.left.some(index => index >= 27)) return 'Step back so your shoulders and feet are both in view';

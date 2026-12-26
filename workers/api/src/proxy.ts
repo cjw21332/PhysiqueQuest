@@ -20,7 +20,14 @@ export async function proxyToOrigin(req: Request, env: Env, timeoutMs = ORIGIN_T
       outgoing.headers.set('x-pq-client-ip', ip);
       outgoing.headers.set('x-pq-edge-key', env.EDGE_PROXY_SECRET);
     }
-    return await fetch(outgoing, { redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) });
+    const res = await fetch(outgoing, { redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) });
+    // Render's own edge refused to wake the sleeping service: the API never saw the request, so this is not the person's limit.
+    if (res.status === 429 && (res.headers.get('x-render-routing')?.startsWith('hibernate') || res.headers.get('content-type')?.includes('text/html'))) {
+      await res.body?.cancel();
+      console.warn('render refused to wake', target.pathname);
+      return Response.json({ statusCode: 503, message: 'The server is asleep and could not start yet. Please try again in a few minutes.' }, { status: 503, headers: { 'Retry-After': '120' } });
+    }
+    return res;
   } catch (error) {
     const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
     return Response.json(

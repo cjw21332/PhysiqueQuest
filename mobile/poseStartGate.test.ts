@@ -90,3 +90,13 @@ describe('pose start gate', () => {
     expect(gate.update(9100, true)).toEqual({ active: false, countdown: null });
   });
 });
+
+describe('upper-body exercises', () => {
+  it('start with only the shoulders and elbows in the picture', () => {
+    const p = Array.from({ length: 33 }, () => ({ x: .5, y: 1.3, visibility: .05 }));
+    for (const [i, x, y] of [[11, .62, .4], [12, .38, .4], [13, .7, .6], [14, .3, .6]] as const) p[i] = { x, y, visibility: .9 };
+    for (const pattern of ['lateral_raise', 'front_raise', 'pullover', 'horizontal_push', 'horizontal_pull', 'vertical_push', 'vertical_pull', 'chest_fly', 'reverse_fly', 'dip']) expect(trackingView(pattern, p), pattern).toBe('OK');
+    for (const pattern of ['squat', 'lunge', 'leg_curl']) expect(trackingView(pattern, p), pattern).not.toBe('OK');
+    expect(framingHint('lateral_raise', 'NOT_VISIBLE')).toBe('Keep your shoulders and elbows in view');
+  });
+});
