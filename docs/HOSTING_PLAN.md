@@ -1,4 +1,4 @@
-# Free, open-source hosting plan (proposed 2026-12-27, waiting for approval)
+# Free, open-source hosting plan (step 1 approved 2026-12-27)
 
 Goal: replace the Cloudflare Worker and Render with free, open-source software. Guide: the seven levels in the owner's reference video, whose own rule is "start with one server and climb only when something breaks".
 
@@ -38,3 +38,13 @@ Fallback: Northflank's free plan, two always-on services, card also needed. The 
 7. Later app version talks to the new server directly; then retire Render.
 
 Move only if: nothing sleeps, typical answers are under 300 ms, one copy can stop without failed requests, and the undo takes under 5 minutes.
+
+## Progress
+- 2026-12-27: steps 1 and 2 done on the owner's PC with Docker, a throwaway database and made-up keys. Files: `deploy/server/` (`compose.yaml` for the server, `compose.local.yaml` for the trial, `Caddyfile`, `check.mjs`). Run it from `deploy/server`: `docker compose -f compose.yaml -f compose.local.yaml up -d --build`, then `node check.mjs kill 16`.
+- 25 people at once: two copies 373 answers a second (half within 50 ms), one copy 252 (69 ms). One copy killed in use: 5,089 of 5,089 requests answered. These come from a 12-thread PC with the database beside it, so the Oracle server will be slower.
+- The API uses about 170 MB a copy, the website 40 MB, the coach service 50 MB, Caddy 25 MB.
+- The three food routes only the Worker had are now in the backend too.
+- Bug found by the load test, also in the live system: every app open rewrote the leaderboard row of every user. Fixed in the backend and the Worker; speed doubled. Not live yet.
+- Valkey is left out until step 6: nothing uses it yet, and it would only add something to look after.
+- Not tried: the Arm build, photo uploads (the live system needs an S3 store for them), email, push, AI calls, and a real domain with a public certificate.
+- Before step 5: Caddy sees the Worker as the visitor, so set TRUST_PROXY for one more hop, and let the server accept traffic only from Cloudflare.

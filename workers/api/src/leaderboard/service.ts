@@ -189,8 +189,11 @@ export function leaderboardService(db: Db) {
 
   /** Model.updateOne upsert per ranked user, each in its own fence: Mongoose adds updatedAt, and createdAt on insert. */
   async function captureSnapshot(period: LeaderboardPeriod, boundaryKey: string, ranked: { userId: string; rank: number; points: number }[], generations: Map<string, number>) {
+    // Only ranks that changed: rewriting every user on every app open collides with their requests and keeps the holder awake.
+    const stored = await db.collection('leaderboard_snapshots').find({ period, boundaryKey, creditPolicyVersion: 2 }, { projection: { subjectId: 1, rank: 1, points: 1 } });
+    const same = new Set(stored.map(row => `${String(row.subjectId)}:${row.rank}:${row.points}`));
     for (const entry of ranked.filter(entry => ObjectId.isValid(entry.userId))) {
-      if (!generations.has(entry.userId)) continue;
+      if (!generations.has(entry.userId) || same.has(`${entry.userId}:${entry.rank}:${entry.points}`)) continue;
       const result = await db.fenced(entry.userId, generations.get(entry.userId), [{ op: 'findOneAndUpdate', coll: 'leaderboard_snapshots', upsert: true,
         filter: { period, boundaryKey, subjectId: new ObjectId(entry.userId) },
         update: Snapshot.upsert({ $set: { rank: entry.rank, points: entry.points, creditPolicyVersion: 2 } }, 'updateOne') }]).catch(() => null);

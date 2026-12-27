@@ -5,8 +5,14 @@ COPY package.json package-lock.json ./
 COPY frontend/package.json ./frontend/package.json
 COPY mobile/package.json ./mobile/package.json
 RUN npm ci --workspace frontend --include-workspace-root=false --ignore-scripts
+# The lock file lists Tailwind's engine for Render's processor only (npm bug 4828): add the one for this image, same version.
+RUN set -e; name="oxide-linux-$(node -p process.arch)-musl"; version="$(node -p "require('@tailwindcss/oxide/package.json').version")"; \
+  if [ ! -d "node_modules/@tailwindcss/$name" ]; then file="$(cd /tmp && npm pack --silent "@tailwindcss/$name@$version")"; mkdir -p "node_modules/@tailwindcss/$name"; tar -xzf "/tmp/$file" -C "node_modules/@tailwindcss/$name" --strip-components=1; fi
 COPY frontend ./frontend
 COPY shared ./shared
+# The app shares the backend's food library and exercise list; only those files are needed.
+COPY backend/src/foodscan/services/food-library.ts backend/src/foodscan/services/food-library.generated.ts ./backend/src/foodscan/services/
+COPY backend/src/pose-tracker ./backend/src/pose-tracker
 ARG BACKEND_URL=http://backend:4000
 ARG NEXT_PUBLIC_COACH_API_URL
 ENV BACKEND_URL=$BACKEND_URL NEXT_PUBLIC_COACH_API_URL=$NEXT_PUBLIC_COACH_API_URL NEXT_TELEMETRY_DISABLED=1

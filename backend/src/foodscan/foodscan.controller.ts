@@ -89,6 +89,21 @@ export class FoodScanNutritionController {
   }
 }
 
+/** POST /api/nutrition/foods/web: one paid web search for a typed food name, counted like a scan. */
+@Controller('nutrition/foods/web')
+@UseGuards(JwtAuthGuard, ScanContentTypeGuard, ScanRateLimitGuard, AiRateLimitGuard)
+@UseFilters(AppExceptionFilter)
+@UseInterceptors(RequestContextInterceptor, DeadlineInterceptor)
+export class FoodWebController {
+  constructor(private readonly service: FoodScanService, private readonly usage: FoodScanUsageService) {}
+
+  @Post()
+  @HttpCode(HttpStatus.OK)
+  async search(@Req() req: ScanRequest, @Body() body: unknown) {
+    return tracked(this.usage, req.user!.userId, req.requestId ?? 'unknown', onUsage => this.service.webFood(body, req.requestId ?? 'unknown', onUsage, req.user!.userId));
+  }
+}
+
 async function tracked<T>(usage: FoodScanUsageService, userId: string, usageKey: string, run: (onUsage: (usage: TokenUsage | null) => void) => Promise<T>): Promise<T> {
   const id = await usage.begin(userId, usageKey, process.env.OPENAI_MODEL?.trim() || OPENAI_MODEL);
   const tokens = usageTotals();

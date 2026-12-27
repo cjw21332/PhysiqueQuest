@@ -1,0 +1,35 @@
+# HTTPS, load balancer and router. SITE is the public name, for example pq.example.org; the local test uses localhost.
+{
+	admin off
+}
+{$SITE:localhost} {
+	{$TLS:tls internal}
+	encode zstd gzip
+	request_body {
+		max_size 32MB
+	}
+	# Same path as today's Worker: the coach service has its own process.
+	handle_path /api/coach-service/* {
+		rewrite * /api{uri}
+		reverse_proxy coach:4050
+	}
+	@api path /api/* /health /ready
+	handle @api {
+		reverse_proxy {
+			dynamic a api 4000 {
+				refresh 2s
+			}
+			lb_policy round_robin
+			# A copy that is restarting is skipped; the request waits for the other instead of failing.
+			lb_try_duration 8s
+			lb_try_interval 200ms
+			fail_duration 5s
+			transport http {
+				dial_timeout 1s
+			}
+		}
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

@@ -76,6 +76,16 @@ describe('leaderboard writes', () => {
     expect(db.data.account_lifecycle.reduce((n, r) => n + Number(r.writeVersion ?? 0), 0)).toBe(6);
   });
 
+  it('a second visit writes only the ranks that changed', async () => {
+    const db = fixtureDb(), service = leaderboardService(db);
+    await service.get(ANA, 'week', true); await service.lastCapture;
+    const fences = vi.spyOn(db, 'fenced');
+    await service.get(ANA, 'week', true); await service.lastCapture;
+    expect(fences).not.toHaveBeenCalled();
+    for (const row of db.data.leaderboard_snapshots) if (String(row.subjectId) === ANA) row.rank = 5;
+    await service.get(ANA, 'week', true); await service.lastCapture;
+    expect(fences.mock.calls.map(call => call[0])).toEqual([ANA]);
+  });
   it('capture=false writes nothing; the ranker pass is skipped when the week marker exists', async () => {
     const db = fixtureDb();
     await leaderboardService(db).get(ANA, 'week', false);

@@ -1,0 +1,24 @@
+# Local trial: a throwaway database and made-up keys. Nothing here reaches the live system.
+#   docker compose -f compose.yaml -f compose.local.yaml up -d --build
+x-test: &test
+  MONGODB_URI: mongodb://db:27017/physiquequest_local?replicaSet=rs0
+  JWT_SECRET: local-trial-only-0123456789abcdef0123456789abcdef
+  HEALTH_DATA_ENCRYPTION_KEY: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+  CORS_ALLOWED_ORIGINS: https://localhost:8443
+  API_PUBLIC_URL: https://localhost:8443
+  STORAGE_DRIVER: s3
+  S3_BUCKET: local-trial
+  EXERCISE_CATALOG_ENABLED: "false"
+  CHAT_WARMUP_ENABLED: "false"
+services:
+  caddy:
+    environment: { TLS: "tls internal" }
+    ports: !override ["127.0.0.1:8443:443"]
+  api: { environment: *test, depends_on: { db: { condition: service_healthy } } }
+  coach: { environment: *test }
+  db:
+    image: mongo:8
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    tmpfs: [/data/db, /data/configdb]
+    ports: ["127.0.0.1:27118:27017"]
+    healthcheck: { test: ["CMD", "mongosh", "--quiet", "--eval", "try{rs.status().ok}catch(e){rs.initiate({_id:'rs0',members:[{_id:0,host:'db:27017'}]});quit(1)}; if(!db.hello().isWritablePrimary) quit(1)"], interval: 3s, timeout: 10s, retries: 20 }

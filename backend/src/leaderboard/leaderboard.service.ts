@@ -242,8 +242,11 @@ export class LeaderboardService {
 
   private async captureSnapshot(period: LeaderboardPeriod, boundaryKey: string, ranked: { userId: string; rank: number; points: number }[], generations: Map<string, number>) {
     if (!ranked.length) return;
+    // Every app open lands here: write only ranks that changed, or each open rewrites a row for every user and collides with their requests.
+    const stored = await this.snapshots.find({ period, boundaryKey, creditPolicyVersion: 2 }).select('subjectId rank points').lean().exec() as { subjectId: unknown; rank: number; points: number }[];
+    const same = new Set(stored.map(row => `${String(row.subjectId)}:${row.rank}:${row.points}`));
     for (const entry of ranked.filter(entry => Types.ObjectId.isValid(entry.userId))) {
-      if (!generations.has(entry.userId)) continue;
+      if (!generations.has(entry.userId) || same.has(`${entry.userId}:${entry.rank}:${entry.points}`)) continue;
       await new AccountLifecycleFence(this.snapshots.db).withActiveWrite(entry.userId, async session => this.snapshots.updateOne(
         { period, boundaryKey, subjectId: new Types.ObjectId(entry.userId) },
         { $set: { rank: entry.rank, points: entry.points, creditPolicyVersion: 2 } }, { upsert: true, session },

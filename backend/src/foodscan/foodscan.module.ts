@@ -11,7 +11,7 @@ import { DeadlineInterceptor } from '../common/foodscan/deadline.interceptor.js'
 import { RequestContextInterceptor } from '../common/foodscan/request-context.interceptor.js';
 import { ScanContentTypeGuard } from '../common/foodscan/scan-content-type.guard.js';
 import { ScanRateLimitGuard } from '../common/foodscan/scan-rate-limit.guard.js';
-import { FoodScanController, FoodScanNutritionController } from './foodscan.controller.js';
+import { FoodScanController, FoodScanNutritionController, FoodWebController } from './foodscan.controller.js';
 import { FoodScanSchemasService } from './foodscan.schemas.js';
 import { FoodScanService } from './foodscan.service.js';
 import { FoodSearchController } from './foodsearch.controller.js';
@@ -55,7 +55,7 @@ export const foodDb = (connection: Connection): FoodDb => ({ collection: name =>
  */
 @Module({
   imports: [ConfigModule],
-  controllers: [FoodScanNutritionController, FoodScanController, FoodSearchController, FoodScanUsageController],
+  controllers: [FoodWebController, FoodScanNutritionController, FoodScanController, FoodSearchController, FoodScanUsageController],
   providers: [
     FoodScanConfigService,
     PinoLogger,

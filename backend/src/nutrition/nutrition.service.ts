@@ -1,10 +1,12 @@
-import { Injectable, BadRequestException, ConflictException, NotFoundException, ServiceUnavailableException, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Optional, BadRequestException, ConflictException, NotFoundException, ServiceUnavailableException, type OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, type ClientSession } from 'mongoose';
 import { randomUUID } from 'node:crypto';
 import { DietaryPlanDto, MealDto, MealFromScanDto, WaterDto } from './dto/nutrition.dto.js';
 import { Nutrition, type NutritionDocument } from './schemas/nutrition.schema.js';
 import { UsdaService } from '../foodscan/services/usda.service.js';
+import { readEvidenceProof } from '../foodscan/services/evidence-proof.js';
+import { FOOD_DB, learnedFoods, type FoodDb } from '../foodscan/services/learned-foods.js';
 import { AccountLifecycleFence } from '../privacy/account-lifecycle-fence.js';
 import { prepareScanMeals, scanSaveHash } from './scan-meals.js';
 
@@ -17,7 +19,7 @@ export function assertLoggableDate(date?: string) {
 
 @Injectable()
 export class NutritionService implements OnModuleInit {
-  constructor(@InjectModel(Nutrition.name) private readonly model: Model<Nutrition>, private readonly usda?: UsdaService) {}
+  constructor(@InjectModel(Nutrition.name) private readonly model: Model<Nutrition>, private readonly usda?: UsdaService, @Optional() @Inject(FOOD_DB) private readonly foods?: FoodDb) {}
   private withActiveWrite<T>(userId: string, write: (session: ClientSession) => Promise<T>, generation?: number) {
     return new AccountLifecycleFence(this.model.db).withActiveWrite(userId, write, generation);
   }
@@ -135,7 +137,7 @@ export class NutritionService implements OnModuleInit {
 
     const { meals, consumptionIds } = await prepareScanMeals(userId, dto, this.usda);
 
-    return this.withActiveWrite(userId, async session => {
+    const saved = await this.withActiveWrite(userId, async session => {
     if (key) {
       // The receipt and all rows are committed together in one user document.
       // Concurrent first saves may race on the existing unique userId index.
@@ -172,5 +174,16 @@ export class NutritionService implements OnModuleInit {
       { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, session },
     );
     }, generation);
+    void this.voteOnNames(userId, dto).catch(() => undefined);
+    return saved;
+  }
+
+  /** A corrected scan is one vote for its old label being another name of the chosen food. It never delays or fails the save. */
+  private async voteOnNames(userId: string, dto: MealFromScanDto) {
+    if (!this.foods) return;
+    for (const item of dto.items) {
+      const name = item.identification_method === 'corrected' && item.found && item.fdc_id && item.evidence_ref ? readEvidenceProof(item.evidence_ref, userId)?.name : undefined;
+      if (name) await learnedFoods(this.foods).vote(item.fdc_id!, name, userId);
+    }
   }
 }

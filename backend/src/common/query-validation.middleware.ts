@@ -8,7 +8,7 @@ const allowedQueries: Record<string, string[]> = {
   '/api/admin/analytics': ['days'], '/api/admin/alerts': ['days', 'status'], '/api/admin/exercises': ['limit'],
   '/api/admin/dashboard/users': ['search', 'page'], '/api/admin/dashboard/early-access': ['search', 'page', 'status'], '/api/early-access/download': ['t'], '/api/admin/dashboard/feedback': ['page', 'status', 'category', 'platform', 'search', 'rating', 'version', 'from', 'to'],
   '/api/admin/dashboard/exercise-feedback': ['source', 'search', 'days'], '/api/admin/dashboard/photos': ['ids'],
-  '/api/exercises': ['search', 'muscle', 'equipment', 'bodyPart', 'target', 'secondary', 'sort', 'page', 'limit'], '/api/nutrition/foods/search': ['q', 'page'],
+  '/api/exercises': ['search', 'muscle', 'equipment', 'bodyPart', 'target', 'secondary', 'sort', 'page', 'limit'], '/api/nutrition/foods/search': ['q', 'page'], '/api/nutrition/foods/learned': ['since'],
 };
 export function queryValidationMiddleware(req: Request, res: Response, next: NextFunction) {
   // Preflight carries the target URL's query but must reach CORS before validation.
