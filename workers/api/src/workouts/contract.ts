@@ -24,7 +24,9 @@ export type SetResult = {
   setType?: 'normal' | 'warmup' | 'drop' | 'failure';
   /** Effort for a working set, 1–10 in half steps. Warm-ups never carry one. */
   rpe?: number;
+  /** The camera's own count, kept beside `reps` when the user corrects it. */
   detectedReps?: number;
+  form?: { full: number; short: number; clean: number; flagged: { rep: number; issues: string[] }[] };
   side?: 'left' | 'right';
   algorithmVersion?: string;
   clipDurationSeconds?: number;

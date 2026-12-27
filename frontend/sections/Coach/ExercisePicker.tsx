@@ -4,7 +4,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, type CoachPlanRecord, type ExerciseRecord } from '../../lib/api';
 import { readPersonalExercises } from '../../lib/personalExercises';
 import { titleCase } from '../../lib/titleCase';
+import { soreReportFor } from '../../lib/soreAreas';
 import { useCoachPlan } from '../../hooks/useCoachPlan';
+import { useSoreReports } from '../../hooks/useSoreReports';
+import { fineLabel } from './PainSheet';
 import { Icon } from '../Home/icons';
 
 export type PickedExercise = { _id: string; name: string; equipment: string; prescription?: string };
@@ -62,6 +65,7 @@ export default function ExercisePicker({ busy, error, excluded, replacing, ident
   const searchInput = useRef<HTMLInputElement>(null);
   const { plan, loading: planLoading } = useCoachPlan();
   const [personal] = useState(() => { try { return readPersonalExercises(); } catch { return []; } });
+  const sore = useSoreReports();
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('All');
   const [selected, setSelected] = useState<PickedExercise | null>(null);
@@ -69,13 +73,15 @@ export default function ExercisePicker({ busy, error, excluded, replacing, ident
   const [loading, setLoading] = useState(true);
   const [searchError, setSearchError] = useState('');
   const [retry, setRetry] = useState(0);
+  /** Sore areas hide the exercises that load them, so more are asked for. Naming a video never hides anything. */
+  const avoiding = !identify && sore.reports.length > 0;
   // No autofocus on the search: on phones it would open the keyboard over the list. showModal focuses the close button.
   useEffect(() => { const opener = document.activeElement as HTMLElement; dialog.current?.showModal(); return () => { dialog.current?.close(); opener?.focus(); }; }, []);
   useEffect(() => {
     let active = true; setLoading(true);
-    const timer = setTimeout(() => { void api.getExercises({ search: query, limit: 30 }).then(result => { if (active) { setItems(result.items); setSearchError(''); } }).catch(() => { if (active) setSearchError('Could not load the exercise library. Check your connection.'); }).finally(() => { if (active) setLoading(false); }); }, 250);
+    const timer = setTimeout(() => { void api.getExercises({ search: query, limit: avoiding ? 100 : 30 }).then(result => { if (active) { setItems(result.items); setSearchError(''); } }).catch(() => { if (active) setSearchError('Could not load the exercise library. Check your connection.'); }).finally(() => { if (active) setLoading(false); }); }, 250);
     return () => { active = false; clearTimeout(timer); };
-  }, [query, retry]);
+  }, [query, retry, avoiding]);
 
   const split = useMemo(() => splitExercises(plan, personal), [plan, personal]);
   const current = replacing && split.find(row => row._id === replacing.exerciseId || nameKey(row.name) === nameKey(replacing.name));
@@ -84,13 +90,13 @@ export default function ExercisePicker({ busy, error, excluded, replacing, ident
   // Exact muscle first (tagged), then the same area (e.g. other arm exercises), then the rest.
   const closeness = (row: Row) => sameMuscle && nameKey(row.muscle) === sameMuscle ? 2 : sameGroup && row.group === sameGroup ? 1 : 0;
   const taken = useMemo(() => ({ ids: new Set(excluded.map(row => row.exerciseId)), names: new Set(excluded.map(row => nameKey(row.name))) }), [excluded]);
-  const available = (id: string, name: string) => !taken.ids.has(id) && !taken.names.has(nameKey(name));
+  const available = (id: string, name: string, muscle: string) => !taken.ids.has(id) && !taken.names.has(nameKey(name)) && !(avoiding && soreReportFor({ name, muscle }, sore.reports));
   const search = nameKey(query);
   const inGroup = (rowGroup: string) => group === 'All' || rowGroup === group;
-  const mine = split.filter(row => available(row._id, row.name) && inGroup(row.group) && (!search || nameKey(`${row.name} ${row.muscle} ${row.equipment}`).includes(search)))
+  const mine = split.filter(row => available(row._id, row.name, row.muscle) && inGroup(row.group) && (!search || nameKey(`${row.name} ${row.muscle} ${row.equipment}`).includes(search)))
     .sort((a, b) => closeness(b) - closeness(a));
   const mineKeys = new Set(split.map(row => nameKey(row.name)));
-  const library = items.filter(item => available(item._id, item.name) && !mineKeys.has(nameKey(item.name)) && inGroup(muscleGroup(libraryMuscle(item))));
+  const library = items.filter(item => available(item._id, item.name, libraryMuscle(item)) && !mineKeys.has(nameKey(item.name)) && inGroup(muscleGroup(libraryMuscle(item))));
   const groups = GROUPS.filter(name => split.some(row => row.group === name) || items.some(item => muscleGroup(libraryMuscle(item)) === name));
   const filtered = !!search || group !== 'All';
   const reset = () => { setQuery(''); setGroup('All'); searchInput.current?.focus(); };
@@ -120,6 +126,7 @@ export default function ExercisePicker({ busy, error, excluded, replacing, ident
       {groups.length > 0 && <div className="xp-chips" role="group" aria-label="Filter by muscle group">{['All', ...groups].map(name => <button key={name} type="button" aria-pressed={group === name} onClick={() => setGroup(name)}>{name}</button>)}</div>}
       <p className="visually-hidden" aria-live="polite">{loading && planLoading ? 'Loading exercises' : `${total} ${total === 1 ? 'exercise' : 'exercises'} shown`}</p>
       <div className="xp-scroll">
+        {avoiding && <div className="xp-note xp-sore"><p>Exercises that may load a sore spot are hidden.</p>{sore.reports.filter((report, index, all) => report.area === 'Somewhere else' || all.findIndex(row => row.area === report.area) === index).map(report => <button key={`${report.area}:${report.exercise}`} type="button" className="xp-link" onClick={() => sore.fine(report)}>{fineLabel(report)}</button>)}</div>}
         <section aria-labelledby="xp-mine-title">
           <h3 id="xp-mine-title" className="xp-group">Your weekly split<span>{mine.length}</span></h3>
           {planLoading && !plan ? <ul className="xp-list is-loading" aria-hidden="true">{[0, 1, 2].map(index => <li key={index}><span/></li>)}</ul>

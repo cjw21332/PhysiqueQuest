@@ -225,7 +225,10 @@ export type CounterOptions = {
   visibility?: number;
   /** Per-exercise catalog-derived adjustments. */
   override?: ExerciseConfigOverride;
+  /** This person's full range, from two slow reps before the set. Without it a set of equally short reps looks full. */
+  range?: PersonalRange;
 };
+export type PersonalRange = { left?: number; right?: number };
 
 type SideName = 'left' | 'right';
 type SideState = {
@@ -407,6 +410,9 @@ class PatternCounter {
   /** Every repetition of the set with its range per side. `readable` is false when the camera angle hides depth. */
   private record: { peakAt: number; rom: Partial<Record<SideName, number>>; readable: boolean }[] = [];
   private lastFull = true;
+  private readonly range?: PersonalRange;
+  /** Whether each counted rep was full, or null when the rest of the body corrected the count and reps cannot be told apart. */
+  private judged: boolean[] | null = [];
   private meter: ReturnType<typeof createMotionMeter>;
   private movedAt = -Infinity;
   private body: ReturnType<typeof createBodyCounter>;
@@ -441,6 +447,8 @@ class PatternCounter {
       !(rule === 'body_line' && resolved.id === 'horizontal_push' && !/push[ -]?up/.test(name)) &&
       !(rule === 'torso_swing' && /seated|preacher|supported|t[ -]?bar|bent.over|incline|lying/.test(name))) } : resolved;
     this.view = options.view ?? resolved.camera;
+    const { left, right } = options.range ?? {};
+    if (left || right) this.range = { left: left || right, right: right || left };
     this.visibility = options.visibility ?? resolved.visibility;
     this.sides = { left: freshSide(this.spec), right: freshSide(this.spec) };
     this.body = createBodyCounter(usesArms(this.spec));
@@ -630,25 +638,33 @@ class PatternCounter {
     const needed = { left: fullShare(kept('left')), right: fullShare(kept('right')) };
     const floor = this.spec.ownRange === true ? 0 : this.spec.minRom * ENGINE_THRESHOLDS.leastRomShare;
     this.reps = this.partials = this.leftReps = this.rightReps = 0;
+    const judged: boolean[] = this.judged = [];
+    const goal = { left: Math.max(own.left, this.range?.left ?? 0), right: Math.max(own.right, this.range?.right ?? 0) };
     for (const rep of this.record) {
       const share = (name: SideName) => (rep.rom[name] === undefined ? 0 : rep.rom[name] / own[name]);
       // Shifting into position before the first real rep.
       if (Math.max(share('left'), share('right')) < CYCLE_TUNING.recentRangeShare) continue;
       const deep = (name: SideName) => !rep.readable || (rep.rom[name] ?? 0) >= floor;
-      const full = (name: SideName) => share(name) >= needed[name] && deep(name);
+      const full = (name: SideName) => rep.rom[name] !== undefined && rep.rom[name]! >= needed[name] * goal[name] && deep(name);
       const left = full('left'), right = full('right');
       if (left) this.leftReps += 1;
       if (right) this.rightReps += 1;
       // One joint can look short because of the camera angle or a hidden hand. It is short only if the rest of the body agrees.
-      this.lastFull = left || right || (this.spec.mode === 'bilateral' && (deep('left') || deep('right')) && this.body.reached(rep.peakAt) === true);
+      this.lastFull = left || right || (!this.range && this.spec.mode === 'bilateral' && (deep('left') || deep('right')) && this.body.reached(rep.peakAt) === true);
       if (this.lastFull) this.reps += 1; else this.partials += 1;
+      judged.push(this.lastFull);
     }
     // One side at a time is not a whole-body rhythm, so those exercises stay with their own joint.
     if (this.spec.mode !== 'bilateral') return;
     const lead = this.reps + this.partials, clear = !this.spec.wholeBody && this.seen.joint >= this.seen.frames * ENGINE_THRESHOLDS.jointSeenShare;
     const body = this.body.count(clear ? lead : undefined);
     // The working joint is the better judge of range; the rest of the body only overrules it on a real miscount.
-    if (body && (clear ? Math.abs(body.total - lead) > 1 : body.total > lead)) { this.reps = body.full; this.partials = body.total - body.full; }
+    if (body && (clear ? Math.abs(body.total - lead) > 1 : body.total > lead)) {
+      // The body's own rhythm cannot see that a whole set is short, so with a known range the short reps stay short.
+      this.partials = this.range ? Math.min(this.partials, body.total) : body.total - body.full;
+      this.reps = body.total - this.partials;
+      this.judged = null;
+    }
   }
 
   /** Bring the shown numbers up to the judged ones, one rep at a time. The rest of the body must stay ahead of the working joint for a while before it adds a rep. */
@@ -713,6 +729,19 @@ class PatternCounter {
     this.sides.left.phase = 'start';
   }
 
+  /** Numbers of the short reps, counted from 1; null when they cannot be placed. */
+  shortReps(): number[] | null {
+    const short = this.judged?.flatMap((full, index) => (full ? [] : [index + 1]));
+    return short && this.judged!.length === this.shown.total && short.length === this.shown.total - this.shown.full ? short : null;
+  }
+
+  /** Average range of the reps so far, for `range` in the set that follows. */
+  measuredRange(): PersonalRange | null {
+    const average = (name: SideName) => { const roms = this.record.flatMap(rep => rep.rom[name] ?? []); return roms.length ? roms.reduce((sum, rom) => sum + rom, 0) / roms.length : undefined; };
+    const left = average('left'), right = average('right');
+    return left || right ? { left, right } : null;
+  }
+
   /** Close an open hold at the end of a recording. Live sessions never need this. */
   finish() {
     if (this.spec.mode === 'hold' && this.holdingSince >= 0) this.finishHold();
@@ -744,6 +773,8 @@ export type ExerciseCounter = {
   readonly patternId: PatternId;
   update(frame: PoseFrame): EngineSnapshot;
   snapshot(): EngineSnapshot;
+  shortReps(): number[] | null;
+  measuredRange(): PersonalRange | null;
   /** Finalise an unfinished hold (video recordings only; safe to call once). */
   finish(): void;
   suspend(): void;
@@ -761,6 +792,8 @@ export function createExerciseCounter(patternId: PatternId, options: CounterOpti
     patternId,
     update(frame) { last = counter.update(frame); return last; },
     snapshot() { return counter.summary(); },
+    shortReps() { return counter.shortReps(); },
+    measuredRange() { return counter.measuredRange(); },
     finish() { counter.finish(); },
     suspend() { counter.suspend(); last = { ...last, phase: 'waiting', progress: 0, angle: null, rom: 0, visible: false, faults: [], counted: false }; },
     reset() { counter.reset(); last = { ...last, reps: 0, leftReps: 0, rightReps: 0, partials: 0, phase: 'waiting', progress: 0, rom: 0, holdMs: 0, holds: 0, counted: false }; },

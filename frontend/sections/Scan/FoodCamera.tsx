@@ -10,6 +10,11 @@ export default function FoodCamera({ onClose, onCapture, onGallery, label = fals
   const video = useRef<HTMLVideoElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const nativeCapture = useRef<(() => void) | null>(null);
+  /** Turns the open camera's light on or off; null when this camera has none we can control. */
+  const light = useRef<((on: boolean) => void) | null>(null);
+  const [flash, setFlash] = useState(false);
+  const [canFlash, setCanFlash] = useState(false);
+  const flashOn = useRef(false); flashOn.current = flash;
   const [facing, setFacing] = useState<'environment' | 'user'>('environment');
   const [preview, setPreview] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState('');
@@ -23,6 +28,7 @@ export default function FoodCamera({ onClose, onCapture, onGallery, label = fals
     let cancelled = false;
     let stream: MediaStream | undefined;
     setReady(false);
+    setCanFlash(false);
     setError('');
     const bridge = (window as Window & { ReactNativeWebView?: { postMessage(message: string): void } }).ReactNativeWebView;
     if (bridge) {
@@ -60,13 +66,15 @@ export default function FoodCamera({ onClose, onCapture, onGallery, label = fals
         }
       };
       window.addEventListener('physiquequest-food-camera', receive);
-      bridge.postMessage(JSON.stringify({ type: 'food-camera-start', requestId, frame: frame(), facing: facing === 'user' ? 'front' : 'back', mode: 'photo', label }));
+      bridge.postMessage(JSON.stringify({ type: 'food-camera-start', requestId, frame: frame(), facing: facing === 'user' ? 'front' : 'back', mode: 'photo', label, torch: flashOn.current }));
+      light.current = on => bridge.postMessage(JSON.stringify({ type: 'food-camera-torch', requestId, torch: on }));
+      setCanFlash(facing === 'environment');
       nativeCapture.current = () => { setReady(false); bridge.postMessage(JSON.stringify({ type: 'food-camera-capture', requestId })); };
       const resize = new ResizeObserver(() => bridge.postMessage(JSON.stringify({ type: 'food-camera-frame', requestId, frame: frame() })));
       resize.observe(viewport.current!);
       return () => {
         cancelled = true;
-        nativeCapture.current = null;
+        nativeCapture.current = null; light.current = null;
         resize.disconnect();
         window.removeEventListener('physiquequest-food-camera', receive);
         bridge.postMessage(JSON.stringify({ type: 'food-camera-stop', requestId }));
@@ -83,13 +91,20 @@ export default function FoodCamera({ onClose, onCapture, onGallery, label = fals
         if (video.current) {
           video.current.srcObject = result;
           await video.current.play();
-          if (!cancelled) setReady(true);
+          if (cancelled) return;
+          setReady(true);
+          const track = result.getVideoTracks()[0];
+          if ((track?.getCapabilities?.() as { torch?: boolean } | undefined)?.torch) {
+            light.current = on => { track.applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }).catch(() => setFlash(false)); };
+            setCanFlash(true);
+            if (flashOn.current) light.current(true);
+          }
         }
       }).catch(() => {
         stream?.getTracks().forEach(track => track.stop());
         if (!cancelled) setError('Could not open the camera. Check camera permission or choose a photo from your device.');
       });
-    return () => { cancelled = true; stream?.getTracks().forEach(track => track.stop()); };
+    return () => { cancelled = true; light.current = null; stream?.getTracks().forEach(track => track.stop()); };
   }, [facing, preview]);
 
   useEffect(() => {
@@ -122,7 +137,7 @@ export default function FoodCamera({ onClose, onCapture, onGallery, label = fals
 
   return <div className="sn-cam-overlay" role="dialog" aria-modal="true" aria-labelledby="food-camera-title">
     <div className="sn-cam">
-      <header className="sn-cam-head"><button type="button" className="k-icon" onClick={onClose} aria-label="Close camera"><Icon name="close" size={22}/></button><h2 id="food-camera-title">{label ? 'Label Scanner' : 'Food Scanner'}</h2><span aria-hidden="true" /></header>
+      <header className="sn-cam-head"><button type="button" className="k-icon" onClick={onClose} aria-label="Close camera"><Icon name="close" size={22}/></button><h2 id="food-camera-title">{label ? 'Label Scanner' : 'Food Scanner'}</h2>{canFlash && !preview && !error ? <button type="button" className="sn-cam-side sn-cam-flash" aria-pressed={flash} onClick={() => { setFlash(!flash); light.current?.(!flash); }}><Icon name="flash" size={20}/>Flash</button> : <span aria-hidden="true" />}</header>
       <div ref={viewport} className="sn-cam-view">
         {previewUrl ? <img src={previewUrl} alt={label ? 'Captured label preview' : 'Captured meal preview'} /> : <video ref={video} playsInline muted aria-label="Live camera preview" />}
         {!preview && !error && <><div className="sn-cam-frame" aria-hidden="true" /><span className="sn-cam-guide">{label ? 'Fit the Nutrition Facts panel inside the frame.' : 'Only food inside the frame is scanned.'}</span></>}

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import type { FoodPreviewFrame } from '../shared/foodCamera';
 
-export type FoodCameraRequest = { requestId: string; mode: 'photo'; frame: FoodPreviewFrame; facing: 'back' | 'front'; capture: number; label?: boolean };
+export type FoodCameraRequest = { requestId: string; mode: 'photo'; frame: FoodPreviewFrame; facing: 'back' | 'front'; capture: number; label?: boolean; /** Light on for as long as the camera is open; only the user turns it on or off. */ torch?: boolean };
 export type FoodCameraResult = { type: 'photo' | 'cancel' | 'ready' | 'error'; base64?: string; message?: string };
 
 /** Native surface only; scanner controls remain in the existing web layout. */
@@ -44,7 +44,7 @@ export default function FoodScannerCamera({ request, finish }: { request: FoodCa
   }, [request.capture]);
   const { frame } = request;
   return <View pointerEvents="none" style={[styles.surface, { left: frame.x, top: frame.y, width: frame.width, height: frame.height }]}>
-    {permission?.granted && <CameraView ref={camera} style={StyleSheet.absoluteFill} facing={request.facing}
+    {permission?.granted && <CameraView ref={camera} style={StyleSheet.absoluteFill} facing={request.facing} enableTorch={request.torch === true && request.facing === 'back'}
       onCameraReady={() => { ready.current = true; if (!done.current) finishRef.current({ type: 'ready' }); }}
       onMountError={() => complete({ type: 'error', message: 'Camera could not start. Close other camera apps and reopen the scanner.' })} />}
     <View style={styles.scanFrame} />

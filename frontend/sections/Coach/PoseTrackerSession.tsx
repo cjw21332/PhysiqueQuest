@@ -21,6 +21,7 @@ const localPatternConfig: GeneratedAngleConfig = {
   viewHint: 'unknown', cycleCount: 0, validFraction: 0, thresholdsUsed: {}, generatorVersion: 'local-pattern', generatedAt: '',
 };
 import { parseNativePoseSummary, POSE_ISSUES, SAFETY_ISSUES, type NativePoseSummary } from '../../../shared/poseSessionSummary';
+import FormReport from './FormReport';
 import { exerciseIntensity, SAFETY_PROFILE } from '../../../shared/exerciseIntensity';
 const INTENSITY_COPY = {
   low: 'Holds and light work: the still-body check waits 60 s, and form that can cause injury stops you after 4 repeats.',
@@ -135,6 +136,7 @@ export default function PoseTrackerSession({exercise,onExit,adminTest=false,onVe
         <ul>{safetyEvents.map(issue => <li key={issue.id} className={`pose-safety-event pose-safety-${issue.id}`}><strong>{POSE_ISSUES[issue.id].title}</strong><span>{issue.count}×</span><p>{POSE_ISSUES[issue.id].advice}</p></li>)}</ul>
       </div>}
       <div className="pose-summary-feedback"><h3>Movement feedback</h3>
+        {nativeSummary?.form && <FormReport report={nativeSummary.form}/>}
         {formIssues.length ? <ul>{formIssues.map(issue => <li key={issue.id}><strong>{POSE_ISSUES[issue.id].title}</strong> · {issue.count} {issue.count === 1 ? 'occasion' : 'occasions'}<p>{POSE_ISSUES[issue.id].advice}</p></li>)}</ul> : <p>{nativeSummary ? 'No movement cues were recorded. Tracking can miss issues.' : 'No on-device movement cues were available for this session.'}</p>}
         {state.form && <p>{describeScores(state.form)}</p>}
         {config.trackingMode === 'reference' && state.reference && <p>Reference similarity: {describeScores(state.reference)}.</p>}

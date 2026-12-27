@@ -15,6 +15,7 @@ kcal per 100 g. Outside figures were read from web search results (FatSecret, Ar
 | Pork longganisa | 323 | 315, 455 | 323 | Agrees |
 | Chicken tinola | 90 | 50, 67, 80, 84, 100 | 90 | Agrees |
 | Nilagang baka | 98 | 105 | 98 | Agrees |
+| Nilagang baboy | new | 90 (FatSecret; 6.9 g protein, 5.0 g carbs, 4.5 g fat) | 97, 6.9 g protein | Agrees |
 | Ginisang monggo | 95 | 98, 142 | 95 | Agrees |
 | Bistek Tagalog | 169 | 165, 167, 201 | 169 | Agrees |
 | Beef tapa | 240 | 150, 248 | 240 | Agrees |

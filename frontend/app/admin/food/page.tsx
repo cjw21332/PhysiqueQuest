@@ -1,6 +1,7 @@
 'use client';
 import { api } from '../../../lib/api';
 import { BarList, Card, Icon, PageHeader, Stat, State, humanize, useAdminData } from '../ui';
+import LearnedFoods from './LearnedFoods';
 
 export default function FoodAnalytics() {
   const { data, error, loading, reload } = useAdminData(() => api.getAdminFoods(), []);
@@ -30,5 +31,6 @@ export default function FoodAnalytics() {
         </div>
       </>}
     </State>
+    <LearnedFoods />
   </main>;
 }

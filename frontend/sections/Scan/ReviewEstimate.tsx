@@ -7,7 +7,9 @@ import { Icon } from '../Home/icons';
 import { mealNames, type MealName } from './types';
 import { defaultMeal } from './defaultMeal';
 import { scaleScannedItems } from './nutritionPresentation';
+import { isOurFood } from '../../lib/foodLibrary';
 import FoodNameSearch from './FoodNameSearch';
+import ReportFood from './ReportFood';
 import PageBar from '../../components/PageBar';
 
 const WAITING_HINTS = [
@@ -18,6 +20,8 @@ const WAITING_HINTS = [
 const portions = [.5, 1, 1.5, 2];
 const SERVINGS = [[.5, '½'], [1, '1'], [1.5, '1½'], [2, '2'], [3, '3']] as const;
 /** Published photo estimates miss the weight by about a third, so the range is honest about that. */
+/** The site behind a web estimate, or '' for our own and USDA records. */
+const webSite = (source = '') => /^(?:Reviewed web|Web) nutrition[^:]*: https:\/\/(?:www\.)?([^/]+)/.exec(source)?.[1] ?? '';
 const likelyRange = (grams: number) => [.7, 1.3].map(share => Math.max(5, Math.round(grams * share / 5) * 5)).join(' to ');
 const massUnits = { g: 1, kg: 1000, oz: 28.349523125, lb: 453.59237 } as const;
 type MassUnit = keyof typeof massUnits;
@@ -162,10 +166,11 @@ export default function ReviewEstimate({ imageUrl, status, analysis, error, onBa
           {items.map((item, index) => <li key={index} className={`${item.found || waiting(index) ? '' : 'unmatched'} ${excluded.includes(index) ? 'excluded' : ''}`}>
             <span className="sn-item-name"><b>{titleCase(item.food_name)}</b><small>{item.found ? (item.description || item.food_name) : waiting(index) ? 'Looking up nutrition…' : 'Nutrition unavailable'}</small>{!label && item.identification_method !== 'manual' && item.identification_method !== 'corrected' && item.confidence > 0 && <small className={item.confidence < .8 ? 'sn-warn-text' : undefined}>Estimate · {item.confidence >= .8 ? 'high' : item.confidence >= .5 ? 'medium' : 'low'} confidence</small>}</span>
             <label className="k-field"><span className="k-label">{label ? 'Serving size (g)' : 'Estimated weight (g)'}</span><input className="k-input" type="number" min="1" max="5000" step="any" inputMode="decimal" value={weights[index] ?? item.est_weight_g} onChange={event => setWeights(current => ({ ...current, [index]: event.target.value }))} aria-label={`${label ? 'Serving size' : 'Estimated weight'} for ${item.food_name} in grams`}/></label>
+            {webSite(item.nutrition_source) && <p className="sn-small">{item.nutrition_source!.startsWith('Web nutrition estimate') ? 'Web estimate from' : 'From'} {webSite(item.nutrition_source)}{item.nutrition_source!.startsWith('Web nutrition, two') ? '. Two sites agree.' : item.nutrition_source!.startsWith('Reviewed') ? '. Reviewed by our team.' : '.'}</p>}
             {!label && !item.weight_corrected && weights[index] === undefined && item.evidence?.quantity !== 'user_confirmed' && item.identification_method !== 'manual' && <p className="sn-small">Judged from the photo. Likely {likelyRange(item.est_weight_g)} g.</p>}
             {(() => { const usual = servingOf(index); return usual && <div className="sn-servings"><span className="sn-small" id={`serving-${index}`}>{usual.serving} is about {usual.serving_g} g. How many?</span><div className="k-chips" role="group" aria-labelledby={`serving-${index}`}>{SERVINGS.map(([count, text]) => { const grams = String(Math.round(usual.serving_g * count)); return <button type="button" key={count} className="k-chip" aria-pressed={weights[index] === grams} onClick={() => setWeights(current => ({ ...current, [index]: grams }))}>{text}</button>; })}</div></div>; })()}
             <div className="sn-item-actions"><button type="button" className="k-text" onClick={() => openEditor(index)}><Icon name="edit" size={15}/> Change food</button><button type="button" className="k-text" onClick={() => toggle(index)}><Icon name={excluded.includes(index) ? 'plus' : 'minus-circle'} size={15}/> {excluded.includes(index) ? 'Restore' : 'Exclude'}</button></div>
-            {item.found && <details><summary>Nutrition details</summary><p className="sn-small">{(() => { const corrected = scaleScannedItems([item], (Number(weights[index] ?? item.est_weight_g) || item.est_weight_g) / item.est_weight_g * portion)[0]; return [corrected.kcal != null && `${Math.round(corrected.kcal)} kcal`, corrected.protein_g != null && `${corrected.protein_g.toFixed(1)} g protein`, corrected.carbs_g != null && `${corrected.carbs_g.toFixed(1)} g carbs`, corrected.fat_g != null && `${corrected.fat_g.toFixed(1)} g fat`, corrected.per_100g?.fiber_g != null && `${(corrected.per_100g.fiber_g * corrected.est_weight_g / 100).toFixed(1)} g fiber`].filter(Boolean).join(' · '); })()}</p></details>}
+            {item.found && <details><summary>Nutrition details</summary><p className="sn-small">{(() => { const corrected = scaleScannedItems([item], (Number(weights[index] ?? item.est_weight_g) || item.est_weight_g) / item.est_weight_g * portion)[0]; return [corrected.kcal != null && `${Math.round(corrected.kcal)} kcal`, corrected.protein_g != null && `${corrected.protein_g.toFixed(1)} g protein`, corrected.carbs_g != null && `${corrected.carbs_g.toFixed(1)} g carbs`, corrected.fat_g != null && `${corrected.fat_g.toFixed(1)} g fat`, corrected.per_100g?.fiber_g != null ? `${(corrected.per_100g.fiber_g * corrected.est_weight_g / 100).toFixed(1)} g fiber` : 'fiber unknown'].filter(Boolean).join(' · '); })()}</p>{isOurFood(item.fdc_id) && <ReportFood fdcId={item.fdc_id!}/>}</details>}
           </li>)}</ul>{analysis?.degraded && <p className="k-notice">Some nutrition lookups failed. These values may be incomplete.</p>}</div>}
         {status === 'ready' && <button type="button" className="pq-button" onClick={() => openEditor('new')}><Icon name="plus" size={17}/> Add missing food</button>}
         {editing !== null && <section className="k-group is-pad sn-editor" aria-label={editing === 'new' ? 'Add missing food' : 'Change food'}>

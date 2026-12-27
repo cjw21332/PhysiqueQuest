@@ -2,7 +2,7 @@
 // The scanning itself is the backend's own code (src/foodscan/scanner.ts); this file does sign-in, limits, usage and storage.
 import { ObjectId } from 'bson';
 import type { Context } from 'hono';
-import { scanSaveHash, type EdgeReply, type ScanKind } from 'backend-scanner';
+import { learnedFoods, scanSaveHash, type EdgeReply, type FoodQuery, type ScanKind } from 'backend-scanner';
 import { dataRoutes, fencedWrite, ok, passThrough, readBody, type DataEnv } from '../http/edge';
 import { validate } from '../http/validate';
 import { httpError } from '../auth/http';
@@ -31,6 +31,12 @@ function scanIdOf(raw: ArrayBuffer): string | null {
     const id = JSON.parse(atob(ref.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).scan.id as string;
     return /^[0-9a-f-]{36}$/.test(id) ? id : null;
   } catch { return null; }
+}
+
+/** The AI's own label for a scanned food. Read after the save has checked the signature. */
+function scannedName(ref: unknown): string | null {
+  try { return (JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(String(ref).split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0)))) as { name: string }).name; }
+  catch { return null; }
 }
 
 /** ScanRateLimitGuard: 60 requests a minute per person, in the same buckets Render counts. */
@@ -86,7 +92,7 @@ export function foodScanRoutes(deps: { db?: (env: Env) => Db; scanner?: (env: En
     return reply(c, result);
   }
 
-  async function foods(c: C, query: { q: string | undefined } | { fdcId: string }) {
+  async function foods(c: C, query: FoodQuery) {
     if (!ready(c.env)) return passThrough(c);
     return await consumeScanQuota(c, dbOf(c.env)) ?? reply(c, await scannerOf(c.env).foods(query, c.get('requestId')));
   }
@@ -96,7 +102,17 @@ export function foodScanRoutes(deps: { db?: (env: Env) => Db; scanner?: (env: En
     r.post('/nutrition/scan/names', c => scan(c, 'food-names'));
     r.post('/nutrition/scan/nutrition', c => scan(c, 'nutrition'));
     r.post('/nutrition/scan/label', c => scan(c, 'label'));
-    r.get('/nutrition/foods/search', c => foods(c, { q: c.req.query('q') }));
+    r.get('/nutrition/foods/search', c => foods(c, { q: c.req.query('q'), page: c.req.query('page') }));
+    r.get('/nutrition/foods/learned', c => foods(c, { since: c.req.query('since') }));
+    r.post('/nutrition/foods/web', c => scan(c, 'web-food'));
+    r.post('/nutrition/foods/:fdcId/report', async c => {
+      const id = Number(c.req.param('fdcId')), db = dbOf(c.env);
+      if (!Number.isSafeInteger(id) || id < 1) throw httpError(400, 'Choose a food to report.');
+      const limited = await consumeScanQuota(c, db);
+      if (limited) return limited;
+      if (!await learnedFoods(db).report(id, c.var.user.userId)) throw httpError(400, 'Only foods in our own library can be reported.');
+      return ok(c, { reported: true });
+    });
     r.get('/nutrition/foods/:fdcId', c => foods(c, { fdcId: c.req.param('fdcId') }));
 
     // NutritionService.addMealsFromScan
@@ -129,6 +145,14 @@ export function foodScanRoutes(deps: { db?: (env: Env) => Db; scanner?: (env: En
           update: Nutrition.update({ $push: { meals: { $each: meals }, ...(key ? { scanSaveReceipts: { key, hash, mealIds: prepared.meals.map(meal => meal.id) } } : {}) } }) },
       ];
       const written = await db.fenced(userId, generation, ops);
+      if (written.ok) {
+        // A corrected scan is one vote for its old label being another name of the chosen food. It must never delay or fail the save.
+        const votes = Promise.all(dto.items.map(async item => {
+          const name = item.identification_method === 'corrected' && item.found && item.fdc_id ? scannedName(item.evidence_ref) : null;
+          if (name) await learnedFoods(db).vote(item.fdc_id as number, name, userId);
+        })).catch(() => console.warn('food_name_vote_failed'));
+        try { c.executionCtx.waitUntil(votes); } catch { await votes; } // no execution context in tests
+      }
       if (written.ok) return ok(c, key ? { save_id: key, meal_ids: prepared.meals.map(meal => meal.id) } : Nutrition.toJSON(written.results.at(-1) as Doc, { hydrated: true }));
       if (written.reason === 'fence') throw httpError(403, 'Account data is unavailable.');
       // The same save may have landed first (a double tap or a retry): its receipt is the answer.
@@ -136,5 +160,5 @@ export function foodScanRoutes(deps: { db?: (env: Env) => Db; scanner?: (env: En
       if (raced) return raced;
       throw httpError(409, 'This scan has already been saved.');
     });
-  }, { ...deps, rawBody: path => /\/nutrition\/scan(?:\/(?:label|names|nutrition))?$/.test(path) });
+  }, { ...deps, rawBody: path => /\/nutrition\/scan(?:\/(?:label|names|nutrition))?$|\/nutrition\/foods\/web$/.test(path) });
 }

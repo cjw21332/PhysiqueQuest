@@ -28,7 +28,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -45,6 +65,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -114,7 +154,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila",
@@ -158,7 +218,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila",
@@ -203,7 +283,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -248,7 +348,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -293,7 +413,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -338,7 +478,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -381,7 +541,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -426,7 +606,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -473,7 +673,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -518,7 +738,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -563,7 +803,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -580,6 +840,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -632,7 +912,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -649,6 +949,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -701,7 +1021,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -718,6 +1058,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -770,7 +1130,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -807,7 +1187,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -843,7 +1243,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -880,7 +1300,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -916,7 +1356,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -952,7 +1412,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -990,7 +1470,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -1028,7 +1528,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -1064,7 +1584,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -1100,7 +1640,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -1136,7 +1696,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -1172,7 +1752,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -1208,7 +1808,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -1543,7 +2163,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "timezone": "Asia/Manila"
   },
@@ -1585,7 +2225,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": null,
    "timezone": "Asia/Manila"
@@ -1628,7 +2288,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": 123,
    "timezone": "Asia/Manila"
@@ -1671,7 +2351,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "",
    "timezone": "Asia/Manila"
@@ -1714,7 +2414,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
    "timezone": "Asia/Manila"
@@ -1757,7 +2477,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": [
     1
@@ -1802,7 +2542,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": [
     "ok"
@@ -1847,7 +2607,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": true,
    "timezone": "Asia/Manila"
@@ -1890,7 +2670,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "  padded  ",
    "timezone": "Asia/Manila"
@@ -1933,7 +2733,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "not-a-date",
    "timezone": "Asia/Manila"
@@ -1976,7 +2796,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-02-30",
    "timezone": "Asia/Manila"
@@ -2019,7 +2859,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": 45,
    "timezone": "Asia/Manila"
@@ -2062,7 +2922,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z"
   },
@@ -2104,7 +2984,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": null
@@ -2147,7 +3047,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": 123
@@ -2190,7 +3110,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": ""
@@ -2233,7 +3173,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
@@ -2276,7 +3236,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": [
@@ -2321,7 +3301,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": [
@@ -2366,7 +3366,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": true
@@ -2409,7 +3429,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "  padded  "
@@ -2452,7 +3492,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "not-a-date"
@@ -2495,7 +3555,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "2026-02-30"
@@ -2538,7 +3618,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": 45
@@ -2581,7 +3681,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -2626,7 +3746,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -2668,7 +3808,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -2713,7 +3873,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -2758,7 +3938,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -2800,7 +4000,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -2845,7 +4065,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -2889,7 +4129,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -2931,7 +4191,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -2975,7 +4255,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -2992,6 +4292,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -3044,7 +4364,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3086,7 +4426,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3102,6 +4462,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -3154,7 +4534,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3199,7 +4599,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3243,7 +4663,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3288,7 +4728,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3305,6 +4765,26 @@
     "trackingPresetId": null
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -3357,7 +4837,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3399,7 +4899,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3415,6 +4935,26 @@
     "sets": 3
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -3468,7 +5008,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3504,7 +5064,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3540,7 +5120,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3577,7 +5177,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3587,6 +5207,26 @@
    "requestKey": "rec-12345",
    "exercise": [],
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -3639,7 +5279,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3656,6 +5316,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": null,
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -3708,7 +5388,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3750,7 +5450,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3767,6 +5487,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "rpe": 8.5,
     "durationSeconds": 0,
     "setId": "bench:0",
@@ -3818,7 +5558,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3835,6 +5595,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": null,
     "durationSeconds": 0,
@@ -3887,7 +5667,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3929,7 +5729,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -3946,6 +5766,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "durationSeconds": 0,
     "setId": "bench:0",
@@ -3997,7 +5837,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4014,6 +5874,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": null,
@@ -4066,7 +5946,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4110,7 +6010,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4127,6 +6047,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "setId": "bench:0",
@@ -4178,7 +6118,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4223,7 +6183,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4265,7 +6245,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4310,7 +6310,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4355,7 +6375,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4397,7 +6437,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4442,7 +6502,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4487,7 +6567,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4531,7 +6631,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4576,7 +6696,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4621,7 +6761,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4665,7 +6825,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4710,7 +6890,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4727,6 +6927,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -4779,7 +6999,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4823,7 +7063,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4840,6 +7100,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -4891,7 +7171,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -4908,6 +7208,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -4960,7 +7280,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5004,7 +7344,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5021,6 +7381,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -5072,7 +7452,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5089,6 +7489,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -5141,7 +7561,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5183,7 +7623,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5200,6 +7660,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -5251,7 +7731,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5268,6 +7768,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -5320,7 +7840,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5364,7 +7904,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5381,6 +7941,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -5432,7 +8012,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5475,7 +8075,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5517,7 +8137,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5560,7 +8200,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5603,7 +8263,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5645,7 +8325,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5688,7 +8388,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5705,6 +8425,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -5757,7 +8497,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5801,7 +8561,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5818,6 +8598,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -5869,7 +8669,27 @@
     "side": null,
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5886,6 +8706,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -5938,7 +8778,27 @@
     "side": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5980,7 +8840,27 @@
     "detectedReps": 8,
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -5997,6 +8877,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -6048,7 +8948,27 @@
     "side": "left",
     "algorithmVersion": null,
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -6065,6 +8985,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -6117,7 +9057,27 @@
     "side": "left",
     "algorithmVersion": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -6159,7 +9119,27 @@
     "detectedReps": 8,
     "side": "left",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -6176,6 +9156,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -6227,7 +9227,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": null,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -6244,6 +9264,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -6296,7 +9336,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -6340,7 +9400,27 @@
     "detectedReps": 8,
     "side": "left",
     "algorithmVersion": "v1",
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -6357,6 +9437,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -6408,7 +9508,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": null
+    "trackingPresetId": null,
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -6425,6 +9545,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -6477,7 +9617,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    "trackingPresetId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -6519,7 +9679,27 @@
     "detectedReps": 8,
     "side": "left",
     "algorithmVersion": "v1",
-    "clipDurationSeconds": 12
+    "clipDurationSeconds": 12,
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "performedAt": "2026-12-15T08:00:00.000Z",
    "timezone": "Asia/Manila"
@@ -6536,6 +9716,26 @@
     "trackingPresetId": "p1"
    },
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -6588,6 +9788,210 @@
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
     "trackingPresetId": "p1",
+    "form": null
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "form": null,
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.nested property form must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  },
+  "ok": true,
+  "value": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   },
+   "performedAt": "2026-12-15T08:00:00.000Z",
+   "timezone": "Asia/Manila"
+  }
+ },
+ {
+  "body": {
+   "requestKey": "rec-12345",
+   "exercise": {
+    "exerciseId": "bench",
+    "name": "Bench press",
+    "equipment": "Barbell",
+    "prescription": "3 × 8",
+    "sets": 3,
+    "trackingPresetId": "p1"
+   },
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "extra": 1
    },
    "performedAt": "2026-12-15T08:00:00.000Z",

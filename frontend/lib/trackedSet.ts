@@ -1,6 +1,10 @@
+import type { FormReport } from '../../shared/poseSessionSummary';
+
 /** Camera-tracked sets: what the camera reported and how it changes the next suggested load. */
 export type Energy = 'good' | 'low' | 'unwell';
-export type TrackedResult = { full: number; partial: number; holdSeconds?: number; slowdownPct?: number; issues: string[] };
+export type TrackedResult = { full: number; partial: number; holdSeconds?: number; slowdownPct?: number; issues: string[]; form?: FormReport };
+/** Saved with every camera count, so accuracy can be read per tracker version. Change it when counting changes. */
+export const TRACKER_VERSION = 'live-2026-12-27';
 /** What goes in the log: every repetition done, full or short. */
 export const totalReps = (result: Pick<TrackedResult, 'full' | 'partial'>) => result.full + result.partial;
 export type Fatigue = 'fresh' | 'some' | 'high';
@@ -31,6 +35,7 @@ export function readResults(value: unknown): Record<string, TrackedResult> {
   return Object.fromEntries(Object.entries(value).slice(0, 500).filter((entry): entry is [string, TrackedResult] => {
     const row = entry[1] as TrackedResult | null;
     return Boolean(row) && count(row!.full, 1000) && count(row!.partial, 1000) && Array.isArray(row!.issues) && row!.issues.every(id => typeof id === 'string')
-      && (row!.holdSeconds === undefined || count(row!.holdSeconds, 86400)) && (row!.slowdownPct === undefined || count(row!.slowdownPct, 1000));
+      && (row!.holdSeconds === undefined || count(row!.holdSeconds, 86400)) && (row!.slowdownPct === undefined || count(row!.slowdownPct, 1000))
+      && (row!.form === undefined || (Boolean(row!.form) && [row!.form.full, row!.form.short, row!.form.clean].every(n => count(n, 1000)) && Array.isArray(row!.form.flagged) && row!.form.flagged.every(flag => count(flag?.rep, 1000) && Array.isArray(flag.issues) && flag.issues.every(id => typeof id === 'string'))));
   }));
 }

@@ -20,7 +20,8 @@ import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedProps, useS
 import NativeTrackingCamera, { type NativeTrackingOptions } from './NativeTrackingCamera';
 import { createPoseStartGate, framingHint, trackingView } from './poseStartGate';
 import { createCameraRecovery, cameraRecoveryMessage, type CameraRecoveryState } from '../shared/cameraRecovery';
-import { createPoseSessionClock, POSE_ISSUES, repSlowdown, type NativePoseSummary, type PoseIssueId, type TrackedSetPlan } from '../shared/poseSessionSummary';
+import { createPoseSessionClock, POSE_ISSUES, repSlowdown, type NativePoseSummary, type PoseIssueId, type TrackedSetPlan, createRepReport } from '../shared/poseSessionSummary';
+import { RANGE_REPS, rangeMemory } from './rangeMemory';
 import { createLandmarkFilter } from '../shared/landmarkFilter';
 import { createPoseMotion, jointSlot, livePath, POSE_END_MS, poseOpacity, segmentPath, type PoseMotion } from './poseMotion';
 import { createStablePoseSegments } from './poseSegments';
@@ -125,6 +126,10 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
   const [alarmSound, setAlarmSound] = useState(true);
   const [motionSensorAvailable, setMotionSensorAvailable] = useState<boolean | null>(null);
   const issueCounts = useRef<Partial<Record<PoseIssueId, number>>>({});
+  const repReport = useRef(createRepReport());
+  /** Setup reps done so far while the person's range is being measured; null once the set itself is running. */
+  const learningRef = useRef<number | null>(null);
+  const [learning, setLearning] = useState<number | null>(null);
   const previousIssues = useRef(new Set<string>());
   const [viewSize, setViewSize] = useState({ width: 0, height: 0 });
   const speechGeneration = useRef(0);
@@ -160,9 +165,13 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     deactivateKeepAwake('pose-safety');
     stopNativeAlarm();
     clock.current.pause();
-    const result = hasTracked.current ? counter.current?.snapshot() : null;
+    // Setup reps are not a set.
+    const result = hasTracked.current && learningRef.current === null ? counter.current?.snapshot() : null;
+    const form = result && patternSpec(patternId).mode !== 'hold' ? repReport.current.finish(result.reps, result.partials, counter.current?.shortReps() ?? null) : undefined;
+    // Every rep short points at a wrong range, for example after moving the phone. The next set measures it again.
+    if (form && form.short >= 3 && form.full === 0) rangeMemory.forget(name);
     const issues = Object.entries(issueCounts.current).map(([id, count]) => ({ id: id as PoseIssueId, count: count! }));
-    close(result ? { completeReps: result.reps, partialReps: result.partials, durationSeconds: clock.current.seconds(), holdMs: patternSpec(patternId).mode === 'hold' ? Math.round(result.holdMs) : null, ...(slowdown.current === undefined ? {} : { slowdownPct: slowdown.current }), issues } : undefined);
+    close(result ? { completeReps: result.reps, partialReps: result.partials, durationSeconds: clock.current.seconds(), holdMs: patternSpec(patternId).mode === 'hold' ? Math.round(result.holdMs) : null, ...(slowdown.current === undefined ? {} : { slowdownPct: slowdown.current }), issues, ...(form ? { form } : {}) } : undefined);
   };
 
   useEffect(() => {
@@ -240,7 +249,11 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
   }, []);
 
   useEffect(() => {
-    counter.current = createExerciseCounter(patternId, { override, exerciseName: name });
+    const spec = patternSpec(patternId), range = rangeMemory.get(name);
+    counter.current = createExerciseCounter(patternId, { override, exerciseName: name, range });
+    repReport.current = createRepReport();
+    learningRef.current = range || spec.mode === 'hold' || spec.wholeBody ? null : 0;
+    setLearning(learningRef.current);
     setSnapshot(null);
     setStatus('Show the joints used for this movement in the camera view.');
     }, [patternId, override, name]);
@@ -312,6 +325,22 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     if (counting.current && !gate.active) { console.log('Pose tracking: lost the working joints, waiting'); counter.current?.suspend(); counting.current = false; }
     setCountdown(gate.countdown);
     if (!gate.active || ts - lostSince.current > STATUS_HOLD_MS) say(message, ts);
+  };
+
+  /** Start the real set, with this person's range when it was measured. */
+  const startSet = (range: ReturnType<typeof rangeMemory.get> | null) => {
+    if (range) rangeMemory.set(name, range);
+    counter.current = createExerciseCounter(patternId, { override, exerciseName: name, range: range ?? undefined });
+    learningRef.current = null;
+    setLearning(null);
+    if (!muted && safetyPhaseRef.current !== 'alarm') { void Speech.stop(); Speech.speak(range ? 'Got your range. Start your set.' : 'Start your set.'); }
+  };
+  const learnRep = (done: number) => {
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    if (done >= RANGE_REPS) { startSet(counter.current?.measuredRange() ?? null); return; }
+    learningRef.current = done;
+    setLearning(done);
+    if (!muted && safetyPhaseRef.current !== 'alarm') Speech.speak('One more, slow and full.');
   };
 
   const onFrame = (detail: Record<string, unknown>) => {
@@ -399,9 +428,14 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     safety.current.observe(frame.joints, ts);
     clock.current.start();
     const next = counter.current.update({ landmarks: measurementJoints, timestamp: ts, aspect });
+    if (learningRef.current !== null) {
+      if (next.counted) { safety.current.rep(ts); learnRep(next.reps + next.partials); }
+      return;
+    }
     const trace = liftTrace.update(screenPoints.current, next.phase, next.counted);
     lift.value = { path: trace.path, crane: trace.crane, live: trace.live.map(jointSlot), torso: trace.torso.map(jointSlot) };
     if (next.counted) {
+      repReport.current.counted(next.reps + next.partials);
       safety.current.rep(ts);
       recentRepTimes.current = [...recentRepTimes.current.filter(time => ts - time <= 20000), ts].slice(-4);
       setRepTimes.current.push(ts);
@@ -416,6 +450,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     if (next.feedback === 'depth') candidateCues.push({ id: 'depth', message: 'Reach a comfortable full range.', priority: 'depth' });
     if (next.feedback === 'tempo') candidateCues.push({ id: 'tempo', message: 'Move at a steady pace.', priority: 'tempo' });
     const seen = new Set(candidateCues.map(item => item.id));
+    repReport.current.observe([...seen]);
     const fresh = candidateCues.filter(item => !previousIssues.current.has(item.id));
     for (const item of fresh) if (Object.prototype.hasOwnProperty.call(POSE_ISSUES, item.id)) {
       const id = item.id as PoseIssueId;
@@ -537,6 +572,10 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
         </View>
 
         {cue && !riskAlert && <View style={[styles.cueBanner, landscape && styles.cueBeside]} accessibilityLiveRegion="assertive"><Text style={styles.cueText}>{cue.message}</Text></View>}
+        {learning !== null && countdown === null && !riskAlert && <View style={styles.rangeBanner} accessibilityLiveRegion="polite">
+          <View style={styles.headerText}><Text style={styles.cueText}>Do {RANGE_REPS - learning} slow, full {RANGE_REPS - learning === 1 ? 'rep' : 'reps'}</Text><Text style={styles.rangeText}>This sets your range. Not counted in your set.</Text></View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Skip range setup" style={({ pressed }) => [styles.rangeSkip, pressed && styles.pressed]} onPress={() => startSet(null)}><Text style={styles.endText}>Skip</Text></Pressable>
+        </View>}
         {countdown !== null && <View style={styles.countdown} accessibilityLiveRegion="polite"><Text style={styles.countdownText}>{countdown}</Text></View>}
 
         {/* Inside the camera on purpose: a line appearing below it would resize the camera, and Android restarts it on every resize. */}
@@ -623,6 +662,9 @@ const styles = StyleSheet.create({
   counterMinor: { color: C.muted, fontSize: 28, lineHeight: 34, fontWeight: '700', fontVariant: ['tabular-nums'] },
   counterLabel: { color: C.muted, fontSize: 13, fontWeight: '500' },
   cueBanner: { position: 'absolute', top: 128, left: 12, right: 12, zIndex: 4, backgroundColor: '#b42318f0', paddingVertical: 12, paddingHorizontal: 14, borderRadius: 10, alignItems: 'center' },
+  rangeBanner: { position: 'absolute', top: 128, left: 12, right: 12, zIndex: 4, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#141b24f0', paddingVertical: 12, paddingHorizontal: 14, borderRadius: 10 },
+  rangeText: { color: C.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  rangeSkip: { minHeight: 48, minWidth: 64, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: C.raised },
   cueText: { color: '#fff', fontSize: 24, lineHeight: 30, fontWeight: '800', textAlign: 'center' },
   countdown: { position: 'absolute', alignSelf: 'center', top: '36%', borderRadius: 72, width: 144, height: 144, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b0f15dd' },
   countdownText: { color: C.text, fontSize: 96, lineHeight: 104, letterSpacing: -4, fontWeight: '800' },

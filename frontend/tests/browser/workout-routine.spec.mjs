@@ -181,6 +181,98 @@ test('manual workout replaces an unlogged exercise and confirms cancellation', a
   await expect(page.getByRole('button', { name: 'Workout menu' })).toHaveCount(0);
   expect(state.workout.status).toBe('cancelled');
 });
+test('"This hurts" swaps to an exercise that spares the sore area, until the user says it is fine', async ({ page }, info) => {
+  const state = await fixture(page);
+  await page.route('**/exercises?*', route => route.fulfill({ headers, json: { items: [{ _id: 'press', name: 'Barbell bench press', equipment: 'Barbell', targetMuscle: 'pectorals' }, { _id: 'legcurl', name: 'Lying leg curl', equipment: 'Machine', targetMuscle: 'hamstrings' }], total: 2 } }));
+  await resume(page);
+  await page.getByLabel('Reps, set 1', { exact: true }).fill('8');
+  await page.getByRole('button', { name: 'Save set 1', exact: true }).click();
+  await expect.poll(() => state.workout.sets.length).toBe(1);
+  await page.getByRole('button', { name: 'This hurts' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Stop. Where does it hurt?' });
+  await expect(sheet).toContainText('get medical help now');
+  await expect(sheet.getByRole('button', { name: 'Swap exercise' })).toBeDisabled();
+  await sheet.getByRole('button', { name: 'Shoulder' }).click();
+  await expect(sheet.getByRole('status')).toContainText('may load your shoulder');
+  await page.screenshot({ path: info.outputPath('this-hurts.png') });
+  await sheet.getByRole('button', { name: 'Swap exercise' }).click();
+  // The bench press loads the shoulder, so only the leg curl is offered.
+  const picker = page.getByRole('dialog', { name: 'Replace exercise' });
+  await expect(picker.getByRole('button', { name: /Lying Leg Curl/ })).toBeVisible();
+  await expect(picker.getByRole('button', { name: /Bench Press/ })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('sore-picker.png') });
+  await picker.getByRole('button', { name: /Lying Leg Curl/ }).click();
+  await picker.getByRole('button', { name: 'Replace with Lying Leg Curl' }).click();
+  await expect(page.getByRole('heading', { name: 'Lying Leg Curl', level: 2 })).toBeVisible();
+  // The set done before the pain stays; the rest of that exercise is skipped.
+  expect(state.workout.exerciseIds).toEqual(['push', 'legcurl', 'row', 'plank']);
+  expect(state.workout.sets.map(set => [set.setId, set.status])).toEqual([['push:0', 'completed'], ['push:1', 'skipped']]);
+  // Still remembered after a restart, on the exercise and in the list, until it is fine.
+  await page.reload();
+  await page.getByRole('button', { name: /(?:View|Revisit) Push-Up/i }).click();
+  await expect(page.getByText(/Your shoulder hurt on this exercise on/)).toBeVisible();
+  await page.screenshot({ path: info.outputPath('sore-banner.png') });
+  await page.getByRole('button', { name: 'Shoulder is fine now' }).click();
+  await expect(page.getByText(/Your shoulder hurt/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Add exercise', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Add exercise' }).getByRole('button', { name: /Bench Press/ })).toBeVisible();
+});
+test('"This hurts" replaces an unstarted exercise, and one tap undoes a wrong area', async ({ page }) => {
+  const state = await fixture(page);
+  await page.route('**/exercises?*', route => route.fulfill({ headers, json: { items: [{ _id: 'legcurl', name: 'Lying leg curl', equipment: 'Machine', targetMuscle: 'hamstrings' }], total: 1 } }));
+  await resume(page);
+  await page.getByRole('button', { name: 'This hurts' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Stop. Where does it hurt?' });
+  await sheet.getByRole('button', { name: 'Knee' }).click();
+  await sheet.getByRole('button', { name: 'Knee' }).click();
+  await expect(sheet.getByRole('button', { name: 'Skip exercise' })).toBeDisabled();
+  await sheet.getByRole('button', { name: 'Wrist' }).click();
+  // Pain can be noted while paused; changing the workout waits until it resumes.
+  await sheet.getByRole('button', { name: /close/i }).click();
+  await page.getByRole('button', { name: 'Pause workout' }).click();
+  await expect.poll(() => Boolean(state.workout.pausedAt)).toBe(true);
+  await page.getByRole('button', { name: 'This hurts' }).click();
+  await expect(sheet.getByRole('button', { name: 'Swap exercise' })).toBeDisabled();
+  await expect(sheet).toContainText('Resume the workout to swap or skip.');
+  await sheet.getByRole('button', { name: /close/i }).click();
+  await page.getByRole('button', { name: 'Resume workout' }).first().click();
+  await expect.poll(() => Boolean(state.workout.pausedAt)).toBe(false);
+  await page.getByRole('button', { name: 'This hurts' }).click();
+  await sheet.getByRole('button', { name: 'Swap exercise' }).click();
+  const picker = page.getByRole('dialog', { name: 'Replace exercise' });
+  await picker.getByRole('button', { name: /Lying Leg Curl/ }).click();
+  await picker.getByRole('button', { name: 'Replace with Lying Leg Curl' }).click();
+  await expect(page.getByRole('heading', { name: 'Lying Leg Curl', level: 2 })).toBeVisible();
+  expect(state.workout.exerciseIds).toEqual(['legcurl', 'row', 'plank']);
+});
+test('Coach shows last week in brief with one change and its reason, and nothing for a new account', async ({ page }, info) => {
+  await fixture(page);
+  await page.clock.setFixedTime(new Date('2026-12-27T08:00:00Z'));
+  const day = (name, index) => ({ label: name.slice(0, 3), name, index, title: 'Push', focus: null, isWorkoutDay: index < 2, exercises: [] });
+  await page.route('**/coach/plan', route => route.fulfill({ headers, json: { libraryReady: true, duration: '30 min', sets: '3 x 10', days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(day) } }));
+  let records = [];
+  await page.route('**/api/workouts?*', route => route.fulfill({ headers, json: records }));
+  await page.goto('/coach');
+  await expect(page.getByRole('region', { name: 'This week' })).toBeVisible();
+  await expect(page.getByText('Weekly check-in')).toHaveCount(0);
+  const at = date => `${date}T04:00:00.000Z`;
+  records = ['2026-12-16', '2026-12-14', '2026-12-08'].map(date => ({ _id: date, status: 'completed', startedAt: at(date), endedAt: at(date), exerciseIds: ['row'], exercises: [{ exerciseId: 'row', name: 'Dumbbell row', equipment: 'Dumbbells', sets: 1 }], sets: [{ setId: 'row:0', exerciseId: 'row', setIndex: 0, reps: 10, status: 'completed', source: 'manual', setType: 'normal' }] }));
+  // The diet plan keeps protein as a share of calories: 30% of 2000 kcal is 150 g.
+  await page.route('**/api/nutrition', route => route.fulfill({ headers, json: { water: [], dietaryPlan: { goal: 'Maintenance', calories: 2000, protein: 30, carbs: 40, fat: 30 }, meals: ['14', '15', '16'].map(date => ({ id: date, date: `2026-12-${date}`, name: 'Rice', meal: 'Lunch', calories: 1800, protein: 60, carbs: 200, fats: 40 })) } }));
+  await page.evaluate(() => { for (const key of Object.keys(localStorage)) if (key.includes('cache')) localStorage.removeItem(key); });
+  await page.reload();
+  const card = page.getByRole('region', { name: 'Weekly check-in' });
+  await expect(card).toContainText('Add a protein food to one meal a day');
+  await expect(card.getByText('You averaged')).toBeHidden();
+  await card.getByRole('heading', { name: 'Weekly check-in' }).click();
+  await expect(card).toContainText('Dec 14 to Dec 20');
+  await expect(card).toContainText('2 workouts, 2 sets');
+  await expect(card).toContainText('No camera-tracked reps');
+  await expect(card).toContainText('You averaged 60 g of your 150 g target on the 3 days you logged food.');
+  for (const width of [390, 320]) { await page.setViewportSize({ width, height: 844 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true); }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: info.outputPath('check-in.png') });
+});
 test('working sets save effort on the RPE or RIR scale; warm-ups have no effort', async ({ page }) => {
   const state = await fixture(page);
   await resume(page);
@@ -385,10 +477,41 @@ test('malformed and other-account drafts do not replace confirmed state',async({
   await expect(page.getByLabel('Reps, set 1',{exact:true})).toHaveValue('12');
 });
 const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
-async function fixture(page, { fail = false, conflict = false, failComplete = false, delaySave = 0, loseCompletionReply = false, pauseConflict = false, stale = false, staleActive = false, autoEndRest = true, transientReads = false, smith = false } = {}) {
+for (const refuseForm of [false, true]) test(`a camera set reports form rep by rep and saves the camera's count beside the corrected one${refuseForm ? ', also on a server without form reports' : ''}`, async ({ page }, info) => {
+  await page.setViewportSize({ width: 360, height: 804 });
+  const state = await fixture(page, { camera: true, refuseForm }), day = 24 * 60 * 60 * 1000;
+  const past = (days, clean) => { const at = new Date(Date.now() - days * day).toISOString(); return { _id: `past-${days}`, status: 'completed', startedAt: at, endedAt: at, exerciseIds: ['BJ0Hz5L'], sets: [0, 1].map(setIndex => ({ setId: `BJ0Hz5L:${setIndex}`, exerciseId: 'BJ0Hz5L', setIndex, reps: 10, detectedReps: 10, loadKg: 20, loadValue: 20, loadUnit: 'kg', status: 'completed', source: 'manual', form: { full: clean, short: 10 - clean, clean, flagged: [] } })) }; };
+  await page.route('**/api/workouts?*', route => route.fulfill({ headers, json: [past(6, 10), past(3, 6)] }));
+  await page.addInitScript(() => { if (!sessionStorage.getItem('camera-draft')) { sessionStorage.setItem('camera-draft', '1'); localStorage.setItem('physiquequest-camera-tracking-consent-3', '1'); } });
+  await page.goto('/coach');
+  await page.evaluate(() => { const key = Object.keys(localStorage).find(name => name.startsWith('physiquequest-workout-draft:')); const make = value => ({ selected: 0, values: {}, ...value, camera: true, warmedUp: true }); if (key) localStorage.setItem(key, JSON.stringify(make(JSON.parse(localStorage.getItem(key))))); else for (const base of [location.origin + '/api', '/api', '']) localStorage.setItem(`physiquequest-workout-draft:${base}:routine-user:routine-1`, JSON.stringify(make({}))); });
+  await page.reload();
+  const resumeSaved = page.getByRole('button', { name: 'Resume saved workout' });
+  if (await resumeSaved.isVisible({ timeout: 5000 }).catch(() => false) || await resumeSaved.waitFor({ timeout: 5000 }).then(() => true, () => false)) await resumeSaved.click();
+  const go = page.getByRole('button', { name: 'Resume workout', exact: true });
+  if (await go.waitFor({ timeout: 3000 }).then(() => true, () => false)) await go.click();
+  const open = page.getByRole('button', { name: 'View Dumbbell Bent Over Row' });
+  if (await open.waitFor({ timeout: 3000 }).then(() => true, () => false)) await open.click();
+  await expect(page.getByText(/You hit all your reps, but the camera flagged 8 of 20, mostly cut short/)).toBeVisible();
+  await page.evaluate(() => { window.ReactNativeWebView = { postMessage() {} }; });
+  await page.getByRole('button', { name: 'Track set 1' }).click();
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('physiquequest-posetracker-closed', { detail: { completeReps: 10, partialReps: 1, durationSeconds: 40, holdMs: null, issues: [{ id: 'torso_swing', count: 1 }, { id: 'depth', count: 1 }], form: { full: 10, short: 1, clean: 9, flagged: [{ rep: 4, issues: ['torso_swing'] }, { rep: 9, issues: ['depth'] }] } } })));
+  await expect(page.getByText('9 of 11 clean.')).toBeVisible();
+  await expect(page.locator('.wo-form li')).toHaveText(['Rep 4body swinging', 'Rep 9cut short']);
+  await page.locator('.wo-track-result').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('form-report.png'), animations: 'disabled' });
+  await page.getByLabel('Reps, set 1', { exact: true }).fill('10');
+  await page.getByRole('button', { name: 'Save set 1', exact: true }).first().click();
+  await expect.poll(() => state.workout.sets.length).toBe(1);
+  expect(state.workout.sets[0]).toMatchObject({ reps: 10, detectedReps: 11, ...(refuseForm ? {} : { form: { clean: 9 } }) });
+  expect('form' in state.workout.sets[0]).toBe(!refuseForm);
+});
+async function fixture(page, { fail = false, conflict = false, failComplete = false, delaySave = 0, loseCompletionReply = false, pauseConflict = false, stale = false, staleActive = false, autoEndRest = true, transientReads = false, smith = false, camera = false, refuseForm = false } = {}) {
   if (autoEndRest) await page.addLocatorHandler(page.getByRole('region', { name: 'Rest time' }), async rest => { await rest.getByRole('button', { name: 'End rest' }).click(); });
   const exercises = [{ exerciseId: 'push', name: 'Push-up', equipment: 'Bodyweight', prescription: '2 × 12', sets: 2 }, { exerciseId: 'row', name: 'Dumbbell row', equipment: 'Dumbbells', prescription: '1 × 10', sets: 1 }, { exerciseId: 'plank', name: 'Plank', equipment: 'Bodyweight', prescription: '1 × 45 s', sets: 1 }];
   if (smith) exercises[1] = { exerciseId: 'row', name: 'Smith machine bench press', equipment: 'Smith machine', prescription: '1 × 10', sets: 1 };
+  if (camera) exercises.splice(0, 3, { exerciseId: 'BJ0Hz5L', name: 'dumbbell bent over row', equipment: 'Dumbbell', prescription: '2 × 10', sets: 2 });
   let workout = { _id: 'routine-1', exerciseIds: exercises.map(e => e.exerciseId), exercises, sets: [], revision: 0, startedAt: new Date(Date.now() - (stale ? 678091000 : 0)).toISOString(), status: 'active', pausedSeconds: 0 };
   let failNext = fail, conflictNext = conflict;
   const reads = { profile: 0, nutrition: 0 };
@@ -416,6 +539,7 @@ async function fixture(page, { fail = false, conflict = false, failComplete = fa
       if (failNext) { failNext = false; return route.fulfill({ status: 503, headers, json: { message: 'Set save unavailable. Retry.' } }); }
       if (conflictNext) { conflictNext = false; workout.revision++; if(pauseConflict)workout.pausedAt=new Date().toISOString(); return route.fulfill({ status: 409, headers, json: { message: 'Workout changed. Reload.' } }); }
       const data = request.postDataJSON();
+      if (refuseForm && data.result.form) return route.fulfill({ status: 400, headers, json: { message: ['result.property form should not exist'] } });
       if (data.expectedRevision !== workout.revision) return route.fulfill({ status: 409, headers, json: { message: 'Revision conflict' } });
       workout = { ...workout, sets: [...workout.sets.filter(s => s.setId !== data.result.setId), data.result], revision: workout.revision + 1 }; json = workout;
     }

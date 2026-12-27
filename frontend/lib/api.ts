@@ -1,4 +1,4 @@
-import { phoneFoodDetail } from './foodLibrary';
+import { phoneFoodDetail, type LearnedChanges } from './foodLibrary';
 import { changeJournal, journals, recordAction, workoutHistorySnapshot } from './workoutJournal';
 // API client configuration
 import { appVersionHeaders, clearAuthSession, session } from './session';
@@ -101,7 +101,7 @@ export type ExerciseDiscoveryQuery = { search?: string; muscle?: string; equipme
 export type ExerciseFilters = { bodyParts: string[]; equipments: string[]; targetMuscles: string[]; secondaryMuscles: string[] };
 export interface ProgressRecord { _id: string; metric: 'weight' | 'chest' | 'waist' | 'arms' | 'benchPress'; value: number; unit: string; date?: string; measuredAt?: string; }
 export interface WorkoutExerciseSnapshot { exerciseId: string; name: string; equipment: string; prescription?: string; sets: number; restBetweenSets?: number; restAfterExercise?: number; }
-export interface WorkoutSetResult { setId: string; exerciseId: string; setIndex: number; reps: number; durationSeconds?: number; loadKg?: number; loadValue?: number; loadUnit?: 'kg' | 'lbs'; barWeightKg?: number; status: 'completed' | 'skipped'; source: 'manual' | 'local-video'; setType?: 'normal' | 'warmup' | 'drop' | 'failure'; /** 1–10 in half steps; working sets only. */ rpe?: number; }
+export interface WorkoutSetResult { setId: string; exerciseId: string; setIndex: number; reps: number; durationSeconds?: number; loadKg?: number; loadValue?: number; loadUnit?: 'kg' | 'lbs'; barWeightKg?: number; status: 'completed' | 'skipped'; source: 'manual' | 'local-video'; setType?: 'normal' | 'warmup' | 'drop' | 'failure'; /** 1–10 in half steps; working sets only. */ rpe?: number; /** The camera's own count, beside the reps the user saved. */ detectedReps?: number; algorithmVersion?: string; form?: import('../../shared/poseSessionSummary').FormReport; }
 export interface WorkoutSessionRecord { routineName?: string; _id: string; exerciseIds: string[]; exercises?: WorkoutExerciseSnapshot[]; dayIndex?: number; scheduledDate?: string; origin?: 'planned' | 'standalone' | 'recorded-set'; revision?: number; startedAt: string; endedAt?: string; timezone?: string; pausedAt?: string; pausedSeconds?: number; durationSeconds?: number; status: 'active' | 'completed'; exerciseResults?: { exerciseId: string; reps: number; loadKg?: number }[]; sets?: WorkoutSetResult[]; }
 export type AnalyticsRange = '7D' | '30D' | '90D' | '1Y';
 type AnalyticsHeader = { range: AnalyticsRange; timezone: string; bucket: 'day' | 'week'; from: string; to: string };
@@ -239,6 +239,7 @@ export interface ScannedMacros {
   fiber_g?: number | null;
 }
 
+export type AdminLearnedFood = { id: number; name: string; status: 'estimate' | 'checked' | 'approved' | 'library'; kcal: number; protein: number; carbs: number; fat: number; fiber: number | null; urls: string[]; version: number; disputed: boolean; similar?: string; reports: number; editable: boolean };
 export interface FoodCandidate {
   fdc_id: number;
   id?: string;
@@ -847,12 +848,12 @@ class ApiClient {
             if (!create && !serverId) throw new Error('Workout creation has not been confirmed.');
             const path = create ? '/workouts' : '/workouts/' + encodeURIComponent(serverId!) + '/' + operation.kind;
             const method = create || operation.kind === 'complete' ? 'POST' : 'PATCH';
-            const saved = await this.request<WorkoutSessionRecord>(path,{method,body:JSON.stringify(operation.data),timeoutMs:15000});
+            const saved = operation.kind === 'sets' ? await this.sendSet(path,operation.data,15000) : await this.request<WorkoutSessionRecord>(path,{method,body:JSON.stringify(operation.data),timeoutMs:15000});
             if (owner !== this.workoutOwner()) return;
             if (!saved?._id || (serverId && saved._id !== serverId) || saved.startedAt !== row.workout.startedAt ||
                 (operation.kind === 'complete' && saved.status !== 'completed')) throw new Error('Unexpected workout confirmation.');
             if (operation.kind === 'sets' && !saved.sets?.some(set =>
-              Object.entries(operation.data.result).every(([key,value]) => set[key as keyof WorkoutSetResult] === value))) throw new Error('Server did not confirm the recorded set.');
+              Object.entries(operation.data.result).every(([key,value]) => key === 'form' || set[key as keyof WorkoutSetResult] === value))) throw new Error('Server did not confirm the recorded set.');
             if (operation.kind === 'pause' && Boolean(saved.pausedAt) !== operation.data.paused) throw new Error('Server did not confirm the pause state.');
             if (operation.kind === 'routine' && !operation.data.exercises.every((item,index) => saved.exercises?.[index]?.exerciseId === item.exerciseId)) throw new Error('Server did not confirm the exercise order.');
             if (operation.kind === 'complete' && (saved.endedAt !== operation.data.endedAt || saved.sets?.length !== row.workout.sets?.length)) throw new Error('Server returned a different completed workout.');
@@ -923,7 +924,16 @@ class ApiClient {
       throw error;
     }
   }
-  async saveWorkoutSet(id: string, expectedRevision: number, result: WorkoutSetResult) { if (id.startsWith('local-')) return recordAction(this.workoutOwner(),id,{kind:'sets',data:{expectedRevision,result}}); return this.request<WorkoutSessionRecord>(`/workouts/${encodeURIComponent(id)}/sets`, { method: 'PATCH', body: JSON.stringify({ expectedRevision, result }) }); }
+  /** Saves one set. A server from before form reports refuses the whole set over them, and the workout matters more than the report. */
+  private sendSet(path: string, data: { expectedRevision: number; result: WorkoutSetResult }, timeoutMs?: number) {
+    const send = (result: WorkoutSetResult) => this.request<WorkoutSessionRecord>(path, { method: 'PATCH', body: JSON.stringify({ ...data, result }), ...(timeoutMs ? { timeoutMs } : {}) });
+    return send(data.result).catch(error => {
+      if (!(error instanceof ApiRequestError) || error.statusCode !== 400 || !data.result.form) throw error;
+      const { form: _form, ...result } = data.result;
+      return send(result);
+    });
+  }
+  async saveWorkoutSet(id: string, expectedRevision: number, result: WorkoutSetResult) { if (id.startsWith('local-')) return recordAction(this.workoutOwner(),id,{kind:'sets',data:{expectedRevision,result}}); return this.sendSet(`/workouts/${encodeURIComponent(id)}/sets`, { expectedRevision, result }); }
   async updateWorkoutRoutine(id: string, expectedRevision: number, exercises: { exerciseId: string; restBetweenSets: number; restAfterExercise: number; name?: string; equipment?: string; prescription?: string; sets?: number }[], routineName?: string) { if (id.startsWith('local-')) return recordAction(this.workoutOwner(),id,{kind:'routine',data:{expectedRevision,exercises:exercises as WorkoutExerciseSnapshot[],routineName}}); return this.request<WorkoutSessionRecord>(`/workouts/${encodeURIComponent(id)}/routine`, { method: 'PATCH', body: JSON.stringify({ expectedRevision, exercises, routineName }) }); }
   async cancelWorkout(id: string, expectedRevision: number) { if (id.startsWith('local-')) {
     await changeJournal(this.workoutOwner(),id,row => {
@@ -947,6 +957,8 @@ class ApiClient {
   async getAdminPoseEvidence() { return this.request<{exercise: string; sets: number; verified: number; agreement: number | null; zeroRepSets: number; zeroRepFalsePositives: number; lastReviewed: string}[]>('/admin/dashboard/pose-evidence'); }
   async addAdminPoseEvidence(input: {exercise: string; verified: number; predicted: number; conditions: string}) { return this.request<{saved: boolean}>('/admin/dashboard/pose-evidence', {method: 'POST', body: JSON.stringify(input)}); }
   async getAdminFoods() { return this.request<{top: {_id: string; count: number}[]; meals: number; savedScanEntries: number; scans: {status: string; count: number}[]}>('/admin/dashboard/foods'); }
+  async getAdminLearnedFoods() { return this.request<{ items: AdminLearnedFood[] }>('/admin/dashboard/learned-foods'); }
+  async decideAdminLearnedFood(id: number, decision: { action: 'approve' | 'correct' | 'merge' | 'remove' | 'dismiss'; values?: { kcal: number; protein: number; carbs: number; fat: number; fiber: number | null }; into?: number }) { return this.request<{ saved: boolean }>(`/admin/dashboard/learned-foods/${id}`, { method: 'PATCH', body: JSON.stringify(decision) }); }
   async getAdminAudit() { return this.request<{items: {_id: string; action: string; actorId?: string; targetId?: string; status?: number; occurredAt: string}[]}>('/admin/dashboard/audit'); }
   async getAdminAnalytics(days: 7 | 30 | 90) { return this.request<AdminAnalyticsRecord>(`/admin/analytics?days=${days}`); }
   async sendSafetyAlert(idempotencyKey: string) {
@@ -1037,7 +1049,7 @@ class ApiClient {
   async scanNutrition(analysis: ScanAnalysis, signal?: AbortSignal): Promise<ScanAnalysis> {
     const pending = analysis.pending ?? [];
     type Matches = { matches: (Partial<ScannedItem> | null)[]; degraded: boolean };
-    const found = await this.request<Matches>('/nutrition/scan/nutrition', { method: 'POST', timeoutMs: 20_000, signal,
+    const found = await this.request<Matches>('/nutrition/scan/nutrition', { method: 'POST', timeoutMs: 45_000 /* the server may search the web for up to 30 s */, signal,
       body: JSON.stringify({ items: pending.map(index => { const { evidence_ref, localName, searchTerms, isComposite } = analysis.items[index]; return { evidence_ref, localName, searchTerms, isComposite }; }) }) })
       .catch((error): Matches => { if (signal?.aborted) throw error; return { matches: [], degraded: true }; });
     const items = analysis.items.map((item, index) => ({ ...item, ...(pending.includes(index) ? found.matches?.[pending.indexOf(index)] ?? {} : {}) }));
@@ -1049,8 +1061,16 @@ class ApiClient {
     return this.request<ScanAnalysis>('/nutrition/scan/label', { method: 'POST', timeoutMs, signal, body: JSON.stringify({ image: image.base64, mimeType: image.mimeType }) });
   }
 
-  async searchFoods(query: string) {
-    return this.request<{ request_id: string; candidates: FoodCandidate[] }>(`/nutrition/foods/search?q=${encodeURIComponent(query)}`);
+  async searchFoods(query: string, page = 1) {
+    return this.request<{ request_id: string; candidates: FoodCandidate[]; more?: boolean }>(`/nutrition/foods/search?q=${encodeURIComponent(query)}${page > 1 ? `&page=${page}` : ''}`);
+  }
+  /** One paid web search. The food it finds is kept for everyone; null when no page is good enough. */
+  async searchFoodOnWeb(name: string) {
+    return this.request<{ food: FoodDetail | null; limited?: boolean }>('/nutrition/foods/web', { method: 'POST', body: JSON.stringify({ name }), timeoutMs: 45_000 });
+  }
+  async reportFood(fdcId: number) { await this.request(`/nutrition/foods/${fdcId}/report`, { method: 'POST' }); }
+  async getLearnedFoods(since?: string) {
+    return this.request<LearnedChanges>(`/nutrition/foods/learned${since ? `?since=${encodeURIComponent(since)}` : ''}`);
   }
 
 

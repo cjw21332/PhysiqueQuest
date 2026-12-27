@@ -1,5 +1,6 @@
 import { libraryFood } from './food-library.js';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { FOOD_DB, isLearnedId, learnedFoods, type FoodDb } from './learned-foods.js';
 import { FoodScanConfigService } from '../../common/foodscan/foodscan-config.js';
 import { notFound, serviceUnavailable } from '../../common/foodscan/errors.js';
 import { HttpService } from '../../common/foodscan/http.service.js';
@@ -100,6 +101,7 @@ export class UsdaService {
   constructor(
     private readonly config: FoodScanConfigService,
     private readonly http: HttpService,
+    @Optional() @Inject(FOOD_DB) private readonly db?: FoodDb,
   ) {}
 
   private requireConfigured(): void {
@@ -110,7 +112,7 @@ export class UsdaService {
     }
   }
 
-  private search(query: string, pageSize: number, dataTypes: readonly string[]) {
+  private search(query: string, pageSize: number, dataTypes: readonly string[], pageNumber = 1) {
     const cfg = this.config.value;
     // USDA requires the key as a query parameter, so this URL is a secret in
     // transit. It is never logged; safeUrl() strips the query string.
@@ -119,11 +121,11 @@ export class UsdaService {
       api_key: cfg.usda.apiKey,
     }).toString();
     // USDA's JSON search avoids intermittent nginx 400s observed on GET searches.
-    return this.http.fetchJson<{ foods?: UsdaFood[] }>(url.toString(), {
+    return this.http.fetchJson<{ foods?: UsdaFood[]; totalPages?: number }>(url.toString(), {
       upstream: 'nutrition database',
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ query, pageSize, dataType: dataTypes }),
+      body: JSON.stringify({ query, pageSize, dataType: dataTypes, ...(pageNumber > 1 ? { pageNumber } : {}) }),
       retryServerErrors: true,
     });
   }
@@ -158,6 +160,11 @@ export class UsdaService {
   async getNutrients(fdcId: number): Promise<NutrientResult> {
     const own = libraryFood(fdcId);
     if (own) return own;
+    if (isLearnedId(fdcId)) {
+      const learned = this.db && await learnedFoods(this.db).record(fdcId);
+      if (!learned) throw notFound('No food record exists for that identifier');
+      return learned;
+    }
     this.requireConfigured();
     const cached = detailCache.get(String(fdcId));
     if (cached) return cached;
@@ -215,22 +222,20 @@ export class UsdaService {
     }
   }
 
-  async searchCandidates(query: string, limit = 8): Promise<FoodCandidate[]> {
+  /** One page of USDA matches, plain foods before products. `more` says another page exists. */
+  async searchCandidates(query: string, page = 1): Promise<{ foods: FoodCandidate[]; more: boolean }> {
     this.requireConfigured();
-    // Bounded independently of caller input.
-    const pageSize = Math.max(1, Math.min(25, Math.trunc(limit)));
-    const data = await this.search(query, 25, ['Foundation', 'SR Legacy', 'Survey (FNDDS)', 'Branded']);
+    const data = await this.search(query, 25, ['Foundation', 'SR Legacy', 'Survey (FNDDS)', 'Branded'], page);
 
     const foods = (data.foods || []).filter((food) => food.fdcId && food.description);
     const nonBranded = foods.filter((food) => food.dataType !== 'Branded');
-    // Prefer neutral ingredient records when the query has enough of them.
-    // This keeps searches such as "egg" from filling the list with product
-    // names like Just Egg while retaining branded choices for niche foods.
-    const pool = nonBranded.length >= 3 ? nonBranded : foods;
+    // Neutral ingredient records first when the query has enough of them, so
+    // "egg" does not open with product names like Just Egg.
+    const productsLast = nonBranded.length >= 3;
     const queryTokens = foodSearchTokens(query);
-    const ranked = pool
+    const ranked = foods
       .map((food) => ({ food, score: foodSearchScore(food, queryTokens) }))
-      .sort((left, right) => right.score - left.score);
+      .sort((left, right) => (productsLast ? Number(left.food.dataType === 'Branded') - Number(right.food.dataType === 'Branded') : 0) || right.score - left.score);
 
     const candidates: FoodCandidate[] = [];
     const seenNames = new Set<string>();
@@ -244,9 +249,8 @@ export class UsdaService {
       if (redundant) continue;
       seenNames.add(normalized);
       candidates.push({ fdc_id: food.fdcId, id: `usda:${food.fdcId}`, source: 'USDA', description: food.description, data_type: food.dataType });
-      if (candidates.length >= pageSize) break;
     }
-    return candidates;
+    return { foods: candidates, more: (data.totalPages ?? 1) > page };
   }
 }
 

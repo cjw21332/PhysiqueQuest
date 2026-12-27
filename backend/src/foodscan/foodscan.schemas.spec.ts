@@ -119,7 +119,7 @@ describe('request validation', () => {
     });
 
     it('trims a valid q', () => {
-      expect(schema.parse({ q: '  apple  ' })).toEqual({ q: 'apple' });
+      expect(schema.parse({ q: '  apple  ' })).toEqual({ q: 'apple', page: 1 });
     });
   });
 

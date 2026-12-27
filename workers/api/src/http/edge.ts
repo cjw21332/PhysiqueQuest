@@ -17,7 +17,7 @@ const ALLOWED_QUERIES: Record<string, string[]> = {
   '/api/workouts': ['limit', 'before', 'date', 'timezone'], '/api/workouts/summary': ['timezone'],
   '/api/analytics/strength': ['range', 'timezone'], '/api/analytics/training': ['range', 'timezone'], '/api/analytics/nutrition': ['range', 'timezone'],
   '/api/activity/state': ['timezone'], '/api/progress': ['metric', 'limit', 'skip'], '/api/leaderboard': ['period'],
-  '/api/leaderboard/strength': ['exerciseId', 'metric'], '/api/leaderboard/photos': ['ids'], '/api/nutrition/foods/search': ['q'],
+  '/api/leaderboard/strength': ['exerciseId', 'metric'], '/api/leaderboard/photos': ['ids'], '/api/nutrition/foods/search': ['q', 'page'], '/api/nutrition/foods/learned': ['since'],
 };
 const BODY_LIMIT = 128 * 1024; // useBodyParser('json', { limit: '128kb' })
 const SECURITY_HEADERS: Record<string, string> = {

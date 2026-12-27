@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 import { FoodScanConfigService } from '../common/foodscan/foodscan-config.js';
 import { AppError, ErrorCode } from '../common/foodscan/errors.js';
@@ -9,7 +9,8 @@ import { UsdaService } from './services/usda.service.js';
 import { foodSearchTerms } from './services/food-synonyms.js';
 import { libraryFoodByName, mealGuides, searchLibrary } from './services/food-library.js';
 import { researchedRecipeByName } from './services/researched-recipes.js';
-import { researchNutrition } from './services/web-nutrition.js';
+import { findOnWeb, signedWebNutrition } from './services/web-nutrition.js';
+import { FOOD_DB, learnedFoods, type FoodDb, type LearnedFoods } from './services/learned-foods.js';
 import { labelItemFromReading, LABEL_UNREADABLE, readNutritionLabel } from './services/nutrition-label.js';
 import { issueEvidenceProof, readEvidenceProof } from './services/evidence-proof.js';
 import { attributeEvidence } from './services/evidence-attribution.js';
@@ -18,6 +19,7 @@ import {
   analyzeRequestSchema,
   analyzeResponseSchema,
   nutritionRequestSchema,
+  webFoodRequestSchema,
   type ScanMatch,
   type ScanNutritionResponse,
   FoodScanSchemasService,
@@ -31,6 +33,8 @@ import {
 
 /** Upper bound on concurrent USDA lookups for a single image. */
 const USDA_CONCURRENCY = 4;
+/** The app already shows the foods while this runs, so a web search gets the time it needs. */
+const WEB_BUDGET_MS = 30_000;
 
 function round(n: number): number {
   return Math.round(n * 10) / 10;
@@ -68,8 +72,10 @@ function imageErrorToAppError(err: ImagePayloadError): AppError {
   }
 }
 
-type Named = Pick<DetectedItem, 'food_name' | 'localName' | 'searchTerms' | 'isComposite'>;
-type Match = Awaited<ReturnType<UsdaService['lookupFood']>> | Awaited<ReturnType<typeof researchNutrition>> | ReturnType<typeof researchedRecipeByName>;
+type Named = Pick<DetectedItem, 'food_name' | 'localName' | 'searchTerms' | 'isComposite'> & { /** The name holds the user's own words, so it is never published as a food's name. */ private?: boolean };
+/** Best name first: a dish is known by its local name, "boiled pork" says less than "nilagang baboy". */
+const namesOf = (food: Named) => [...(food.isComposite && food.localName ? [food.localName, food.food_name] : [food.food_name])];
+type Match = Awaited<ReturnType<UsdaService['lookupFood']>> | Awaited<ReturnType<UsdaService['getNutrients']>> | ReturnType<typeof signedWebNutrition> | ReturnType<typeof researchedRecipeByName>;
 /** Foods the app has its own record for; needs no network. */
 const knownFood = (food: Named): Match => researchedRecipeByName(food.food_name, [...(food.searchTerms ?? []), ...(food.localName ? [food.localName] : [])]) ?? libraryFoodByName(food.food_name, food.localName);
 
@@ -93,7 +99,27 @@ export class FoodScanService {
     private readonly schemas: FoodScanSchemasService,
     @Inject(AI_VISION_PROVIDER) private readonly vision: VisionProvider,
     private readonly usda: UsdaService,
-  ) {}
+    @Optional() @Inject(FOOD_DB) db?: FoodDb,
+  ) { this.learned = db && learnedFoods(db); }
+  private readonly learned?: LearnedFoods;
+
+  /** A food learned earlier. The library being unreachable only means a slower lookup. */
+  private async learnedFood(food: Named): Promise<Match> {
+    try { return await this.learned?.find(namesOf(food)); }
+    catch { this.logger.warn({ event: 'learned_foods_unavailable' }); return undefined; }
+  }
+
+  private mayAskWeb = async (userId: string) => !this.learned || await this.learned.allowWeb(userId).catch(() => true);
+
+  /** Searches the web once and keeps the answer for everyone. */
+  private async fromWeb(food: Named, userId: string, onUsage?: (usage: TokenUsage | null) => void, counted = false): Promise<Match> {
+    if (!counted && !await this.mayAskWeb(userId)) { this.logger.warn({ event: 'web_food_daily_limit' }); return undefined; }
+    const web = await findOnWeb([food.food_name, ...(food.localName ? [food.localName] : []), ...(food.searchTerms ?? [])], onUsage, food.isComposite);
+    if (!web) return undefined;
+    if (this.learned) try { return await this.learned.learn(food.private ? web.entry.name : namesOf(food)[0], web); }
+    catch { this.logger.warn({ event: 'learned_food_not_saved' }); }
+    return signedWebNutrition(web.entry, userId);
+  }
 
   /**
    * Identifies the food in an image and prices each detected item.
@@ -152,9 +178,9 @@ export class FoodScanService {
     }
 
     // The app can ask for the names first: known foods are priced at once and `pending` lists the rest for scanNutrition().
-    const known = namesFirst && userId ? detected.map(knownFood) : undefined;
+    const known = namesFirst && userId ? await Promise.all(detected.map(food => knownFood(food) ?? this.learnedFood(food))) : undefined;
     const pending = known?.flatMap((match, index) => (match ? [] : [index])) ?? [];
-    const { results, degraded } = known && pending.length ? { results: known, degraded: false } : await this.lookupNutrition(detected, requestId, onUsage, userId);
+    const { results, degraded } = known && pending.length ? { results: known, degraded: false } : await this.lookupNutrition(detected.map(food => ({ ...food, private: attributeEvidence(food, body.description).name === 'user_confirmed' })), requestId, onUsage, userId);
 
     const items: AnalyzedItem[] = [];
     const unmatched: string[] = [];
@@ -218,13 +244,13 @@ export class FoodScanService {
     return analyzeResponseSchema.parse(response);
   }
 
-  private async lookupNutrition(detected: Named[], requestId: string, onUsage?: (usage: TokenUsage | null) => void, userId?: string): Promise<{ results: Match[]; degraded: boolean }> {
+  private async lookupNutrition(detected: Named[], requestId: string, onUsage?: (usage: TokenUsage | null) => void, userId?: string, budgetMs = 10_000): Promise<{ results: Match[]; degraded: boolean }> {
     // Bounded concurrency instead of a serial await loop, which made an
     // eight-item photo cost sixteen sequential round trips.
     let degraded = false;
     const deadline = currentDeadline();
     // Return recognized foods promptly even if a nutrition provider is slow.
-    const nutritionBudget = Math.max(0, Math.min(10_000, remainingMs(deadline) - 1500));
+    const nutritionBudget = Math.max(0, Math.min(budgetMs, remainingMs(deadline) - 1500));
     const nutritionAbort = new AbortController();
     let nutritionTimer: ReturnType<typeof setTimeout> | undefined;
     const results: Match[] = new Array(detected.length);
@@ -232,14 +258,14 @@ export class FoodScanService {
       const result = await (async () => {
       if (nutritionAbort.signal.aborted) return undefined;
       try {
-        const known = knownFood(d);
+        const known = knownFood(d) ?? await this.learnedFood(d);
         if (known) return known;
         const genericTokens = new Set(['chicken', 'turkey', 'shrimp', 'prawns', 'seafood', 'vegetable', 'vegetables', 'cooked', 'fried', 'grilled', 'stewed', 'soup', 'with']);
         const nameTokens = foodSearchTerms(d.food_name)[0].split(' ').filter(token => token.length >= 5 && !genericTokens.has(token));
         // A generic ingredient alias for a mixed dish is not a reliable match
         // for the complete dish. Preserve uncertainty instead of substituting it.
         const aliases = [...(d.searchTerms ?? []), ...(d.localName ? [d.localName] : [])].filter(term => !d.isComposite || nameTokens.some(token => foodSearchTerms(term).some(alias => alias.split(' ').includes(token))));
-        let webLookup: ReturnType<typeof researchNutrition> | undefined;
+        let webLookup: Promise<Match> | undefined;
         for (const term of [...new Set([d.food_name, ...aliases].flatMap(foodSearchTerms))]) {
           if (nutritionAbort.signal.aborted) return undefined;
           try {
@@ -247,7 +273,7 @@ export class FoodScanService {
             if (result) {
               const incomplete = [result.kcal_per_100g, result.protein_g_per_100g, result.carbs_g_per_100g, result.fat_g_per_100g].some(value => value === null);
               if (incomplete && userId && !nutritionAbort.signal.aborted) {
-                return await (webLookup ?? researchNutrition(d.food_name, userId, onUsage)) ?? result;
+                return await (webLookup ?? this.fromWeb(d, userId, onUsage)) ?? result;
               }
               return result;
             }
@@ -256,7 +282,7 @@ export class FoodScanService {
             degraded = true;
             this.logger.warn({ event: 'nutrition_lookup_failed', request_id: requestId });
           }
-          if (!webLookup && userId && !nutritionAbort.signal.aborted) webLookup = researchNutrition(d.food_name, userId, onUsage);
+          if (!webLookup && userId && !nutritionAbort.signal.aborted) webLookup = this.fromWeb(d, userId, onUsage);
         }
         return webLookup ? await webLookup : undefined;
       } catch {
@@ -295,29 +321,38 @@ export class FoodScanService {
     const named = items.map(({ evidence_ref, ...rest }) => {
       const proof = readEvidenceProof(evidence_ref, userId);
       if (proof?.scan?.id !== scanId) throw new AppError(ErrorCode.INVALID_REQUEST, 'The food evidence has expired or is invalid. Scan the meal again.');
-      return { ...rest, food_name: proof.name, est_weight_g: proof.grams };
+      return { ...rest, food_name: proof.name, est_weight_g: proof.grams, private: proof.evidence.name === 'user_confirmed' };
     });
-    const { results, degraded } = await this.lookupNutrition(named, requestId, onUsage, userId);
+    const { results, degraded } = await this.lookupNutrition(named, requestId, onUsage, userId, WEB_BUDGET_MS);
     return { request_id: requestId, matches: results.length ? named.map((food, index) => (results[index] ? nutritionOf(food.est_weight_g, results[index]!) : null)) : named.map(() => null), degraded };
   }
 
-  async searchFoods(q: string, requestId: string): Promise<{ request_id: string; candidates: FoodCandidate[] }> {
-    const own: FoodCandidate[] = searchLibrary(q).map(food => ({ fdc_id: food.fdcId, id: `library:${food.fdcId}`, source: 'PhysiqueQuest', description: food.description, data_type: food.dataType }));
-    // Add food shows five; a full list from the library needs no online search.
-    let candidates = own;
-    if (own.length < 5) {
-      try { candidates = [...own, ...(await this.usda.searchCandidates(foodSearchTerms(q)[0], 8)).filter(food => own.every(item => item.fdc_id !== food.fdc_id))].slice(0, 8); }
-      catch (error) { if (!own.length) throw error; }
-    }
-
+  /** Everything that matches: our own foods, then learned ones, then USDA page by page. */
+  async searchFoods(q: string, requestId: string, page = 1): Promise<{ request_id: string; candidates: FoodCandidate[]; more: boolean }> {
+    const own: FoodCandidate[] = page > 1 ? [] : [...searchLibrary(q).map(food => ({ fdc_id: food.fdcId, id: `library:${food.fdcId}`, source: 'PhysiqueQuest', description: food.description, data_type: food.dataType })),
+      ...await (this.learned?.search(q) ?? Promise.resolve([])).catch(() => [])];
+    let found: Awaited<ReturnType<UsdaService['searchCandidates']>> = { foods: [], more: false };
+    try { found = await this.usda.searchCandidates(foodSearchTerms(q)[0], page); }
+    catch (error) { if (!own.length) throw error; }
+    const candidates = [...own, ...found.foods.filter(food => own.every(item => item.fdc_id !== food.fdc_id))];
     this.logger.log(`food_search request_id=${requestId} result_count=${candidates.length}`);
+    return { request_id: requestId, candidates, more: found.more };
+  }
 
-    return { request_id: requestId, candidates };
+  /** "Search the web" for a typed name. The page's own spelling becomes the food's name, not what was typed. */
+  async webFood(rawBody: unknown, requestId: string, onUsage: ((usage: TokenUsage | null) => void) | undefined, userId: string): Promise<{ request_id: string; food: FoodDetailResponse | null; limited?: true }> {
+    const { name } = webFoodRequestSchema.parse(rawBody), typed: Named = { food_name: name, searchTerms: [], isComposite: false, private: true };
+    const known = knownFood(typed) ?? await this.learnedFood(typed);
+    if (!known && !await this.mayAskWeb(userId)) return { request_id: requestId, food: null, limited: true };
+    const found = known ?? await this.fromWeb(typed, userId, onUsage, true);
+    return { request_id: requestId, food: found && 'fdcId' in found ? this.detail(found, requestId) : null };
   }
 
   async getFood(fdcId: number, requestId: string): Promise<FoodDetailResponse> {
-    const nut = await this.usda.getNutrients(fdcId);
+    return this.detail(await this.usda.getNutrients(fdcId), requestId);
+  }
 
+  private detail(nut: Awaited<ReturnType<UsdaService['getNutrients']>>, requestId: string): FoodDetailResponse {
     return {
       request_id: requestId,
       fdc_id: nut.fdcId,

@@ -12,6 +12,7 @@ import { useCoachPlan } from '../../hooks/useCoachPlan';
 import type { CoachExercise } from '../../lib/api';
 import { formatLoad, formatRest, restWithPreference, suggestFor } from '../../lib/programSuggest';
 import ProgramDayEditor from './ProgramDayEditor';
+import WeekCheckIn from './WeekCheckIn';
 import { useTrainingContext } from '../../hooks/useTrainingContext';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
 import { catchUpSession } from '../../lib/catchUp';
@@ -62,6 +63,7 @@ export default function CoachPlan({ profile, checking, resumable, onStart }: { p
         <span>{day.name.slice(0, 2)}</span><b>{date.getDate()}</b><i aria-hidden="true">{done && <Icon name="check" size={14}/>}</i>
       </button>;
     })}</section>
+    {!editing && <WeekCheckIn plannedDays={plan.days.filter(day => day.isWorkoutDay).length}/>}
 
     {editing && currentDay && plan.programVersion ? <ProgramDayEditor key={currentDay.index} day={currentDay} version={plan.programVersion} onCancel={() => setEditing(false)} onSaved={async () => { await refresh(); setEditing(false); }}/> : isWorkoutDay ? <div className="ch-today k-enter" key={selectedDay}>
       <div className="ch-lead">

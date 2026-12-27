@@ -53,3 +53,11 @@ test('native shutter waits for ready and returns one photo only',async()=>{
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(captures,1);assert.equal(h.results.at(-1).type,'photo');
 });
+
+test('the light follows the request on the back camera only, for as long as it is on',()=>{
+  const source=fs.readFileSync('mobile/FoodScannerCamera.tsx','utf8'),app=fs.readFileSync('mobile/App.tsx','utf8');
+  assert.match(source,/enableTorch=\{request\.torch === true && request\.facing === 'back'\}/);
+  // Switching the light must keep the same open camera: same request, only `torch` changes.
+  assert.match(app,/'food-camera-torch'\) setFoodCamera\(current => current && current\.requestId === message\.requestId \? \{ \.\.\.current, torch: message\.torch === true \} : current\)/);
+  assert.equal(cameraHarness().camera.enableTorch,false);
+});

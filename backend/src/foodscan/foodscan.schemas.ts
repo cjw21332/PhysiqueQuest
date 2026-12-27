@@ -92,6 +92,7 @@ export function buildFoodSearchQuerySchema(maxSearchQueryLength: number) {
         .string({ error: 'q is required' })
         .transform((s) => s.trim())
         .refine((s) => s.length > 0, 'q must not be empty'),
+      page: z.coerce.number().int().min(1).max(200).default(1),
     })
     .superRefine((obj, ctx) => {
       if (obj.q.length > maxSearchQueryLength) {
@@ -198,7 +199,10 @@ export const foodCandidateSchema = z.object({
 export const foodSearchResponseSchema = z.object({
   request_id: z.string(),
   candidates: z.array(foodCandidateSchema),
+  more: z.boolean().optional(),
 });
+
+export const webFoodRequestSchema = z.strictObject({ name: z.string().trim().min(2).max(120) });
 
 export const foodDetailResponseSchema = z.object({
   request_id: z.string(),
@@ -282,7 +286,7 @@ export class FoodScanSchemasService {
     return { base64, mimeType: detected, bytes: buf.byteLength };
   }
 
-  parseFoodSearchQuery(raw: unknown): { q: string } {
+  parseFoodSearchQuery(raw: unknown): { q: string; page: number } {
     return buildFoodSearchQuerySchema(this.config.maxSearchQueryLength).parse(raw);
   }
 }

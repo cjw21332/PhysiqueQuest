@@ -6,7 +6,38 @@ export type NativePoseSummary = {
   /** How much slower the last reps were than the first ones, percent. Absent under five reps. */
   slowdownPct?: number;
   issues?: Array<{ id: PoseIssueId; count: number }>;
+  form?: FormReport;
 };
+
+/** What the camera noticed, rep by rep. `flagged` holds only reps with something to fix; short reps that cannot be placed are only in `short`. */
+export type FormReport = { full: number; short: number; clean: number; flagged: { rep: number; issues: string[] }[] };
+/** Issues that belong to one repetition. */
+export const REP_ISSUES: readonly string[] = ['knee_valgus', 'knee_over_toe', 'body_line', 'spine_neutral', 'torso_swing', 'uneven_bar', 'tempo', 'depth'];
+export const MAX_FLAGGED_REPS = 60;
+
+export function createRepReport() {
+  const marks = new Map<number, Set<string>>();
+  let current = new Set<string>();
+  return {
+    /** Issues on screen now. They belong to the rep being done, which is known when it is counted. */
+    observe(ids: readonly string[]) { for (const id of ids) if (id !== 'depth' && REP_ISSUES.includes(id)) current.add(id); },
+    counted(rep: number) { if (current.size) marks.set(rep, current); current = new Set(); },
+    /** Anything seen after the last rep is racking the weight, not form. */
+    finish(full: number, short: number, shortReps: number[] | null): FormReport {
+      const total = full + short;
+      for (const rep of shortReps ?? []) marks.set(rep, new Set([...(marks.get(rep) ?? []), 'depth']));
+      const flagged = [...marks].filter(([rep]) => rep <= total).sort(([a], [b]) => a - b).map(([rep, issues]) => ({ rep, issues: [...issues] }));
+      return { full, short, clean: Math.max(0, total - flagged.length - (shortReps ? 0 : short)), flagged: flagged.slice(0, MAX_FLAGGED_REPS) };
+    },
+  };
+}
+
+export function isFormReport(value: unknown): value is FormReport {
+  if (!value || typeof value !== 'object') return false;
+  const { full, short, clean, flagged } = value as FormReport, count = (n: unknown) => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 1000;
+  return count(full) && count(short) && count(clean) && Array.isArray(flagged) && flagged.length <= MAX_FLAGGED_REPS
+    && flagged.every(row => Boolean(row) && count(row.rep) && Array.isArray(row.issues) && row.issues.length > 0 && row.issues.every(id => REP_ISSUES.includes(id)));
+}
 
 /** What the workout screen planned for the set being tracked. */
 export type TrackedSetPlan = { label: string; load: string; targetReps: number; targetSeconds: number };
@@ -44,6 +75,7 @@ export function parseNativePoseSummary(value: unknown): NativePoseSummary | null
     const issue = item as Record<string, unknown>;
     return typeof issue.id !== 'string' || !Object.prototype.hasOwnProperty.call(POSE_ISSUES, issue.id) || !valid(issue.count, 100000) || issue.count === 0;
   }))) return null;
+  if (input.form !== undefined && !isFormReport(input.form)) return null;
   return input as NativePoseSummary;
 }
 

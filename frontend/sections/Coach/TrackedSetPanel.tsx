@@ -9,6 +9,7 @@ import { fatigueOf, totalReps, type Energy, type TrackedResult } from '../../lib
 import { emergencyTextDetails, usePoseSafetyRelay } from '../../hooks/usePoseSafetyRelay';
 import { Icon } from '../Home/icons';
 import EquipmentCheck from './EquipmentCheck';
+import FormReport from './FormReport';
 import { postToHost } from './LiveSession';
 
 // "-3": asked again since the phone itself texts the contact, with the location.
@@ -53,7 +54,7 @@ export default function TrackedSetPanel({ exercise, workoutId, setNumber, load, 
       const issues = summary?.issues?.map(issue => issue.id) ?? [];
       if (issues.includes('equipment')) setEquipmentIssue(true);
       receive.current({ full: summary?.completeReps ?? 0, partial: summary?.partialReps ?? 0, issues,
-        ...(summary?.holdMs != null ? { holdSeconds: Math.round(summary.holdMs / 1000) } : {}), ...(summary?.slowdownPct !== undefined ? { slowdownPct: summary.slowdownPct } : {}) });
+        ...(summary?.holdMs != null ? { holdSeconds: Math.round(summary.holdMs / 1000) } : {}), ...(summary?.slowdownPct !== undefined ? { slowdownPct: summary.slowdownPct } : {}), ...(summary?.form ? { form: summary.form } : {}) });
     };
     const stop = () => { if (live.current) { live.current = false; postToHost({ type: 'posetracker-native-stop' }); } };
     window.addEventListener('physiquequest-posetracker-closed', closed);
@@ -100,7 +101,8 @@ export default function TrackedSetPanel({ exercise, workoutId, setNumber, load, 
         <p>{target.seconds ? '' : result.partial > 0 ? `${result.full} full, ${result.partial} partial. All ${totalReps(result)} are logged. ` : 'All full range. '}The camera can miscount. Change the number below if it is wrong.</p></>
         : <p>{target.seconds ? 'No hold was seen.' : 'No reps were seen.'} Track again, or type your reps below.</p>}
       {fatigue !== 'fresh' && <p><b>{fatigue === 'high' ? 'High fatigue.' : 'Some fatigue.'}</b> Your reps slowed{result.slowdownPct ? ` by ${result.slowdownPct}%` : ' sharply'}. {fatigue === 'high' ? 'You get a minute more rest, and the next weight is 10% lighter.' : 'Take your full rest.'}</p>}
-      {cues.map(id => <p key={id}><b>{POSE_ISSUES[id].title}.</b> {POSE_ISSUES[id].advice}</p>)}
+      {counted && result.form && <FormReport report={result.form}/>}
+      {(result.form ? cues.slice(0, 1) : cues).map(id => <p key={id}><b>{POSE_ISSUES[id].title}.</b> {POSE_ISSUES[id].advice}</p>)}
       {counted && <button type="button" className="pq-button is-primary" disabled={disabled} onClick={onSave}>Save set {setNumber}</button>}
     </div>}
 

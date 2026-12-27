@@ -37,7 +37,10 @@ const update: Body = { ...profile, restSeconds: 90, split: '' };
 
 const meal: Body = { name: ' Rice ', meal: 'Lunch', calories: 200, protein: 4, carbs: 45, fat: 0.5, detail: '1 cup', time: '12:30', source: 'Manual', id: 'm-1', date: '2026-12-10', brand: 'Acme', servingQuantity: 1, servingUnit: 'g', estWeightG: 150, servingSizeG: 150, barcode: '12345678', fdcId: 1001, saturatedFat: 0.1, sodium: 5 };
 const exercise: Body = { exerciseId: 'bench', name: 'Bench press', equipment: 'Barbell', prescription: '3 × 8', sets: 3, trackingPresetId: 'p1' };
-const setResult: Body = { setType: 'normal', rpe: 8.5, durationSeconds: 0, setId: 'bench:0', exerciseId: 'bench', setIndex: 0, reps: 8, loadKg: 60, loadValue: 60, loadUnit: 'kg', barWeightKg: 20, status: 'completed', source: 'manual', detectedReps: 8, side: 'left', algorithmVersion: 'v1', clipDurationSeconds: 12, trackingPresetId: 'p1' };
+const setResult: Body = { setType: 'normal', rpe: 8.5, durationSeconds: 0, setId: 'bench:0', exerciseId: 'bench', setIndex: 0, reps: 8, loadKg: 60, loadValue: 60, loadUnit: 'kg', barWeightKg: 20, status: 'completed', source: 'manual', detectedReps: 8, side: 'left', algorithmVersion: 'v1', clipDurationSeconds: 12, trackingPresetId: 'p1',
+  form: { full: 7, short: 1, clean: 6, flagged: [{ rep: 4, issues: ['knee_valgus'] }, { rep: 8, issues: ['depth', 'tempo'] }] } };
+const formCases = [{ full: 7 }, { ...(setResult.form as Body), extra: 1 }, { ...(setResult.form as Body), clean: -1 }, { ...(setResult.form as Body), flagged: 'x' }, { ...(setResult.form as Body), flagged: [{ rep: 0, issues: ['tempo'] }] },
+  { ...(setResult.form as Body), flagged: [{ rep: 1, issues: [] }] }, { ...(setResult.form as Body), flagged: [{ rep: 1, issues: ['<script>'] }] }, { ...(setResult.form as Body), flagged: Array(61).fill({ rep: 1, issues: ['tempo'] }) }, { full: 0, short: 0, clean: 0, flagged: [] }].map(form => ({ expectedRevision: 0, result: { ...setResult, form } }));
 const nestedCases = (key: string, base: Body, child: Body) => [
   ...Object.keys(child).flatMap(k => [{ ...base, [key]: { ...child, [k]: null } }, { ...base, [key]: { ...child, [k]: 'x'.repeat(200) } }, { ...base, [key]: Object.fromEntries(Object.entries(child).filter(([c]) => c !== k)) }]),
   { ...base, [key]: { ...child, extra: 1 } }, { ...base, [key]: 'x' }, { ...base, [key]: null }, { ...base, [key]: [] },
@@ -56,7 +59,7 @@ const fromScan: Body = { idempotency_key: 'a'.repeat(20), items: [scanned], meal
 const cases: Array<[string, new () => object, Body[]]> = [
   ['CreateWorkoutDto', CreateWorkoutDto, [...mutations(create), ...listCases('exercises', create, exercise), { ...create, exerciseIds: ['a', 'a'] }, { ...create, exerciseIds: [''] }, { ...create, timezone: 'Mars/Base' }, { ...create, routineName: '   ' }, { ...create, startedAt: '2026-12-15 08:00:00Z' }]],
   ['PauseWorkoutDto', PauseWorkoutDto, [...mutations({ paused: true, occurredAt: '2026-12-15T08:30:00.000Z', expectedRevision: 1 }), { paused: 'yes', occurredAt: '2026-12-15' }]],
-  ['SaveSetDto', SaveSetDto, [...mutations({ expectedRevision: 1, result: setResult }), ...nestedCases('result', { expectedRevision: 1 }, setResult), { expectedRevision: 1, result: { ...setResult, rpe: 8.25 } }, { expectedRevision: 1, result: { ...setResult, setIndex: 10 } }]],
+  ['SaveSetDto', SaveSetDto, [...formCases, ...mutations({ expectedRevision: 1, result: setResult }), ...nestedCases('result', { expectedRevision: 1 }, setResult), { expectedRevision: 1, result: { ...setResult, rpe: 8.25 } }, { expectedRevision: 1, result: { ...setResult, setIndex: 10 } }]],
   ['UpdateRoutineDto', UpdateRoutineDto, [...mutations(routine), ...listCases('exercises', routine, (routine.exercises as Body[])[0]), { ...routine, exercises: [{ exerciseId: 'row', restBetweenSets: 0, restAfterExercise: 0 }] }]],
   ['CancelWorkoutDto', CancelWorkoutDto, mutations({ expectedRevision: 0 })],
   ['ApplyRecordingDto', ApplyRecordingDto, [...mutations(apply), ...listCases('exercises', apply, exercise)]],

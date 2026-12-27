@@ -22,7 +22,7 @@ const components = async (file, react = React) => {
   const calorieProgress = await load('sections/Home/CalorieProgress.tsx');
   const nutrientTotal = await load('sections/Scan/nutrientTotal.ts');
   const additionalNutrition = await load('sections/Scan/AdditionalNutrition.tsx', name => name === './nutrientTotal' ? nutrientTotal : require(name));
-  const foodNameSearch = await load('sections/Scan/FoodNameSearch.tsx', name => name === '../../lib/api' ? { api: {} } : name.endsWith('/foodLibrary') ? { phoneFoods: () => [], mergeFoods: (own, found) => [...own, ...found].slice(0, 5) } : name.endsWith('/titleCase') ? { titleCase } : require(name));
+  const foodNameSearch = await load('sections/Scan/FoodNameSearch.tsx', name => name === '../../lib/api' ? { api: {} } : name.endsWith('/useFoodSearch') ? { useFoodSearch: () => ({ results: [], web: 'idle' }) } : name === './FoodSearchMore' ? { default: () => null } : name.endsWith('/titleCase') ? { titleCase } : require(name));
   const mealDiary = await load('sections/Scan/MealDiary.tsx', name => name === '../Home/icons' ? icons : name === './types' ? types : name === './nutrientTotal' ? nutrientTotal : name.endsWith('/titleCase') ? { titleCase } : require(name));
   const waterTracker = await load('sections/Scan/WaterTracker.tsx', name => name === '../Home/icons' ? icons : require(name));
   const sheet = await load('components/Sheet.tsx', name => name === '../sections/Home/icons' ? icons : name === './sheet.css' ? {} : require(name));
@@ -49,39 +49,6 @@ test('shared Home calorie progress handles empty, partial, and exceeded targets'
   }
 });
 
-test('typed food names use debounced backend search and ignore obsolete results', async () => {
-  const state = []; let cursor = 0; let effect; let cleanup;
-  const react = { ...React, useState(initial) { const index = cursor++; if (!(index in state)) state[index] = initial; return [state[index], value => { state[index] = typeof value === 'function' ? value(state[index]) : value; }]; }, useEffect(callback) { effect = callback; } };
-  const calls = [];
-  const api = { searchFoods(query) { return new Promise(resolve => { calls.push({ query, resolve }); }); } };
-  const { default: Search } = await load('sections/Scan/FoodNameSearch.tsx', name => name === 'react' ? react : name === '../../lib/api' ? { api } : name.endsWith('/foodLibrary') ? { phoneFoods: () => [], mergeFoods: (own, found) => [...own, ...found].slice(0, 5) } : name.endsWith('/titleCase') ? { titleCase } : require(name));
-  let value = 'Rice'; let selected;
-  const render = () => { cursor = 0; return Search({ value, disabled: false, onChange(next) { value = next; }, onSelect(food) { selected = food; } }); };
-  const find = (node, type) => {
-    if (!node || typeof node !== 'object') return undefined;
-    if (node.type === type) return node;
-    for (const child of [node.props?.children].flat(Infinity)) { const found = find(child, type); if (found) return found; }
-  };
-  find(render(), 'input').props.onChange({ target: { value: 'Chicken' } });
-  render(); cleanup = effect();
-  assert.equal(calls.length, 0);
-  await new Promise(resolve => setTimeout(resolve, 420));
-  assert.equal(calls[0].query, 'Chicken');
-  find(render(), 'input').props.onChange({ target: { value: 'Rice' } });
-  cleanup(); render(); cleanup = effect();
-  await new Promise(resolve => setTimeout(resolve, 420));
-  calls[1].resolve({ candidates: [{ fdc_id: 123, description: 'Rice, cooked', data_type: 'Foundation' }] });
-  await new Promise(resolve => setImmediate(resolve));
-  calls[0].resolve({ candidates: [{ fdc_id: 456, description: 'Old chicken', data_type: 'Foundation' }] });
-  await new Promise(resolve => setImmediate(resolve));
-  const tree = render();
-  assert.match(renderToStaticMarkup(tree), /Rice, cooked/i);
-  assert.doesNotMatch(renderToStaticMarkup(tree), /Old chicken/);
-  find(tree, 'button').props.onClick();
-  assert.equal(selected.fdc_id, 123);
-  assert.equal(state[0], '');
-  cleanup();
-});
 test('meal cards display source, edited flag and original time, with an edit action and empty meal state', async () => {
   const { default: Log } = await components('MealDiary');
   const { sampleMeals } = await load('sections/Scan/types.ts');

@@ -34,6 +34,12 @@
 .wo-current-head p { margin-top: 4px; color: var(--muted); font-size: var(--t-sub); line-height: 1.4; }
 .wo-current-head .wo-icon { margin: -8px -8px 0 0; }
 .wo-guide-open { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--green); font: 650 var(--t-body) Inter, system-ui, sans-serif; }
+.wo-links { display: flex; flex-wrap: wrap; column-gap: 24px; }
+.wo-guide-open.is-hurt { color: var(--red-text); }
+.wo-sore { display: grid; gap: 10px; margin-bottom: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--soft); }
+.wo-sore > p { margin: 0; color: var(--ink); font-size: var(--t-sub); line-height: 1.45; }
+.wo-areas { margin-bottom: 12px; }
+.wo-sore > div, .wo-areas { display: flex; flex-wrap: wrap; gap: 8px; }
 .wo-last, .wo-tip { padding-bottom: 8px; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; font-variant-numeric: tabular-nums; }
 .wo-last b, .wo-tip b { color: var(--ink); font-weight: 600; }
 .wo-current h3 { font-size: var(--t-body); font-weight: 650; }
@@ -145,6 +151,10 @@ body:has(.wo-head):not(:has(.inactivity-view)) .pq-toast { top: calc(var(--sat, 
 .wo-track-result strong { font-size: 2.25rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .wo-track-result p { color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
 .wo-track-result p b { color: var(--ink); font-weight: 600; }
+.wo-form { display: grid; gap: 4px; }
+.wo-form ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.wo-form li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 8px; padding: 8px 0; border-top: var(--hairline); font-size: var(--t-sub); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.wo-form li b { font-weight: 600; }
 .wo-track-equipment > summary { display: flex; align-items: center; min-height: 48px; color: var(--green); font-size: var(--t-body); font-weight: 650; }
 .wo-track-consent { display: flex; align-items: flex-start; gap: 12px; color: var(--ink); font-size: var(--t-sub); line-height: 1.5; }
 .wo-track-consent input { flex: none; width: 24px; height: 24px; accent-color: var(--green); }

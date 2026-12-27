@@ -10,6 +10,21 @@ export type LibraryFood = {
 /** Words that do not change which food it is. */
 const FILLER = /\b(?:cooked|filipino|homemade|style|a|of|the|piece|pieces|pcs|serving)\b/g;
 const normalize = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(FILLER, ' ').trim().replace(/\s+/g, ' ');
+/** The same word in two languages, or two spellings of "without". */
+const SAME: Record<string, string> = { baboy: 'pork', manok: 'chicken', baka: 'beef', hipon: 'shrimp', prawn: 'shrimp', isda: 'fish', itlog: 'egg', kanin: 'rice', saging: 'banana', tokwa: 'tofu', prito: 'fried', inihaw: 'grilled', hamburger: 'burger', without: 'no', wala: 'no' };
+const LINKS = new Set(['and', 'with', 'in', 'na', 'ng', 'sa', 'at', 'may', 'on', 'or']);
+/** "Sinigang na baboy" and "Pork sinigang" give the same words; "Chicken wing, fried" and "Chicken wing adobo" do not. */
+export const foodWords = (name: string): string[] => [...new Set(normalize(name.replace(/\b(skin|bone)less\b/gi, 'no $1')).split(' ').filter(word => word && !LINKS.has(word)).map(word => {
+  const base = word.length >= 6 && /[ao]ng$/.test(word) ? word.slice(0, -2) : word.length > 3 && /[^s]s$/.test(word) ? word.replace(/ies$/, 'y').replace(/(o|sh|ch)es$/, '$1').replace(/s$/, '') : word;
+  return SAME[base] ?? base;
+}))].sort();
+/** Which food a name means. Two foods never share one. */
+export const foodKey = (name: string) => foodWords(name).join(' ');
+/** Only ingredient and cooking words: too general to be another name for one particular dish. */
+const GENERIC = new Set('pork chicken beef shrimp fish egg rice banana tofu vegetable meat noodle potato soup stew sauce broth dish food meal bowl plate fried grilled boiled braised roasted baked steamed stewed sauteed raw hot spicy sweet sour salad sandwich skin bone no wing thigh breast leg drumstick belly slice sliced ground mixed fresh white brown green red'.split(' '));
+export const isSpecificName = (name: string) => { const words = foodWords(name); return words.length >= 2 && words.some(word => !GENERIC.has(word)); };
+const byKey = new Map(FOODS.flatMap(food => [food.description, ...food.aliases].map(name => [foodKey(name), food] as const)));
+export const libraryFoodByKey = (key: string) => byKey.get(key);
 const byId = new Map(FOODS.map(food => [food.fdcId, food]));
 const byName = new Map(FOODS.flatMap(food => [food.description, ...food.aliases].map(name => [normalize(name), food] as const)));
 
@@ -44,7 +59,7 @@ export function mealGuides(items: { fdc_id?: number; est_weight_g: number }[], d
 }
 
 /** Foods whose name contains every word typed so far, best first. */
-export function searchLibrary(query: string, limit = 5): LibraryFood[] {
+export function searchLibrary(query: string, limit = 50): LibraryFood[] {
   const words = normalize(query).split(' ').filter(Boolean);
   if (!words.length) return [];
   const typed = words.join(' ');

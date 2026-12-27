@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { titleCase } from '../../lib/titleCase';
 import { exerciseHistory } from '../../lib/exerciseHistory';
+import { countAccuracy, formSessions, formTrend } from '../../lib/formHistory';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
 
 // Library detail additions from the Bitalyze review: muscle roles, How to / History tabs and personal notes.
@@ -13,6 +14,7 @@ export default function ExerciseInsights({ exerciseId, primary, secondary, child
   const [tab, setTab] = useState<'how' | 'history'>('how');
   const { workouts, workoutLoading } = useWorkoutHistory();
   const sessions = exerciseHistory(workouts, exerciseId);
+  const form = formSessions(workouts, exerciseId), trend = formTrend(form).slice(0, 3), accuracy = countAccuracy(workouts, exerciseId);
   // shortcut: notes live on this device only; sync them through the API like personal exercises when that is built.
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState('');
@@ -33,6 +35,10 @@ export default function ExerciseInsights({ exerciseId, primary, secondary, child
     </div>
     {tab === 'how' ? children : <section className="lib-history" aria-label="Your history">
       {workoutLoading && !sessions.length ? <p role="status">Loading your history…</p> : sessions.length ? <ol>{sessions.map(session => <li key={session.id}><b>{dateLabel(session.date)}</b><span>{session.sets.join(' · ')}</span></li>)}</ol> : <p>No sessions yet.</p>}
+      {form.length > 0 && <div className="lib-form"><h4>Form from the camera</h4>
+        {trend.length > 0 ? <ul>{trend.map(row => <li key={row.issue}><b>{row.label[0].toUpperCase() + row.label.slice(1)}</b><span>{row.now} of {row.nowReps} reps last session, {row.before} of {row.beforeReps} before. {row.direction === 'better' ? 'Improving.' : row.direction === 'worse' ? 'Watch this one.' : 'About the same.'}</span></li>)}</ul> : <p>{form.length === 1 ? 'Track one more session to see a trend.' : 'Nothing to fix in your last two sessions.'}</p>}
+        <ol>{form.slice(0, 5).map(session => <li key={session.id}><b>{dateLabel(session.date)}</b><span>{session.clean} of {session.reps} reps clean</span></li>)}</ol></div>}
+      {accuracy && <p className="lib-accuracy">The camera’s count was within 1 rep of what you saved in {accuracy.withinOne} of {accuracy.sets} {accuracy.sets === 1 ? 'set' : 'sets'}.</p>}
     </section>}
     <section className="lib-notes">
       <label className="k-label" htmlFor={`note-${exerciseId}`}><span>Notes</span> <small>Saved on this device</small></label>

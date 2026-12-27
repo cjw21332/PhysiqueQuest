@@ -27,8 +27,8 @@ export class FoodSearchController {
 
   @Get('search')
   search(@Req() req: ScanRequest, @Query() query: unknown): Promise<FoodSearchResponse> {
-    const { q } = this.schemas.parseFoodSearchQuery(query);
-    return this.service.searchFoods(q, req.requestId ?? 'unknown');
+    const { q, page } = this.schemas.parseFoodSearchQuery(query);
+    return this.service.searchFoods(q, req.requestId ?? 'unknown', page);
   }
 
   @Get(':fdcId')

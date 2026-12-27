@@ -1,4 +1,5 @@
 import type { WorkoutSessionRecord } from './api';
+import { formHold } from './formHistory.ts';
 
 /** Best Epley estimate (load × (1 + reps / 30)) from earlier working sets of up to 12 reps; null without loaded history. */
 export function estimatedOneRepMax(workouts: WorkoutSessionRecord[], exerciseId: string, before?: string) {
@@ -94,6 +95,8 @@ export function progressedWorkingSet(workouts: WorkoutSessionRecord[], exerciseI
   const reached = latest.sets.length >= target.sets && new Set(latest.sets.map(set => set.loadKg)).size === 1
     && latest.sets.every(set => set.reps >= target.reps && (set.rpe ?? 0) < 10);
   if (!reached) return { ...base, reps: target.reps, note: `Same weight as last time. Reach ${target.reps} reps in every set to move up.` };
+  const hold = formHold(latest.sets);
+  if (hold) return { ...base, reps: target.reps, note: `You hit all your reps, but the camera flagged ${hold.reps} of ${hold.of}, mostly ${hold.label}. Stay at this weight and make them clean first.` };
   const small = /dumbbell|kettlebell/i.test(equipment);
   const step = unit === 'lbs' ? (small ? 2.5 : 5) : small ? 1 : 2.5;
   return { ...base, reps: target.reps, weightKg: base.weightKg + step / (unit === 'lbs' ? 2.2046226218 : 1), note: `You hit ${target.reps} reps in every set last time, so this is ${step} ${unit} more.` };

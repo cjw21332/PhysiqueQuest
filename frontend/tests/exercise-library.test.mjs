@@ -52,6 +52,7 @@ test('the plan renders its loading, error and rest-day states (Programs and Libr
       if (name.endsWith('/titleCase')) return { titleCase };
       if (name.endsWith('/PoseTrackerEntry')) return { default: () => null };
       if (name.endsWith('/ProgramDayEditor')) return { default: () => null };
+      if (name.endsWith('/WeekCheckIn')) return { default: () => null };
       if (name.endsWith('/useBackendConnection')) return { useBackendConnection: () => true };
       if (name.endsWith('/ExerciseInsights')) return { default: ({ children }) => children };
       if (name.endsWith('/useWorkoutHistory')) return { useWorkoutHistory: () => ({ workouts: [], workoutLoading: false, workoutError: '' }) };

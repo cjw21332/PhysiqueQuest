@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { getConnectionToken } from '@nestjs/mongoose';
+import type { Connection } from 'mongoose';
+import { FOOD_DB, type FoodDb } from './services/learned-foods.js';
 import { FoodScanConfigService } from '../common/foodscan/foodscan-config.js';
 import { HttpService } from '../common/foodscan/http.service.js';
 import { PinoLogger } from '../common/foodscan/pino-logger.js';
@@ -32,6 +35,12 @@ export const SCANNER_ROUTE_PATHS = [
   '/nutrition/foods',
 ] as const;
 
+/** The learned foods' database calls on Render's own connection. */
+export const foodDb = (connection: Connection): FoodDb => ({ collection: name => {
+  const rows = connection.db!.collection(name);
+  return { findOne: filter => rows.findOne(filter), find: (filter, options) => rows.find(filter, options).toArray(), insertOne: doc => rows.insertOne(doc), updateOne: (filter, update) => rows.updateOne(filter, update), findOneAndUpdate: (filter, update, options) => rows.findOneAndUpdate(filter, update, options) };
+} });
+
 /**
  * Food scanning: OpenAI vision (OpenAIVisionService) for detection, USDA FoodData Central for
  * nutrition pricing.
@@ -53,6 +62,7 @@ export const SCANNER_ROUTE_PATHS = [
     HttpService,
     FoodScanSchemasService,
     { provide: AI_VISION_PROVIDER, useClass: OpenAIVisionService },
+    { provide: FOOD_DB, useFactory: foodDb, inject: [getConnectionToken()] },
     UsdaService,
     FoodScanService,
     FoodScanUsageService,
@@ -63,6 +73,6 @@ export const SCANNER_ROUTE_PATHS = [
     ScanRateLimitGuard,
     AiRateLimitGuard,
   ],
-  exports: [PinoLogger, FoodScanConfigService, FoodScanService, ScanRateLimitGuard, UsdaService, FoodScanUsageService, AiRateLimitGuard],
+  exports: [FOOD_DB, PinoLogger, FoodScanConfigService, FoodScanService, ScanRateLimitGuard, UsdaService, FoodScanUsageService, AiRateLimitGuard],
 })
 export class FoodScanModule {}

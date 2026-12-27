@@ -363,3 +363,17 @@ test('quick chips filter by Bitalyze equipment and muscle groups, and details sh
   await expect(dialog.getByRole('button', { name: 'Save note' })).toBeDisabled();
   expect(await page.evaluate(() => localStorage.getItem('pq-exercise-note:api-press'))).toBe('Tuck elbows');
 });
+
+test('history shows how form changed and how close the camera count was', async ({ page }, info) => {
+  await page.setViewportSize({ width: 360, height: 804 });
+  await setup(page, (route, url, headers) => route.fulfill({ json: { items: [exercise], total: 1, page: 1, pages: 1, limit: 12 }, headers }), (route, headers) => route.fulfill({ json: exercise, headers }));
+  const past = (days, bad) => { const at = new Date(Date.now() - days * 864e5).toISOString(); return { _id: `p${days}`, status: 'completed', startedAt: at, endedAt: at, exerciseIds: ['api-press'], sets: [{ setId: 'api-press:0', exerciseId: 'api-press', setIndex: 0, reps: 10, detectedReps: bad > 3 ? 11 : 10, loadKg: 20, status: 'completed', source: 'manual', form: { full: 10, short: 0, clean: 10 - bad, flagged: Array.from({ length: bad }, (_, i) => ({ rep: i + 1, issues: ['torso_swing'] })) } }] }; };
+  await page.route(/\/workouts\?/, route => route.fulfill({ json: [past(8, 5), past(1, 2)], headers: { 'access-control-allow-origin': '*' } }));
+  await page.reload();
+  await page.getByRole('button', { name: /Backend seated press/i }).click();
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(page.getByText('2 of 10 reps last session, 5 of 10 before. Improving.')).toBeVisible();
+  await expect(page.getByText(/within 1 rep of what you saved in 2 of 2 sets/)).toBeVisible();
+  await page.locator('.lib-form').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('form-history.png'), animations: 'disabled' });
+});

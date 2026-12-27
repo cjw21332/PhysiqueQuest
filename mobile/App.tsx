@@ -649,6 +649,7 @@ function AppContent() {
               frame?: CameraFrame;
               facing?: 'back' | 'front';
               label?: boolean;
+              torch?: boolean;
               previewContext?: unknown;
               requestId?: string;
               generation?: number;
@@ -752,9 +753,10 @@ function AppContent() {
             if (message.type === 'food-camera-start' || message.type === 'camera-start') setCameraNoticeWanted(true);
             if (message.type === 'food-camera-start' && typeof message.requestId === 'string' && message.requestId.length <= 100 && message.mode === 'photo' && isCameraFrame(message.frame)) {
               stopNativeCamera();
-              setFoodCamera({ requestId: message.requestId, mode: 'photo', frame: message.frame!, facing: message.facing === 'front' ? 'front' : 'back', capture: 0, label: message.label === true });
+              setFoodCamera({ requestId: message.requestId, mode: 'photo', frame: message.frame!, facing: message.facing === 'front' ? 'front' : 'back', capture: 0, label: message.label === true, torch: message.torch === true });
             }
             if (message.type === 'food-camera-frame' && isCameraFrame(message.frame)) setFoodCamera(current => current && current.requestId === message.requestId ? { ...current, frame: message.frame! } : current);
+            if (message.type === 'food-camera-torch') setFoodCamera(current => current && current.requestId === message.requestId ? { ...current, torch: message.torch === true } : current);
             if (message.type === 'food-camera-capture') setFoodCamera(current => current && current.requestId === message.requestId && current.mode === 'photo' ? { ...current, capture: current.capture + 1 } : current);
             if (message.type === 'food-camera-stop') setFoodCamera(current => current?.requestId === message.requestId ? null : current);
             if (message.type === 'request-camera-permission') { setCameraNoticeWanted(true); void requestCameraPermission(); }

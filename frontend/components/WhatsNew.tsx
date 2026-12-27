@@ -4,11 +4,12 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '../sections/Home/icons';
 import Sheet from './Sheet';
 
-export const WHATS_NEW_VERSION = '1.9.13';
+export const WHATS_NEW_VERSION = '1.9.15';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'search', title: 'Filipino foods built in', text: 'Adobo, sinigang, tinola, sinangag and more appear as you type, even offline. The recipes are standard estimates.' },
-  { icon: 'camera', title: 'Meals split into parts', text: 'A scan names each food first, then adds the numbers. What you type about the meal comes before the photo.' },
-  { icon: 'edit', title: 'Fix a portion in one tap', text: 'Pick ½, 1, 1½, 2 or 3 servings instead of guessing the grams.' },
+  { icon: 'search', title: 'Finds more foods', text: 'Search shows every match. If we do not know a food, search the web for it, and it is saved for next time.' },
+  { icon: 'flash', title: 'Flash for food photos', text: 'Turn on Flash in the food scanner. The light stays on until you turn it off or close the camera.' },
+  { icon: 'warning', title: 'This hurts', text: 'Tap it during a workout to swap or skip an exercise. We hide ones that may load the sore area.' },
+  { icon: 'calendar', title: 'Weekly check-in', text: 'Coach sums up last week and suggests one change, with the reason.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).

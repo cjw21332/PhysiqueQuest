@@ -98,6 +98,8 @@ const FOODS = [
   ['Potato, cooked', 75, '1/2 cup', 'potato|potatoes|boiled potato|boiled potatoes|patatas', 'potato'],
   ['Carrot, cooked', 78, '1/2 cup', 'carrots|boiled carrots|cooked carrots', 'carrot'],
   ['Cabbage, cooked', 75, '1/2 cup', 'boiled cabbage|cooked cabbage', 'cabbage'],
+  // Not "boiled pork": that is the meat alone, with three to four times the calories.
+  ['Nilagang baboy', 300, '1 bowl', 'nilagang baboy|nilaga na baboy|pork nilaga|filipino boiled pork soup', { pork: 80, cabbage: 30, potato: 40, beans: 10, onion: 8, patis: 4, ...soup }],
 ];
 /** Eaten without the skin, these become the second food. */
 const NO_SKIN = ['Chicken adobo', 'Chicken adobo, thigh', 'Chicken adobo, drumstick', 'Chicken adobo, wing', 'Chicken inasal'];

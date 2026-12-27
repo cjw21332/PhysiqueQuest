@@ -138,3 +138,29 @@ for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [844, 390], 
   }
   if (width <= 900) { await page.getByRole('button', { name: 'Open menu' }).click(); await page.getByRole('link', { name: 'Members', exact: true }).click(); await expect(page).toHaveURL(/users/); await expect(page.locator('.is-menu-open')).toHaveCount(0); }
 });
+
+test('learned foods: reported first, corrected with unknown fiber, merged and removed only after asking', async ({ page }, info) => {
+  const state = await adminBackend(page);
+  await page.goto('/admin/food');
+  const foods = page.locator('.adm-learned button');
+  await expect(foods.first()).toContainText('Kare-kare');
+  await expect(foods.first()).toContainText('2 people say the numbers are wrong');
+  await foods.first().click();
+  const drawer = page.getByRole('dialog', { name: 'Kare-kare' });
+  await page.screenshot({ path: info.outputPath('learned-foods.png') });
+  await drawer.getByLabel('Calories (kcal)').fill('155');
+  await drawer.getByRole('button', { name: 'Save correction' }).click();
+  await expect(drawer).toHaveCount(0);
+  expect(state.patches.at(-1)).toEqual([100000000001, { action: 'correct', values: { kcal: 155, protein: 10, carbs: 8, fat: 9, fiber: null } }]);
+  await page.getByRole('button', { name: /Pares mami/ }).click();
+  await page.getByLabel('Keep this food instead').selectOption({ label: 'Beef pares' });
+  await page.getByRole('button', { name: 'Merge into it' }).click();
+  await expect(foods).toHaveCount(2);
+  expect(state.patches.at(-1)).toEqual([100000000002, { action: 'merge', into: 100000000003 }]);
+  await page.getByRole('button', { name: /Beef pares/ }).click();
+  await page.getByRole('button', { name: 'Remove food' }).click();
+  await expect(page.getByRole('dialog', { name: 'Remove Beef pares?' })).toContainText('Saved meals stay as they are');
+  expect(state.patches).toHaveLength(2);
+  await page.getByRole('dialog', { name: 'Remove Beef pares?' }).getByRole('button', { name: 'Remove food' }).click();
+  await expect(foods).toHaveCount(1);
+});

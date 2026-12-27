@@ -17,6 +17,10 @@ export const WorkoutExercise: Schema = {
   exerciseId: text(80, 1), name: text(120, 1), equipment: text(80), prescription: opt(text(80)), sets: int(1, 10), trackingPresetId: opt(text(80)),
 };
 export const SetResult: Schema = {
+  form: opt({ nested: {
+    full: int(0, 1000), short: int(0, 1000), clean: int(0, 1000),
+    flagged: { rules: [r.isArray(), r.arrayMaxSize(60)], nestedEach: true, nested: { rep: int(1, 1000), issues: { rules: [r.isArray(), r.arrayMinSize(1), r.arrayMaxSize(8), r.each(r.isString()), r.each(r.matches(/^[a-z_]{1,30}$/))] } } },
+  } }),
   setType: opt({ rules: [r.isIn(['normal', 'warmup', 'drop', 'failure'])] }),
   rpe: opt({ rules: [r.isIn(RPE_STEPS)] }),
   durationSeconds: opt(int(0, 86400)),

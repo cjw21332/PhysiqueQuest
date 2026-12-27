@@ -1,10 +1,13 @@
 'use client';
 import { titleCase } from '../../lib/titleCase';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { mealNames, type MealName } from './types';
 import { api, type FoodCandidate, type FoodDetail } from '../../lib/api';
-import { mergeFoods, phoneFoods } from '../../lib/foodLibrary';
+import { isOurFood } from '../../lib/foodLibrary';
+import { useFoodSearch } from '../../hooks/useFoodSearch';
+import FoodSearchMore from './FoodSearchMore';
+import ReportFood from './ReportFood';
 import { Icon } from '../Home/icons';
 import { previewFoods } from './nutritionPresentation';
 import { recentFoodNames } from './recentFoods';
@@ -43,18 +46,17 @@ export default function AddFood({
 }) {
   const [meal, setMeal] = useState<MealName>(initialMeal);
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<FoodSelection[]>(preview ? previewFoods.slice(0, 3) : []);
+  const search = useFoodSearch(query, !preview);
+  const previewResults: FoodSelection[] = !preview ? [] : query.trim() ? previewFoods.filter(food => food.description.toLowerCase().includes(query.trim().toLowerCase())) : previewFoods.slice(0, 3);
+  const results: FoodSelection[] = preview ? previewResults : search.results, { loading } = search;
   const [selected, setSelected] = useState<FoodSelection | null>(preview ? previewFoods[0] : null);
   const [recent, setRecent] = useState<string[]>(SUGGESTIONS);
   const [amount, setAmount] = useState('150');
   const [unit, setUnit] = useState<'grams' | 'servings'>('grams');
   const [customServing, setCustomServing] = useState('');
-  const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const latestQueryRef = useRef('');
   const detailRequestRef = useRef(0);
 
   useEffect(() => {
@@ -72,46 +74,11 @@ export default function AddFood({
     return () => { active = false; };
   }, [preview]);
 
-  const fetchResults = useCallback(async (search: string) => {
-    const trimmed = search.trim();
-    latestQueryRef.current = trimmed;
-    if (!trimmed) { setResults([]); setLoading(false); setError(''); return; }
-    const own = phoneFoods(trimmed);
-    if (own.length >= 5) { setLoading(false); return; }
-    setLoading(!own.length);
-    setError('');
-    try {
-      const response = await api.searchFoods(trimmed);
-      if (latestQueryRef.current === trimmed) setResults(mergeFoods(own, response.candidates));
-    } catch (err) {
-      if (latestQueryRef.current === trimmed && !own.length) {
-        setResults([]);
-        setError(err instanceof Error ? err.message : 'Food search is unavailable. Try again.');
-      }
-    } finally {
-      if (latestQueryRef.current === trimmed) setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    if (preview) {
-      const found = query.trim() ? previewFoods.filter(food => food.description.toLowerCase().includes(query.trim().toLowerCase())) : previewFoods.slice(0, 3);
-      setResults(found); setSelected(found[0] ?? null); setLoading(false); setError(''); return;
-    }
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    latestQueryRef.current = query.trim();
     detailRequestRef.current += 1;
-    setDetailLoading(false);
-    setSelected(null);
-    if (query.trim()) {
-      const own = phoneFoods(query);
-      setResults(own);
-      setError('');
-      setLoading(!own.length);
-      debounceRef.current = setTimeout(() => void fetchResults(query), 500);
-    } else { setResults([]); setLoading(false); setError(''); }
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [query, fetchResults, preview]);
+    setDetailLoading(false); setError('');
+    setSelected(preview ? (query.trim() ? previewFoods.find(food => food.description.toLowerCase().includes(query.trim().toLowerCase())) ?? null : previewFoods[0]) : null);
+  }, [query, preview]);
 
   const selectFood = async (food: FoodCandidate) => {
     setUnit('grams');
@@ -194,9 +161,9 @@ export default function AddFood({
           <div className="k-chips is-scroll">{(recent.length ? recent : SUGGESTIONS).map(food => <button key={food} type="button" className="k-chip" onClick={() => useRecent(food)}>{food}</button>)}</div>
         </section>
 
-        {(query || loading || error || results.length > 0) && <section className="k-block" aria-label="Search results">
+        {(query || results.length > 0) && <section className="k-block" aria-label="Search results">
           <div className="k-head"><h3>Results</h3></div>
-          {loading && <p className="k-note" role="status">Searching foods…</p>}
+          {loading && !results.length && <p className="k-note" role="status">Searching foods…</p>}
           {results.length > 0 && <div className="k-group">
             {results.map(food => {
               const isSelected = selected?.fdc_id === food.fdc_id;
@@ -209,9 +176,10 @@ export default function AddFood({
             })}
           </div>}
           {!loading && !results.length && <>
-            <p className={error ? 'k-notice is-danger' : 'k-note'} role={error ? 'alert' : undefined}>{error || 'No foods found. Try another search.'}</p>
-            {error && <button type="button" className="k-text" onClick={() => void fetchResults(query)}>Try again</button>}
+            <p className={search.error ? 'k-notice is-danger' : 'k-note'} role={search.error ? 'alert' : undefined}>{search.error || 'No foods found. Try another search.'}</p>
+            {search.error && <button type="button" className="k-text" onClick={search.retry}>Try again</button>}
           </>}
+          {!preview && query.trim() && <FoodSearchMore search={search} query={query} onFound={food => void selectFood(food)}/>}
         </section>}
 
         {/* Amounts mean nothing until there is a food to measure. */}
@@ -237,6 +205,7 @@ export default function AddFood({
             ['Carbohydrates', calculated?.carbs != null ? `${calculated.carbs.toFixed(1)} g` : 'Unavailable', 'carbs'],
             ['Fat', calculated?.fat != null ? `${calculated.fat.toFixed(1)} g` : 'Unavailable', 'fat'],
           ].map(([label, value, macro]) => <div key={label} data-macro={macro || undefined}><span>{label}</span><b className={value === 'Unavailable' ? 'is-missing' : undefined}>{value}</b></div>)}</div>
+          {selected.detail && isOurFood(selected.fdc_id) && <ReportFood key={selected.fdc_id} fdcId={selected.fdc_id}/>}
         </section></>}
 
       <footer className="k-dock sn-dock-col">

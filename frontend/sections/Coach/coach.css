@@ -42,6 +42,13 @@
 .ch-catchup li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: var(--hairline); font-size: var(--t-sub); }
 .ch-catchup li b { display: block; font-weight: 600; }
 .ch-catchup li small { color: var(--muted); font-size: var(--t-cap); }
+.ch-checkin { margin: 0 0 20px; }
+.ch-checkin details > div { padding: 0 16px 16px; }
+.ch-checkin dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: var(--hairline); font-size: var(--t-sub); }
+.ch-checkin dt { flex: none; color: var(--muted); }
+.ch-checkin dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.ch-checkin h4 { margin: 12px 0 4px; font-size: var(--t-sub); font-weight: 650; }
+.ch-checkin h4 + p { font-size: var(--t-sub); line-height: 1.5; }
 .ch-catchup > .k-text { margin: 0 10px 6px; }
 
 /* Exercise lists */
@@ -187,6 +194,10 @@
 .lib-cues ul { display: grid; gap: 8px; margin-top: 8px; }
 .lib-history li { display: grid; gap: 2px; padding: 12px 0; border-bottom: var(--hairline); }
 .lib-history span { color: var(--muted); font-size: var(--t-sub); }
+.lib-form { margin-top: 20px; }
+.lib-form :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.lib-form ul { margin-bottom: 8px; }
+.lib-history .lib-accuracy { margin-top: 16px; color: var(--muted); font-size: var(--t-sub); }
 .lib-notes { display: grid; gap: 8px; }
 .lib-notes small { color: var(--muted); font-size: var(--t-cap); font-weight: 400; }
 .lib-notes > div { display: flex; align-items: center; justify-content: space-between; }

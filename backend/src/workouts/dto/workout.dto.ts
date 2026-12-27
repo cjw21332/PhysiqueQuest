@@ -64,7 +64,19 @@ export class PauseWorkoutDto {
 
 /** RPE 1–10 in half steps; RIR is entered on the device and saved as 10 − RIR. */
 export const RPE_STEPS = Array.from({ length: 19 }, (_, index) => 1 + index / 2);
+export class FlaggedRepDto {
+  @IsInt() @Min(1) @Max(1000) rep: number;
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(8) @IsString({ each: true }) @Matches(/^[a-z_]{1,30}$/, { each: true }) issues: string[];
+}
+/** What the live camera noticed about a set. Prompts, not measurements. */
+export class FormReportDto {
+  @IsInt() @Min(0) @Max(1000) full: number;
+  @IsInt() @Min(0) @Max(1000) short: number;
+  @IsInt() @Min(0) @Max(1000) clean: number;
+  @IsArray() @ArrayMaxSize(60) @ValidateNested({ each: true }) @Type(() => FlaggedRepDto) flagged: FlaggedRepDto[];
+}
 export class SetResultDto {
+  @IsOptional() @ValidateNested() @Type(() => FormReportDto) form?: FormReportDto;
   @IsOptional() @IsIn(['normal', 'warmup', 'drop', 'failure']) setType?: 'normal' | 'warmup' | 'drop' | 'failure';
   @IsOptional() @IsIn(RPE_STEPS) rpe?: number;
   @IsOptional() @IsInt() @Min(0) @Max(86400) durationSeconds?: number;

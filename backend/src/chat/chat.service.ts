@@ -1,3 +1,4 @@
+import { asksAboutTraining, trainingAnswer } from './chat-training-answers.js';
 import { BadRequestException, HttpException, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { Types } from 'mongoose';
 import { ChatContextService, type ChatSource } from './chat-context.service.js';
@@ -144,6 +145,13 @@ export class ChatService {
     }
     const education = fastEducationAnswer(retrievalQuestion);
     if (education) return response(cleanChatReply(education.reply), education.sourceIds.map(id => ({ id, label: id === 'system-coach' ? 'Coach guide' : 'PhysiqueQuest learning guide' })));
+    if (asksAboutTraining(retrievalQuestion)) {
+      if (!includePersonalData) return response('Enable “Use my saved fitness data” to let me read your saved workouts.', [{ id: 'system-privacy', label: 'Assistant privacy boundaries' }]);
+      const context = await this.context.build(userId, retrievalQuestion, true, page);
+      signal?.throwIfAborted();
+      const workouts = context.sources.find(source => source.id === 'user-workouts'), answer = workouts && trainingAnswer(retrievalQuestion, workouts.data);
+      if (answer) return response(cleanChatReply(answer), [{ id: workouts.id, label: workouts.label }], context.personalDataIncluded);
+    }
     if (/\b(?:my|mine|i)\b.{0,50}\b(?:personal records?|personal bests?|best lifts?)\b/i.test(intent.normalized)) {
       if (!includePersonalData) return response('Enable “Use my saved fitness data” to let me read your personal records.', [{ id: 'system-privacy', label: 'Assistant privacy boundaries' }]);
       const context = await this.context.build(userId, retrievalQuestion, true, page);

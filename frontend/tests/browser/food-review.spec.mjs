@@ -184,3 +184,63 @@ test('shows food names before their numbers, keeps corrections, and searches foo
   await page.getByRole('button', { name: 'Save meal' }).click();
   await expect.poll(() => saved?.items?.map(item => [item.fdc_id, item.est_weight_g])).toEqual([[5, 100]]);
 });
+
+test('Add food shows every match, searches the web only when asked, and keeps learned foods offline', async ({ page }, info) => {
+  const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, searches = [], reports = [];
+  const kare = { id: 100000000001, name: 'Kare-kare', words: ['kare'], label: 'Web estimate', per_100g: { kcal: 160, protein_g: 10, carbs_g: 8, fat_g: 10, fiber_g: null } };
+  let web = 0, online = true, slow;
+  await page.addInitScript(() => localStorage.setItem('physiquequest-auth', JSON.stringify({ id: 'review', token: 'test' })));
+  await page.route('**/api/**', async route => {
+    const request = route.request(), url = new URL(request.url()), path = url.pathname;
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    let json = {};
+    if (path.includes('/auth/session/')) json = { access_token: 'test', expires_in: 3600, user: { id: 'review', name: 'Test', email: 'test@example.test', emailVerified: true } };
+    else if (path.endsWith('/profile')) json = { name: 'Test', goal: 'General fitness', equipment: [], days: [] };
+    else if (path.endsWith('/activity/state')) json = { state: {}, dailyMissions: [] };
+    else if (path.endsWith('/workouts')) json = [];
+    else if (path.endsWith('/foods/learned')) json = { at: new Date().toISOString(), gone: [], foods: [kare] };
+    else if (path.endsWith('/foods/web')) { web++; json = { food: { request_id: 'w', fdc_id: 100000000002, source: 'PhysiqueQuest', description: 'Dinuguan', data_type: 'Web estimate', per_100g: { kcal: 160, protein_g: 12, carbs_g: 3, fat_g: 11, fiber_g: 0.2 } } }; }
+    else if (path.endsWith('/report')) reports.push(path);
+    else if (path.endsWith('/foods/100000000002')) json = { request_id: 'd', fdc_id: 100000000002, source: 'PhysiqueQuest', description: 'Dinuguan', data_type: 'Web estimate', per_100g: { kcal: 160, protein_g: 12, carbs_g: 3, fat_g: 11, fiber_g: 0.2 } };
+    else if (path.endsWith('/foods/search')) {
+      if (!online) return route.abort();
+      const q = url.searchParams.get('q'), number = Number(url.searchParams.get('page') ?? 1); searches.push([q, number]);
+      if (q === 'slow') await new Promise(resolve => { slow = resolve; });
+      json = q === 'cake' ? { candidates: Array.from({ length: 10 }, (_, i) => ({ fdc_id: number * 100 + i, source: 'USDA', description: `Cake number ${number * 100 + i}`, data_type: 'Branded' })), more: number < 2 } : { candidates: q === 'slow' ? [{ fdc_id: 7, source: 'USDA', description: 'Slow old food', data_type: 'Branded' }] : [], more: false };
+    } else if (path.endsWith('/nutrition')) json = { meals: [], water: [] };
+    await route.fulfill({ json, headers });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/scan');
+  await page.getByRole('button', { name: 'Add food to Lunch' }).click();
+  const input = page.getByRole('textbox', { name: 'Search food' }), rows = page.locator('[aria-label="Search results"] .k-row');
+  await input.fill('cake');
+  await expect(rows).toHaveCount(8);
+  await page.getByRole('button', { name: 'Show more' }).click();
+  await expect(rows).toHaveCount(16);
+  await page.getByRole('button', { name: 'Show more' }).click();
+  await expect(rows).toHaveCount(20);
+  await expect(page.getByRole('button', { name: 'Show more' })).toHaveCount(0);
+  expect(searches).toEqual([['cake', 1], ['cake', 2]]);
+  // An answer for something typed before must not appear under what is typed now.
+  await input.fill('slow'); await expect.poll(() => Boolean(slow)).toBe(true);
+  await input.fill('dinuguan'); slow();
+  await expect(page.getByText('No foods found')).toBeVisible();
+  await expect(page.getByText('Slow Old Food')).toHaveCount(0);
+  expect(web).toBe(0);
+  await page.screenshot({ path: info.outputPath('web-search.png') });
+  await page.getByRole('button', { name: /Search the web for/ }).click();
+  await expect(rows.first()).toContainText('Dinuguan');
+  await expect(rows.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.sn-values')).toContainText('240 kcal');
+  await expect(page.getByRole('button', { name: /Search the web for/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Wrong numbers?' }).click();
+  await expect(page.getByText('Thank you. We will check this food.')).toBeVisible();
+  expect(reports).toHaveLength(1);
+  expect(web).toBe(1);
+  online = false;
+  await input.fill('kare');
+  await rows.first().click();
+  await expect(page.locator('.sn-values')).toContainText('240 kcal');
+  for (const width of [390, 320]) { await page.setViewportSize({ width, height: 844 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); }
+});

@@ -26,3 +26,18 @@ Checks: same food and grams always give the same result; public weighed photos a
 - Speed against the goals (1 s repeat, 5 s new) is not measured. The AI photo step is still the long part; meal memory (phase 5) is what removes it for repeat meals.
 - 2026-12-27: phases 1 to 4 are live on the Cloudflare Worker (version 995c35a0; the one before was 08522174) and in app 1.9.13 on the owner's phone. Render, the website and Git were not updated.
 - Next: try real meals, then phase 5.
+
+## Flash and web lookup (planned 2026-12-27)
+
+A. Flash: a switch on the scanner camera. When on, the light stays on until the user turns it off or closes the camera. Off by default. The app never blocks it for low battery; Android itself still can. Back camera only.
+B. Missing nutrition: a food with no record in our library or USDA is looked up on the web, so it counts in the totals. What triggers it is the missing record, not the confidence label: that label says how sure the AI is about which food it sees.
+   1. Search every name the scan found, local name included ("nilagang baboy", not only "boiled pork").
+   2. Accept values per serving when the page gives the serving weight, and convert them to 100 g. The page must be one the search really returned.
+   3. Give the second half of a scan up to 30 s. Names and known foods still show at once.
+   4. Keep each web answer for 90 days, so the same food gives the same numbers and is not paid for twice.
+   5. Say "web estimate" and name the site. If no page qualifies, the food stays without nutrition; the AI never invents numbers.
+Library first, then USDA, then the web. This replaces "web figures are only a cross-check" for foods with no record.
+
+- 2026-12-27: A and B are in code and tested with stand-in replies, not released. The web lookup existed before but shared 10 s with everything else, took only values printed per 100 g and searched only the English name. It now logs why a search failed (`web_nutrition_missed`, without the food's name).
+- Not tried with the live AI: run `backend/scripts/check-web-nutrition.mjs` first. Each new food is one paid web search.
+- Release: Cloudflare Worker first, then the app. Render has the same code but is only the fallback.

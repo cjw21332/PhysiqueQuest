@@ -376,3 +376,12 @@
   .adm-root input:not([type='checkbox']), .adm-root select, .adm-root textarea { font-size: 1rem; min-height: 46px; } .adm-root input[type='checkbox'] { width: 26px; height: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { .adm-root *, .adm-drawer, .adm-confirm { animation: none !important; transition: none !important; } }
+.adm-learned { display: grid; margin: 0; padding: 0; list-style: none; }
+.adm-learned button { display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 12px 4px; border: 0; border-top: 1px solid var(--adm-line, rgb(128 128 128 / .25)); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.adm-learned button:hover { background: rgb(128 128 128 / .08); }
+.adm-learned button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.adm-learned :is(span, small) { opacity: .8; font-variant-numeric: tabular-nums; }
+.adm-learned-form { display: grid; gap: 10px; margin: 20px 0; }
+.adm-learned-form label { display: grid; gap: 4px; }
+.adm-learned-form :is(input, select) { min-height: 44px; padding: 0 12px; border: 1px solid rgb(128 128 128 / .5); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+.adm-learned-form option { color: #111; }

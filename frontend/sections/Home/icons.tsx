@@ -1,4 +1,4 @@
-import { Activity, History, ScanText, Award, CalendarCheck, ChartPie, ChevronsUp, Flag, Hourglass, Layers, ListTodo, MessageCircle, Milestone, Pill, ArrowDown, ArrowLeft, ArrowUp, BicepsFlexed, BookOpen, Calendar, Camera, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleMinus, ClipboardList, Clock, Crown, Delete, Download, Dumbbell, Ellipsis, Flame, Funnel, GlassWater, GripVertical, HeartPulse, House, Image, KeyRound, Lightbulb, ListChecks, Lock, LogOut, Mail, Medal, Minus, Pencil, Phone, Plus, RotateCcw, ScanEye, ScanLine, Search, Share2, ShieldCheck, Smartphone, Star, Sun, Sunrise, Trash2, TrendingDown, TrendingUp, TriangleAlert, Trophy, Upload, User, X, type LucideIcon, Bell, Eye, EyeOff, LayoutGrid, Library, UserCheck, UserX, Users, Inbox, RefreshCw, SlidersHorizontal, Menu, ArrowRight, LayoutDashboard, Square } from 'lucide-react';
+import { Activity, History, ScanText, Award, CalendarCheck, ChartPie, ChevronsUp, Flag, Hourglass, Layers, ListTodo, MessageCircle, Milestone, Pill, ArrowDown, ArrowLeft, ArrowUp, BicepsFlexed, BookOpen, Calendar, Camera, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleMinus, ClipboardList, Clock, Crown, Delete, Download, Dumbbell, Ellipsis, Flame, Funnel, GlassWater, GripVertical, HeartPulse, House, Image, KeyRound, Lightbulb, ListChecks, Lock, LogOut, Mail, Medal, Minus, Pencil, Phone, Plus, RotateCcw, ScanEye, ScanLine, Search, Share2, ShieldCheck, Smartphone, Star, Sun, Sunrise, Trash2, TrendingDown, TrendingUp, TriangleAlert, Trophy, Upload, User, X, type LucideIcon, Bell, Eye, EyeOff, LayoutGrid, Library, UserCheck, UserX, Users, Inbox, RefreshCw, SlidersHorizontal, Menu, ArrowRight, LayoutDashboard, Square, Zap } from 'lucide-react';
 import { BarbellIcon } from '@phosphor-icons/react/Barbell';
 import { HouseIcon } from '@phosphor-icons/react/House';
 import { PauseIcon } from '@phosphor-icons/react/Pause';
@@ -29,7 +29,7 @@ const health: Record<string, string> = {
 };
 
 const lucide: Record<string, LucideIcon> = {
-  home: House, scan: ScanLine, camera: Camera, smartphone: Smartphone, 'phone-device': Smartphone, phone: Phone,
+  home: House, flash: Zap, scan: ScanLine, camera: Camera, smartphone: Smartphone, 'phone-device': Smartphone, phone: Phone,
   upload: Upload, download: Download, share: Share2, image: Image, trash: Trash2, trophy: Trophy, user: User, fire: Flame, clock: Clock, calendar: Calendar,
   dumbbell: Dumbbell, close: X, 'check-circle': CircleCheck, warning: TriangleAlert, 'chart-bars': ChartColumn, retake: RotateCcw, water: GlassWater,
   // No bullseye: older data that still says 'target' (badges) gets a neutral award.

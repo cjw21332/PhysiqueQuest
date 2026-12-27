@@ -13,6 +13,7 @@ import { ProgressEntry } from '../progress/schemas/progress-entry.schema.js';
 import { Settings } from '../settings/schemas/settings.schema.js';
 import { Notifications } from '../notifications/schemas/notification.schema.js';
 import { AlertEvent } from '../safety/schemas/alert-event.schema.js';
+import { asksAboutTraining } from './chat-training-answers.js';
 import { activityDate, earnsWorkoutCredit } from '../workouts/workout-contract.js';
 import { decryptProfile } from '../privacy/health-encryption.js';
 import { selectChatKnowledge } from './chat-knowledge.js';
@@ -146,14 +147,15 @@ export class ChatContextService {
     const settingsRequested = preferences || overview || scan && /\b(?:settings?|compare|difference|versus|independent)\b/i.test(topic);
     const safetyEventsRequested = safety && /\b(?:(?:safety|emergency|inactivity)? alert|inactivity event|alert status|delivery status|event|incident|delivered|cancelled|canceled)\b/i.test(topic);
     const needNutrition = scan || quests || overview;
-    const needWorkouts = coach || quests || overview;
+    const training = asksAboutTraining(normalized);
+    const needWorkouts = coach || quests || overview || training;
     const needProfile = profile || coach || overview;
     const needSettings = scan || coach || preferences || overview || safetyEventsRequested || settingsRequested;
     const namedMetrics = [ /\bweight\b/i.test(topic) ? 'weight' : '', /\bwaist\b/i.test(topic) ? 'waist' : '', /\bchest\b/i.test(topic) ? 'chest' : '', /\barms?\b/i.test(topic) ? 'arms' : '', /\bbench(?:.?press)?\b/i.test(topic) ? 'benchPress' : '' ].filter(Boolean);
     const requestedMetrics = namedMetrics.length ? namedMetrics : ['weight', 'waist', 'chest', 'arms', 'benchPress'];
 
     try {
-      const needsActivityDate = needNutrition || quests || overview;
+      const needsActivityDate = needNutrition || quests || overview || training;
       const activityRecord = needsActivityDate ? await this.activity.collection.findOne(owner, { projection: { _id: 0, 'state.timezone': 1 }, maxTimeMS: 3000 }) : null;
       const timezone = safeTimezone(object(object(activityRecord).state).timezone);
       const today = activityDate(now, timezone);
@@ -265,17 +267,20 @@ export class ChatContextService {
 
       const workouts = rows(workoutRecords, 12).filter(workout => workout.status === 'completed');
       const activeWorkout = rows(workoutRecords, 12).find(workout => workout.status === 'active');
+      const formNotes = (form: Row) => ({ full: number(form.full, 1000), short: number(form.short, 1000), clean: number(form.clean, 1000),
+        flagged: rows(form.flagged, 60).map(row => ({ rep: number(row.rep, 1000), issues: Array.isArray(row.issues) ? row.issues.filter((id): id is string => typeof id === 'string' && /^[a-z_]{1,30}$/.test(id)).slice(0, 8) : [] })) });
       const mapWorkout = (w: Row) => {
         const exercises = rows(w.exercises, 12);
         const sets = rows(w.sets, 80);
         const exerciseName = (id: unknown): string | null => text(exercises.find(e => e.exerciseId === id)?.name, 70);
         return {
           status: choice(w.status, ['active', 'completed']), startedAt: date(w.startedAt), endedAt: date(w.endedAt),
+          ...(training ? { date: calendarDate(w.activityDate) ?? activityDate((w.endedAt ?? w.startedAt) as Date, safeTimezone(w.timezone, timezone)) } : {}),
           pausedAt: date(w.pausedAt), pausedSeconds: number(w.pausedSeconds, 365 * 86400),
           durationSeconds: number(w.durationSeconds, 86400), origin: choice(w.origin, ['planned', 'standalone', 'recorded-set']),
           scheduledDate: calendarDate(w.scheduledDate), dayIndex: number(w.dayIndex, 6),
           exercises: exercises.map(e => ({ name: text(e.name, 70), equipment: text(e.equipment, 45), prescription: text(e.prescription, 40) })),
-          completedSets: sets.filter(s => s.status === 'completed').map(s => ({ exercise: exerciseName(s.exerciseId), reps: number(s.reps, 1000), loadKg: number(s.loadKg, 1000), loadValue: number(s.loadValue, 2205), loadUnit: choice(s.loadUnit, ['kg', 'lbs']), setType: choice(s.setType, ['normal', 'warmup', 'drop', 'failure']), durationSeconds: number(s.durationSeconds, 86400) })),
+          completedSets: sets.filter(s => s.status === 'completed').map(s => ({ exercise: exerciseName(s.exerciseId), reps: number(s.reps, 1000), loadKg: number(s.loadKg, 1000), loadValue: number(s.loadValue, 2205), loadUnit: choice(s.loadUnit, ['kg', 'lbs']), setType: choice(s.setType, ['normal', 'warmup', 'drop', 'failure']), durationSeconds: number(s.durationSeconds, 86400), ...(training && s.form ? { detectedReps: number(s.detectedReps, 1000), form: formNotes(object(s.form)) } : {}) })),
           skippedSetsInExcerpt: sets.filter(s => s.status === 'skipped').length,
           legacyResults: rows(w.exerciseResults, 4).map(result => ({
             exercise: exerciseName(result.exerciseId) ?? (typeof result.exerciseId === 'string' && !/^[a-f\d]{24}$/i.test(result.exerciseId) ? text(result.exerciseId.replace(/[-_]+/g, ' '), 70) : null),
@@ -284,7 +289,7 @@ export class ChatContextService {
         };
       };
       if (needWorkouts) sources.push({ id: 'user-workouts', label: 'Your recent completed workouts', data: {
-        since: cutoff.toISOString(), status: workouts.length ? 'available' : 'missing', truncated: workouts.length > 10,
+        ...(training ? { today } : {}), since: cutoff.toISOString(), status: workouts.length ? 'available' : 'missing', truncated: workouts.length > 10,
         note: 'Inspected up to 12 active/recent sessions within 30 days. Up to 10 completed sessions, 12 exercises and 80 sets per session are shown. Counts from excerpts are lower bounds, not all-time records. Active workout data is server-saved; device drafts/timers are unavailable.',
         activeWorkout: activeWorkout ? mapWorkout(activeWorkout) : null,
         sessions: workouts.slice(0, 10).map(mapWorkout),

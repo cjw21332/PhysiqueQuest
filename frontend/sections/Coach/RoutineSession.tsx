@@ -18,8 +18,11 @@ import Sheet from '../../components/Sheet';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
 import { estimatedOneRepMax, exerciseAnalytics, progressedWorkingSet, suggestedWorkingSet, groupSets } from '../../lib/trainingProgress';
-import { easeLoad, ENERGY_KEYS, extraRest, fatigueOf, readResults, totalReps, type Energy, type TrackedResult } from '../../lib/trackedSet';
+import { TRACKER_VERSION, easeLoad, ENERGY_KEYS, extraRest, fatigueOf, readResults, totalReps, type Energy, type TrackedResult } from '../../lib/trackedSet';
 import TrackedSetPanel from './TrackedSetPanel';
+import PainSheet, { fineLabel, soreText } from './PainSheet';
+import { soreReportFor } from '../../lib/soreAreas';
+import { useSoreReports } from '../../hooks/useSoreReports';
 import { rampWeight, warmupRoutine, warmupSetPlan } from '../../lib/warmup';
 
 type SetType = 'normal' | 'warmup' | 'drop' | 'failure';
@@ -72,6 +75,8 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
   const [sessionMenu, setSessionMenu] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
+  const sore = useSoreReports();
+  const [hurting, setHurting] = useState(false);
   const [restUntil, setRestUntilState] = useState(() => draft.restUntil ?? 0);
   const [restNow, setRestNow] = useState(Date.now());
   // Saved with the draft so a reload or app kill keeps the rest countdown.
@@ -210,7 +215,11 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
     const loadKg = addedKg === undefined ? undefined : addedKg + (usesEstimatedBar ? estimatedBarKg : 0);
     if ((!prescribed.durationSeconds && (input?.reps === '' || !Number.isInteger(reps) || reps < 1 || reps > 1000)) || (loadKg !== undefined && (!Number.isFinite(loadKg) || loadKg < 0 || loadKg > 1000))) throw new Error('Enter 1 to 1000 whole reps and a valid weight, or leave weight blank.');
     const setType = draftRef.current.setTypes?.[setId] ?? existing?.setType ?? 'normal';
-    await writeSet({ setId, exerciseId: exercise.exerciseId, setIndex: index, reps, setType, ...(setType !== 'warmup' && values.rpe ? { rpe: Number(values.rpe) } : {}), ...(seconds ? { durationSeconds: seconds } : {}), ...(loadKg !== undefined ? { loadKg, loadValue: loadKg * (unit === 'lbs' ? 2.2046226218 : 1), loadUnit: unit, ...(usesEstimatedBar ? { barWeightKg: estimatedBarKg } : {}) } : {}), status: 'completed', source: 'manual' });
+    // The camera's count and form stay beside the reps the user confirms or corrects, also when the set is edited later.
+    const seen = draftRef.current.results?.[setId];
+    const camera = seen && !prescribed.durationSeconds && totalReps(seen) > 0 ? { detectedReps: totalReps(seen), algorithmVersion: TRACKER_VERSION, ...(seen.form ? { form: seen.form } : {}) }
+      : existing?.detectedReps !== undefined ? { detectedReps: existing.detectedReps, algorithmVersion: existing.algorithmVersion, form: existing.form } : {};
+    await writeSet({ setId, exerciseId: exercise.exerciseId, setIndex: index, reps, setType, ...camera, ...(setType !== 'warmup' && values.rpe ? { rpe: Number(values.rpe) } : {}), ...(seconds ? { durationSeconds: seconds } : {}), ...(loadKg !== undefined ? { loadKg, loadValue: loadKg * (unit === 'lbs' ? 2.2046226218 : 1), loadUnit: unit, ...(usesEstimatedBar ? { barWeightKg: estimatedBarKg } : {}) } : {}), status: 'completed', source: 'manual' });
     if (existing?.status !== 'completed') { const done = exerciseProgress(exercise, recordRef.current.sets ?? []) === 'completed'; const rest = (done ? exercise.restAfterExercise ?? DEFAULT_REST_SECONDS : exercise.restBetweenSets ?? DEFAULT_REST_SECONDS) + extraRest(draftRef.current.results?.[setId]); const now = Date.now(); setRestNow(now); setRestUntil(rest > 0 ? now + rest * 1000 : 0); if (done) setReviewing(exercise.name); }
     const remainingValues = { ...draftRef.current.values }; delete remainingValues[setId];
     const setTypes = { ...draftRef.current.setTypes }; delete setTypes[setId];
@@ -258,6 +267,16 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
   const optionsRow = exercises.find(row => row.exerciseId === menu);
   const optionsIndex = exercises.findIndex(row => row.exerciseId === menu);
   const optionsLogged = sets.some(set => set.exerciseId === menu);
+  const soreReport = exercise && soreReportFor({ name: exercise.name }, sore.reports);
+  // Saved sets stay with the exercise that hurt, so its replacement goes in after it.
+  const swapSore = () => { setHurting(false); setError(''); setEditor({ kind: sets.some(set => set.exerciseId === exercise.exerciseId) ? 'add' : 'replace', id: exercise.exerciseId }); };
+  const addAfter = async (id: string, added: typeof exercises[number]) => {
+    const row = exercises.find(item => item.exerciseId === id), at = exercises.findIndex(item => item.exerciseId === id) + 1;
+    if (row && exerciseProgress(row, sets) !== 'completed' && !await skip(row)) return false;
+    if (!await changeRoutine([...exercises.slice(0, at), added, ...exercises.slice(at)])) return false;
+    changeDraft({ ...draftRef.current, selected: at });
+    return true;
+  };
   const closeOptions = () => { setMenu(null); setError(''); };
   const select = (index: number) => { changeDraft({ ...draftRef.current, selected: index }); window.requestAnimationFrame(() => currentRef.current?.scrollIntoView({ block: 'start' })); };
   const kgToUnit = (kg: number) => Number((kg * (unit === 'lbs' ? 2.2046226218 : 1)).toFixed(1));
@@ -333,9 +352,11 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
     {exercise && <section ref={currentRef} aria-label="Current exercise" className="routine-current wo-current">
       <div className="wo-current-head"><div><h2>{titleCase(exercise.name)}</h2><p>Exercise {selected + 1} of {exercises.length} · {exercise.equipment || 'No equipment'}</p></div>
         <button type="button" className="wo-icon" disabled={saving} aria-label={`Options for ${titleCase(exercise.name)}`} aria-haspopup="dialog" onClick={() => { setError(''); setMenu(exercise.exerciseId); }}><Icon name="more" size={22}/></button></div>
-      <button type="button" className="wo-guide-open" aria-haspopup="dialog" onClick={() => setGuide(true)}><Icon name="play" size={14}/>Demo and form cues</button>
+      <div className="wo-links"><button type="button" className="wo-guide-open" aria-haspopup="dialog" onClick={() => setGuide(true)}><Icon name="play" size={14}/>Demo and form cues</button>
+        <button type="button" className="wo-guide-open is-hurt" aria-haspopup="dialog" disabled={saving} onClick={() => { setError(''); setHurting(true); }}><Icon name="warning" size={16}/>This hurts</button></div>
+      {soreReport && <div className="wo-sore" role="status"><p>{soreText(soreReport, exercise.name)}</p><div><button type="button" className="k-chip is-on" disabled={paused || saving} onClick={swapSore}>Swap exercise</button><button type="button" className="k-chip" disabled={saving} onClick={() => sore.fine(soreReport)}>{fineLabel(soreReport)}</button></div></div>}
       {lastTime && <p className="wo-last"><b>Last time</b> {new Date(lastTime.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}: {groupSets(lastTime.sets.map(set => `${set.reps}${set.loadKg ? ` at ${kgToUnit(set.loadKg)} ${unit}` : ' reps'}`))}{usesEstimatedBar && lastTime.sets.some(set => set.barWeightKg !== undefined) ? ' (bar included)' : ''}</p>}
-      {!prescribedWork(exercise.prescription).durationSeconds && !historyLoading && (historyError || suggestion) && <p className="wo-tip">{historyError ? 'History is unavailable. Enter your own values.' : suggestion!.unknownBar ? 'Check the bar weight and enter your added plates.' : (draft.camera && nextOpenSet !== undefined && progressedWorkingSet(history, exercise.exerciseId, exercise.equipment, record.startedAt, usesEstimatedBar, { reps: prescribedWork(exercise.prescription).reps, sets: exercise.sets }, unit)?.note) || suggestion!.note}</p>}
+      {!soreReport && !prescribedWork(exercise.prescription).durationSeconds && !historyLoading && (historyError || suggestion) && <p className="wo-tip">{historyError ? 'History is unavailable. Enter your own values.' : suggestion!.unknownBar ? 'Check the bar weight and enter your added plates.' : (draft.camera && nextOpenSet !== undefined && progressedWorkingSet(history, exercise.exerciseId, exercise.equipment, record.startedAt, usesEstimatedBar, { reps: prescribedWork(exercise.prescription).reps, sets: exercise.sets }, unit)?.note) || suggestion!.note}</p>}
       {warmupSets(paused)}
       {trackPanel(paused)}
       <div className="wo-sets-head"><h3>Working sets</h3><div className="wo-unit" role="group" aria-label={`Weight unit for ${titleCase(exercise.name)}`}>{(['lbs', 'kg'] as const).map(value => <button type="button" key={value} aria-pressed={unit === value} disabled={paused || saving} onClick={() => setUnit(value)}>{value}</button>)}</div></div>
@@ -345,7 +366,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
       <button type="button" className="wo-add" disabled={paused || saving || exercise.sets >= 10} onClick={() => void changeRoutine(exercises.map(item => item.exerciseId === exercise.exerciseId ? { ...item, sets: item.sets + 1 } : item))}>{exercise.sets >= 10 ? '10-set limit reached' : <><Icon name="plus" size={18}/>Add set</>}</button>
     </section>}
     {storageError && <p className="wo-alert is-error" role="alert"><Icon name="warning" size={18}/>Device draft storage is unavailable. Unsaved inputs will be lost if you close the app.</p>}
-    {error && !menu && <p className="wo-alert is-error" role="alert"><Icon name="warning" size={18}/>{error}</p>}
+    {error && !menu && !hurting && <p className="wo-alert is-error" role="alert"><Icon name="warning" size={18}/>{error}</p>}
     {notice && !error && <p className="wo-alert" role="status"><Icon name="check" size={18}/>{notice}</p>}
     <nav aria-label="Workout routine" className="wo-queue"><h2>All exercises</h2><ol>{exercises.map((row, index) => {
       const status = exerciseProgress(row, sets), name = titleCase(row.name), work = prescribedWork(row.prescription);
@@ -375,6 +396,8 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
       {reviewing && <><p>{titleCase(reviewing)} done. Stop if you feel chest pain, dizziness or sharp joint pain.</p><WorkoutFeedback key={reviewing} source="manual" exercise={reviewing} sessionRef={workout._id} saved={cachedAnswers(workout._id)[answerKey(reviewing)]}/></>}
     </section>}
     {guide && exercise && <ExerciseGuide exerciseId={exercise.exerciseId} name={exercise.name} equipment={exercise.equipment} onClose={() => setGuide(false)}/>}
+    {hurting && exercise && <PainSheet exercise={exercise.name} reports={sore.reports} busy={saving} paused={Boolean(record.pausedAt)} error={error} finished={exerciseProgress(exercise, sets) === 'completed'} onReport={sore.report} onUndo={sore.undo} onSwap={swapSore}
+      onSkip={() => void skip(exercise).then(ok => { if (ok) setHurting(false); })} onClose={() => { setHurting(false); setError(''); }}/>}
     {sessionMenu && <Sheet title="Workout menu" onClose={() => setSessionMenu(false)}>
       <button type="button" className="pq-action" disabled={saving} onClick={() => { setSessionMenu(false); setEditor({ kind: 'routine' }); }}><Icon name="edit" size={20}/>Rename workout</button>
       <button type="button" className="pq-action" disabled={saving || Boolean(record.pausedAt) || exercises.length >= 50} onClick={() => { setSessionMenu(false); setEditor({ kind: 'add' }); }}><Icon name="plus" size={20}/>Add exercise</button>
@@ -404,7 +427,8 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
     }}/>}
     {(editor?.kind === 'replace' || editor?.kind === 'add') && <ExercisePicker busy={saving} error={error} excluded={exercises} replacing={exercises.find(row => row.exerciseId === editor.id)} onClose={() => { setEditor(null); setError(''); }} onPick={item => {
       const added = { exerciseId: item._id, name: item.name, equipment: item.equipment };
-      void changeRoutine(editor.kind === 'add' ? [...exercises, ...routineSnapshot([{ ...added, prescription: item.prescription || '3 x 10' }])] : exercises.map(row => row.exerciseId === editor.id ? { ...row, ...added, prescription: item.prescription || '1 x 10' } : row)).then(ok => { if (ok) setEditor(null); });
+      const [fresh] = routineSnapshot([{ ...added, prescription: item.prescription || '3 x 10' }]);
+      void (editor.kind === 'add' && editor.id ? addAfter(editor.id, fresh) : changeRoutine(editor.kind === 'add' ? [...exercises, fresh] : exercises.map(row => row.exerciseId === editor.id ? { ...row, ...added, prescription: item.prescription || '1 x 10' } : row))).then(ok => { if (ok) setEditor(null); });
     }}/>}
     {(editor?.kind === 'routine' || editor?.kind === 'rename') && <WorkoutEditor title={editor.kind === 'routine' ? 'Rename workout' : 'Rename exercise'} label={editor.kind === 'routine' ? 'Workout session name' : 'Name'} hint={editor.kind === 'routine' ? 'Shown on this session, its report and your history.' : 'Changes how this exercise is named in this workout.'} initialName={editor.kind === 'routine' ? record.routineName || title : exercises.find(row => row.exerciseId === editor.id)?.name || ''} busy={saving} error={error} onClose={() => setEditor(null)} onSave={name => { void changeRoutine(editor.kind === 'routine' ? exercises : exercises.map(row => row.exerciseId === editor.id ? { ...row, name } : row), editor.kind === 'routine' ? name : undefined).then(ok => { if (ok) setEditor(null); }); }}/>}
     {cancelling && <DeleteConfirmation title="Discard workout?" description="This deletes this workout and all its sets. It will not count toward your progress. To keep your logged sets, go back and choose End workout." confirmLabel="Discard workout" busy={saving} error={error} onCancel={() => setCancelling(false)} onConfirm={() => void attempt(async () => { await api.cancelWorkout(workout._id, recordRef.current.revision ?? 0); try { localStorage.removeItem(workoutDraftKey(workout._id)); } catch {} onCancel?.(); })}/>}

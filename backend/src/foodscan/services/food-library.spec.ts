@@ -26,6 +26,12 @@ describe('food library', () => {
     expect(kcal('chicken thigh adobo')).toBeGreaterThan(kcal('chicken drumstick adobo'));
     expect(kcal('sinangag')).toBeGreaterThan(kcal('kanin'));
   });
+  it('knows nilagang baboy as a soup, and keeps plain boiled pork apart from it', () => {
+    const nilaga = libraryFoodByName('Boiled pork', 'Nilagang baboy')!;
+    expect(nilaga.description).toBe('Nilagang baboy');
+    expect(nilaga.kcal_per_100g).toBeLessThan(120);
+    expect(libraryFoodByName('Boiled pork')).toBeUndefined();
+  });
   it('never borrows numbers for a near miss', () => {
     for (const name of ['adobo', 'sinigang', 'rice cake', 'fried rice with shrimp', 'egg']) expect(libraryFoodByName(name), name).toBeUndefined();
     expect(libraryFoodByName('fried rice', 'kanin')).toBeUndefined();

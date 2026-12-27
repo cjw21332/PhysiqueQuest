@@ -1,8 +1,777 @@
 [
  {
   "body": {
-   "expectedRevision": 1,
+   "expectedRevision": 0,
    "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7
+    }
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.form.short must not be greater than 1000",
+    "result.form.short must not be less than 0",
+    "result.form.short must be an integer number",
+    "result.form.clean must not be greater than 1000",
+    "result.form.clean must not be less than 0",
+    "result.form.clean must be an integer number",
+    "result.form.flagged must contain no more than 60 elements",
+    "result.form.flagged must be an array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 0,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ],
+     "extra": 1
+    }
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.form.property extra should not exist"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 0,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": -1,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.form.clean must not be less than 0"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 0,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": "x"
+    }
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.form.flagged must contain no more than 60 elements",
+    "result.form.flagged must be an array",
+    "result.form.each value in nested property flagged must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 0,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 0,
+       "issues": [
+        "tempo"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.form.flagged.0.rep must not be less than 1"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 0,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 1,
+       "issues": []
+      }
+     ]
+    }
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.form.flagged.0.issues must contain at least 1 elements"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 0,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 1,
+       "issues": [
+        "<script>"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.form.flagged.0.each value in issues must match /^[a-z_]{1,30}$/ regular expression"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 0,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      },
+      {
+       "rep": 1,
+       "issues": [
+        "tempo"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.form.flagged must contain no more than 60 elements"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 0,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 0,
+     "short": 0,
+     "clean": 0,
+     "flagged": []
+    }
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 0,
+   "result": {
+    "form": {
+     "full": 0,
+     "short": 0,
+     "clean": 0,
+     "flagged": []
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -22,11 +791,76 @@
     "clipDurationSeconds": 12,
     "trackingPresetId": "p1"
    }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
+   }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -82,7 +916,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "unknownField": 1
   },
@@ -116,7 +970,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    },
    "nested": {
     "a": 1
@@ -151,7 +1025,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -185,7 +1079,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -219,13 +1133,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 123,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -268,7 +1222,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -302,7 +1276,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -338,7 +1332,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -374,7 +1388,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -408,7 +1442,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -442,7 +1496,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -476,7 +1550,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -510,7 +1604,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -544,13 +1658,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 45,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -765,13 +1919,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": null,
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -814,7 +2008,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -846,13 +2060,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "rpe": 8.5,
     "durationSeconds": 0,
     "setId": "bench:0",
@@ -894,13 +2148,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": null,
     "durationSeconds": 0,
@@ -943,7 +2237,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -975,13 +2289,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "durationSeconds": 0,
     "setId": "bench:0",
@@ -1023,13 +2377,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": null,
@@ -1072,7 +2466,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1106,13 +2520,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "setId": "bench:0",
@@ -1154,7 +2608,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1189,7 +2663,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1221,7 +2715,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1256,7 +2770,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1291,7 +2825,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1323,7 +2877,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1358,7 +2932,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1393,7 +2987,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1427,7 +3041,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1462,7 +3096,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1497,7 +3151,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1531,7 +3205,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1566,13 +3260,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -1615,7 +3349,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1649,13 +3403,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -1697,13 +3491,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -1746,7 +3580,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1780,13 +3634,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -1828,13 +3722,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -1877,7 +3811,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -1909,13 +3863,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -1957,13 +3951,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -2006,7 +4040,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -2040,13 +4094,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -2088,7 +4182,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -2121,7 +4235,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -2153,7 +4287,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -2186,7 +4340,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -2219,7 +4393,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -2251,7 +4445,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -2284,13 +4498,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -2333,7 +4587,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -2367,13 +4641,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -2415,13 +4729,53 @@
     "side": null,
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -2464,7 +4818,27 @@
     "side": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -2496,13 +4870,53 @@
     "detectedReps": 8,
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -2544,13 +4958,53 @@
     "side": "left",
     "algorithmVersion": null,
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -2593,7 +5047,27 @@
     "side": "left",
     "algorithmVersion": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -2625,13 +5099,53 @@
     "detectedReps": 8,
     "side": "left",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -2673,13 +5187,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": null,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -2722,7 +5276,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -2756,13 +5330,53 @@
     "detectedReps": 8,
     "side": "left",
     "algorithmVersion": "v1",
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -2804,13 +5418,53 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": null
+    "trackingPresetId": null,
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -2853,7 +5507,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    "trackingPresetId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -2885,13 +5559,53 @@
     "detectedReps": 8,
     "side": "left",
     "algorithmVersion": "v1",
-    "clipDurationSeconds": 12
+    "clipDurationSeconds": 12,
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": true,
   "value": {
    "expectedRevision": 1,
    "result": {
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "setType": "normal",
     "rpe": 8.5,
     "durationSeconds": 0,
@@ -2934,6 +5648,160 @@
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
     "trackingPresetId": "p1",
+    "form": null
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "form": null,
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  },
+  "ok": false,
+  "response": {
+   "message": [
+    "result.nested property form must be either object or array"
+   ],
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  },
+  "ok": true,
+  "value": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1"
+   }
+  }
+ },
+ {
+  "body": {
+   "expectedRevision": 1,
+   "result": {
+    "setType": "normal",
+    "rpe": 8.5,
+    "durationSeconds": 0,
+    "setId": "bench:0",
+    "exerciseId": "bench",
+    "setIndex": 0,
+    "reps": 8,
+    "loadKg": 60,
+    "loadValue": 60,
+    "loadUnit": "kg",
+    "barWeightKg": 20,
+    "status": "completed",
+    "source": "manual",
+    "detectedReps": 8,
+    "side": "left",
+    "algorithmVersion": "v1",
+    "clipDurationSeconds": 12,
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    },
     "extra": 1
    }
   },
@@ -3007,7 +5875,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,
@@ -3040,7 +5928,27 @@
     "side": "left",
     "algorithmVersion": "v1",
     "clipDurationSeconds": 12,
-    "trackingPresetId": "p1"
+    "trackingPresetId": "p1",
+    "form": {
+     "full": 7,
+     "short": 1,
+     "clean": 6,
+     "flagged": [
+      {
+       "rep": 4,
+       "issues": [
+        "knee_valgus"
+       ]
+      },
+      {
+       "rep": 8,
+       "issues": [
+        "depth",
+        "tempo"
+       ]
+      }
+     ]
+    }
    }
   },
   "ok": false,

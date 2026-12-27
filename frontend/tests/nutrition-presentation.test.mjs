@@ -85,6 +85,8 @@ test('review marks unmatched food nutrition incomplete and keeps saving disabled
     if (name === './defaultMeal') return { defaultMeal: () => 'Breakfast' };
     if (name === './nutritionPresentation') return helper;
     if (name === './FoodNameSearch') return { default: () => null };
+    if (name === './ReportFood') return { default: () => null };
+    if (name === '../../lib/foodLibrary') return { isOurFood: () => false };
     if (name.endsWith('/PageBar')) return pageBar;
     if (name.endsWith('/titleCase')) return { titleCase };
     return require(name);

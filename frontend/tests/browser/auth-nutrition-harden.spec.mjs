@@ -259,7 +259,7 @@ test('auth and recovery fit narrow, short, tablet and desktop viewports', async 
 
 
 
-test('Expo photo result opens confirmation and retake requests a new native camera', async ({page}) => {
+test('Expo photo result opens confirmation and retake requests a new native camera; the flash stays the user\'s choice', async ({page}, info) => {
   await emptyAccount(page);
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true });
@@ -274,6 +274,22 @@ test('Expo photo result opens confirmation and retake requests a new native came
   await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
   await page.getByRole('button', { name: /Take.*photo|Open camera/i }).click();
   await expect.poll(() => page.evaluate(() => window.foodMessages.filter(m => m.type === 'food-camera-start').length)).toBeGreaterThan(0);
+  const lights = () => page.evaluate(() => window.foodMessages.filter(m => m.type === 'food-camera-torch').map(m => m.torch));
+  const flash = page.getByRole('button', { name: 'Flash' });
+  await expect(flash).toHaveAttribute('aria-pressed', 'false');
+  await flash.click();
+  await expect(flash).toHaveAttribute('aria-pressed', 'true');
+  await flash.click(); await flash.click();
+  expect(await lights()).toEqual([true, false, true]);
+  expect((await flash.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect.poll(() => flash.evaluate(element => { const style = getComputedStyle(element); return [style.backgroundColor, style.color]; })).toEqual(['rgb(255, 255, 255)', 'rgb(31, 36, 33)']);
+  await page.screenshot({ path: info.outputPath('flash.png') });
+  // Switching the light must not restart the camera, and the front camera has no light.
+  expect(await page.evaluate(() => new Set(window.foodMessages.filter(m => m.type === 'food-camera-torch').map(m => m.requestId)).size)).toBe(1);
+  await page.getByRole('button', { name: 'Flip' }).click();
+  await expect(flash).toHaveCount(0);
+  await page.getByRole('button', { name: 'Flip' }).click();
+  await expect(flash).toHaveAttribute('aria-pressed', 'true');
   const count = await page.evaluate(() => {
     const requests = window.foodMessages.filter(m => m.type === 'food-camera-start');
     const canvas = document.createElement('canvas'); canvas.width=8; canvas.height=8;
@@ -283,6 +299,7 @@ test('Expo photo result opens confirmation and retake requests a new native came
   await expect(page.getByRole('button', {name:'Analyse meal'})).toBeVisible();
   await page.getByRole('button', {name:'Retake'}).click();
   await expect.poll(() => page.evaluate(() => window.foodMessages.filter(m => m.type === 'food-camera-start').length)).toBeGreaterThan(count);
+  expect(await page.evaluate(() => window.foodMessages.filter(m => m.type === 'food-camera-start').at(-1).torch)).toBe(true);
   await page.evaluate(() => {
     const requestId = window.foodMessages.filter(m => m.type === 'food-camera-start').at(-1).requestId;
     window.dispatchEvent(new CustomEvent('physiquequest-food-camera', {detail:{type:'cancel',requestId}}));
