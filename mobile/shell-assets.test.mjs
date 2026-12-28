@@ -27,3 +27,9 @@ test('the pages get the pose models from the phone camera\'s own copies', () => 
     assert.ok(readFileSync(new URL(`mobile/assets/${model}`, root)).equals(readFileSync(new URL(`frontend/public/pose/${model}`, root))), model);
   }
 });
+
+// Shrinking broke the tracker once: MediaPipe's logger looks for its own class on the call stack, and threw when R8 merged it away.
+test('shrinking leaves MediaPipe, protobuf and the logger it needs untouched', () => {
+  const rules = read('mobile/android/app/proguard-rules.pro');
+  for (const name of ['com.google.mediapipe', 'com.google.protobuf', 'com.google.common.flogger', 'expo.modules.mediapipepose']) assert.ok(rules.includes(`-keep class ${name}.** { *; }`), name);
+});

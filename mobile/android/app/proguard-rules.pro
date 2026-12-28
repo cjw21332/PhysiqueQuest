@@ -16,6 +16,8 @@
 # The pose tracker: MediaPipe calls its Java classes from native code and reads protobuf fields by name.
 -keep class com.google.mediapipe.** { *; }
 -keep class com.google.protobuf.** { *; }
+# MediaPipe's logger finds its caller by looking for its own class on the call stack. Merged or inlined, it throws and the tracker crashes on start.
+-keep class com.google.common.flogger.** { *; }
 -dontwarn com.google.mediapipe.**
 -dontwarn com.google.protobuf.**
 -keep class expo.modules.mediapipepose.** { *; }
