@@ -293,3 +293,23 @@ for (const pathname of ['/scan', '/coach']) {
     expect(state.generations).toBe(0);
   });
 }
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test('the header and the question box stay in view above the keyboard, which an answer does not reopen', async ({ page }) => {
+    const { dialog } = await fixture(page), composer = dialog.getByLabel('Ask Phiq a question'), header = dialog.locator('.phiq-header');
+    // Android 15: the keyboard covers the page and slides it up; only the visual viewport changes.
+    const keyboard = (height, offsetTop) => page.evaluate(([height, offsetTop]) => {
+      for (const [key, value] of Object.entries({ height, offsetTop })) Object.defineProperty(visualViewport, key, { configurable: true, get: () => value });
+      visualViewport.dispatchEvent(new Event('resize'));
+    }, [height, offsetTop]);
+    await keyboard(460, 380);
+    expect((await header.boundingBox()).y).toBeGreaterThanOrEqual(380);
+    const box = await composer.boundingBox();
+    expect(box.y + box.height).toBeLessThanOrEqual(840);
+    await keyboard(844, 0);
+    expect(await dialog.evaluate(element => element.style.height + element.style.top)).toBe('');
+    await ask(dialog, 'How do I use this page?');
+    await expect(composer).not.toBeFocused();
+  });
+});

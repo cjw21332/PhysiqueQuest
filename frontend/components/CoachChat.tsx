@@ -107,6 +107,23 @@ export default function CoachChat({ offline = false }: { offline?: boolean }) {
     if (messages.at(-1)?.safety && !busy) bottom.current?.previousElementSibling?.scrollIntoView({ block: 'start' });
     else bottom.current?.scrollIntoView({ block: 'nearest' });
   }, [messages, busy]);
+  // On a phone, focus would open the keyboard again over the answer.
+  const refocus = () => { if (!window.matchMedia('(pointer: coarse)').matches) requestAnimationFrame(() => input.current?.focus()); };
+  // Android slides the page up behind its keyboard instead of shrinking it: the chat takes the visible part, so its header stays.
+  useEffect(() => {
+    const view = window.visualViewport, page = dialog.current;
+    if (!open || !view || !page) return;
+    let typing = false;
+    const fit = () => {
+      const keyboard = window.innerWidth < 760 && view.scale === 1 && window.innerHeight - view.height > 120;
+      page.style.height = keyboard ? `${view.height}px` : '';
+      page.style.top = keyboard ? `${view.offsetTop}px` : '';
+      if (keyboard !== typing) { typing = keyboard; if (keyboard) bottom.current?.scrollIntoView({ block: 'nearest' }); }
+    };
+    fit();
+    view.addEventListener('resize', fit); view.addEventListener('scroll', fit);
+    return () => { view.removeEventListener('resize', fit); view.removeEventListener('scroll', fit); page.style.height = page.style.top = ''; };
+  }, [open]);
   // Every page header has an "Ask Phiq" button that opens this chat and gets focus back.
   useEffect(() => {
     const open = () => { if (dialog.current?.open) return; opener.current = document.activeElement as HTMLElement | null; dialog.current?.showModal(); setOpen(true); };
@@ -152,7 +169,7 @@ export default function CoachChat({ offline = false }: { offline?: boolean }) {
         activeRequest.current = null;
         submitted.current = null;
         setBusy(false);
-        requestAnimationFrame(() => input.current?.focus());
+        refocus();
       }
     }
   };
@@ -169,7 +186,7 @@ export default function CoachChat({ offline = false }: { offline?: boolean }) {
     setError('');
     setNotice('Stopped waiting for this response. You can edit your question and try again.');
     if (current) { setMessages(current.previous); setText(current.text); }
-    requestAnimationFrame(() => input.current?.focus());
+    refocus();
   };
 
   // Questions about saved records are offered only while Phiq may read them.
