@@ -126,10 +126,10 @@
 .wn-list p { margin: 4px 0 0; color: var(--muted); font-size: var(--t-body); line-height: 1.5; text-wrap: pretty; }
 
 /* Legal text */
-.k-prose { max-width: 65ch; padding-top: 8px; font-size: var(--t-body); line-height: 1.6; }
+.k-prose { max-width: 65ch; padding-top: 8px; font-size: 1.0625rem; line-height: 1.55; }
 .k-prose h2 { margin: 32px 0 4px !important; font-size: 1.5rem; font-weight: 750; letter-spacing: -.022em; line-height: 1.2; }
-.k-prose h2 + p { color: var(--muted); }
-.k-prose h3 { margin: 26px 0 6px !important; font-size: 1.125rem; font-weight: 650; letter-spacing: -.015em; line-height: 1.3; }
+.k-prose h2 + p { color: var(--muted); font-size: var(--t-sub); }
+.k-prose h3 { margin: 34px 0 8px !important; font-size: 1.25rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; }
 .k-prose p { margin: 0 0 12px !important; overflow-wrap: anywhere; }
 .policy-page .k-prose h2 { display: none; }
 

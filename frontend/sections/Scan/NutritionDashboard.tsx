@@ -6,6 +6,7 @@ import { nutrientTotal, knownNutrientTotal } from '../Scan/nutrientTotal';
 import { Icon } from '../Home/icons';
 import TabHeader from '../../components/TabHeader';
 import Ring from '../Home/Ring';
+import { Bars } from '../../components/Charts';
 import { IconTile } from '../../components/Tone';
 import { nutritionTargets, type FoodEntry, type MealName } from './types';
 import MealDiary from './MealDiary';
@@ -40,9 +41,9 @@ function FoodCarbon({ entries, anchor }: { entries: FoodEntry[]; anchor: string 
   const peak = Math.max(0, ...data.buckets.map(bucket => bucket.kg));
   const top = data.buckets.find(bucket => bucket.kg === peak && peak > 0);
   const change = data.previousKg ? Math.round((data.totalKg - data.previousKg) / data.previousKg * 100) : null;
-  const dense = data.buckets.length > 12;
   const unit = period === 'day' ? 'meal' : period === 'week' || period === 'month' ? 'day' : data.buckets[0]?.key.length === 4 ? 'year' : 'month';
   const current = period === 'year' || (period === 'all' && unit === 'month') ? anchor.slice(0, 7) : period === 'all' ? anchor.slice(0, 4) : anchor;
+  const hasCurrent = data.buckets.some(bucket => bucket.key === current);
   return <section className="k-block sn-carbon" aria-labelledby="carbon-title">
     <div>
       <h3 id="carbon-title" className="visually-hidden">Food carbon footprint</h3>
@@ -55,12 +56,8 @@ function FoodCarbon({ entries, anchor }: { entries: FoodEntry[]; anchor: string 
     </div>}
     {data.foods ? <>
       <p className="sn-small">Like driving {Math.round(data.drivingKm).toLocaleString('en-US')} km{data.undated > 0 && <> · {data.undated} waiting to sync, counted but not charted</>}</p>
-      <div className={`sn-bars${dense ? ' is-dense' : ''}`} role="img" aria-label={`Footprint per ${unit}${top ? `; highest: ${top.label}, ${kgText(top.kg)} kg` : ''}`}>
-        {data.buckets.map((bucket, index) => <div key={bucket.key} className={`sn-bar-col${bucket.key === current ? ' is-current' : ''}`}>
-          <span><i style={{ height: `${peak ? Math.max(bucket.kg ? 6 : 0, bucket.kg / peak * 100) : 0}%` }}/></span>
-          <small aria-hidden="true">{!dense || index % 7 === 0 ? bucket.label : ''}</small>
-        </div>)}
-      </div>
+      <Bars height={112} label={`Footprint per ${unit}${top ? `; highest: ${top.label}, ${kgText(top.kg)} kg` : ''}`}
+        bars={data.buckets.map(bucket => ({ tick: bucket.label, value: bucket.kg, tone: !hasCurrent || bucket.key === current ? 'main' : 'soft', tip: <><b>{kgText(bucket.kg)} kg CO₂e</b><span>{bucket.label}</span></> }))}/>
       <ul className="sn-sources" aria-label="Biggest sources">{data.bySource.slice(0, 5).map(row => <li key={row.group}>
         <span>{row.group}</span>
         <span className="k-track" aria-hidden="true"><span style={{ width: `${Math.max(3, row.share * 100)}%` }}/></span>

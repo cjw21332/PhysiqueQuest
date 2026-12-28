@@ -34,6 +34,6 @@ const styles = StyleSheet.create({
   page: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#faf7f1' },
   content: { flexGrow: 1, justifyContent: 'center', gap: 20, paddingHorizontal: 24 },
   line: { color: '#1f2421', fontSize: 20, lineHeight: 28, fontWeight: '700', textAlign: 'center' },
-  button: { alignSelf: 'center', minHeight: 52, justifyContent: 'center', paddingHorizontal: 32, borderRadius: 16, backgroundColor: '#0b5d42' },
+  button: { alignSelf: 'center', minHeight: 52, justifyContent: 'center', paddingHorizontal: 32, borderRadius: 26, backgroundColor: '#0b5d42' },
   buttonText: { color: '#ffffff', fontSize: 17, fontWeight: '600' },
 });

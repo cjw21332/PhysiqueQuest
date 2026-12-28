@@ -7,7 +7,7 @@
 .k-page :is(button, summary, a) { -webkit-tap-highlight-color: transparent; }
 .k-page :is(button, summary, a[href]) { cursor: pointer; }
 .k-page :is(button, input, select, textarea):disabled { cursor: not-allowed; }
-.k-page .k-block { margin-top: 32px; }
+.k-page .k-block { margin-top: 28px; }
 
 /* Screen shell: k-screen > k-scroll > k-page, then BottomNav. One scroller per screen. */
 .k-screen { display: flex; flex: 1; flex-direction: column; width: 100%; height: 100%; min-height: 0; background: var(--bg); color: var(--ink); }
@@ -26,10 +26,29 @@
 [data-tone=violet] { --tone: var(--violet); --tint: var(--violet-tint); }
 [data-tone=red] { --tone: var(--red-text); --tint: var(--red-light); }
 .k-mark { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--tint); color: var(--tone); }
+/* In a row the words lead, not the tile. */
+:is(.k-row, .sn-water-head) .k-mark { width: 36px; height: 36px; border-radius: 11px; }
+:is(.k-row, .sn-water-head) .k-mark svg { width: 20px; height: 20px; }
 
 /* Headers. The five tabs get a large title; every sub-page gets the back bar with a centred title. */
 .k-top { display: flex; flex-wrap: wrap; align-items: center; min-height: 60px; margin-right: -12px; padding: 6px 0 8px; }
 .k-page .k-top :is(h1, h2) { flex: 1 1 6rem; font-size: var(--t-title); font-weight: 750; letter-spacing: -.022em; line-height: 1.15; }
+/* The large title stays, and shrinks as the page scrolls. Transform only; without scroll timelines it keeps its size. */
+.k-page > .k-top { position: sticky; top: 0; z-index: 6; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter) calc(var(--gutter) - 12px); background: var(--bg); }
+.k-page > .k-top.is-band { margin-bottom: -1px; background: var(--green); color: var(--on-green); }
+.k-page > .k-top:not(.is-band)::after, .k-page > .k-bar::after { content: ""; position: absolute; top: 100%; right: 0; left: 0; height: 8px; background: linear-gradient(var(--bg), transparent); pointer-events: none; }
+/* What a link or the keyboard scrolls to stays clear of the title. */
+:is(.k-scroll, .home-content, .scan-content):has(> .k-page > .k-top) { scroll-padding-top: 72px; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .k-page > .k-top > :is(h1, h2) { transform-origin: 0 50%; animation: k-shrink linear both; animation-timeline: scroll(nearest); animation-range: 0 72px; }
+    @keyframes k-shrink { to { transform: scale(.68); } }
+  }
+}
+/* Sideways and in large text there is no height to spend on a title that stays. */
+@media (max-height: 480px) { .k-page > .k-top { position: static; } }
+:root[data-large-text=true] .k-page > .k-top { position: static; }
+:root[data-large-text=true] .k-page > .k-top > :is(h1, h2) { animation: none; }
 .k-bar { position: sticky; top: 0; z-index: 6; display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: center; min-height: 56px; margin: 0; padding: 4px calc(var(--gutter) - 12px); background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
 .k-page .k-bar { margin: 0 calc(var(--gutter) * -1) 8px; }
 .k-bar > :first-child { justify-self: start; }
@@ -48,12 +67,12 @@
 
 /* Emerald band behind a tab title: <TabHeader band>. The strip under the clock stays emerald while the page scrolls. */
 .app-shell.app-shell.app-shell:has(.k-band):not(:has(.k-bar)) { background: linear-gradient(var(--green) var(--sat, 0px), var(--bg) 0); }
-.k-band { margin: 0 calc(var(--gutter) * -1) 28px; padding: 0 var(--gutter) 32px; border-radius: 0 0 34px 34px; background: var(--green); color: var(--on-green); }
+.k-band { margin: 0 calc(var(--gutter) * -1) 28px; padding: 0 var(--gutter) 24px; border-radius: 0 0 34px 34px; background: var(--green); color: var(--on-green); }
 /* Wider than the page: the emerald runs to both edges, like the strip under the clock. */
-@media (min-width: 761px) { .k-band { border-radius: 0; box-shadow: 0 0 0 100vmax var(--green); clip-path: inset(0 -100vmax); } }
+@media (min-width: 761px) { .k-band, .k-page > .k-top.is-band { border-radius: 0; box-shadow: 0 0 0 100vmax var(--green); clip-path: inset(0 -100vmax); } }
 .k-page .k-band .k-lead { color: var(--green-light); }
 .k-band .k-pill { background: rgb(255 255 255 / .14); color: inherit; }
-.k-band :is(button, a):focus-visible { outline-color: var(--lime); }
+:is(.k-band, .is-band) :is(button, a):focus-visible { outline-color: var(--lime); }
 
 /* A sub-page inside a tab replaces the tab header and its views. */
 .k-page:has(.k-bar) > :is(.k-top, .k-band, .k-tabs, .k-seg) { display: none; }
@@ -65,21 +84,29 @@
 .k-lead strong { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
 
 /* Section heading, with an optional text action. */
-.k-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 48px; }
-.k-head :is(h2, h3) { font-size: var(--t-section); font-weight: 650; letter-spacing: -.022em; line-height: 1.25; }
+.k-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 44px; }
+.k-head :is(h2, h3) { font-size: 1.375rem; font-weight: 700; letter-spacing: -.022em; line-height: 1.25; }
 .k-head:has(> .k-seg) { margin-bottom: 8px; }
 .k-head > span, .k-note { color: var(--muted); font-size: var(--t-sub); }
 .k-note { line-height: 1.45; }
 
-/* List: rows straight on the page, set apart by space. The list reaches 12px past the text so a pressed or chosen row has room.
-   .is-pad is a white surface for one distinct object. Never nest them. */
-.k-group.k-group { margin-inline: -12px; }
-.k-group + .k-group { margin-top: 12px; }
-.k-group.k-group.is-pad { margin-inline: 0; padding: 20px; border-radius: var(--r-card); background: var(--raised); box-shadow: var(--shadow); }
-.k-row { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 9px 12px; border: 0; border-radius: var(--r); background: none; color: var(--ink); font: 400 var(--t-body)/1.35 Inter, system-ui, sans-serif; text-align: left; text-decoration: none; }
+/* List: one white card per list, with a hairline between rows that starts where the words start (--rule). A list inside a card or a sheet stays plain.
+   .is-pad is a white card for one distinct object. */
+.k-group.k-group { overflow: clip; border-radius: var(--r-card); background: var(--raised); box-shadow: var(--edge); }
+.k-group.k-group.is-pad { padding: 20px; }
+.k-group:not(.is-pad) :is(.k-row, summary) { border-radius: 0; }
+.k-group:not(.is-pad) > * { position: relative; }
+.k-group:not(.is-pad) > * + *::before { content: ""; position: absolute; z-index: 1; top: 0; right: 0; left: var(--rule, 16px); height: 1px; background: var(--line); opacity: .7; pointer-events: none; }
+.k-group:has(.k-mark) { --rule: 64px; }
+.k-page .k-group .k-group.k-group { border-radius: 0; background: none; box-shadow: none; }
+/* A sheet is already white: its lists line up with the sheet's title. */
+.pq-sheet .k-group.k-group:not(.is-pad) { margin-inline: -16px; border-radius: 0; background: none; box-shadow: none; }
+.k-page :is(.k-notice, .k-note, .k-tiles, .k-seg, .k-chips, .k-group) + .k-group { margin-top: 12px; }
+.k-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 12px 14px 12px 16px; border: 0; border-radius: var(--r); background: none; color: var(--ink); font: 400 var(--t-body)/1.35 Inter, system-ui, sans-serif; text-align: left; text-decoration: none; }
 .k-row[aria-pressed="true"], .k-row:has(> input[type=checkbox]:checked) { background: var(--green-light); }
 .k-group > li { position: relative; }
 .k-row > svg { flex: none; color: var(--gray-mid); }
+.k-row > svg:last-child { width: 18px; height: 18px; margin-right: -2px; }
 .k-grow { flex: 1; min-width: 0; }
 .k-row strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .k-row small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--t-cap); line-height: 1.4; }
@@ -102,11 +129,12 @@
 :is([aria-pressed="true"] > .k-tick, .k-tick.is-on) { border-color: var(--green); background: var(--green); }
 .k-option[aria-pressed="true"] .k-tick svg, [aria-pressed="true"] > .k-tick svg, .k-tick.is-on svg { color: var(--on-green); }
 
-/* Stat cards: a coloured card per fact, each one opens its page. */
+/* Stat cards: a coloured card per fact: what it is, then the figure, the loudest thing. Each one opens its page. */
 .k-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.k-stat { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 14px; border: 0; border-radius: var(--r-card); background: var(--tint); color: var(--muted); font: 400 var(--t-cap)/1.35 Inter, system-ui, sans-serif; text-align: left; transition: scale .1s ease-out; }
-.k-stat > svg { color: var(--tone); }
-.k-stat strong { margin-top: 9px; color: var(--ink); font-size: 1.125rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.k-stat { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 6px; min-width: 0; padding: 14px; border: 0; border-radius: var(--r-card); background: var(--tint); color: var(--muted); font: 400 var(--t-cap)/1.35 Inter, system-ui, sans-serif; text-align: left; transition: scale .1s ease-out; }
+.k-stat > svg { width: 20px; height: 20px; color: var(--tone); }
+.k-stat > span { order: 1; color: var(--tone); font-weight: 650; }
+.k-stat strong { order: 2; grid-column: 1 / -1; color: var(--ink); font-size: 1.375rem; font-weight: 750; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 
 /* Figures. */
 .k-figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: var(--t-hero); font-weight: 750; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -181,7 +209,7 @@
 
 /* Pair: two equal buttons. */
 .k-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-.k-actions { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: -8px; padding: 0 12px 6px 60px; }
+.k-actions { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: -8px; padding: 0 12px 6px 64px; }
 .k-actions .k-text { min-width: 44px; padding: 0; justify-content: flex-start; }
 .k-actions.is-flush { margin-top: 0; padding: 0; }
 
@@ -232,6 +260,10 @@
 :root[data-large-text=true] .k-row .k-grow { flex: 1 0 min-content; min-width: min-content; max-width: 100%; }
 :root[data-large-text=true] .k-row strong { overflow-wrap: break-word; }
 :root[data-large-text=true] .k-row .k-end { max-width: 100%; text-align: left; }
+/* The arrow keeps its place at the edge instead of dropping to a line of its own. */
+:root[data-large-text=true] .k-row:has(> svg:last-child) { padding-right: 38px; }
+:root[data-large-text=true] .k-row > svg:last-child { position: absolute; top: calc(50% - 9px); right: 14px; }
+:root[data-large-text=true] .k-stat strong { font-size: 1.25rem; }
 @media (min-width: 760px) { .k-tiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
 :root[data-large-text=true] .k-seg { display: flex; flex-wrap: wrap; }
 :root[data-large-text=true] .k-seg > button { flex: 1 1 auto; padding-inline: 8px; font-size: .8rem; overflow-wrap: normal; }
@@ -240,5 +272,10 @@
 :root[data-large-text=true] .k-bar :is(h1, h2) { flex: 1 1 auto; min-width: min-content; max-width: calc(100% - 52px); text-align: left; overflow-wrap: normal; }
 .k-page .k-figure { overflow-wrap: normal; }
 
-/* Smallest phones: three stat cards still fit their words. */
-@media (max-width: 359px) { .k-stats { gap: 8px; } .k-stat { padding: 12px 10px; } .k-stat strong { font-size: 1rem; } }
+/* Smallest phones: the icon stands above its name, so three cards still fit their words. */
+@media (max-width: 359px) {
+  .k-stats { gap: 8px; }
+  :root:not([data-large-text=true]) .k-stat { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px; }
+  :root:not([data-large-text=true]) .k-stat strong { margin-top: 4px; font-size: 1.125rem; }
+}
+@media (min-width: 760px) { .k-stat { padding: 12px; } .k-stat strong { font-size: 1.125rem; } }

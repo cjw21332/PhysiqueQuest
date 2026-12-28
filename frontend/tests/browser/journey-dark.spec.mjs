@@ -343,7 +343,7 @@ test('dark dashboard, goals and progress match reference layouts and preserve me
   await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '12 days Streak' })).toBeVisible();
   // No ranking quest in this account: Home points to the ranking and never shows a made-up place.
-  await expect(page.getByRole('button', { name: 'Ranking See your place' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'View Ranking' })).toBeVisible();
   await expect(page.locator('.home-section')).toHaveCSS('background-color', await token(page, '--bg', 'backgroundColor'));
   await expectReferenceLayout(page, ['.home-section', '.home-content', '.hm', '.k-top', '.hm-hero', '.k-stats', '.home-bottom-nav']);
   await capture(page, info, '01-dashboard');

@@ -253,7 +253,7 @@ export default function QuestSection({ profile, onLogoutRequest: _onLogoutReques
     <div className="k-scroll"><div className="k-page">
       <TabHeader title="Quests" band={<div className="qx-level">
         <span className="qx-level-ring" role="progressbar" aria-label="Level progress" aria-valuenow={Math.round(expProgress)} aria-valuemin={0} aria-valuemax={100}>
-          <Ring size={128} stroke={10} parts={[{ share: expProgress / 100, color: 'var(--lime)' }]}><strong>{level}</strong></Ring>
+          <Ring size={84} stroke={8} parts={[{ share: expProgress / 100, color: 'var(--lime)' }]}><strong>{level}</strong></Ring>
         </span>
         <h3>Level {level}</h3>
         <p className="k-lead">{Math.max(0, nextLevelExp - currentExp)} XP to level {level + 1}</p>
@@ -348,7 +348,7 @@ function QuestRow({ mission, worth, onGo, goLabel }: { mission: DailyMission; wo
       {facts && <small>{facts}</small>}
     </span>
     <span className="qx-amount">{amount}</span>
-    <span className={`qx-tick${complete ? ' is-done' : ''}`} aria-hidden="true">{complete && <Icon name="check" size={14}/>}</span>
+    <span className={`qx-tick${complete ? ' is-done' : ''}`} style={!complete && progress > 0 ? { '--p': Math.min(1, progress / target) } as object : undefined} aria-hidden="true">{complete && <Icon name="check" size={14}/>}</span>
   </Row>;
 }
 

@@ -7,6 +7,8 @@ import AppNotice from './AppNotice';
 
 export const WHATS_NEW_VERSION = '1.9.17';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
+  { icon: 'trend', title: 'Clearer charts', text: 'Weight, lifts, training and food now read at a glance. Press a chart for the exact number.' },
+  { icon: 'home', title: 'A calmer look on every page', text: 'White lists, bigger numbers and a title that stays while you scroll.' },
   { icon: 'tab-coach', title: 'You choose how to train', text: 'Start workout always asks: camera, by hand, or review a video.' },
   { icon: 'check-circle', title: 'A cleaner Coach', text: 'Edit day, catch up, check-in and weights are behind the three dots.' },
   { icon: 'calendar', title: 'More workout splits', text: 'Eight new splits for 2 to 6 days, and every named muscle gets an exercise in workouts of 45 minutes or more.' },

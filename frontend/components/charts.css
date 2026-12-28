@@ -1,31 +1,68 @@
-.ch-plot { position: relative; margin-bottom: 8px; min-width: 0; touch-action: pan-y; user-select: none; }
-.ch-marks { overflow: hidden; pointer-events: none; }
-.ch-cursor { position: absolute; top: 6px; border-left: 1px solid var(--ink); opacity: .45; pointer-events: none; }
-.ch-tip { position: absolute; z-index: 2; bottom: calc(100% - 20px); display: grid; gap: 2px; box-sizing: border-box; width: max-content; max-width: 200px; padding: 8px 12px; border-radius: 12px; background: var(--ink); color: var(--surface); font-size: var(--t-cap); font-variant-numeric: tabular-nums; line-height: 1.35; pointer-events: none; transform: translateX(-50%); }
+/* One family: a white card, quiet hairlines, numbers on the right, one emerald measure. The latest reading is a stop on a path, as on the Coach page.
+   Drawn as plain SVG in Charts.tsx, so a chart costs no library and no work while the page scrolls. */
+.ch-plot { box-sizing: border-box; min-width: 0; padding: 6px 16px 12px; border-radius: var(--r-card); background: var(--raised); box-shadow: var(--edge); touch-action: pan-y; user-select: none; }
+.ch-plot { margin-block: 12px; }
+:is(.sn-carbon, .adm-card) .ch-plot { margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.ch-area { position: relative; min-height: calc(var(--ch-h) + 1px + 1.5rem); }
+.ch-marks { display: block; overflow: visible; pointer-events: none; }
+.ch-guide { stroke: var(--line); opacity: .6; }
+.ch-base { stroke: var(--line); }
+.ch-num, .ch-ref text, .ch-peak { fill: var(--muted); font-size: var(--t-cap); font-variant-numeric: tabular-nums; }
+.ch-line { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ch-spark .ch-line { stroke-width: 2.25; }
+.ch-point { fill: var(--green); }
+.ch-stop { fill: var(--raised); stroke: var(--green); stroke-width: 3.5; }
+.ch-spark .ch-stop { stroke-width: 2.25; }
+.ch-cursor { stroke: var(--green); stroke-width: 1.5; opacity: .35; }
+.ch-bar { fill: var(--green); }
+.ch-bar.is-soft { fill: var(--chart-soft); }
+.ch-bar.is-over { fill: var(--chart-fat); }
+.ch-bar .ch-rest { fill: var(--chart-rest); opacity: .6; }
+.ch-bar.is-quiet { opacity: .4; }
+.ch-none { fill: var(--chart-rest); }
+.ch-peak { fill: var(--ink); font-weight: 700; }
+.ch-ref line { stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+.ch-ref text { fill: var(--ink); font-weight: 650; paint-order: stroke; stroke: var(--raised); stroke-width: 4px; stroke-linejoin: round; }
+.ch-ref.is-target line { stroke: var(--ink); }
+.ch-ref.is-before line { stroke: var(--gray-mid); }
+.ch-ref.is-goal line { stroke: var(--amber); }
+.ch-ref.is-goal text { fill: var(--amber); }
+.ch-tip { position: absolute; z-index: 2; bottom: calc(100% - 8px); display: grid; gap: 2px; box-sizing: border-box; width: max-content; max-width: 200px; padding: 8px 12px; border-radius: 14px; background: var(--ink); color: var(--surface); font-size: var(--t-cap); font-variant-numeric: tabular-nums; line-height: 1.35; pointer-events: none; transform: translateX(-50%); }
 .ch-tip b { font-size: var(--t-sub); font-weight: 650; }
 .ch-tip span { display: flex; align-items: center; gap: 6px; }
 .ch-tip i { flex: none; width: 8px; height: 8px; border-radius: 2px; }
-.ch-x { position: relative; height: 1.4rem; margin-top: -14px; color: var(--muted); font-size: var(--t-cap); font-variant-numeric: tabular-nums; }
-.ch-x span { position: absolute; top: 4px; white-space: nowrap; }
-.ch-spark { display: block; flex: none; overflow: hidden; pointer-events: none; }
-.ch-donut { position: relative; flex: none; }
-.ch-donut > span { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-.ch-radar { display: grid; justify-items: center; padding: 28px 0; }
-/* Labels inside the drawing cannot grow, so large text gets the same figures as a list. */
-.ch-balance, :root[data-large-text=true] .ch-radar { display: none; }
-:root[data-large-text=true] .ch-balance { display: block; margin: 8px 0; }
-.ch-balance > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; }
-.ch-balance dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.ch-radar svg { overflow: visible; }
+.ch-x { position: relative; height: 1.5rem; color: var(--muted); font-size: var(--t-cap); font-variant-numeric: tabular-nums; }
+.ch-x span { position: absolute; top: 6px; white-space: nowrap; }
+.ch-spark { display: block; flex: none; overflow: visible; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ch-draw { animation: ch-draw .5s cubic-bezier(.2, .7, .2, 1); }
+  @keyframes ch-draw { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px -20px -20px 0); } }
+  .ch-bar { transition: opacity .15s ease-out; }
+}
+/* Parts of a whole, and named shares. */
+.ch-parts { display: flex; gap: 3px; height: 16px; overflow: hidden; border-radius: 8px; }
+.ch-parts i { flex: 0 1 0; min-width: 4px; border-radius: 4px; }
+.ch-meter { display: block; flex: 1; height: 8px; overflow: hidden; border-radius: 4px; background: var(--soft); }
+.ch-meter i { display: block; height: 100%; min-width: 0; border-radius: inherit; background: var(--green); }
+.k-page .ch-shares { display: grid; gap: 14px; padding: 18px 16px; border-radius: var(--r-card); background: var(--raised); box-shadow: var(--edge); }
+.ch-shares > div { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: center; gap: 12px; }
+.ch-shares dt { font-size: var(--t-sub); }
+.ch-shares dd { display: flex; align-items: center; gap: 12px; }
+.ch-shares b { min-width: 2.75em; font-size: var(--t-sub); font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+:root[data-large-text=true] .ch-shares > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .ch-delta, .k-page .ch-delta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0 12px; color: var(--muted); font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
 .ch-delta b { color: var(--ink); font-weight: 650; }
 .ch-range { display: flex; align-items: center; gap: 10px; color: var(--muted); }
-.ch-range > svg { flex: none; }
 .ch-range > .k-seg { flex: 1; min-width: 0; }
 .ch-range > .k-seg:has(> :nth-child(5)) { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.7fr); }
 .ch-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; color: var(--muted); font-size: var(--t-cap); }
 .ch-key span { display: inline-flex; align-items: center; gap: 6px; }
-.ch-key i { width: 10px; height: 10px; border-radius: 2px; background: var(--chart-rest); }
+.ch-key i { width: 10px; height: 10px; border-radius: 3px; background: var(--chart-rest); }
+.ch-key i.is-target { width: 14px; height: 0; border-top: 2px dotted var(--ink); border-radius: 0; background: none; }
+.ch-key i.is-before { width: 14px; height: 0; border-top: 2px dotted var(--gray-mid); border-radius: 0; background: none; }
+.ch-key i.is-soft { background: var(--chart-soft); }
+.ch-key i.is-main { background: var(--green); }
+.ch-key i.is-over { background: var(--chart-fat); }
 .ch-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px auto 4px; max-width: 360px; }
 .ch-map svg { display: block; width: 100%; height: auto; }
 .ch-map figure { margin: 0; }
@@ -34,9 +71,10 @@
 .ch-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; }
 .ch-list { margin: 12px 0; }
 .ch-list .k-end { text-align: right; font-variant-numeric: tabular-nums; }
+.ch-list .ch-meter { margin-top: 8px; }
 .ch-list .k-row[aria-pressed="true"] { background: var(--green-light); }
-.ch-split { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 24px; }
-.ch-split dl { flex: 1 1 9.5rem; display: grid; gap: 10px; margin: 0; }
+.ch-split { display: grid; gap: 18px; padding: 18px 16px; border-radius: var(--r-card); background: var(--raised); box-shadow: var(--edge); }
+.ch-split dl { display: grid; gap: 12px; margin: 0; }
 .ch-split dl > div { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px; font-size: var(--t-sub); }
 .ch-split dt i { display: block; }
 .ch-split i { width: 12px; height: 12px; border-radius: 3px; }

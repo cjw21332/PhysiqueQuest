@@ -30,7 +30,7 @@ ul.welcome-caption { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12
 @container (max-height: 239px) { .welcome-caption { padding: 8px 12px; } .welcome-caption h2 { font-size: min(1.0625rem, 26px); } .welcome-caption p { display: none; } ul.welcome-caption { clip-path: inset(50%); } }
 .welcome-copy h1 { max-width: 12ch; margin: 0; font-size: clamp(2.125rem, 10vw, 3rem); font-weight: 750; letter-spacing: -.035em; line-height: 1.04; text-wrap: balance; }
 .welcome-actions { display: grid; gap: 10px; }
-.welcome-actions :is(.primary, .secondary) { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 12px 20px; border: 0; border-radius: var(--r); font-size: var(--t-body); font-weight: 650; text-decoration: none; }
+.welcome-actions :is(.primary, .secondary) { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 12px 20px; border: 0; border-radius: 999px; font-size: var(--t-body); font-weight: 650; text-decoration: none; }
 .welcome-actions .primary { background: var(--green); color: var(--on-green); }
 .welcome-actions .secondary { background: var(--soft); color: var(--ink); }
 .welcome-device summary { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; color: var(--muted); font-size: var(--t-sub); list-style: none; cursor: pointer; }

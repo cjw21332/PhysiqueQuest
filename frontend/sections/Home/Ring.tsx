@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-const GAP = 7; // Space between two parts, in the ring's own units.
+const GAP = 3; // Space between the round ends of two parts, in the ring's own units.
 
 /** Progress ring. Each part is a share of the whole circle (0 to 1); several parts get gaps between them.
  *  The drawing is hidden from screen readers, so the caller gives the ring or its text a label. */
@@ -14,8 +14,10 @@ export default function Ring({ parts, size = 104, stroke = 12, children }: { par
       {shown.map((part, index) => {
         const arc = part.share * scale * length, from = start;
         start += arc;
-        return <circle key={index} cx={size / 2} cy={size / 2} r={radius} strokeWidth={stroke} strokeLinecap={shown.length > 1 ? 'butt' : 'round'} style={{ stroke: part.color ?? 'var(--green)' }}
-          strokeDasharray={`${shown.length > 1 ? Math.max(arc - GAP, 1) : arc} ${length}`} strokeDashoffset={-from}/>;
+        // A round end reaches half a stroke past its line, so each part is drawn that much shorter.
+        const drawn = shown.length > 1 ? Math.max(arc - stroke - GAP, .01) : arc;
+        return <circle key={index} cx={size / 2} cy={size / 2} r={radius} strokeWidth={stroke} strokeLinecap="round" style={{ stroke: part.color ?? 'var(--green)' }}
+          strokeDasharray={`${drawn} ${length}`} strokeDashoffset={-(from + (arc - drawn) / 2)}/>;
       })}
     </svg>
     {children !== undefined && <span>{children}</span>}

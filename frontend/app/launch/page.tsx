@@ -146,7 +146,7 @@ const FEATURES = [
 /** One food photo, then real screens on made-up data; recapture when those screens change (DESIGN.md). */
 const SCREENS = [
   { file: 'food', title: 'Scan your food', detail: 'Snap a plate or label, then check the estimate.', alt: 'Fried chicken, rice and a fried egg on a hot plate' },
-  { file: 'workout', title: 'Log every set', detail: 'Suggested weights are ready to tap.', alt: 'Workout with two of four bench press sets done' },
+  { file: 'workout', title: 'Log every set', detail: 'Suggested weights are ready to tap.', alt: 'Bench press set with a suggested weight and reps' },
   { file: 'phiq', title: 'Ask Phiq', detail: 'Answers on training and food.', alt: 'Phiq answering a question about a stalled bench press' },
   { file: 'badges', title: 'Earn badges', detail: 'Finish quests and keep your streak.', alt: 'Six earned streak badges, from a match to a torch' },
 ];

@@ -10,10 +10,11 @@ import { nutrientLabel } from './nutrientTotal';
 import { summarizeHistory } from './nutritionPresentation';
 import { useActivity } from '../../hooks/useActivity';
 import PageBar from '../../components/PageBar';
-import { Bars, dayTick, Delta, Donut, RangeSwitch } from '../../components/Charts';
+import { Bars, dayTick, Delta, PartsBar, RangeSwitch } from '../../components/Charts';
 import { useAnalytics } from '../../hooks/useAnalytics';
 import type { AnalyticsRange } from '../../lib/api';
 import { localDate } from '../../lib/progressDates';
+import { targetZone } from '../../lib/chartGeometry';
 
 // Whole weeks for the longer ranges, as in the analytics endpoint.
 const rangeDays: Record<AnalyticsRange, number> = { '7D': 7, '30D': 30, '90D': 91, '1Y': 364 };
@@ -44,6 +45,8 @@ export default function FoodHistory({ meals, onBack, targets: nutritionTargets =
     const name = weekly ? `Week of ${dayLabel(group[0].date)}` : dayLabel(group[0].date);
     return { tick: dayTick(localDate(group[0].date)!, days.length), value, name, amount: known.length ? `${value.toLocaleString()} kcal` : group.some(day => day.count) ? 'Incomplete' : 'No meals saved' };
   });
+  const zones = bars.map(bar => bar.value ? targetZone(bar.value, nutritionTargets.calories) : null);
+  const nearDays = days.filter(day => day.count && day.calories !== null && targetZone(day.calories, nutritionTargets.calories) === 'near').length, knownDays = days.filter(day => day.count && day.calories !== null).length;
   const records = days.filter(day => day.count > 0).slice().reverse();
   const change = summary.average !== null && previous?.previousAverageCalories ? summary.average - previous.previousAverageCalories : null;
   const difference = summary.average === null ? null : nutritionTargets.calories - summary.average;
@@ -61,12 +64,13 @@ export default function FoodHistory({ meals, onBack, targets: nutritionTargets =
       </section>
       <section className="k-block" aria-labelledby="history-chart-title"><div className="k-head"><h3 id="history-chart-title">{weekly ? 'Average daily calories by week' : 'Daily calories'}</h3></div>
       {weekly && (days.length > 0 || !validAccountDate) &&<p className="sn-small">{weekly && days.length > 0 ? `${new Date(`${days[0].date}T12:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} to ${new Date(`${days[days.length - 1].date}T12:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}.` : ''}{weekly && !validAccountDate ? ' Account creation date unavailable; showing the full period.' : ''}</p>}
-      <div className="sn-key"><span><i className="is-logged"/>Logged</span><span><i/>Target {nutritionTargets.calories.toLocaleString()} kcal</span>{bars.some(bar => bar.value > nutritionTargets.calories) && <span><i className="is-over"/>Amber: over target</span>}{previousCalorieTarget !== null && <span><i className="is-previous"/>Previous target {previousCalorieTarget.toLocaleString()} kcal</span>}</div>
+      {knownDays > 0 && <p className="ch-delta"><b>{nearDays} of {knownDays} {knownDays === 1 ? 'day' : 'days'}</b> near your target</p>}
       <div className="sn-chart"><Bars target={nutritionTargets.calories} previousTarget={previousCalorieTarget ?? undefined}
-        label={`${weekly ? 'Average daily calories by week' : 'Calories by date'}. Daily target ${nutritionTargets.calories} kcal. ${previousCalorieTarget === null ? '' : `Previous target ${previousCalorieTarget} kcal, shown as a dashed line. `}${bars.map(bar => `${bar.name}: ${bar.amount}`).join('; ')}.`}
-        bars={bars.map(bar => ({ tick: bar.tick, value: bar.value, color: bar.value > nutritionTargets.calories ? 'var(--chart-fat)' : undefined, tip: <><b>{bar.amount}</b><span>{bar.name}</span></> }))}/></div></section>
+        label={`${weekly ? 'Average daily calories by week' : 'Calories by date'}. Daily target ${nutritionTargets.calories} kcal. ${previousCalorieTarget === null ? '' : `Previous target ${previousCalorieTarget} kcal, shown as a grey line. `}${bars.map(bar => `${bar.name}: ${bar.amount}`).join('; ')}.`}
+        bars={bars.map((bar, index) => ({ tick: bar.tick, value: bar.value, tone: zones[index] === 'over' ? 'over' : zones[index] === 'below' ? 'soft' : 'main', tip: <><b>{bar.amount}</b><span>{bar.name}</span></> }))}/></div>
+      <p className="ch-key">{([['below', 'Below', 'soft'], ['near', 'Near target', 'main'], ['over', 'Above', 'over']] as const).filter(([zone]) => zones.includes(zone)).map(([zone, name, tone]) => <span key={zone}><i className={`is-${tone}`}/>{name}</span>)}<span><i className="is-target"/>Target {nutritionTargets.calories.toLocaleString()} kcal</span>{previousCalorieTarget !== null && <span><i className="is-before"/>Previous target {previousCalorieTarget.toLocaleString()} kcal</span>}</p></section>
       <section className="k-block"><div className="k-head"><h3>Average macro split</h3></div><div className="ch-split">
-        {summary.split.protein !== null && <Donut label={`Share of calories: protein ${summary.split.protein}%, carbs ${summary.split.carbs}%, fat ${summary.split.fat}%.`} parts={(['protein', 'carbs', 'fat'] as const).map(key => ({ value: summary.split[key] ?? 0, color: macroColors[key] }))}/>}
+        {summary.split.protein !== null && <PartsBar label={`Share of calories: protein ${summary.split.protein}%, carbs ${summary.split.carbs}%, fat ${summary.split.fat}%.`} parts={(['protein', 'carbs', 'fat'] as const).map(key => ({ value: summary.split[key] ?? 0, color: macroColors[key] }))}/>}
         <dl>{(['protein', 'carbs', 'fat'] as const).map((key, index) => { const before = previous?.split[index]?.previousShare; return <div key={key} data-macro={key}><i style={{ background: macroColors[key] }}/><dt>{key[0].toUpperCase() + key.slice(1)}</dt><dd>{summary.split[key] === null ? nutrientLabel(summary.grams[key], 'g total') : summary.split[key] + '%'}{before != null && <small>{Math.round(before)}% before</small>}</dd></div>; })}</dl>
       </div></section>
       <div className="sn-nutrients"><AdditionalNutrition entries={visibleMeals}/></div>

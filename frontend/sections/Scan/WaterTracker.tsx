@@ -15,7 +15,7 @@ export default function WaterTracker({ water, onWater, readOnly = false }: { rea
   };
   return <section className="k-block sn-water" aria-labelledby="water-tracker-title">
     <div className="sn-water-head"><IconTile name="water" tone="sky"/><div className="k-grow"><h3 id="water-tracker-title" tabIndex={-1}>Water intake</h3><strong aria-live="polite">{water}<small> / 8 glasses</small></strong></div></div>
-    <div className="k-track" data-tone="sky" role="progressbar" aria-label="Water intake toward eight glasses" aria-valuemin={0} aria-valuemax={8} aria-valuenow={Math.min(8, water)} aria-valuetext={`${water} of 8 glasses`}><span style={{ width: `${Math.min(100, water / 8 * 100)}%` }}/></div>
+    <div className="sn-glasses" role="progressbar" aria-label="Water intake toward eight glasses" aria-valuemin={0} aria-valuemax={8} aria-valuenow={Math.min(8, water)} aria-valuetext={`${water} of 8 glasses`}>{Array.from({ length: 8 }, (_, index) => <i key={index} className={index < water ? 'is-full' : undefined}/>)}</div>
     {!readOnly && <div className="sn-water-actions"><button type="button" className="pq-button" disabled={busy || water <= 0} aria-label="Remove one glass of water" onClick={() => void change(water - 1)}><Icon name="minus" size={18}/></button><button type="button" className="pq-button sn-water-add" disabled={busy || water >= 30} aria-label="Add one glass of water" onClick={() => void change(water + 1)}><Icon name="plus" size={18}/> {busy ? 'Saving…' : 'Add glass'}</button></div>}
     {error && <p role="alert" className="k-error">{error}</p>}
   </section>;

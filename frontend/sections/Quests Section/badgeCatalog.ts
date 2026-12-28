@@ -78,7 +78,7 @@ export function badgeMeta(id: string): Meta {
   }
 }
 
-const SERIES_ICON: Record<string, string> = { streak: 'Flame', workouts: 'Dumbbell', variety: 'Shapes', calories: 'Zap', lift: 'Weight', volume: 'Layers', hydration: 'Droplet', goal: 'ListChecks', gauntlet: 'Swords', oath: 'ShieldCheck', 'self-made': 'Target', top: 'Trophy' };
+const SERIES_ICON: Record<string, string> = { streak: 'Flame', workouts: 'Dumbbell', variety: 'Shapes', calories: 'Zap', lift: 'Weight', volume: 'Layers', hydration: 'Droplet', goal: 'ListChecks', gauntlet: 'Swords', oath: 'ShieldCheck', 'self-made': 'ScrollText', top: 'Trophy' };
 /** Badges outside a numbered series, plus the two numbered ids that carry no number. */
 const SINGLE_ART: Record<string, [icon: string, num?: string]> = {
   'seven-suns': ['CalendarCheck'], 'weekend-vanguard': ['CalendarDays'], 'first-workout': ['Dumbbell'], 'early-bird': ['Sunrise'], 'night-owl': ['Moon'], 'phoenix': ['RotateCcw'],

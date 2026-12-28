@@ -1,8 +1,8 @@
 import { useId } from 'react';
-import { Award, CalendarCheck, CalendarDays, ChartPie, ChevronsUp, Crown, Droplet, Dumbbell, Flame, Layers, ListChecks, Moon, Mountain, RotateCcw, Shapes, ShieldCheck, Sunrise, Swords, Target, TrendingUp, Trophy, Weight, Zap, type LucideIcon } from 'lucide-react';
+import { Award, CalendarCheck, CalendarDays, ChartPie, ChevronsUp, Crown, Droplet, Dumbbell, Flame, Layers, ListChecks, Moon, Mountain, RotateCcw, ScrollText, Shapes, ShieldCheck, Sunrise, Swords, TrendingUp, Trophy, Weight, Zap, type LucideIcon } from 'lucide-react';
 import { BADGE_CATEGORIES, TIER_ART, badgeArt, badgeMeta } from './badgeCatalog';
 
-const ICONS: Record<string, LucideIcon> = { Award, CalendarCheck, CalendarDays, ChartPie, ChevronsUp, Crown, Droplet, Dumbbell, Flame, Layers, ListChecks, Moon, Mountain, RotateCcw, Shapes, ShieldCheck, Sunrise, Swords, Target, TrendingUp, Trophy, Weight, Zap };
+const ICONS: Record<string, LucideIcon> = { Award, CalendarCheck, CalendarDays, ChartPie, ChevronsUp, Crown, Droplet, Dumbbell, Flame, Layers, ListChecks, Moon, Mountain, RotateCcw, ScrollText, Shapes, ShieldCheck, Sunrise, Swords, TrendingUp, Trophy, Weight, Zap };
 /** Symbols with a soft inner fill. */
 const FILLED = new Set(['Flame', 'Droplet', 'Zap', 'Crown', 'Moon', 'Weight', 'Mountain', 'Trophy']);
 

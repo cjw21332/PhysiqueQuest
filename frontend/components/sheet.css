@@ -20,7 +20,7 @@
 .is-page .pq-sheet-head { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 0; min-height: 56px; padding: 4px calc(var(--gutter) - 12px); }
 .is-page .pq-sheet-head h2 { font-size: 1.0625rem; font-weight: 650; text-align: center; }
 
-.pq-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; padding: 12px 20px; border: 0; border-radius: var(--r); background: var(--soft); color: var(--ink); font: 650 1.0625rem/1.25 Inter, system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; transition: transform .1s ease-out; }
+.pq-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; padding: 12px 20px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font: 650 1.0625rem/1.25 Inter, system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; transition: transform .1s ease-out; }
 .pq-button:active:not(:disabled) { transform: scale(.98); }
 .pq-button.is-primary { background: var(--green); color: var(--on-green); }
 .pq-button.is-light { background: var(--raised); color: var(--green); } /* On emerald. */

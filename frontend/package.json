@@ -21,7 +21,6 @@
     "next": "^16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-gifted-charts": "^0.0.13",
     "react-native-body-highlighter": "^3.2.0",
     "three": "0.188.0"
   },

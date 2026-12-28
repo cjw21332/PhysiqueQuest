@@ -103,13 +103,13 @@ Inter, sizes in `rem`, sentence case, tabular figures. 13px is the floor for rea
 
 | Part | Use |
 |:--|:--|
-| `TabHeader` | Large title on the five tabs, up to two icon buttons, the last one Ask Phiq. `band` puts it on emerald (Quests, Profile). Never together with `PageBar`. |
+| `TabHeader` | Large title on the five tabs, up to two icon buttons, the last one Ask Phiq. It stays and shrinks while the page scrolls (not in landscape or large text). `band` puts it on emerald (Quests, Profile). Never together with `PageBar`. |
 | `PageBar` | Every sub-page: back, centred title, one action. `progress` shows a bar instead of the title (setup). |
 | `BottomNav` | Icon and label always. The active tab is emerald, bolder, with a light fill. |
-| `.pq-button` | Main (`is-primary`), secondary (sunken), `is-light` on emerald, `is-danger` only inside a confirmation. |
+| `.pq-button` | Fully round, like the tab bar. Main (`is-primary`), secondary (sunken), `is-light` on emerald, `is-danger` only inside a confirmation. |
 | `.k-pill`, `.k-text` | A smaller action beside content; a plain text action. |
 | `.k-dock` | The main button at the bottom of a page; the page fades out under it. |
-| `.k-group` with `.k-row` | A list on the page: tone tile (`IconTile`), name, one supporting line, value or chevron. `is-pad` is a white surface for one object. |
+| `.k-group` with `.k-row` | A white card per list, hairlines between rows that start where the words start: tone tile (`IconTile`, 36px), name, one supporting line, value or chevron. Inside a card or a sheet it stays plain. `is-pad` is a white card for one object. |
 | `.k-options` with `.k-option` | One white card per answer. |
 | `StatCard` | A tinted card with one fact, which opens its page. |
 | `.k-tabs` | Underlined views of one page. |
@@ -127,10 +127,15 @@ Inter, sizes in `rem`, sentence case, tabular figures. 13px is the floor for rea
 
 ## Charts and the body
 
-- `components/chartMarks.tsx` is the only file that imports `react-gifted-charts`. Screens use `components/Charts.tsx`.
-- One headline figure, the change from the previous period, and the `7D 30D 90D 1Y` switch. One emerald series, dashed horizontal guides, no box.
-- A press shows the exact value and the chart's label states every value. A day without data stays a gap.
-- Lines are drawn with `lineSegments`; without it the library animates every line from a demo shape that is not in the data.
+- `components/Charts.tsx` draws every chart as plain SVG, with `lib/chartGeometry.ts` for the shapes. No chart library: a chart must cost nothing while the page scrolls. Do not add one.
+- One idea ties them together: a trend is a **path**, and the latest reading is a stop on it, like the stops on the Coach page.
+- Each chart answers one question, and the answer is written above it in words ("4 of 7 days near your target", "1.8 kg in 30 days"). Then the `7D 30D 90D 1Y` switch.
+- A white card, hairline guides, at most four numbers, on the right. One emerald measure; quieter bars are `--chart-soft`, and only the bar that matters is full emerald with its number on it.
+- `TrendLine`: points sit where their dates fall, and the curve never passes above or below what was logged. A goal close enough to share the scale is a dotted amber line.
+- `Bars`: food within a tenth of the target is emerald, below it soft, above it amber; the key names them and the dotted target line. A day without data is a small dot, never a zero bar.
+- `ShareBars` and `PartsBar` compare shares. No radar and no pie: bars are easier to compare.
+- `Ring` has round ends and gaps. Water is eight parts, one per glass.
+- A press shows the exact value and the chart's label states every value.
 - The 3D body can be turned by swipe, Front and Back, or arrow keys, and a tap names a muscle. Stronger colour means more sets. It shows sets logged, never recovery.
 - `three` and the model load only when the Muscles tab opens. A phone with 2 GB of memory or less, or without 3D, gets the flat drawing.
 

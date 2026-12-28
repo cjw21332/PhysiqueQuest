@@ -9,13 +9,14 @@
 .qx-status.is-behind { color: var(--red-text); }
 
 /* Level, on the emerald band */
-.qx-level { display: grid; justify-items: center; text-align: center; }
-.qx-level-ring { display: block; }
+.qx-level { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: 0 18px; padding-top: 6px; }
+.qx-level-ring { display: block; grid-row: span 2; }
 .qx-level .k-ring circle { stroke: rgb(255 255 255 / .18); }
-.qx-level .k-ring strong { font-size: 3rem; line-height: 1; }
-.k-page .qx-level h3 { margin-top: 16px; font-size: var(--t-title); font-weight: 750; letter-spacing: -.022em; line-height: 1.15; }
-.k-page .qx-level .k-lead { margin-top: 4px; font-variant-numeric: tabular-nums; }
-.k-page .qx-level .k-pill { margin-top: 16px; }
+.qx-level .k-ring strong { font-size: 2rem; line-height: 1; }
+.k-page .qx-level h3 { align-self: end; font-size: var(--t-title); font-weight: 750; letter-spacing: -.022em; line-height: 1.15; }
+.k-page .qx-level .k-lead { align-self: start; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.k-page .qx-level .k-pill { grid-column: 1 / -1; justify-self: stretch; margin-top: 18px; }
+:root[data-large-text=true] .qx-level { grid-template-columns: minmax(0, 1fr); }
 
 /* Folded rows */
 .k-group > .qx-fold { position: relative; }
@@ -48,7 +49,10 @@
 .k-page .qx-ranker > p { margin-top: 8px; }
 
 /* One row for every quest: its icon, the title, how far or what it is worth, a tick */
-.qx-tick { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border: 2px solid var(--gray-mid); border-radius: 50%; }
+.qx-tick { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border: 2px solid var(--gray-mid); border-radius: 50%; }
+/* Under way: the tick fills like a ring. */
+.qx-tick[style]:not(.is-done) { border: 0; background: radial-gradient(closest-side, var(--raised) 70%, transparent 74%), conic-gradient(var(--green) calc(var(--p, 0) * 1turn), var(--bg-tertiary) 0); }
+.k-group .k-row.qx-mission { gap: 10px; padding-right: 12px; padding-left: 14px; }
 .qx-tick.is-done { border-color: var(--green); background: var(--green); color: var(--on-green); }
 .qx-amount { flex: none; max-width: 30%; color: var(--muted); font-size: var(--t-cap); text-align: right; font-variant-numeric: tabular-nums; }
 .qx-mission.is-complete strong { color: var(--muted); font-weight: 500; }

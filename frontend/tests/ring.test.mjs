@@ -16,9 +16,9 @@ test('a ring in parts keeps gaps, starts each part where the last ended and neve
   const { default: Ring } = await load('sections/Home/Ring.tsx');
   const { renderToStaticMarkup } = require('react-dom/server'), { createElement } = require('react');
   const draw = parts => arcs(renderToStaticMarkup(createElement(Ring, { parts })));
-  const [[first, length], [, , second]] = draw([{ share: .25 }, { share: .25 }]);
+  const [[first, length, start], [, , second]] = draw([{ share: .25 }, { share: .25 }]);
   assert.ok(first < length * .25);
-  assert.ok(Math.abs(second + length * .25) < .01);
+  assert.ok(Math.abs(second - start + length * .25) < .01);
   const over = draw([{ share: 1 }, { share: 1 }]);
   assert.ok(over.reduce((sum, [arc]) => sum + arc, 0) < length);
   assert.equal(draw([{ share: 0 }]).length, 0);

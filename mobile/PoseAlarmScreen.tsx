@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   help: { color: C.text, fontSize: 17, lineHeight: 25, marginTop: 8 },
   note: { color: C.muted, fontSize: 14, lineHeight: 20, marginTop: 20 },
   dock: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 24, paddingTop: 14, borderTopWidth: 1, borderColor: C.line, gap: 8 },
-  button: { minHeight: 72, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12 },
+  button: { minHeight: 72, borderRadius: 36, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12 },
   buttonText: { color: '#fff', fontSize: 21, lineHeight: 28, fontWeight: '700', textAlign: 'center', fontVariant: ['tabular-nums'] },
   okay: { backgroundColor: '#0f7a57' },
   okayPressed: { backgroundColor: '#0b5d42' },

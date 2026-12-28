@@ -29,6 +29,7 @@
   --blue-dark: #5f665f;
   --gray-light: #f1ede4;
   --gray-mid: #8b9189;
+  --chart-soft: #68a98c; /* Bars beside the one that matters. */
   --chart-rest: #c3beb0; /* Muted remainder in stacked bars. */
   --chart-carbs: #a9bf6a; /* Macro chart; protein is --green. Bars and rings only, never text. */
   --chart-fat: #d98a1c; /* Darker than carbs, for red-green colour-blind people. Still label both and keep a gap between. */
@@ -59,6 +60,7 @@
   --gutter: 22px;
   --shadow: 0 3px 12px rgb(31 36 33 / .08);
   --hairline: 1px solid var(--line);
+  --edge: inset 0 0 0 1px rgb(31 36 33 / .05); /* The outline of a white card on the cream page. */
 }
 @media (max-width: 340px) { :root { --gutter: 16px; } }
 @media (min-width: 700px) { :root { --gutter: 32px; } }

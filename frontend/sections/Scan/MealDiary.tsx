@@ -22,7 +22,7 @@ export default function MealDiary({ meals, onAdd, onEdit, initialOpen, readOnly 
       : <button type="button" className="k-row" aria-label={`Add food to ${meal}`} onClick={() => onAdd(meal)}>{head}<span className="sn-add"><Icon name="plus" size={22}/></span></button>}</article>;
     return <article data-meal={meal.toLowerCase()} key={meal}>
       <div className="sn-meal-head"><button type="button" className="k-row" aria-expanded={expanded} aria-controls={`meal-diary-${meal}`} onClick={() => setOpen(current => expanded ? current.filter(value => value !== meal) : [...current, meal])}>
-        {head}<span className="sn-kcal">{calories === null ? <small>Incomplete</small> : <><strong>{Math.round(calories).toLocaleString()}</strong><span className="visually-hidden"> kcal</span></>}</span>
+        {head}<span className="sn-kcal">{calories === null ? <small>Incomplete</small> : <><strong>{Math.round(calories).toLocaleString()}</strong><small> kcal</small></>}</span>
       </button>{!readOnly && <button type="button" className="k-icon sn-add" onClick={() => onAdd(meal)} aria-label={`Add food to ${meal}`}><Icon name="plus" size={22}/></button>}</div>
       <div id={`meal-diary-${meal}`} hidden={!expanded} className="sn-foods">{entries.map(entry => {
         const body = <span className="k-grow"><strong>{titleCase(entry.name)}</strong><small>{[entry.detail && entry.detail !== entry.name ? entry.detail : '', entry.source, entry.edited ? 'edited' : '', entry.time].filter(Boolean).join(' · ')}</small></span>;

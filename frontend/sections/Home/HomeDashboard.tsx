@@ -143,7 +143,7 @@ export default function HomeDashboard({ profile, onNotify }: {
           {activityError ? <StatCard icon="fire" tone="amber" value="Streak" label={unsaved ? 'Not loaded' : 'Try again'} onClick={() => unsaved ? navigate('/quests') : void refreshActivity()}/>
             : <StatCard icon="fire" tone="amber" value={activityLoading ? 'Streak' : `${activity.dayStreak} ${activity.dayStreak === 1 ? 'day' : 'days'}`} label={activityLoading ? 'Loading…' : 'Streak'} onClick={() => navigate('/quests')}/>}
           <StatCard icon="water" tone="sky" value={nutritionLoading || nutritionError ? 'Water' : `${water} of ${WATER_GOAL_GLASSES}`} label={nutritionLoading ? 'Loading…' : nutritionError ? 'Not loaded' : 'Glasses'} onClick={() => navigate('/scan#water-tracker-title')}/>
-          <StatCard icon="trophy" tone="violet" value={rank ? `Rank ${rank}` : 'Ranking'} label={rank ? 'This week' : 'See your place'} onClick={() => navigate('/quests/leaderboard')}/>
+          <StatCard icon="trophy" tone="violet" value={rank ? `No. ${rank}` : 'View'} label="Ranking" onClick={() => navigate('/quests/leaderboard')}/>
         </div>
 
         <div className="k-group hm-links">
