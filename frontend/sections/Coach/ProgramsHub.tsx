@@ -1,24 +1,25 @@
 'use client';
 import { equipmentLabel as labelFor } from '../../lib/equipment';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '../Home/icons';
 import type { Profile } from '../Home/types';
 import { api, type CoachExercise, type ProgramDay, type SavedProgram } from '../../lib/api';
 import { ATHLETES, HEALTH_PROGRAMS, SPLITS, type ProgramTemplate } from '../../lib/programCatalog';
-import { formatLoad, formatRest, sessionMinutes, suggestFor, type TrainingContext } from '../../lib/programSuggest';
+import { formatLoad, formatRest, restWithPreference, sessionMinutes, suggestFor, type TrainingContext } from '../../lib/programSuggest';
 import { useSavedPrograms } from '../../hooks/useSavedPrograms';
 import { useBackendConnection } from '../../hooks/useBackendConnection';
 import { useCoachPlan } from '../../hooks/useCoachPlan';
 import { useTrainingContext } from '../../hooks/useTrainingContext';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
 import PageBar from '../../components/PageBar';
+import NoteImport from './NoteImport';
+import { longerDuration } from '../../lib/noteSuggest';
 import ProgramBuilder from './ProgramBuilder';
 import './library.css';
 import { WeekStrip } from '../Auth/SplitPicker';
 import { splitGroups, splitName, splitWeek, splitWeekdays } from '../../lib/trainingSplits';
 import { TRAINING_DAYS } from '../../lib/trainingDays';
-import { noteToProgram } from '../../lib/noteProgram';
 import { adaptProgram, dayToSession, newId, planExercises, muscleLabel, programExerciseCount, programWeek, templateToProgram, weekPayload, weekdayLong, weekdayShort } from './programModel';
 
 // Program screens keep ids, not computed programs, so equipment or profile changes re-render them live.
@@ -50,10 +51,14 @@ export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile:
   const openTemplate = (template: ProgramTemplate) => { setNotice(''); setScreen({ kind: 'detail', templateId: template.id }); };
   const create = () => setScreen({ kind: 'build', isNew: true, draft: { id: newId('prog'), name: '', source: 'custom', days: [{ id: newId('day'), title: 'Day 1', exercises: [] }] } });
 
-  if (screen.kind === 'import') return <NoteImport trainingDays={profile.days ?? []} onCancel={() => setScreen({ kind: 'hub' })} onReady={draft => setScreen({ kind: 'build', isNew: true, from: { kind: 'import' },
-    // Notes rarely list rests, so imported exercises get the same rest rule as every other plan.
-    draft: { ...draft, days: draft.days.map(day => ({ ...day, exercises: day.exercises.map(row => { const hint = suggestFor(row, ctx); return { ...row, restSets: hint.restSets, restNext: hint.restNext }; }) })) } })}/>;
-  if (screen.kind === 'build') return <ProgramBuilder ctx={ctx} initial={screen.draft} isNew={screen.isNew} initialDay={screen.initialDay} onCancel={() => setScreen(screen.from ?? { kind: 'hub' })} onSaved={saved => { setNotice(`${saved.name} saved to My programs.`); setScreen({ kind: 'detail', program: saved }); }}/>;
+  const builder = (screen: Extract<Screen, { kind: 'build' }>) => <ProgramBuilder ctx={ctx} initial={screen.draft} isNew={screen.isNew} initialDay={screen.initialDay} onCancel={() => setScreen(screen.from ?? { kind: 'hub' })} onSaved={saved => { setNotice(`${saved.name} saved to My programs.`); setScreen({ kind: 'detail', program: saved }); }}/>;
+
+  if (screen.kind === 'import' || screen.kind === 'build' && screen.from?.kind === 'import') return <>
+    {/* Kept while the program is reviewed, so Back returns to the notes and choices. */}
+    <div hidden={screen.kind === 'build'}><NoteImport profile={profile} ctx={ctx} onCancel={() => setScreen({ kind: 'hub' })} onReady={draft => setScreen({ kind: 'build', isNew: true, from: { kind: 'import' }, draft })}/></div>
+    {screen.kind === 'build' && builder(screen)}
+  </>;
+  if (screen.kind === 'build') return builder(screen);
   if (screen.kind === 'detail' || screen.kind === 'day') {
     const template = TEMPLATES.find(item => item.id === screen.templateId);
     // Templates are stored in their full-gym form; the equipment fit is applied on every render.
@@ -72,7 +77,7 @@ export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile:
         const day = program.days.find(item => item.id === screen.dayId);
         if (day) return <ProgramDayView key={day.id} {...shared} day={day} ctx={ctx} onBack={toOverview} onSelect={dayId => setScreen({ kind: 'day', dayId, ...ref })} onOpenPlan={onOpenPlan} onDayDeleted={toOverview}/>;
       }
-      return <ProgramOverview key={base.id} {...shared} swaps={swaps} equipment={equipmentLabel(profile.equipment)} notice={notice}
+      return <ProgramOverview key={base.id} {...shared} profile={profile} swaps={swaps} equipment={equipmentLabel(profile.equipment)} notice={notice}
         onBack={() => { setNotice(''); setScreen({ kind: 'hub' }); }}
         onOpenDay={dayId => setScreen({ kind: 'day', dayId, ...ref })}
         onApplied={onOpenPlan}
@@ -162,7 +167,7 @@ function useDayDelete(base: SavedProgram, onDone: () => void) {
 }
 
 /** Page 1: the whole split, one row per weekday, with actions per day and for the whole program. */
-function ProgramOverview({ program, base, template, owned, planVersion, swaps, equipment, notice, onEdit, onBack, onOpenDay, onApplied, onDeleted }: Shared & { swaps: { from: string; to: string }[]; equipment: string; notice: string; onBack: () => void; onOpenDay: (dayId: string) => void; onApplied: () => void; onDeleted: () => void }) {
+function ProgramOverview({ profile, program, base, template, owned, planVersion, swaps, equipment, notice, onEdit, onBack, onOpenDay, onApplied, onDeleted }: Shared & { profile: Profile; swaps: { from: string; to: string }[]; equipment: string; notice: string; onBack: () => void; onOpenDay: (dayId: string) => void; onApplied: () => void; onDeleted: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(notice);
@@ -174,6 +179,22 @@ function ProgramOverview({ program, base, template, owned, planVersion, swaps, e
   const exercises = programExerciseCount(program);
   const avgMinutes = week.length ? Math.round(week.reduce((sum, item) => sum + sessionMinutes(item.day.exercises), 0) / week.length / 5) * 5 : 0;
   const summary = week.map(item => `${weekdayShort[item.dayIndex]} ${item.day.title}`).join(', ');
+  // Your own program can need more time than your session length allows. The two change together, or not at all.
+  const longest = Math.max(0, ...week.map(item => sessionMinutes(item.day.exercises.map(row => ({ ...row, ...restWithPreference(row.restSets, row.restNext, profile.restSeconds) })))));
+  const longer = owned && program.source === 'custom' ? longerDuration(longest, profile.duration) : null;
+  const useProgram = async (version: string) => {
+    if (!longer) return api.replaceCoachWeek({ programVersion: version, days: weekPayload(program) });
+    await api.updateProfile({ duration: longer });
+    try {
+      // Session length is part of what a weekly plan is made for, so the longer one has a plan version of its own.
+      const fresh = await api.getCoachPlan(true);
+      if (!fresh.programVersion) throw new Error('Your plan is still loading. Please try again.');
+      await api.replaceCoachWeek({ programVersion: fresh.programVersion, days: weekPayload(program) });
+    } catch (err) {
+      await api.updateProfile({ duration: profile.duration }).catch(() => undefined);
+      throw err;
+    } finally { void api.getProfile(true).catch(() => undefined); }
+  };
   const run = async (action: () => Promise<unknown>, fallback: string) => {
     setBusy(true); setError('');
     try { await action(); return true; }
@@ -182,7 +203,7 @@ function ProgramOverview({ program, base, template, owned, planVersion, swaps, e
   };
   const apply = async () => {
     if (!planVersion) { setError('Your plan is still loading. Check your connection and try again.'); return; }
-    if (await run(() => api.replaceCoachWeek({ programVersion: planVersion, days: weekPayload(program) }), 'Could not update your weekly plan.')) { setConfirm(null); onApplied(); }
+    if (await run(() => useProgram(planVersion), 'Could not update your weekly plan.')) { setConfirm(null); onApplied(); }
   };
   const save = async () => { if (await run(() => api.saveProgram({ ...base, id: newId('prog') }), 'Could not save this program.')) setSaved(`${program.name} saved to My programs.`); };
   const remove = async () => { if (await run(() => api.deleteProgram(program.id), 'Could not delete this program.')) onDeleted(); else setConfirm(null); };
@@ -225,7 +246,7 @@ function ProgramOverview({ program, base, template, owned, planVersion, swaps, e
       <button type="button" className="pq-button" onClick={() => onEdit()} disabled={busy}>Customize</button>
     </>}</div>
     <div className="k-dock"><button type="button" className="pq-button is-primary" disabled={busy || !week.length || !online} title={online ? undefined : 'Needs an internet connection'} onClick={() => { setError(''); setConfirm('apply'); }}>Use as my weekly plan</button></div>
-    {confirm === 'apply' && <DeleteConfirmation tone="primary" icon="calendar" title="Replace your weekly plan?" description={`Your Today tab will follow ${program.name}: ${summary}. Every other day becomes a rest day. Logged workouts are kept. Changing your goal, training days or equipment later builds a new plan.`} confirmLabel="Replace weekly plan" busyLabel="Updating…" busy={busy} error={error} onCancel={() => setConfirm(null)} onConfirm={() => void apply()}/>}
+    {confirm === 'apply' && <DeleteConfirmation tone="primary" icon="calendar" title="Replace your weekly plan?" description={`Your Today tab will follow ${program.name}: ${summary}. Every other day becomes a rest day. Logged workouts are kept.${longer ? ` Your session length changes from ${profile.duration} to ${longer}, because the longest workout takes about ${longest} min.` : ''} Changing your goal, training days or equipment later builds a new plan.`} confirmLabel="Replace weekly plan" busyLabel="Updating…" busy={busy} error={error} onCancel={() => setConfirm(null)} onConfirm={() => void apply()}/>}
     {confirm === 'delete' && <DeleteConfirmation title="Delete this program?" description={`${program.name} will be removed from My programs. Logged workouts and your weekly plan are kept.`} confirmLabel="Delete program" busy={busy} error={error} onCancel={() => setConfirm(null)} onConfirm={() => void remove()}/>}
   </div>;
 }
@@ -296,23 +317,5 @@ function ProgramDayView({ program, base, template, owned, planVersion, day, ctx,
       <div className="k-chips " role="radiogroup" aria-label="Day of the week">{weekdayShort.map((name, index) => <button type="button" role="radio" className="k-chip" key={name} aria-checked={target === index} aria-label={weekdayLong[index]} onClick={() => setTarget(index)} disabled={busy}>{name}</button>)}</div>
     </DeleteConfirmation>}
     {dayDelete.dialog}
-  </div>;
-}
-
-/** Paste a workout note, then review the parsed program in the normal Program builder before saving. */
-function NoteImport({ trainingDays, onCancel, onReady }: { trainingDays: string[]; onCancel: () => void; onReady: (draft: SavedProgram) => void }) {
-  const [text, setText] = useState('');
-  const [error, setError] = useState('');
-  const next = () => {
-    const draft = noteToProgram(text, newId('prog'), () => newId('day'), trainingDays);
-    if (!draft) { setError('No exercises found. Number each exercise (for example "1. Bench Press") and list working sets like "20 kg x 8".'); return; }
-    onReady(draft);
-  };
-  return <div>
-    <PageBar title="Import from notes" backLabel="Back to programs" onBack={onCancel}/>
-    <p className="k-lead">Paste your workout note. Day headings (Push day, Leg day), numbered exercises and working sets such as <b>20 kg x 8</b> or <b>Bar + 25 kg x 10</b> become a program. Warm-up sets are skipped; the heaviest working weight is used.</p>
-    <label className="k-field lx-gap"><span className="k-label">Workout note</span><textarea className="k-input lx-note-input" aria-invalid={error ? true : undefined} value={text} maxLength={20000} rows={12} onChange={event => { setText(event.target.value); setError(''); }} placeholder={'PUSH DAY\n1. Smith Machine Bench Press\nWorking set:\nBar + 25 kg x 8\nBar + 25 kg x 10'}/></label>
-    {error && <p className="k-error lx-gap" role="alert">{error}</p>}
-    <div className="k-dock"><button type="button" className="pq-button is-primary" disabled={!text.trim()} onClick={next}>Review program</button></div>
   </div>;
 }

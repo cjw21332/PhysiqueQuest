@@ -174,3 +174,71 @@ test.describe('on a touch phone', () => {
     await shot(page, info, '09-touch-builder');
   });
 });
+
+test('notes are completed around the equipment, rest and schedule, and the session length follows', async ({ page }, info) => {
+  const state = await fixture(page);
+  Object.assign(state.profile, { duration: '45 min', restSeconds: 180, days: ['Monday', 'Tuesday', 'Thursday'] });
+  const calls = [];
+  await page.route('**/api/profile', route => {
+    if (route.request().method() !== 'PUT') return route.fallback();
+    calls.push(['profile', route.request().postDataJSON()]); Object.assign(state.profile, route.request().postDataJSON());
+    return route.fulfill({ json: state.profile });
+  });
+  // The server keeps one weekly plan per session length.
+  await page.route('**/api/coach/plan**', route => {
+    const version = state.profile.duration === '45 min' ? 'a'.repeat(64) : 'b'.repeat(64);
+    if (route.request().method() === 'GET') return route.fulfill({ json: { ...plan, programVersion: version, duration: state.profile.duration } });
+    calls.push(['week', route.request().postDataJSON()]);
+    return route.fulfill({ json: { ...plan, programVersion: version, duration: state.profile.duration } });
+  });
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/coach/programs');
+  await page.getByRole('button', { name: 'Import from notes' }).click();
+  const notes = page.getByLabel('Your workout notes'), next = page.getByRole('button', { name: 'Continue' });
+  await notes.fill('milk, eggs');
+  await next.click();
+  await expect(page.locator('.k-error')).toContainText('No exercises found.');
+  // Biceps on push day: this person trains triceps with back.
+  await notes.fill('Push day\n1. Dumbbell Shoulder Press 3x10 14 kg\n2. Dumbbell Curl 2x12 10 kg\n\nPull day\n1. Dumbbell Row 3x10 16 kg');
+  await expect(page.locator('.lx-found')).toHaveText('3 exercises in 2 days');
+  await next.click();
+  const push = page.getByRole('group', { name: 'Push' }), pull = page.getByRole('group', { name: 'Pull' }), bench = page.getByRole('button', { name: 'Bench', exact: true });
+  await expect(page.getByRole('group', { name: 'Your equipment' }).getByRole('button')).toHaveText(['Dumbbell', 'Bench']);
+  await expect(bench).toHaveAttribute('aria-pressed', 'false');
+  await expect(push).toContainText('Dumbbell Floor Press');
+  await expect(push).toContainText('Biceps, long head');
+  await expect(push).toContainText('Brachialis');
+  await expect(push).not.toContainText('Triceps');
+  await expect(pull).toContainText('Triceps, long head');
+  await expect(page.getByRole('group', { name: 'Legs' })).toContainText('New day');
+  await expect(page.locator('.k-notice')).toContainText('changes from 45 min to 60+ min');
+  expect(await noOverflow(page)).toBe(true);
+  await shot(page, info, '10-complete-notes');
+  await bench.click();
+  await expect(push).toContainText('Dumbbell Bench Press');
+  await bench.click();
+  await push.getByRole('button', { name: /Upward Fly/ }).click();
+  await page.getByRole('button', { name: /^Add \d+ and review$/ }).click();
+  await expect(page.getByRole('tab')).toHaveCount(3);
+  // Back keeps the notes and the choices.
+  await page.getByRole('button', { name: /^Back/ }).click();
+  await expect(push.getByRole('button', { name: /Upward Fly/ })).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: /^Add \d+ and review$/ }).click();
+  await page.getByRole('button', { name: 'Save program' }).click();
+  await expect.poll(() => state.puts.length).toBe(1);
+  const saved = state.puts[0].days;
+  expect(saved.map(day => [day.title, day.weekday])).toEqual([['Push', 0], ['Pull', 1], ['Legs', 3]]);
+  expect(saved[0].exercises.slice(0, 2)).toMatchObject([{ name: 'Dumbbell Shoulder Press', sets: 3, reps: '10', weight: 14 }, { name: 'Dumbbell Curl', sets: 2, reps: '12', weight: 10 }]);
+  expect(saved.flatMap(day => day.exercises).every(row => row.restSets === 180 && row.restNext === 240)).toBe(true);
+  expect(saved[0].exercises.map(row => row.name)).not.toContain('Standing Dumbbell Upward Fly');
+  expect(calls).toEqual([]);
+
+  // Using it changes the session length first, then writes the week to the plan that belongs to that length.
+  await page.getByRole('button', { name: 'Use as my weekly plan' }).click();
+  await expect(page.getByRole('dialog')).toContainText('from 45 min to 60+ min');
+  await page.getByRole('button', { name: 'Replace weekly plan' }).click();
+  await expect.poll(() => calls.length).toBe(2);
+  expect(calls[0]).toEqual(['profile', { duration: '60+ min' }]);
+  expect(calls[1][1].programVersion).toBe('b'.repeat(64));
+  expect(calls[1][1].days.map(day => day.dayIndex)).toEqual([0, 1, 3]);
+});

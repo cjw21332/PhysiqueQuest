@@ -8,6 +8,7 @@ import AppNotice from './AppNotice';
 export const WHATS_NEW_VERSION = '1.9.17';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
   { icon: 'trend', title: 'Clearer charts', text: 'Weight, lifts, training and food now read at a glance. Press a chart for the exact number.' },
+  { icon: 'clipboard', title: 'Smarter import from notes', text: 'Paste your notes and see what to add for every muscle, with the equipment you have.' },
   { icon: 'home', title: 'A calmer look on every page', text: 'White lists, bigger numbers and a title that stays while you scroll.' },
   { icon: 'tab-coach', title: 'You choose how to train', text: 'Start workout always asks: camera, by hand, or review a video.' },
   { icon: 'check-circle', title: 'A cleaner Coach', text: 'Edit day, catch up, check-in and weights are behind the three dots.' },
