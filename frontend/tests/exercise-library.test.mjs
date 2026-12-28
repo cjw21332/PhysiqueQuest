@@ -29,6 +29,7 @@ test('the plan renders its loading, error and rest-day states (Programs and Libr
       if (name.endsWith('/WeekCheckIn')) return { default: () => null };
       if (name.endsWith('/WorkoutRoute')) return { PlanRoute: () => null, RestRoute: () => null, SavedRoute: () => null, savedLead: () => '', trained: () => true };
       if (name.endsWith('/Tone')) return { IconTile: () => null };
+      if (name.endsWith('/Sheet')) return () => null;
       if (name.endsWith('/useBackendConnection')) return { useBackendConnection: () => true };
       if (name.endsWith('/ExerciseInsights')) return { default: ({ children }) => children };
       if (name.endsWith('/useWorkoutHistory')) return { useWorkoutHistory: () => ({ workouts: [], workoutLoading: false, workoutError: '' }) };

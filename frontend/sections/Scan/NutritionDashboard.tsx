@@ -180,9 +180,9 @@ export default function NutritionDashboard({
 
       <section className="k-block" aria-label="More">
         <div className="k-group">
-          <button type="button" className="k-row" onClick={onPlan}><IconTile name="goal" tone="green"/><span className="k-grow"><strong>Dietary plan</strong>{!planned && <small>Using a standard {calorieTarget.toLocaleString()} kcal target</small>}</span><Icon name="chevron-right" size={20} /></button>
-          <button type="button" className="k-row" onClick={onSupplements}><IconTile name="dose" tone="green"/><span className="k-grow"><strong>Supplement guide</strong></span><Icon name="chevron-right" size={20} /></button>
-          <button type="button" className="k-row" onClick={onHistory}><IconTile name="catch-up" tone="amber"/>
+          <button type="button" className="k-row" onClick={onPlan}><IconTile name="diet" tone="green"/><span className="k-grow"><strong>Dietary plan</strong>{!planned && <small>Using a standard {calorieTarget.toLocaleString()} kcal target</small>}</span><Icon name="chevron-right" size={20} /></button>
+          <button type="button" className="k-row" onClick={onSupplements}><IconTile name="supplement" tone="green"/><span className="k-grow"><strong>Supplement guide</strong></span><Icon name="chevron-right" size={20} /></button>
+          <button type="button" className="k-row" onClick={onHistory}><IconTile name="food-log" tone="amber"/>
             <span className="k-grow"><strong>Food history</strong>{historyAverage ? <small>{`7-day average ${historyAverage.toLocaleString()} kcal`}</small> : null}</span>
             <Icon name="chevron-right" size={20} />
           </button>

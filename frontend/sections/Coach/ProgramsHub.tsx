@@ -1,5 +1,4 @@
 'use client';
-import { TrainingModeLine, type TrainingMode } from './SessionChoice';
 import { equipmentLabel as labelFor } from '../../lib/equipment';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
@@ -38,7 +37,7 @@ function WeekDots({ days, label }: { days: (number | undefined)[]; label: string
   return <span className="lx-dots" role="img" aria-label={label}>{weekdayShort.map((day, index) => <i key={day} className={days.includes(index) ? 'is-on' : ''} aria-hidden="true">{day[0]}</i>)}</span>;
 }
 
-export default function ProgramsHub({ profile, mode, onChangeMode, onStart, onOpenPlan }: { profile: Profile; mode?: TrainingMode | null; onChangeMode?: StartFn; onStart: StartFn; onOpenPlan: () => void }) {
+export default function ProgramsHub({ profile, onStart, onOpenPlan }: { profile: Profile; onStart: StartFn; onOpenPlan: () => void }) {
   const router = useRouter();
   const ctx = useTrainingContext(profile);
   const { programs, loading, error, refresh } = useSavedPrograms();
@@ -68,7 +67,7 @@ export default function ProgramsHub({ profile, mode, onChangeMode, onStart, onOp
         const initialDay = Math.max(0, program.days.findIndex(day => day.id === dayId));
         setScreen({ kind: 'build', isNew: !!template, initialDay, from: screen, draft: template ? { ...program, id: newId('prog'), days: program.days.map(day => ({ ...day, id: newId('day') })) } : program });
       };
-      const shared = { program, base, template, owned: !template, planVersion: plan?.programVersion, mode, onChangeMode, onStart, onEdit: edit };
+      const shared = { program, base, template, owned: !template, planVersion: plan?.programVersion, onStart, onEdit: edit };
       if (screen.kind === 'day') {
         const day = program.days.find(item => item.id === screen.dayId);
         if (day) return <ProgramDayView key={day.id} {...shared} day={day} ctx={ctx} onBack={toOverview} onSelect={dayId => setScreen({ kind: 'day', dayId, ...ref })} onOpenPlan={onOpenPlan} onDayDeleted={toOverview}/>;
@@ -143,7 +142,7 @@ export default function ProgramsHub({ profile, mode, onChangeMode, onStart, onOp
   </div>;
 }
 
-type Shared = { program: SavedProgram; base: SavedProgram; template?: ProgramTemplate; owned: boolean; planVersion?: string; mode?: TrainingMode | null; onChangeMode?: StartFn; onStart: StartFn; onEdit: (dayId?: string) => void };
+type Shared = { program: SavedProgram; base: SavedProgram; template?: ProgramTemplate; owned: boolean; planVersion?: string; onStart: StartFn; onEdit: (dayId?: string) => void };
 
 /** Removes one day from your own program; the saved list refreshes from the response. */
 function useDayDelete(base: SavedProgram, onDone: () => void) {
@@ -232,7 +231,7 @@ function ProgramOverview({ program, base, template, owned, planVersion, swaps, e
 }
 
 /** Page 2: one training day with its exercises; start it, edit it, delete it or put it on your weekly plan. */
-function ProgramDayView({ program, base, template, owned, planVersion, day, ctx, mode, onChangeMode, onStart, onEdit, onBack, onSelect, onOpenPlan, onDayDeleted }: Shared & { day: ProgramDay; ctx: TrainingContext; onBack: () => void; onSelect: (dayId: string) => void; onOpenPlan: () => void; onDayDeleted: () => void }) {
+function ProgramDayView({ program, base, template, owned, planVersion, day, ctx, onStart, onEdit, onBack, onSelect, onOpenPlan, onDayDeleted }: Shared & { day: ProgramDay; ctx: TrainingContext; onBack: () => void; onSelect: (dayId: string) => void; onOpenPlan: () => void; onDayDeleted: () => void }) {
   const week = programWeek(program);
   const weekday = week.find(item => item.day.id === day.id)?.dayIndex ?? day.weekday ?? (new Date().getDay() + 6) % 7;
   const [target, setTarget] = useState(weekday);
@@ -292,7 +291,6 @@ function ProgramDayView({ program, base, template, owned, planVersion, day, ctx,
         {owned && <button type="button" className="pq-button is-quiet-danger" onClick={() => dayDelete.ask(day)} disabled={busy || !dayDelete.canDelete(day)}>Delete day</button>}
       </div>
     </div>
-    {day.exercises.length > 0 && <TrainingModeLine mode={mode} onChange={onChangeMode && (() => onChangeMode(...session))}/>}
     <div className="k-dock"><button type="button" className="pq-button is-primary" disabled={!day.exercises.length || day.exercises.length > 50} onClick={() => onStart(...session)}>Start {day.title}</button></div>
     {applying && <DeleteConfirmation tone="primary" icon="calendar" title={`Use ${day.title} in your plan?`} description={`It replaces the ${weekdayLong[target]} workout in your Today tab. Your other days stay the same.`} confirmLabel={`Use on ${weekdayLong[target]}`} busyLabel="Updating…" busy={busy} error={error} onCancel={() => setApplying(false)} onConfirm={() => void apply()}>
       <div className="k-chips " role="radiogroup" aria-label="Day of the week">{weekdayShort.map((name, index) => <button type="button" role="radio" className="k-chip" key={name} aria-checked={target === index} aria-label={weekdayLong[index]} onClick={() => setTarget(index)} disabled={busy}>{name}</button>)}</div>

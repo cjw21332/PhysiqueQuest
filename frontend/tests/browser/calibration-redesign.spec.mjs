@@ -103,7 +103,7 @@ test('height in feet never shows 12 inches, and Continue accepts the number show
 test('splits are listed by day count, always with their rest days', async ({ page }) => {
   await openAt(page, 'How many days can you train?');
   const list = page.getByRole('group', { name: 'Training split' });
-  for (const [count, names] of Object.entries({ 2: ['Full Body', 'Upper / Lower'], 3: ['Full Body', 'Upper / Lower / Full Body', 'Push / Pull / Legs'], 4: ['Upper / Lower', 'Full Body', 'PHUL', 'Push / Pull', 'Torso / Limbs', 'Front / Rear'], 5: ['Push / Pull / Legs + Upper / Lower', 'PHAT', 'Body Part Split', 'Full Body'], 6: ['Push / Pull / Legs', 'Upper / Lower', 'Full Body', 'Arnold Split'] })) {
+  for (const [count, names] of Object.entries({ 2: ['Full Body', 'Upper / Lower', 'Push / Pull'], 3: ['Full Body', 'Upper / Lower / Full Body', 'PPL: Push / Pull / Legs', 'Upper / Lower / Upper', 'Lower / Upper / Lower', 'Full Body Strength'], 4: ['Upper / Lower', 'Full Body', 'PHUL', 'Push / Pull', 'Torso / Limbs', 'Front / Rear', 'PPL + Full Body', 'Bro Split'], 5: ['PPL + Upper / Lower (PPLUL)', 'Arnold + Upper / Lower', 'PHAT', 'Bro Split (Body Part)', 'Full Body'], 6: ['PPL: Push / Pull / Legs', 'Upper / Lower', 'Full Body', 'Arnold Split', 'PPL x Arnold'] })) {
     await page.getByRole('button', { name: `${count} days`, exact: true }).click();
     const cards = list.locator('.sp-card').filter({ visible: true });
     expect((await cards.locator('.sp-name strong').allTextContents()).sort()).toEqual([...names].sort());
@@ -127,7 +127,7 @@ test('changing the days keeps the choice until another split is picked', async (
   await next(page).click();
   await expect(page.getByRole('button', { name: '3 days', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText('Upper / Lower does not fit 3 days.')).toBeVisible();
-  await page.getByRole('button', { name: 'Push / Pull / Legs', exact: true }).click();
+  await page.getByRole('button', { name: 'PPL: Push / Pull / Legs', exact: true }).click();
   await next(page).click();
   // The person moved a day, so the new split keeps their days.
   for (const name of ['Monday Push', 'Tuesday Pull', 'Thursday Legs']) await expect(page.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');

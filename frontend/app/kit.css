@@ -217,6 +217,12 @@
   .k-skel { animation: k-pulse 1.4s ease-in-out infinite; }
   @keyframes k-pulse { 50% { opacity: .5; } }
   .k-enter { animation: k-enter .22s ease-out; }
+  /* A fold grows open and shut; without this its rows appear all at once, which reads as a blink. */
+  @supports (interpolate-size: allow-keywords) {
+    :is(.k-page, .pq-sheet) details { interpolate-size: allow-keywords; }
+    :is(.k-page, .pq-sheet) details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size .24s cubic-bezier(.2, .7, .2, 1), opacity .18s ease-out, content-visibility .24s allow-discrete; }
+    :is(.k-page, .pq-sheet) details[open]::details-content { block-size: auto; opacity: 1; }
+  }
   @keyframes k-enter { from { opacity: 0; transform: translateY(6px); } }
 }
 @media (prefers-reduced-motion: reduce) { :is(.k-row, .k-tile, .k-icon, .k-text, .k-chip, .k-stat, .k-option, .k-pill, .k-seg > button, .k-tabs > button, .k-track > span, .k-input, .pq-button) { transition: none; } }

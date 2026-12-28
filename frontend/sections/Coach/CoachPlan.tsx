@@ -12,7 +12,7 @@ import type { CoachExercise, WorkoutSessionRecord } from '../../lib/api';
 import { formatLoad, restWithPreference, suggestFor } from '../../lib/programSuggest';
 import ProgramDayEditor from './ProgramDayEditor';
 import WeekCheckIn from './WeekCheckIn';
-import type { TrainingMode } from './SessionChoice';
+import Sheet from '../../components/Sheet';
 import { PlanRoute, RestRoute, SavedRoute, savedLead, trained } from './WorkoutRoute';
 import { useTrainingContext } from '../../hooks/useTrainingContext';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
@@ -21,33 +21,31 @@ import { IconTile } from '../../components/Tone';
 
 const hasLoad = (prescription = '') => /(?:@|·)\s*(?:[A-Za-z][A-Za-z .-]{0,30}?\s*\+\s*)?\d+(?:\.\d+)?\s*(?:kg|lbs?)\b/i.test(prescription);
 
-/** How the workout runs, beside its length. Without onChange it only says so: an open workout keeps the way it was started. */
-function ModeLine({ camera, onChange }: { camera: boolean; onChange?: () => void }) {
-  const label = <><Icon name={camera ? 'camera' : 'edit'} size={18}/>{camera ? 'Camera' : 'By hand'}</>;
-  return onChange ? <button type="button" className="k-text" aria-haspopup="dialog" onClick={onChange}>{label}<span className="visually-hidden">. Change how to train</span></button> : <span>{label}</span>;
-}
+const REOPENS = 'It reopens paused. Inputs you did not save come back only on this device.';
 
 // Programs and the exercise library are reached through the Coach tabs above this view.
-export default function CoachPlan({ profile, checking, open, openCamera = false, onResume, starting, mode, onChangeMode, onStart, onBrowse, onReport }: { profile: Profile; checking: boolean; /** The saved workout still in progress. */ open?: WorkoutSessionRecord | null; openCamera?: boolean; onResume?: () => void; starting?: boolean; mode?: TrainingMode | null; onChangeMode?: (exercises: CoachExercise[], title?: string) => void; onStart: (exercises: CoachExercise[], title?: string) => void; onBrowse: () => void; onReport: (workout: WorkoutSessionRecord) => void }) {
+export default function CoachPlan({ profile, checking, open, openCamera = false, onResume, starting, onStart, onBrowse, onReport }: { profile: Profile; checking: boolean; /** The saved workout still in progress. */ open?: WorkoutSessionRecord | null; openCamera?: boolean; onResume?: () => void; starting?: boolean; onStart: (exercises: CoachExercise[], title?: string) => void; onBrowse: () => void; onReport: (workout: WorkoutSessionRecord) => void }) {
   const { plan, loading, error, refresh } = useCoachPlan(profile as unknown as Record<string, unknown>);
   const ctx = useTrainingContext(profile);
   const online = useBackendConnection();
   const { workouts } = useWorkoutHistory();
   const [selectedDay, setSelectedDay] = useState(() => (new Date().getDay() + 6) % 7);
   const [editing, setEditing] = useState(false);
+  const [options, setOptions] = useState(false);
   const [weights, setWeights] = useState<WeightDisplay>('logged');
   useEffect(() => setWeights(readWeightDisplay()), []);
   const chooseWeights = (value: WeightDisplay) => { setWeights(value); saveWeightDisplay(value); };
 
-  const openView = open && <>
-    <section className="ch-hero"><h2 className="k-big">{titleCase(open.routineName || 'Your workout')}</h2><div className="wr-lead"><p className="k-lead">{savedLead(open)}</p><ModeLine camera={openCamera}/></div></section>
-    <SavedRoute key={open._id} workout={open} weights={weights}/>
-  </>;
-  const resumeNote = open && <p className="k-note">It reopens paused. Inputs you did not save come back only on this device.</p>;
+  const optionsButton = (dot = false) => <button type="button" className={`k-icon${dot ? ' has-dot' : ''}`} aria-label={`Workout options${dot ? ', missed workout to catch up on' : ''}`} aria-haspopup="dialog" onClick={() => setOptions(true)}><Icon name="more" size={22}/></button>;
+  const resumeNote = open && <p className="k-note">{REOPENS}</p>;
   const resumeDock = open && <div className="k-dock"><button type="button" className="pq-button is-primary" disabled={checking || starting} onClick={onResume}>{checking ? 'Checking saved workout…' : starting ? 'Opening…' : 'Resume workout'}</button></div>;
   const message = loading ? <div className="ch-stack" role="status" aria-label="Loading plan" aria-busy="true">{Array.from({ length: 6 }, (_, index) => <span key={index} className="k-skel"/>)}</div>
     : error || !plan ? <div className="k-empty" role="alert"><IconTile name="warning" tone="red"/><strong>Could not load your plan</strong><p>{error || 'Your profile is required to build a plan.'}</p><button type="button" className={`pq-button${open ? '' : ' is-primary'}`} onClick={() => void refresh()}>Try again</button></div>
     : !plan.days.length ? <div className="k-empty ch-hero"><IconTile name="dumbbell" tone="green"/><strong>No plan yet</strong><p>Pick a program, or build your own.</p><button type="button" className={`pq-button${open ? '' : ' is-primary'}`} onClick={onBrowse}>Browse programs</button></div> : null;
+  const openView = open && <>
+    <section className="ch-hero"><h2 className="k-big">{titleCase(open.routineName || 'Your workout')}</h2><div className="wr-lead"><p className="k-lead">{savedLead(open)}{openCamera && ', with camera'}</p>{plan && !message && optionsButton()}</div></section>
+    <SavedRoute key={open._id} workout={open} weights={weights}/>
+  </>;
   // An open workout does not need the plan, so it can always be resumed.
   if (message || !plan) return open ? <><div className="ch-today">{openView}<div className="ch-detail">{resumeNote}{!loading && message}</div></div>{resumeDock}</> : message;
 
@@ -78,7 +76,7 @@ export default function CoachPlan({ profile, checking, open, openCamera = false,
   const edit = { disabled: !plan.programVersion || !online, title: online ? undefined : 'Needs an internet connection', onClick: () => setEditing(true) };
   // The route lists this week; with nothing left in it, the next workout is in the coming week.
   const nextDay = isWorkoutDay || plan.days.some((day, index) => day.isWorkoutDay && index > selectedDay) ? undefined : [1, 2, 3, 4, 5, 6].map(step => plan.days.find(day => day.index === (selectedDay + step) % 7)).find(day => day?.isWorkoutDay);
-  const plain = !openHere && !doneHere, suggested = plain && rows.some(row => !hasLoad(row.exercise.prescription) && row.hint.weight !== undefined);
+  const notes = [open && REOPENS, isWorkoutDay && plan.libraryReady && rows.length > 0 && currentDay.availabilityNote, isWorkoutDay && plan.ageNote, isWorkoutDay && plan.intensityNote].filter((note): note is string => Boolean(note));
   const shown = openHere ? open : doneHere;
   const weighted = shown ? shown.sets?.some(set => set.loadKg !== undefined || set.loadValue !== undefined) || shown.exercises?.some(row => hasLoad(row.prescription))
     : plan.libraryReady && rows.some(row => /\d\s*(kg|lbs?)\b/i.test(`${row.exercise.prescription} ${row.hint.weight !== undefined ? formatLoad(row.hint) : ''}`));
@@ -101,42 +99,36 @@ export default function CoachPlan({ profile, checking, open, openCamera = false,
             <div className="wr-lead"><p className="k-lead">{doneHere ? savedLead(doneHere) : isWorkoutDay
               ? [onToday ? rows.length > 0 && `${rows.length} ${rows.length === 1 ? 'exercise' : 'exercises'}` : currentDay?.name, rows.length > 0 && plan.duration && `about ${plan.duration.replaceAll(' ', '\u00a0')}`].filter(Boolean).join(', ')
               : 'Your muscles grow while you rest'}</p>
-              {plain && !open && startable && mode && onChangeMode && <ModeLine camera={mode === 'camera'} onChange={() => onChangeMode(rows.map(row => row.session), currentDay.title)}/>}</div>
+              {optionsButton(!!catchUp)}</div>
           </section>
           {doneHere ? <SavedRoute key={doneHere._id} workout={doneHere} weights={weights}/>
             : !isWorkoutDay ? <RestRoute days={plan.days} dates={dates} selected={selectedDay} today={todayIndex} finished={finished} onDay={setSelectedDay} onReport={onReport}/>
             : !plan.libraryReady ? <div className="k-empty"><strong>Exercises coming soon</strong></div>
-            : rows.length ? <PlanRoute rows={rows} sets={plan.sets} weights={weights} edit={edit}/>
+            : rows.length ? <PlanRoute rows={rows} sets={plan.sets} weights={weights} edit={edit} tip={currentDay.formTip}/>
             : <p className="k-notice">No matching exercises for this day. Check your preferences.</p>}
         </>}
 
-        <div className="ch-detail">
-          {resumeNote}
-          {suggested && plan.libraryReady && <p className="k-note">Underlined weights are suggested starting points.</p>}
-          {isWorkoutDay && plan.libraryReady && <>
-            {!!rows.length && currentDay.availabilityNote && <p className="k-note">{currentDay.availabilityNote}</p>}
-            {plan.ageNote && <p className="k-note" role="note">{plan.ageNote}</p>}
-            {plan.intensityNote && <p className="k-note" role="note">{plan.intensityNote}</p>}
-          </>}
-          {weighted && <div className="k-seg ch-units" role="group" aria-label="Show weights in">
-            {(['logged', 'kg', 'lbs'] as const).map(option => <button type="button" key={option} aria-pressed={weights === option} onClick={() => chooseWeights(option)}>{option === 'logged' ? 'As logged' : option}</button>)}
-          </div>}
-          {isWorkoutDay && plan.libraryReady && currentDay.formTip && <aside className="ch-form"><IconTile name="lightbulb" tone="green"/><div><h3>{titleCase(currentDay.formTip.exerciseName)}</h3><p>{currentDay.formTip.text}</p></div></aside>}
-
-        <div className="k-group ch-more">
-          {nextDay && <button type="button" className="k-row" onClick={() => setSelectedDay(plan.days.indexOf(nextDay))}><IconTile name="tab-coach" tone="green"/><span className="k-grow"><strong>{titleCase(nextDay.title)}</strong><small>Next workout, {nextDay.name}</small></span><Icon name="chevron-right" size={20}/></button>}
+        {nextDay && <div className="k-group ch-more">
+          <button type="button" className="k-row" onClick={() => setSelectedDay(plan.days.indexOf(nextDay))}><IconTile name="tab-coach" tone="green"/><span className="k-grow"><strong>{titleCase(nextDay.title)}</strong><small>Next workout, {nextDay.name}</small></span><Icon name="chevron-right" size={20}/></button>
+        </div>}
+      </div>
+      {options && <Sheet title="Workout options" onClose={() => setOptions(false)}>
+        <div className="k-group">
+          <button type="button" className="k-row" disabled={edit.disabled} onClick={() => { setOptions(false); edit.onClick(); }}><IconTile name="edit" tone="green"/><span className="k-grow"><strong>Edit day</strong>{edit.title && <small>{edit.title}</small>}</span><Icon name="chevron-right" size={20}/></button>
+          {doneHere && !open && startable && <button type="button" className="k-row" disabled={checking || starting} onClick={() => { setOptions(false); start(); }}><IconTile name="retake" tone="green"/><span className="k-grow"><strong>Start again</strong><small>{titleCase(currentDay.title)}</small></span><Icon name="chevron-right" size={20}/></button>}
           {catchUp && <section aria-labelledby="ch-catchup-title"><details className="ch-more-fold">
             <summary className="k-row"><IconTile name="catch-up" tone="green"/><span className="k-grow"><strong id="ch-catchup-title" role="heading" aria-level={3}>Catch up on {missedNames}</strong><small>{catchUp.exercises.length} lifts, {catchUp.totalSets} sets</small></span><Icon name="chevron-down" size={20}/></summary>
             <div><ol>{catchUp.exercises.map(exercise => <li key={exercise.exerciseId}><span><b>{titleCase(exercise.name)}</b><small>{exercise.catchUpFrom ? `From ${titleCase(exercise.catchUpFrom)}` : 'Today'}</small></span><span>{convertWeightsInText(exercise.prescription ?? '', weights)}</span></li>)}</ol>
               <p className="k-note">Your program stays the same.</p>
-              <button type="button" className="k-pill" disabled={starting} onClick={() => onStart(catchUp.exercises.map(exercise => toRow(exercise).session), catchUp.title)}>Start catch-up workout</button></div>
+              <button type="button" className="k-pill" disabled={starting} onClick={() => { setOptions(false); onStart(catchUp.exercises.map(exercise => toRow(exercise).session), catchUp.title); }}>Start catch-up workout</button></div>
           </details></section>}
           <WeekCheckIn plannedDays={plan.days.filter(day => day.isWorkoutDay).length}/>
-          {doneHere && !open && startable && <button type="button" className="k-row" disabled={checking || starting} onClick={start}><IconTile name="retake" tone="green"/><span className="k-grow"><strong>Start again</strong><small>{titleCase(currentDay.title)}</small></span><Icon name="chevron-right" size={20}/></button>}
-          <button type="button" className="k-row" disabled={edit.disabled} onClick={edit.onClick}><IconTile name="edit" tone="green"/><span className="k-grow"><strong>Edit day</strong>{edit.title && <small>{edit.title}</small>}</span><Icon name="chevron-right" size={20}/></button>
         </div>
-        </div>
-      </div>
+        {weighted && <><h3 className="k-label">Show weights in</h3><div className="k-seg" role="group" aria-label="Show weights in">
+            {(['logged', 'kg', 'lbs'] as const).map(option => <button type="button" key={option} aria-pressed={weights === option} onClick={() => chooseWeights(option)}>{option === 'logged' ? 'As logged' : option}</button>)}
+          </div></>}
+        {notes.length > 0 && <><h3 className="k-label">About this workout</h3>{notes.map(note => <p className="k-note" key={note}>{note}</p>)}</>}
+      </Sheet>}
       {open ? resumeDock : doneHere ? <div className="k-dock"><button type="button" className="pq-button is-primary" onClick={() => onReport(doneHere)}>See report</button></div>
         : isWorkoutDay && <div className="k-dock"><button type="button" className="pq-button is-primary" disabled={checking || starting || !startable} onClick={start}>{checking ? 'Checking saved workout…' : starting ? 'Starting…' : 'Start workout'}</button></div>}
     </>}

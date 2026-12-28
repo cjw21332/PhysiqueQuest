@@ -5,12 +5,11 @@ import { Icon } from '../sections/Home/icons';
 import Sheet from './Sheet';
 import AppNotice from './AppNotice';
 
-export const WHATS_NEW_VERSION = '1.9.16';
+export const WHATS_NEW_VERSION = '1.9.17';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
-  { icon: 'tab-home', title: 'A new look', text: 'Every page is redesigned, with clearer text and fewer pop-ups.' },
-  { icon: 'tab-coach', title: 'Your workout as a route', text: 'Coach shows where to start, where you are and what comes next.' },
-  { icon: 'pulse', title: 'Muscles in 3D', text: 'Open Muscles in Progress and swipe to turn the body. Darker green means more sets.' },
-  { icon: 'camera', title: 'Log food in fewer taps', text: 'Scan food opens the camera, and a photo has one step before it is analysed.' },
+  { icon: 'tab-coach', title: 'You choose how to train', text: 'Start workout always asks: camera, by hand, or review a video.' },
+  { icon: 'check-circle', title: 'A cleaner Coach', text: 'Edit day, catch up, check-in and weights are behind the three dots.' },
+  { icon: 'calendar', title: 'More workout splits', text: 'Eight new splits for 2 to 6 days, and every named muscle gets an exercise in workouts of 45 minutes or more.' },
 ];
 // Shown once per version: the device remembers the version it showed, so reopening the app does not
 // repeat it. The per-launch flag stays honoured (tests and older builds set it).

@@ -1,4 +1,4 @@
-// Camera, permission and safety checks on the paths the app has now: Start workout / Change, then track, log or review a video.
+// Camera, permission and safety checks on the paths the app has now: Start workout, then track, log or review a video.
 // Everything is stubbed: no backend, no real camera upload, no real contact.
 //
 // Removed with their screen ("Live camera setup", gone since 1.9.9), so there is nothing left to drive:
@@ -51,14 +51,14 @@ const messages = (page, type) => page.evaluate(type => window.nativeMessages.fil
 const skipWarmUp = page => page.getByRole('button', { name: 'Skip warm-up' }).click();
 
 async function openReview(page) {
-  await page.getByRole('button', { name: 'Change how to train' }).click();
+  await page.getByRole('button', { name: 'Start workout', exact: true }).click();
   await page.getByRole('button', { name: /Review a video/ }).click();
   await expect(page.getByRole('heading', { name: 'See what to fix on every rep' })).toBeVisible();
 }
 
 test('a browser cannot track with the camera and never asks for it', async ({ page }) => {
   const requests = await fixture(page);
-  await page.getByRole('button', { name: 'Change how to train' }).click();
+  await page.getByRole('button', { name: 'Start workout', exact: true }).click();
   await expect(page.getByRole('button', { name: /Track with camera/ })).toBeDisabled();
   await expect(page.getByText('Needs the PhysiqueQuest phone app.')).toBeVisible();
   expect(await page.evaluate(() => window.cameraAsked)).toBe(0);

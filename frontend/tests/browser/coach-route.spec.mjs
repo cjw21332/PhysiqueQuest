@@ -122,7 +122,9 @@ test('a finished workout is ticked, opens its report and can start again', async
   await expect(current(page)).toHaveCount(1);
   await expect(current(page)).toContainText(/Finished\s*16 sets$/); // no points: the server has not given any
   await expect(page.getByText('Done in 42 min')).toBeVisible();
+  await page.getByRole('button', { name: 'Workout options' }).click();
   await expect(page.getByRole('button', { name: /^Start again/ })).toBeEnabled();
+  await page.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: 'See report' }).click();
   await expect(page.getByRole('heading', { name: 'Workout report' })).toBeVisible();
 });

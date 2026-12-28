@@ -92,7 +92,7 @@ function Route({ label, stops, edit }: { label: string; stops: Stop[]; edit?: Ed
 }
 
 /** The day's workout before it starts: warm-up, each exercise, finish. */
-export function PlanRoute({ rows, sets, weights, edit }: { rows: PlanRow[]; sets: string; weights: WeightDisplay; edit: EditDay }) {
+export function PlanRoute({ rows, sets, weights, edit, tip }: { rows: PlanRow[]; sets: string; weights: WeightDisplay; edit: EditDay; tip?: CoachDay['formTip'] }) {
   const warmup = warmupRoutine(rows.map(row => row.exercise));
   return <Route label="Exercises" edit={edit} stops={[
     ...(warmup.length ? [{ key: 'warm-up', title: 'Warm-up', state: 'now', eyebrow: 'Start here', icon: <Icon name="fire" size={26}/>, facts: <ul className="wr-facts wr-moves">{warmup.map(move => <li key={move.name}><span>{move.name}</span><span>{move.dose}</span></li>)}</ul> } satisfies Stop] : []),
@@ -105,7 +105,9 @@ export function PlanRoute({ rows, sets, weights, edit }: { rows: PlanRow[]; sets
         facts: <div className="wr-facts">
           <p>{[exercise.targetMuscle && muscleLabel(exercise.targetMuscle), exercise.equipment && equipmentLabel(exercise.equipment)].filter(Boolean).map(tag => titleCase(tag as string)).join(', ')}{exercise.tracking === 'AI tracked' && ', the camera can count reps'}</p>
           {rest.restNext !== rest.restSets && <p>Rest {formatRest(rest.restNext)} before the next exercise</p>}
+          {!dose.load && hint.weight !== undefined && <p>The weight is a suggestion to start with.</p>}
           {exercise.feedbackTip && <p>{convertWeightsInText(exercise.feedbackTip, weights)}</p>}
+          {tip?.exerciseName === exercise.name && <p>{tip.text}</p>}
         </div>,
       };
     }),

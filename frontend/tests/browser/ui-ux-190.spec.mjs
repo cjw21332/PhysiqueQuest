@@ -91,13 +91,14 @@ test('missed training days fold into today as a compound catch-up without changi
   ];
   await mockApi(page, { coachPlan: { programVersion: 'v1', goal: 'Build muscle', weekLabel: 'Week 1', sessionCount: 5, duration: '60 min', libraryReady: true, sets: '3 × 10', days } });
   await page.goto('/coach');
+  await page.getByRole('button', { name: 'Workout options, missed workout to catch up on' }).click();
   const card = page.getByRole('region', { name: 'Catch up on Push and Pull' });
   await expect(card).toBeVisible();
   await card.getByText(/\d lifts, \d+ sets/).click();
   await expect(card.getByRole('listitem')).toHaveText([/Barbell Back Squat.*Today.*3 × 5/, /Leg Extension.*Today/, /Barbell Row.*From Pull/, /Barbell Bench Press.*From Push.*2 ×/, /Cable Fly.*From Push/, /Barbell Curl.*From Pull/]);  // The regular Legs session is still there, unchanged.
   await expect(page.getByRole('heading', { name: 'Legs', level: 2 })).toBeVisible();
   await card.getByRole('button', { name: 'Start catch-up workout' }).click();
-  // With no other way of training saved, it starts by hand at once, with the catch-up exercises.
+  await page.getByRole('dialog', { name: 'Choose how to train' }).getByRole('button', { name: /Log manually/ }).click();
   await expect(page).toHaveURL(/\/coach\/session$/);
   await page.getByRole('button', { name: 'Skip warm-up' }).click();
   await page.getByRole('button', { name: 'Exercise 1 of 6, show all' }).click();

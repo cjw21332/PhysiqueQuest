@@ -64,12 +64,12 @@ test('Today shows personalised loads and rest, and the Programs tab lists splits
   await expect(page).toHaveURL(/\/coach\/programs$/);
   await expect(page.getByRole('heading', { name: 'Training splits' })).toBeVisible();
   const splitCards = page.getByRole('region', { name: 'Training splits' }).locator('.lx-program');
-  await expect(splitCards).toHaveCount(20);
+  await expect(splitCards).toHaveCount(28);
   await expect(page.getByRole('region', { name: 'Easier on your body' }).locator('.lx-program')).toHaveCount(5);
   await expect(page.locator('.lx-athlete')).toHaveCount(8);
   await expect(page.getByText('Matched to your equipment:')).toContainText('Dumbbell');
   await page.getByRole('button', { name: '4 days', exact: true }).click();
-  await expect(splitCards).toHaveCount(6);
+  await expect(splitCards).toHaveCount(8);
   for (const width of [320, 390]) { await page.setViewportSize({ width, height: 800 }); expect(await noOverflow(page)).toBe(true); }
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await shot(page, info, '02-programs');
@@ -81,7 +81,7 @@ test('splits adapt live to equipment changes, athlete programs do not, and saved
   await page.locator('.lx-program', { hasText: 'Push / Pull / Legs' }).first().click();
   // The program page explains the swaps; its day page lists the exercises.
   const openPush = () => page.getByRole('button', { name: /Push.*Open day/ }).first().click();
-  const back = () => page.getByRole('button', { name: /^Back to Push/ }).click();
+  const back = () => page.getByRole('button', { name: /^Back to PPL/ }).click();
   await expect(page.getByText(/Adapted to your equipment · \d+ swap/)).toBeVisible();
   await openPush();
   await expect(page.locator('.lx-exercise', { hasText: 'Dumbbell Bench Press' })).toBeVisible();
@@ -138,6 +138,7 @@ test('a custom program keeps optional reps and weight blank, saves rests, and st
   await shot(page, info, '06-custom-detail');
   await page.getByRole('button', { name: /Heavy upper, 2 exercises\. Open day/ }).click();
   await page.getByRole('button', { name: /Start Heavy upper/ }).click();
+  await page.getByRole('button', { name: /Log manually/ }).click();
   await expect(page).toHaveURL(/\/coach\/session$/);
   await page.getByRole('button', { name: 'Skip warm-up' }).click();
   // Workouts are journaled locally first, so check the session itself for the program's rest and load.

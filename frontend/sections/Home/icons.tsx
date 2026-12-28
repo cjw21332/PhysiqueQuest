@@ -1,4 +1,4 @@
-import { Activity, History, ScanText, Award, CalendarCheck, ChartPie, ChevronsUp, Flag, Hourglass, Layers, ListTodo, MessageCircle, Milestone, Pill, ArrowDown, ArrowLeft, ArrowUp, BicepsFlexed, BookOpen, Calendar, Camera, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleMinus, ClipboardList, Clock, Crown, Delete, Download, Dumbbell, Ellipsis, Flame, Funnel, GlassWater, GripVertical, HeartPulse, House, Image, KeyRound, Lightbulb, ListChecks, Lock, LogOut, Mail, Medal, Minus, Pencil, Phone, Plus, RotateCcw, ScanEye, ScanLine, Search, Share2, ShieldCheck, Smartphone, Star, Sun, Sunrise, Trash2, TrendingDown, TrendingUp, TriangleAlert, Trophy, Upload, User, X, type LucideIcon, Bell, Eye, EyeOff, LayoutGrid, Library, UserCheck, UserX, Users, Inbox, RefreshCw, SlidersHorizontal, Menu, ArrowRight, LayoutDashboard, Square, Zap, Apple, Coffee, Settings, Soup, Target, Utensils } from 'lucide-react';
+import { Activity, History, ScanText, Award, CalendarCheck, ChartPie, ChevronsUp, Flag, Hourglass, Layers, ListTodo, MessageCircle, Milestone, NotebookText, Pill, PillBottle, Salad, ScrollText, ArrowDown, ArrowLeft, ArrowUp, BicepsFlexed, BookOpen, Calendar, Camera, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleMinus, ClipboardList, Clock, Crown, Delete, Download, Dumbbell, Ellipsis, Flame, Funnel, GlassWater, GripVertical, HeartPulse, House, Image, KeyRound, Lightbulb, ListChecks, Lock, LogOut, Mail, Medal, Minus, Pencil, Phone, Plus, RotateCcw, ScanEye, ScanLine, Search, Share2, ShieldCheck, Smartphone, Star, Sun, Sunrise, Trash2, TrendingDown, TrendingUp, TriangleAlert, Trophy, Upload, User, X, type LucideIcon, Bell, Eye, EyeOff, LayoutGrid, Library, UserCheck, UserX, Users, Inbox, RefreshCw, SlidersHorizontal, Menu, ArrowRight, LayoutDashboard, Square, Zap, Apple, Coffee, Settings, Soup, Utensils } from 'lucide-react';
 import { PauseIcon } from '@phosphor-icons/react/Pause';
 import { PlayIcon } from '@phosphor-icons/react/Play';
 import { StarIcon } from '@phosphor-icons/react/Star';
@@ -23,7 +23,7 @@ const health: Record<string, string> = {
 };
 
 const lucide: Record<string, LucideIcon> = {
-  meal: Utensils, food: Utensils, 'meal-breakfast': Coffee, 'meal-lunch': Soup, 'meal-dinner': Utensils, 'meal-snack': Apple, goal: Target, settings: Settings,
+  meal: Utensils, food: Utensils, 'meal-breakfast': Coffee, 'meal-lunch': Soup, 'meal-dinner': Utensils, 'meal-snack': Apple, diet: Salad, supplement: PillBottle, 'food-log': NotebookText, quest: ScrollText, settings: Settings,
   // The tab bar sets its own line weight in bottomNav.css.
   'tab-home': House, 'tab-coach': Dumbbell, 'tab-scan': ScanLine, 'tab-quests': Trophy, 'tab-me': User,
   home: House, flash: Zap, scan: ScanLine, camera: Camera, smartphone: Smartphone, 'phone-device': Smartphone, phone: Phone,
@@ -39,6 +39,9 @@ const lucide: Record<string, LucideIcon> = {
   bell: Bell, eye: Eye, eyeOff: EyeOff, 'user-check': UserCheck, 'user-remove': UserX, users: Users, inbox: Inbox, refresh: RefreshCw, sliders: SlidersHorizontal, menu: Menu,
    accuracy: ScanEye, left: ChevronLeft, right: ChevronRight, unchecked: Square, overview: LayoutDashboard, 'arrow-right': ArrowRight, 'exercise-books': Library, 'library-dumbbells': Dumbbell, 'eq-dumbbell': Dumbbell, 'eq-full-gym': LayoutGrid,
 };
+
+// Material Symbols, Rounded (https://github.com/google/material-design-icons, Apache 2.0), path copied unchanged: mountain_flag.
+const GOAL = 'm8.7 12.925l1.375.925l1.475-.75q.2-.125.45-.125t.45.125l1.475.75l1.325-.875l-1-1.975h-4.6zM5.225 20H18.75l-2.6-5.225l-1.6 1.075q-.225.15-.487.163t-.513-.113L12 15.125l-1.55.775q-.25.125-.513.1t-.487-.175L7.8 14.75zM3.6 22q-.575 0-.862-.475T2.7 20.55l5.15-10.425q.25-.5.738-.813T9.65 9H11V3q0-.425.288-.712T12 2h5.2q.275 0 .425.238t.025.487l-.55 1.05q-.05.125-.05.225t.05.225l.55 1.05q.125.25-.025.487T17.2 6H13v3h1.25q.575 0 1.05.3t.75.8l5.225 10.45q.25.5-.037.975t-.863.475zm8.4-6.875';
 
 // Not in any approved library: the older drawings stay until the owner supplies or approves art. Do not add to this list.
 const unsourced: Record<string, ReactNode> = {
@@ -71,6 +74,7 @@ export function Icon({ name, size = 24, weight }: { name: string; size?: number;
   const hidden = { 'aria-hidden': true, focusable: false } as const;
   if (phosphor[name]) { const [Phosphor, standard] = phosphor[name]; return <Phosphor size={size} weight={weight ?? standard} {...hidden}/>; }
   if (health[name]) return <svg width={size} height={size} viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth={1} {...hidden}>{healthIcons[health[name]].map(d => <path key={d} d={d} fillRule="evenodd" clipRule="evenodd"/>)}</svg>;
+  if (name === 'goal') return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" {...hidden}><path d={GOAL}/></svg>;
   if (tabler[name]) { const Tabler = tabler[name]; return <Tabler size={size} stroke={2} {...hidden}/>; }
   if (unsourced[name]) return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" {...hidden}>{unsourced[name]}</svg>;
   const Lucide = lucide[name] ?? Star;

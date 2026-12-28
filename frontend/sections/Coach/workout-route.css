@@ -1,6 +1,7 @@
 /* A workout as a route: one stop per exercise on a line, one green card for where you are. */
 .wr-lead { display: flex; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 48px; }
 .k-page .wr-lead .k-lead { margin: 0; }
+.wr-lead > .k-icon { margin-right: -14px; }
 .wr-lead > span { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: var(--t-sub); font-weight: 650; }
 .wr-lead > .k-text { min-width: 48px; padding: 0; font-weight: 650; }
 

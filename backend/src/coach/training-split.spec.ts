@@ -77,6 +77,28 @@ describe('optional training split', () => {
     for (const duration of ['20 min', '30 min', '45 min']) expect(names(training({ split: 'torso-limbs-4', duration })[1]).join(), duration).toMatch(/Biceps|Triceps/);
   });
 
+  it('gives every muscle a split names an exercise, in any session length', () => {
+    // Many similar chest presses, as in the real library: they must not push triceps or biceps out of a short session.
+    const crowded = [...library, ...['Seated chest press', 'Cable chest fly', 'Decline bench press', 'Dumbbell squat', 'Pull-up'].map(name => ({ ...library[0], id: name, name, ...(name === 'Dumbbell squat' && { group: 'Quadriceps', targetMuscle: 'Quadriceps' }), ...(name === 'Pull-up' && { group: 'Back', targetMuscle: 'Back' }) }))];
+    const trains: [string[], RegExp][] = [[['quad', 'hamstring', 'glute', 'leg'], /squat|lunge|deadlift|leg|bridge|calf/i], [['chest'], /bench|chest|push-up|dumbbell fly/i], [['back'], /row|pulldown|pull-up/i], [['shoulder'], /overhead press|lateral/i], [['biceps'], /biceps/i], [['triceps'], /triceps/i]];
+    for (const [split, { days, rotation }] of Object.entries(TRAINING_SPLITS)) for (const [duration, count] of [['20 min', 3], ['30 min', 4], ['45 min', 6], ['60 min', 8]] as const) {
+      const week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].slice(0, days[0]);
+      const plan = new CoachPlanner().build({ ...base, days: week, split, duration }, crowded).days.filter(day => day.isWorkoutDay);
+      plan.forEach((day, index) => {
+        const named = trains.filter(([keys]) => keys.some(key => rotation[index % rotation.length][1].includes(key)));
+        // Three exercises cannot train five muscles: the biggest ones come first.
+        for (const [keys, pattern] of named.slice(0, count)) expect(names(day).join(), `${split} ${day.title} ${duration} ${keys[0]}`).toMatch(pattern);
+      });
+    }
+  });
+
+  it('keeps the main presses and pulls when an arm or calf exercise has a similar name', () => {
+    const lookalikes = [...library, { ...library[0], id: 'a', name: 'Cable pulldown biceps curl', group: 'Arms', targetMuscle: 'Arms' }, { ...library[0], id: 'b', name: 'Calf press', group: 'Calves', targetMuscle: 'Calves' }];
+    const plan = (profile: Partial<PlanProfile>) => new CoachPlanner().build({ ...base, ...profile }, lookalikes.filter(item => item.name !== 'Biceps curl' && item.name !== 'Calf raise')).days.filter(day => day.isWorkoutDay);
+    expect(names(plan({ split: 'ppl-fb-4', days: four })[1])).toContain('Lat pulldown');
+    expect(names(plan({ split: 'push-pull-2', days: ['Monday', 'Thursday'], conditions: ['Knee injury'] })[0])).toContain('Barbell bench press');
+  });
+
   it('uses low reps on heavy days only for experienced adults without health limits', () => {
     const bench = (profile: Partial<PlanProfile>) => { const [day] = training({ split: 'phul-4', activity: 'Active', ...profile }); return [day.title, day.exercises.find(exercise => exercise.name === 'Barbell bench press')?.prescription]; };
     expect(bench({})).toEqual(['Upper Heavy', '4 × 5']);

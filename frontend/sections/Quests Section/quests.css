@@ -21,7 +21,17 @@
 .k-group > .qx-fold { position: relative; }
 .qx-fold summary { box-sizing: border-box; list-style: none; }
 .qx-fold summary::-webkit-details-marker { display: none; }
+.qx-fold > summary > svg { transition: rotate .24s ease-out; }
 .qx-fold[open] > summary > svg { rotate: 180deg; }
+/* What a fold holds is one step smaller than its own row, and lines up under its title. */
+.qx-fold-body { padding: 0 0 8px 24px; }
+.qx-fold-body .k-row { gap: 12px; min-height: 54px; }
+.qx-fold-body .k-row strong { font-size: var(--t-sub); font-weight: 550; }
+.qx-fold-body .k-mark { width: 36px; height: 36px; border-radius: 12px; }
+.qx-fold-body .k-mark svg { width: 18px; height: 18px; }
+.qx-fold-body .qx-tick { width: 22px; height: 22px; }
+.qx-fold-body > .k-text { margin-left: 12px; }
+.qx-fold-body .qx-week { padding-left: 0; }
 .qx-rules summary { justify-content: flex-start; padding: 0; }
 .qx-rules p { margin-top: 4px; }
 

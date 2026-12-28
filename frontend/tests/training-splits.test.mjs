@@ -9,8 +9,8 @@ const words = (id, count) => splitWeek(findSplit(id), splitWeekdays(id, count)).
 const ids = list => list.map(item => item.id);
 
 test('each day count lists only its own splits, without twins, and keeps an earlier choice visible', () => {
-  assert.deepEqual(ids(splitGroups(2).main), ['fb-ab-2', 'ul-2']);
-  assert.deepEqual(ids(splitGroups(3).main), ['fbeod', 'u-l-fb-3', 'ppl-3']);
+  assert.deepEqual(ids(splitGroups(2).main), ['fb-ab-2', 'ul-2', 'push-pull-2']);
+  assert.deepEqual(ids(splitGroups(3).main), ['fbeod', 'u-l-fb-3', 'ppl-3', 'u-l-u-3', 'l-u-l-3', 'fb-strength-3']);
   assert.ok(!ids(splitGroups(4).main).includes('fbeod'));
   assert.ok(ids(splitGroups(4, 'fbeod').main).includes('fbeod'));
   assert.ok(ids(splitGroups(3, 'fb-u-l-3').main).includes('fb-u-l-3'));
@@ -47,6 +47,6 @@ test('suggested days can move, days the person picked cannot', () => {
 
 test('names drop the day count the list already shows, and muscles come from the exercises', () => {
   assert.equal(splitName(findSplit('fb-hf')), 'Full Body');
-  assert.equal(splitName(findSplit('ppl-3')), 'Push / Pull / Legs');
+  assert.equal(splitName(findSplit('ppl-3')), 'PPL: Push / Pull / Legs');
   assert.equal(sessionMuscles(['bench', 'row_bb', 'ohp']), 'chest, back, shoulders');
 });

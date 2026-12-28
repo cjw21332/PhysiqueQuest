@@ -261,6 +261,9 @@ test('Coach shows last week in brief with one change and its reason, and nothing
   await page.route('**/api/workouts?*', route => route.fulfill({ headers, json: records }));
   await page.goto('/coach');
   await expect(page.getByRole('region', { name: 'This week' })).toBeVisible();
+  const options = page.getByRole('button', { name: /^Workout options/ });
+  await options.click();
+  await expect(page.getByRole('button', { name: /^Edit day/ })).toBeVisible();
   await expect(page.getByText('Weekly check-in')).toHaveCount(0);
   const at = date => `${date}T04:00:00.000Z`;
   records = ['2026-12-16', '2026-12-14', '2026-12-08'].map(date => ({ _id: date, status: 'completed', startedAt: at(date), endedAt: at(date), exerciseIds: ['row'], exercises: [{ exerciseId: 'row', name: 'Dumbbell row', equipment: 'Dumbbells', sets: 1 }], sets: [{ setId: 'row:0', exerciseId: 'row', setIndex: 0, reps: 10, status: 'completed', source: 'manual', setType: 'normal' }] }));
@@ -268,6 +271,7 @@ test('Coach shows last week in brief with one change and its reason, and nothing
   await page.route('**/api/nutrition', route => route.fulfill({ headers, json: { water: [], dietaryPlan: { goal: 'Maintenance', calories: 2000, protein: 30, carbs: 40, fat: 30 }, meals: ['14', '15', '16'].map(date => ({ id: date, date: `2026-12-${date}`, name: 'Rice', meal: 'Lunch', calories: 1800, protein: 60, carbs: 200, fats: 40 })) } }));
   await page.evaluate(() => { for (const key of Object.keys(localStorage)) if (key.includes('cache')) localStorage.removeItem(key); });
   await page.reload();
+  await options.click();
   const card = page.getByRole('region', { name: 'Weekly check-in' });
   await expect(card).toContainText('Add a protein food to one meal a day');
   await expect(card.getByText('You averaged')).toBeHidden();
@@ -1009,6 +1013,7 @@ test('saved routine can be logged manually while the WebView is offline', async 
     await page.context().route('**/api/**',route => route.abort('internetdisconnected'));
     await page.context().setOffline(true);
     await page.getByRole('button',{name:'Start workout'}).click();
+    await page.getByRole('button',{name:/Log manually/}).click();
     await skipWarmup(page);
     await page.getByLabel('Reps, set 1',{exact:true}).fill('8');
     await page.getByRole('button',{name:'Log set 1',exact:true}).click();
@@ -1036,10 +1041,10 @@ test('the first set starts high on the screen, and starting and leaving take few
   await page.route('**/api/workouts?*', route => route.fulfill({ headers, json: [{ _id: 'previous', status: 'completed', startedAt: at, endedAt: at, exerciseIds: ['row'], sets: [10, 9].map((reps, setIndex) => ({ setId: `row:${setIndex}`, exerciseId: 'row', setIndex, reps, loadKg: 11.3398, loadValue: 25, loadUnit: 'lbs', status: 'completed', source: 'manual', setType: 'normal' })) }] }));
   await page.route('**/api/coach/plan', route => route.fulfill({ headers, json: { libraryReady: true, duration: '30 min', sets: '2 × 10', days: Array.from({ length: 7 }, (_, index) => ({ index, name: `Day ${index}`, title: 'Pull', isWorkoutDay: true, exercises: [{ ...row, tracking: 'Manual' }] })) } }));
   let taps = 0;
-  const tap = async name => { taps++; await page.getByRole('button', { name, exact: true }).click(); };
+  const tap = async name => { taps++; await page.getByRole('button', typeof name === 'string' ? { name, exact: true } : { name }).click(); };
   await page.goto('/coach');
-  await expect(page.getByRole('button', { name: /^By hand\b.*Change how to train/ })).toBeVisible();
   await tap('Start workout');
+  await tap(/^Log manually/);
   await tap('Skip warm-up');
   await expect(page.getByText('Last time 25 lbs for 10.')).toBeVisible();
   await expect(page.getByRole('group', { name: 'Warm-up sets' }).getByRole('button')).toHaveCount(2);
@@ -1047,7 +1052,7 @@ test('the first set starts high on the screen, and starting and leaving take few
   await tap('Log set 1');
   const rest = page.getByRole('region', { name: 'Rest time' });
   await expect(rest).toContainText('Set 2, 25 lbs for 9 reps');
-  expect(taps).toBe(3);
+  expect(taps).toBe(4); // Start always asks how to train
   await tap('Skip rest');
   // Warm-ups are over once a working set is logged.
   await expect(page.getByRole('group', { name: 'Warm-up sets' })).toHaveCount(0);
@@ -1211,7 +1216,7 @@ test('the report names a new personal best with its lift, and none for a first t
   await expect(best.getByRole('listitem')).toHaveCount(1);
   await expect(page.getByRole('region', { name: 'Workout summary' })).toContainText('Ended early');
 });
-test('the phone app asks once how to train, then starts that way until it is changed', async ({ page }) => {
+test('Start asks how to train every time, whatever was chosen before', async ({ page }) => {
   await fixture(page);
   await page.route('**/api/workouts/active', route => route.fulfill({ headers, json: null }));
   await page.route('**/api/coach/plan', route => route.fulfill({ headers, json: { libraryReady: true, duration: '30 min', sets: '2 × 10', days: Array.from({ length: 7 }, (_, index) => ({ index, name: `Day ${index}`, title: 'Pull', isWorkoutDay: true, exercises: [{ exerciseId: 'BJ0Hz5L', name: 'dumbbell bent over row', equipment: 'Dumbbell', prescription: '2 × 10', tracking: 'Manual' }] })) } }));
@@ -1228,17 +1233,13 @@ test('the phone app asks once how to train, then starts that way until it is cha
   await expect(page.getByRole('checkbox', { name: /I agree to camera tracking/ })).not.toBeChecked();
   await expect(page.getByRole('button', { name: 'Track set 1' })).toBeDisabled();
   await discard();
-  await expect(page.getByRole('button', { name: /^Camera\b.*Change how to train/ })).toBeVisible();
   await page.getByRole('button', { name: 'Start workout' }).click();
-  await skipWarmup(page);
-  await expect(sheet).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Track set 1' })).toBeVisible();
-  await discard();
-  await page.getByRole('button', { name: 'Change how to train' }).click();
+  await expect(page).toHaveURL(/\/coach$/);
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(page).toHaveURL(/\/coach$/);
+  await page.getByRole('button', { name: 'Start workout' }).click();
   await expect(sheet.getByRole('button', { name: /Review a video/ })).toBeVisible();
   await sheet.getByRole('button', { name: /Log manually/ }).click();
-  await expect(page.getByRole('button', { name: /^By hand\b.*Change how to train/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Start workout' }).click();
   await skipWarmup(page);
   await expect(page.getByRole('button', { name: 'Track set 1' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Log set 1' })).toBeVisible();

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BedDouble, CalendarDays, Dumbbell, GlassWater, History, Info, Medal, Target, TrendingUp, Utensils } from 'lucide-react';
+import { BedDouble, CalendarDays, Dumbbell, GlassWater, History, Info, Medal, ScrollText, TrendingUp, Utensils } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '../Home/icons';
 import Ring from '../Home/Ring';
@@ -267,7 +267,10 @@ export default function QuestSection({ profile, onLogoutRequest: _onLogoutReques
       </section>
       {rankerQuest && <RankerQuestCard quest={rankerQuest}/>}
       <div className="k-group k-block">
-        <button type="button" className="k-row" onClick={() => setScreen('personal')}><span className="k-mark" data-tone="violet" aria-hidden="true"><Target size={22}/></span><span className="k-grow"><strong>Personal quests</strong><small>{countDone(personalQuests)}</small></span><Icon name="chevron-right" size={18}/></button>
+        <Fold icon={<ScrollText size={22}/>} tone="violet" title="Personal quests" caption={countDone(personalQuests)}>
+          {personalQuests?.length ? personalQuests.map(quest => <QuestRow key={quest.key} mission={quest} worth="XP" onGo={() => router.push('/coach')} goLabel="Coach"/>) : <p className="k-empty">{personalQuests ? 'Complete your profile to unlock personal quests.' : 'Personal quests appear after your next sync.'}</p>}
+          <button type="button" className="k-text" onClick={() => setScreen('personal')}>Personal quest history</button>
+        </Fold>
         <Fold icon={<CalendarDays size={22}/>} tone="green" title="Weekly challenges" caption={`${countDone(weeklyChallenges)} · Resets Monday`}>
           {weeklyChallenges.length ? weeklyChallenges.map(mission => { const go = missionDestination(mission.key); return <QuestRow key={mission.key} mission={mission} worth="pts" onGo={go ? () => router.push(go.path) : undefined} goLabel={go?.label}/>; }) : <p className="k-empty">No weekly challenges are available.</p>}
         </Fold>
@@ -352,7 +355,7 @@ function QuestRow({ mission, worth, onGo, goLabel }: { mission: DailyMission; wo
 const countDone = (quests: DailyMission[] | undefined) => quests?.length ? `${quests.filter(quest => quest.complete).length} of ${quests.length} done` : quests ? 'None yet' : 'Not synced yet';
 
 /** A row that keeps what is not needed every day closed until it is tapped. */
-function Fold({ icon, tone, title, caption, children }: { icon: ReactNode; tone: 'green' | 'amber'; title: string; caption: string; children: ReactNode }) {
+function Fold({ icon, tone, title, caption, children }: { icon: ReactNode; tone: 'green' | 'amber' | 'violet'; title: string; caption: string; children: ReactNode }) {
   return <details className="qx-fold"><summary className="k-row"><span className="k-mark" data-tone={tone} aria-hidden="true">{icon}</span><span className="k-grow"><strong>{title}</strong><small>{caption}</small></span><Icon name="chevron-down" size={18}/></summary><div className="qx-fold-body">{children}</div></details>;
 }
 

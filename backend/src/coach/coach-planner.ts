@@ -80,9 +80,18 @@ const LOWER_HEAVY: Focus = ['Lower Heavy', LOWER[1], 'heavy'];
 const PUSH: Focus = ['Push', ['chest', 'shoulder', 'triceps']];
 const PULL: Focus = ['Pull', ['back', 'biceps', 'lat']];
 const LEGS: Focus = ['Legs', ['leg', 'glute', 'quad', 'hamstring']];
+const PUSH_QUADS: Focus = ['Push + Quads', ['chest', 'shoulder', 'triceps', 'quad']];
+const PULL_HAMS: Focus = ['Pull + Hamstrings', ['back', 'biceps', 'lat', 'hamstring', 'glute']];
+const CHEST_BACK: Focus = ['Chest & Back', ['chest', 'back']];
+const SHOULDERS_ARMS: Focus = ['Shoulders & Arms', ['shoulder', 'biceps', 'triceps']];
 const FULL_A: Focus = ['Full Body A', ['*']];
 const FULL_B: Focus = ['Full Body B', ['*']];
 const FULL: Focus = ['Full Body', ['*']];
+const FULL_NAMED: Focus = ['Full Body', ['leg', 'chest', 'back', 'shoulder', 'biceps', 'triceps', 'core']];
+
+/** Each muscle a day names gets an exercise before any gets a second; biggest first, so short sessions drop arms before legs, chest or back. */
+const COVER_ORDER = [['leg', 'quad', 'hamstring', 'glute'], ['chest'], ['back'], ['shoulder'], ['biceps'], ['triceps']];
+const UPPER_LIFTS = ['bodyweight push', 'horizontal push', 'vertical push', 'row', 'vertical pull'];
 
 /** Optional split chosen at sign-up (ids match the frontend program catalog). Used only when the
  * number of training days is one the split is designed for; otherwise the goal rotation applies. */
@@ -97,16 +106,24 @@ export const TRAINING_SPLITS: Record<string, { days: number[]; rotation: Focus[]
   fbeod: { days: [3, 4], rotation: [FULL_A, FULL_B] },
   'fb-u-l-3': { days: [3], rotation: [FULL, UPPER, LOWER] },
   'u-l-fb-3': { days: [3], rotation: [UPPER, LOWER, FULL] },
+  'u-l-u-3': { days: [3], rotation: [UPPER, LOWER] },
+  'l-u-l-3': { days: [3], rotation: [LOWER, UPPER] },
+  'fb-strength-3': { days: [3], rotation: [['Full Heavy A', ['chest', 'back', 'quad'], 'heavy'], ['Full Heavy B', ['shoulder', 'back', 'hamstring', 'glute'], 'heavy']] },
   'ul-4': { days: [4], rotation: [UPPER, LOWER] },
   'ant-post-4': { days: [4], rotation: [['Front of Body', ['chest', 'shoulder', 'quad', 'core']], ['Rear of Body', ['back', 'hamstring', 'glute']]] },
   'phul-4': { days: [4], rotation: [UPPER_HEAVY, LOWER_HEAVY, UPPER, LOWER] },
-  'push-pull-4': { days: [4], rotation: [['Push + Quads', ['chest', 'shoulder', 'triceps', 'quad']], ['Pull + Hamstrings', ['back', 'biceps', 'lat', 'hamstring', 'glute']]] },
+  'push-pull-2': { days: [2], rotation: [PUSH_QUADS, PULL_HAMS] },
+  'push-pull-4': { days: [4], rotation: [PUSH_QUADS, PULL_HAMS] },
+  'ppl-fb-4': { days: [4], rotation: [PUSH, PULL, LEGS, FULL_NAMED] },
+  'bro-4': { days: [4], rotation: [['Chest + Triceps', ['chest', 'triceps']], ['Back + Biceps', ['back', 'lat', 'biceps']], LEGS, ['Shoulders', ['shoulder']]] },
   'torso-limbs-4': { days: [4], rotation: [['Torso', ['chest', 'back', 'shoulder', 'core']], ['Limbs', ['leg', 'glute', 'quad', 'hamstring', 'biceps', 'triceps']]] },
   'ppl-ul-5': { days: [5], rotation: [PUSH, PULL, LEGS, UPPER, LOWER] },
+  'arnold-ul-5': { days: [5], rotation: [CHEST_BACK, SHOULDERS_ARMS, LEGS, UPPER, LOWER] },
   'phat-5': { days: [5], rotation: [UPPER_HEAVY, LOWER_HEAVY, ['Back + Shoulders', ['back', 'lat', 'shoulder']], LOWER, ['Chest + Arms', ['chest', 'biceps', 'triceps']]] },
   'bro-5': { days: [5], rotation: [['Chest', ['chest']], ['Back', ['back', 'lat']], ['Shoulders', ['shoulder']], LEGS, ['Arms', ['biceps', 'triceps']]] },
   'ppl-6': { days: [6], rotation: [PUSH, PULL, LEGS] },
   'arnold-6': { days: [6], rotation: [['Chest & Back', ['chest', 'back']], ['Shoulders & Arms', ['shoulder', 'biceps', 'triceps']], ['Legs', ['leg', 'glute', 'quad', 'hamstring', 'core']]] },
+  'ppl-arnold-6': { days: [6], rotation: [PUSH, PULL, LEGS, CHEST_BACK, SHOULDERS_ARMS, LEGS] },
   // Athlete programs (Coach › Programs).
   'arnold-golden-era': { days: [6], rotation: [['Chest & Back', ['chest', 'back']], ['Shoulders & Arms', ['shoulder', 'biceps', 'triceps']], LEGS] },
   'ronnie-heavy-mass': { days: [6], rotation: [['Back + Biceps', ['back', 'lat', 'biceps']], ['Chest + Triceps', ['chest', 'triceps']], LEGS, ['Back + Biceps', ['back', 'lat', 'biceps']], ['Shoulders + Triceps', ['shoulder', 'triceps']], LEGS] },
@@ -347,10 +364,14 @@ export class CoachPlanner {
     const family = (exercise: LibraryExercise) => primaryCategory(exercise.targetMuscle, exercise.group) === 'Core' && !coreFocus ? 'core' : movementFamily(exercise.name);
     const picked: LibraryExercise[] = [];
     const families = new Set<string>();
-    for (const exercise of scored) {
-      if (picked.length >= count) break;
-      if (!families.has(family(exercise))) { picked.push(exercise); families.add(family(exercise)); }
+    const pick = (exercise?: LibraryExercise) => { if (exercise && picked.length < count && !families.has(family(exercise))) { picked.push(exercise); families.add(family(exercise)); } };
+    for (const muscle of COVER_ORDER.filter(names => names.some(name => keywords.includes(name)))) {
+      // A "calf press" or "pulldown biceps curl" must not use up the bench press or pulldown of the session.
+      const ownLift = muscle.some(name => ['chest', 'back', 'shoulder'].includes(name));
+      pick(scored.find(exercise => !families.has(family(exercise)) && (ownLift || !UPPER_LIFTS.includes(family(exercise))) && matchesFocus(primaryCategory(exercise.targetMuscle, exercise.group), exercise.name, muscle)));
     }
+    for (const exercise of scored) pick(exercise);
+    picked.sort((a, b) => scored.indexOf(a) - scored.indexOf(b));
     return picked.map(exercise => ({
       exerciseId: exercise.id,
       slug: exercise.id,

@@ -17,9 +17,10 @@
 
 /* Today: the route itself is in workout-route.css. */
 .k-page .ch-hero .k-big { margin-top: 4px; }
-.ch-mode { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: var(--t-sub); }
-.ch-units { margin-top: 4px; }
 .ch-more { margin-top: 20px; }
+.pq-sheet .ch-more-fold > summary + div { color: var(--ink); }
+.pq-sheet .k-label { margin: 20px 0 8px; font-size: var(--t-sub); }
+.pq-sheet .k-label ~ .k-note { margin-top: 6px; }
 .ch-more-fold > summary { list-style: none; }
 .ch-more-fold > summary::-webkit-details-marker { display: none; }
 .ch-more-fold > summary > svg:last-child { transition: transform .2s ease-out; }
@@ -36,11 +37,7 @@
 .ch-detail { display: grid; gap: 12px; margin-top: 14px; }
 .ch-result summary { list-style: none; }
 .ch-result summary::-webkit-details-marker { display: none; }
-.ch-suggested { text-decoration: underline dashed; text-underline-offset: 5px; }
 .k-page .k-note + .k-pill { margin-top: 12px; }
-.ch-form { display: flex; gap: 14px; margin-top: 12px; }
-.ch-form h3 { font-size: var(--t-body); font-weight: 650; }
-.ch-form p { margin-top: 2px; color: var(--muted); font-size: var(--t-sub); }
 
 /* Report */
 .ch-done { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--green); font-weight: 650; }

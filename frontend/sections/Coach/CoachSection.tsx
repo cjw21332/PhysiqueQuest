@@ -19,7 +19,7 @@ import { useSettings } from '../../hooks/useSettings';
 import { createRequestKey } from '../../lib/requestKey';
 import { api, type WorkoutSessionRecord, type CoachExercise } from '../../lib/api';
 import { useScreenRoute } from '../../hooks/useScreenRoute';
-import SessionChoice, { readTrainingMode, saveTrainingMode, type TrainingMode } from './SessionChoice';
+import SessionChoice from './SessionChoice';
 import OutcomeDialog from '../../components/OutcomeDialog';
 import ProgramsHub from './ProgramsHub';
 import TabHeader from '../../components/TabHeader';
@@ -32,10 +32,7 @@ export default function CoachSection({ profile }: { profile: Profile }) {
   const [view, setView] = useScreenRoute<View>('/coach', { plan: '', programs: '/programs', library: '/library', review: '/review', session: '/session', report: '/report' }, 'plan');
   const [sessionExercises, setSessionExercises] = useState<CoachExercise[]>([]);
   const [sessionTitle, setSessionTitle] = useState('Workout session');
-  // 'start' asks and then starts; 'change' only sets how the next workout runs.
-  const [choice, setChoice] = useState<'start' | 'change' | null>(null);
-  const [mode, setMode] = useState<TrainingMode | null>(null);
-  useEffect(() => setMode(readTrainingMode()), []);
+  const [choice, setChoice] = useState(false);
   const [sessionMode, setSessionMode] = useState<'manual'>('manual');
   const [tracked, setTracked] = useState(false);
   const [startingSession, setStartingSession] = useState(false);
@@ -115,7 +112,7 @@ export default function CoachSection({ profile }: { profile: Profile }) {
         try { created = await api.updateWorkoutRoutine(created._id, created.revision ?? 0, routineSnapshot(selected).map((row, index) => ({ ...row, restBetweenSets: selected[index].restBetweenSets ?? DEFAULT_REST_SECONDS, restAfterExercise: selected[index].restAfterExercise ?? DEFAULT_REST_SECONDS })), title); }
         catch { /* Rests stay editable in the session. */ }
       }
-      setTracked(withCamera); setSessionMode('manual'); setWorkout(created); setChoice(null); setView('session');
+      setTracked(withCamera); setSessionMode('manual'); setWorkout(created); setChoice(false); setView('session');
     } catch (err) { setActionError(err instanceof Error ? err.message : 'Could not start workout.'); }
     finally { starting.current = false; setStartingSession(false); }
   };
@@ -135,10 +132,6 @@ export default function CoachSection({ profile }: { profile: Profile }) {
     } catch (err) { setActionError(err instanceof Error ? err.message : 'Could not restore workout. Try again.'); }
     finally { starting.current = false; setStartingSession(false); }
   };
-  const chooseMode = (next: TrainingMode) => {
-    saveTrainingMode(next); setMode(next);
-    if (choice === 'start') void startSession(sessionExercises, sessionTitle, next === 'camera'); else setChoice(null);
-  };
   const ready = async () => {
     if (checking || recoverable) { setActionError(recoverable ? 'Finish your open workout before starting another.' : 'Still checking for an open workout. Try again in a moment.'); return false; }
     if (checkFailed) {
@@ -152,12 +145,7 @@ export default function CoachSection({ profile }: { profile: Profile }) {
   const openSession = async (selected: CoachExercise[], title = 'Workout session') => {
     if (!await ready()) return;
     startAttempt.current = null; setSessionExercises(selected); setSessionTitle(title);
-    const last = readTrainingMode();
-    if (last) void startSession(selected, title, last === 'camera'); else setChoice('start');
-  };
-  const changeMode = async (selected: CoachExercise[], title = 'Workout session') => {
-    if (!await ready()) return;
-    startAttempt.current = null; setSessionExercises(selected); setSessionTitle(title); setChoice('change');
+    setChoice(true);
   };
   const hub = view === 'plan' || view === 'programs' || view === 'library';
 
@@ -167,9 +155,9 @@ export default function CoachSection({ profile }: { profile: Profile }) {
         {hub && <TabHeader title="Coach"/>}
         {hub && <nav className="k-tabs" aria-label="Coach sections">{TABS.map(tab => <button type="button" key={tab.view} aria-label={tab.name} aria-current={view === tab.view ? 'page' : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>}
         {view === 'plan' && <>
-          <CoachPlan profile={profile} checking={checking} open={recoverable} openCamera={!!recoverable && !!readWorkoutDraft(recoverable._id).camera} onResume={() => void resume()} starting={startingSession} mode={mode} onChangeMode={changeMode} onStart={openSession} onBrowse={() => setView('programs')} onReport={saved => { setWorkout(saved); try { sessionStorage.setItem('physiquequest-last-workout-report', saved._id); } catch { /* A reload then opens the latest report. */ } setView('report'); }}/>
+          <CoachPlan profile={profile} checking={checking} open={recoverable} openCamera={!!recoverable && !!readWorkoutDraft(recoverable._id).camera} onResume={() => void resume()} starting={startingSession} onStart={openSession} onBrowse={() => setView('programs')} onReport={saved => { setWorkout(saved); try { sessionStorage.setItem('physiquequest-last-workout-report', saved._id); } catch { /* A reload then opens the latest report. */ } setView('report'); }}/>
         </>}
-        {view === 'programs' && <ProgramsHub profile={profile} mode={mode} onChangeMode={changeMode} onStart={openSession} onOpenPlan={() => setView('plan')}/>}
+        {view === 'programs' && <ProgramsHub profile={profile} onStart={openSession} onOpenPlan={() => setView('plan')}/>}
         {view === 'library' && <>
           <ExerciseLibrary embedded selectedEquipment={profile.equipment ?? []} onBack={() => setView('plan')} onStartPersonal={async (item, mode) => { if (!await ready()) return; startAttempt.current=null; const selected: CoachExercise[] = [{ exerciseId:item._id, name:item.name, group:item.targetMuscle, targetMuscle:item.targetMuscle, equipment:item.equipment, tracking:'Manual', prescription:'1 × 10' }]; setSessionExercises(selected); setSessionTitle(item.name); if (mode === 'upload') setView('review'); else void startSession(selected, item.name); }}/>
         </>}
@@ -179,7 +167,7 @@ export default function CoachSection({ profile }: { profile: Profile }) {
         {view === 'report' && workout?.status === 'completed' && <WorkoutReport workout={workout} title={workout.routineName || sessionTitle} exercises={sessionExercises} onBack={() => setView('plan')} onHome={goHome}/>}
       </div></div>
       {hub && <BottomNav/>}
-      {choice && <SessionChoice busy={startingSession} error={actionError} onClose={() => { setChoice(null); setActionError(''); }} onChoose={() => chooseMode('manual')} onTrack={() => chooseMode('camera')} onReviewVideo={() => { setChoice(null); setView('review'); }} />}
+      {choice && <SessionChoice busy={startingSession} error={actionError} onClose={() => { setChoice(false); setActionError(''); }} onChoose={() => void startSession()} onTrack={() => void startSession(sessionExercises, sessionTitle, true)} onReviewVideo={() => { setChoice(false); setView('review'); }} />}
       {actionError && !choice && <OutcomeDialog kind="error" title="Workout unavailable" message={actionError} onClose={() => setActionError('')} actionLabel="OK"/>}
       {toast && <OutcomeDialog kind="info" title="Sharing unavailable" message={toast} onClose={() => setToast('')}/>}
     </section>

@@ -195,7 +195,8 @@ test('each opening of Quests asks the server once, and its folded rows open on t
   const tabs = page.getByRole('navigation', { name: 'Main navigation' });
   await tabs.getByRole('button', { name: 'Quests' }).click();
   await expect.poll(() => reads).toBe(atHome + 1);
-  await page.getByRole('button', { name: /^Personal quests/ }).click();
+  await page.locator('summary').filter({ hasText: 'Personal quests' }).click();
+  await page.getByRole('button', { name: 'Personal quest history' }).click();
   await page.getByRole('button', { name: 'Back to quests' }).click();
   await page.getByRole('button', { name: /^(Leaderboard|Rank \d+ this week)$/ }).click();
   await page.getByRole('button', { name: 'Back to quests' }).click();
