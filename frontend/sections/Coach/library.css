@@ -38,6 +38,9 @@
 .lx-nomedia { display: grid; justify-items: center; gap: 8px; padding: 0 24px; color: var(--muted); text-align: center; }
 .lx-note { margin-top: 8px !important; color: var(--muted); font-size: var(--t-cap); }
 .lx-note a { display: inline-block; padding: 12px 4px; color: var(--green); font-weight: 600; }
+/* Three short links inside one sentence: roomy lines instead of tall link boxes. */
+.is-credit { line-height: 2.1; }
+.is-credit a { display: inline; padding: 0; }
 .lx-muscles ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .lx-muscles li { display: grid; padding: 8px 14px; border-radius: 14px; background: var(--green-light); }
 .lx-muscles li.is-secondary { background: var(--soft); }
