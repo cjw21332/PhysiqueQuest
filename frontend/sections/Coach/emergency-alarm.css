@@ -1,0 +1,24 @@
+/* The alarm: who was told comes first, and the one button that stops it never leaves the screen. */
+:root .coach-view-session .inactivity-view.emergency-alarm { display: flex; flex-direction: column; align-items: stretch; padding: 0; overflow-y: auto; background: var(--red-light); color: var(--ink); text-align: left; }
+.ea-body { flex: 1 0 auto; box-sizing: border-box; width: 100%; max-width: 560px; margin: 0 auto; padding: calc(var(--sat, 0px) + 40px) 24px 16px; }
+.ea-body :is(h2, p) { margin: 0; overflow-wrap: anywhere; }
+.ea-bell { display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 20px; border-radius: 50%; background: var(--red-text); color: #fff; }
+.ea-body h2 { color: var(--ink); font-size: min(2rem, 10.5vw); font-weight: 750; letter-spacing: -.022em; line-height: 1.12; }
+.ea-body .ea-state { margin-top: 6px; color: var(--muted); font-size: var(--t-body); }
+.ea-status { --tone: var(--ink); --tint: var(--soft); display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 18px; border-radius: 24px; background: var(--raised); }
+.ea-status.is-delivered { --tone: var(--green); --tint: var(--green-light); }
+.ea-status:is(.is-failed, .is-cancelled) { --tone: var(--red-text); --tint: var(--red-light); }
+.ea-mark { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--tint); color: var(--tone); }
+.ea-status p { min-width: 0; }
+.ea-status :is(strong, b, small) { display: block; }
+.ea-status strong { color: var(--tone); font-size: var(--t-sub); font-weight: 600; line-height: 1.25; }
+.ea-status b { color: var(--ink); font-size: var(--t-section); line-height: 1.2; }
+.ea-status small { margin-top: 3px; color: var(--muted); font-size: var(--t-cap); line-height: 1.35; }
+.ea-body .ea-detail { margin-top: 18px; color: var(--muted); font-size: var(--t-sub); }
+.ea-body .alarm-error { margin-top: 14px; }
+.emergency-alarm > .alarm-log { box-sizing: border-box; width: calc(100% - 48px); max-width: 512px; margin: 8px auto 16px; }
+.ea-dock { position: sticky; bottom: 0; z-index: 2; flex: none; box-sizing: border-box; width: 100%; max-width: 560px; margin: 0 auto; padding: 10px 24px calc(max(var(--sab, 0px), 12px) + 12px); background: var(--red-light); }
+/* !important: the touch-size rule for every button would shrink this one to 48px. */
+:root .inactivity-view .ea-dock :is(.alarm-hold, .alarm-finish) { position: relative; bottom: auto; width: 100%; max-width: none; min-height: 76px !important; margin: 0; padding: 8px 12px; border-radius: 22px; font-size: min(1.25rem, 30px); line-height: 1.15; }
+/* Short screens and very large text: the status needs the room more than the picture does. */
+@media (max-height: 700px) { .ea-body { padding-top: calc(var(--sat, 0px) + 18px); } .ea-bell, .ea-mark { display: none; } .ea-status { margin-top: 14px; padding: 12px 14px; } }

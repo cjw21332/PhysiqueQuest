@@ -6,5 +6,5 @@ import BottomNav from '../../sections/Home/BottomNav';
 
 export default function ExerciseLibraryPage() {
   const router = useRouter();
-  return <main className="scene coach-dark-theme"><div className="app-shell"><section className="coach-section coach-view-library"><div className="coach-scroll"><ExerciseLibrary onBack={() => { router.push('/coach'); }}/></div><BottomNav/></section></div></main>;
+  return <main className="scene"><div className="app-shell"><section className="k-screen"><div className="k-scroll"><div className="k-page"><ExerciseLibrary onBack={() => { router.push('/coach'); }}/></div></div><BottomNav/></section></div></main>;
 }

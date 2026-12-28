@@ -5,7 +5,8 @@ import { nutrientTotal, knownNutrientTotal } from '../Scan/nutrientTotal';
 
 import { Icon } from '../Home/icons';
 import TabHeader from '../../components/TabHeader';
-import CalorieProgress from '../Home/CalorieProgress';
+import Ring from '../Home/Ring';
+import { IconTile } from '../../components/Tone';
 import { nutritionTargets, type FoodEntry, type MealName } from './types';
 import MealDiary from './MealDiary';
 import WaterTracker from './WaterTracker';
@@ -44,7 +45,7 @@ function FoodCarbon({ entries, anchor }: { entries: FoodEntry[]; anchor: string 
   const current = period === 'year' || (period === 'all' && unit === 'month') ? anchor.slice(0, 7) : period === 'all' ? anchor.slice(0, 4) : anchor;
   return <section className="k-block sn-carbon" aria-labelledby="carbon-title">
     <div>
-      <div className="k-head"><h3 id="carbon-title">Food carbon footprint</h3></div>
+      <h3 id="carbon-title" className="visually-hidden">Food carbon footprint</h3>
       {data.foods > 0 && <p className="k-note">{carbonRangeLabel(period, data.from, data.to, data.firstLogged)}</p>}
     </div>
     <div className="k-seg" role="tablist" aria-label="Footprint period">{CARBON_PERIODS.map(item => <button key={item.key} type="button" role="tab" aria-selected={period === item.key} onClick={() => setPeriod(item.key)}>{item.label}</button>)}</div>
@@ -72,12 +73,14 @@ function FoodCarbon({ entries, anchor }: { entries: FoodEntry[]; anchor: string 
 }
 
 export default function NutritionDashboard({
-  targets = nutritionTargets, onPlan, onSupplements,
+  targets = nutritionTargets, onPlan, onSupplements, planned = true,
   meals,
   historyMeals = meals,
   water,
   onScan,
   onLabel,
+  onSample,
+  onViewSample,
   onUpload,
   onSearch,
   onAdd,
@@ -89,6 +92,8 @@ export default function NutritionDashboard({
   failed = false,
 }: {
   targets?: typeof nutritionTargets;
+  /** False while the standard targets stand in for a plan. */
+  planned?: boolean;
   onPlan: () => void;
   onSupplements: () => void;
   meals: FoodEntry[];
@@ -96,6 +101,8 @@ export default function NutritionDashboard({
   water: number;
   onScan: () => void;
   onLabel?: () => void;
+  onSample?: () => void;
+  onViewSample?: () => void;
   onUpload?: () => void;
   onSearch?: () => void;
   onAdd: (meal: MealName) => void;
@@ -113,7 +120,7 @@ export default function NutritionDashboard({
   day?: string;
 }) {
   const calorieTarget = targets.calories;
-  const macroTargets = { Protein: targets.protein, Carbs: targets.carbs, Fats: targets.fats };
+  const macroTargets = { Protein: targets.protein, Carbs: targets.carbs, Fat: targets.fats };
   const calories = nutrientTotal(meals, item => item.calories);
   const protein = nutrientTotal(meals, item => item.protein);
   const carbs = nutrientTotal(meals, item => item.carbs);
@@ -125,57 +132,66 @@ export default function NutritionDashboard({
   const missingFoods = meals.filter(item => [item.calories, item.protein, item.carbs, item.fat].some(value => typeof value !== 'number' || !Number.isFinite(value) || value < 0));
   const historyAverage = summarizeHistory(historyMeals, 7).average;
   const shownCalories = calories ?? knownCalories.total;
+  const over = calories === null ? 0 : Math.round(calories - calorieTarget);
+  // The ring fills by calories; its parts are where they came from (4, 4 and 9 kcal per gram). One plain part when a macro is unknown.
+  const eaten = shownCalories === null ? 0 : Math.min(1, shownCalories / calorieTarget);
+  const energy = [(protein ?? 0) * 4, (carbs ?? 0) * 4, (fats ?? 0) * 9], energySum = energy[0] + energy[1] + energy[2];
+  const ring = protein === null || carbs === null || fats === null || !energySum ? [{ share: eaten }] : ['var(--green)', 'var(--chart-carbs)', 'var(--chart-fat)'].map((color, index) => ({ share: eaten * energy[index] / energySum, color }));
+  const isToday = day === formatLocalDate();
+  const ringLabel = shownCalories === null ? 'Calories incomplete' : `${Math.round(shownCalories)} of ${calorieTarget} calories logged${calories === null ? ', known values only' : `, ${Math.abs(over)} ${over > 0 ? 'over target' : 'left'}`}`;
 
   return (
     <div className="k-page k-enter">
-      <TabHeader as="h1" title="Nutrition"/>
+      <TabHeader as="h1" title="Food"/>
       {alerts && <div className="sn-notices">{alerts}</div>}
       {dayPicker}
 
-      {!failed && <section className="sn-summary" aria-label="Today's nutrition">
-        {shownCalories === null ? <p className="k-figure">Calories incomplete</p> : <p className="k-figure">{Math.round(shownCalories).toLocaleString()}<small>{calories === null ? 'known kcal' : `/ ${calorieTarget.toLocaleString()} kcal`}</small></p>}
-        {calories !== 0 && <p className="sn-remaining">{calories === null ? 'Daily total incomplete' : <><strong>{Math.abs(Math.round(calories - calorieTarget)).toLocaleString()}</strong> kcal {calories > calorieTarget ? 'over target' : 'remaining'}</>}</p>}
-        <CalorieProgress calories={calories ?? knownCalories.total} target={calorieTarget} detailed partial={calories === null && knownCalories.total !== null} line/>
+      {!failed && <section className="sn-summary" aria-label={isToday ? "Today's nutrition" : `Nutrition for ${dateText(day, { weekday: 'long', month: 'short', day: 'numeric' })}`}>
+        <div className="sn-ring" role="img" aria-label={ringLabel}>
+          <Ring parts={ring} size={196} stroke={16}>
+            {shownCalories === null ? <small>Calories incomplete</small> : calories === null ? <><small>At least</small><p className="k-figure">{Math.round(shownCalories).toLocaleString()}</p><small>kcal eaten</small></> : <><p className={`k-figure${over > 0 ? ' is-over' : ''}`}>{Math.abs(over).toLocaleString()}</p><small>{over > 0 ? 'kcal over' : 'kcal left'}</small></>}
+          </Ring>
+        </div>
+        {shownCalories !== null && <p className="sn-remaining">{calories === null ? 'Daily total incomplete' : <><strong>{Math.round(calories).toLocaleString()}</strong> of {calorieTarget.toLocaleString()} kcal</>}</p>}
         <div className="sn-macros">
-          <MacroBar label="Protein" current={protein} known={knownProtein.total} target={macroTargets.Protein}/><MacroBar label="Carbs" current={carbs} known={knownCarbs.total} target={macroTargets.Carbs}/><MacroBar label="Fats" current={fats} known={knownFats.total} target={macroTargets.Fats}/>
+          <MacroBar label="Protein" current={protein} known={knownProtein.total} target={macroTargets.Protein}/><MacroBar label="Carbs" current={carbs} known={knownCarbs.total} target={macroTargets.Carbs}/><MacroBar label="Fat" current={fats} known={knownFats.total} target={macroTargets.Fat}/>
         </div>
       </section>}
       {missingFoods.length > 0 && <p className="k-notice k-block" role="status">Some nutrition is missing for {missingFoods.map(item => item.name).join(', ')}. Totals show known values only.</p>}
 
       <div className="sn-log">
-        {readOnly ? <div className="k-notice sn-locked" aria-disabled="true"><Icon name="lock" size={20}/><strong>Meal scanning is paused</strong></div> : <div className="k-tiles">
-          <button type="button" className="k-tile is-primary sn-photo-tile" onClick={onScan}>
-            <Icon name="camera" size={24}/>
-            <span>Add food<small className="visually-hidden">Snap your plate, scan a label or search</small></span>
-          </button>
-          {onLabel && <button type="button" className="k-tile" onClick={onLabel}><Icon name="nutrition-label" size={22}/>Scan label</button>}
-          {onSearch && <button type="button" className="k-tile" onClick={onSearch}><Icon name="search" size={22}/>Search food</button>}
-          {onUpload && <button type="button" className="k-tile" onClick={onUpload}><Icon name="image" size={22}/>Upload photo</button>}
+        {!readOnly && !failed && meals.length === 0 && <p className="k-note sn-first">{isToday ? 'Nothing logged yet. Take a photo of your food, or search for it.' : 'Nothing logged on this day.'}</p>}
+        {onViewSample && <p className="sn-sample"><button type="button" className="k-text" onClick={onViewSample}>View sample nutrition</button></p>}
+        {readOnly ? <div className="k-notice sn-locked" aria-disabled="true"><Icon name="lock" size={20}/><strong>Meal scanning is paused</strong></div> : <div className="sn-actions">
+          <button type="button" className="sn-action sn-photo-tile" onClick={onScan}><i><Icon name="camera" size={26}/></i>Photo</button>
+          {onSearch && <button type="button" className="sn-action" onClick={onSearch}><i><Icon name="search" size={26}/></i>Search</button>}
+          {onLabel && <button type="button" className="sn-action" onClick={onLabel}><i><Icon name="nutrition-label" size={26}/></i>Label</button>}
+          {onSample && <button type="button" className="sn-action" onClick={onSample}><i><Icon name="meal" size={26}/></i>Sample estimate</button>}
+          {onUpload && <button type="button" className="sn-action" onClick={onUpload}><i><Icon name="image" size={26}/></i>Gallery</button>}
         </div>}
       </div>
 
       {!failed && <><section className="k-block" aria-labelledby="scan-today-heading">
-        <div className="k-head"><h2 id="scan-today-heading">{mealsHeading}</h2></div>
+        <h2 id="scan-today-heading" className="visually-hidden">{mealsHeading}</h2>
         <MealDiary readOnly={readOnly} meals={meals} onAdd={onAdd} onEdit={onEdit} initialOpen={highlightedMeal}/>
       </section>
 
       <WaterTracker readOnly={readOnly} water={water} onWater={onWater}/></>}
 
-      <section className="k-block" aria-labelledby="scan-more-heading">
-        <div className="k-head"><h2 id="scan-more-heading">More</h2></div>
+      <section className="k-block" aria-label="More">
         <div className="k-group">
-          <button type="button" className="k-row" onClick={onPlan}><span className="k-grow"><strong>My dietary plan</strong></span><Icon name="chevron-right" size={18} /></button>
-          <button type="button" className="k-row" onClick={onSupplements}><span className="k-grow"><strong>Supplement guide</strong></span><Icon name="chevron-right" size={18} /></button>
-          <button type="button" className="k-row" onClick={onHistory}>
+          <button type="button" className="k-row" onClick={onPlan}><IconTile name="goal" tone="green"/><span className="k-grow"><strong>Dietary plan</strong>{!planned && <small>Using a standard {calorieTarget.toLocaleString()} kcal target</small>}</span><Icon name="chevron-right" size={20} /></button>
+          <button type="button" className="k-row" onClick={onSupplements}><IconTile name="dose" tone="green"/><span className="k-grow"><strong>Supplement guide</strong></span><Icon name="chevron-right" size={20} /></button>
+          <button type="button" className="k-row" onClick={onHistory}><IconTile name="catch-up" tone="amber"/>
             <span className="k-grow"><strong>Food history</strong>{historyAverage ? <small>{`7-day average ${historyAverage.toLocaleString()} kcal`}</small> : null}</span>
-            <Icon name="chevron-right" size={18} />
+            <Icon name="chevron-right" size={20} />
           </button>
         </div>
       </section>
 
       {/* Secondary detail sits below logging so the main actions are on the first screen. */}
       {!failed && <><div className="k-block sn-nutrients"><AdditionalNutrition entries={meals}/></div>
-      <FoodCarbon entries={historyMeals} anchor={day}/></>}
+      <details className="k-group sn-carbon-fold"><summary><strong className="k-grow">Food carbon footprint</strong><Icon name="chevron-down" size={18}/></summary><div><FoodCarbon entries={historyMeals} anchor={day}/></div></details></>}
     </div>
   );
 }
@@ -185,10 +201,11 @@ function MacroBar({ label, current, known, target }: { label: string; current: n
   const progress = shown === null || target <= 0 ? 0 : Math.min(100, Math.max(0, (shown / target) * 100));
   return (
     <div className="sn-macro" data-macro={label.toLowerCase()}>
-      <span>{label}</span><b>{current === null ? shown === null ? 'Unavailable' : `${Math.round(shown)} g` : `${Math.round(current)} / ${target} g`}</b>
+      <b>{shown === null ? 'Unavailable' : <>{current === null && <small>At least </small>}{Math.round(shown)}<small>{current === null ? ' g' : ` / ${target} g`}</small></>}</b>
       <div className="k-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={target} {...(current === null ? { 'aria-valuetext': shown === null ? 'Unavailable' : `${Math.round(shown)} grams known; total incomplete` } : { 'aria-valuenow': Math.min(target, Math.round(current)) })}>
         <span style={{ width: `${progress}%` }} />
       </div>
+      <span>{label}</span>
     </div>
   );
 }

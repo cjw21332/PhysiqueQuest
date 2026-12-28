@@ -18,7 +18,7 @@ export default function HomeSection({ profile }: { profile: Profile }) {
     <section className="home-section hm screen-enter">
       <div className="home-content">
         {view === 'dashboard' && <HomeDashboard profile={profile} onNotify={() => open('notifications')}/>}
-        {view === 'notifications' && <div className="hm-subview"><Notifications onBack={goHome}/></div>}
+        {view === 'notifications' && <Notifications onBack={goHome}/>}
       </div>
       <BottomNav />
     </section>

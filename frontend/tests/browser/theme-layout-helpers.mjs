@@ -13,7 +13,7 @@ export async function expectPalette(page) {
     probe.remove();
     const issues = [];
     for (const el of document.querySelectorAll('body *')) {
-      if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) || el.matches(':hover') || el.closest('nextjs-portal, .google-auth-mark, .badge-crest')) continue;
+      if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) || el.matches(':hover') || el.closest('nextjs-portal, .google-auth-mark, .badge-crest, .qx-medal')) continue;
       const rect = el.getBoundingClientRect();
       if (!rect.width || !rect.height) continue;
       const style = getComputedStyle(el);
@@ -61,4 +61,42 @@ export async function expectHomeBack(page) {
   const heading = await page.locator('.section-back-title h2, .hm-pagehead h1, .hm-pagehead h2').first().boundingBox();
   expect(button.x + button.width).toBeLessThanOrEqual(heading.x);
   expect(button.width).toBeGreaterThanOrEqual(44);
+}
+
+/** Setup asks one question per screen. Answers them in order from the one on screen; stops on the question named `until`. */
+export async function answerSetup(page, until, { equipment = /^Dumbbell/, days = ['Monday'], duration = /^30 min/, skip = false } = {}) {
+  const press = name => page.getByRole('button', { name }).click();
+  const questions = [
+    ['How old are you?', () => page.getByLabel('Age', { exact: true }).fill('24')],
+    ['What is your gender?', () => page.getByRole('button', { name: 'Male', exact: true }).click()],
+    ['How tall are you?', () => page.getByLabel('Height', { exact: true }).fill('180')],
+    ['How much do you weigh?', () => page.getByLabel('Weight', { exact: true }).fill('75')],
+    ['How active are you?', () => press(/^Moderate/)],
+    ['Add your measurements?', null],
+    ['What’s your main goal?', () => press(/^Build muscle/)],
+    ['Do you have a target weight?', null],
+    ['What equipment can you use?', () => press(equipment)],
+    ['How long is a workout?', () => press(duration)],
+    ['Any health conditions?', null],
+    ['How many days can you train?', () => press('3 days')],
+    // The count fills in days; set exactly the ones asked for.
+    ['Which days?', async () => {
+      const group = page.getByRole('group', { name: 'Training days' });
+      for (const day of ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']) {
+        const button = group.getByRole('button', { name: day });
+        if ((await button.getAttribute('aria-pressed') === 'true') !== days.includes(day)) await button.click();
+      }
+    }],
+    ['Emergency contact', () => {}],
+  ];
+  const heading = page.getByRole('region', { name: /^Setup, question/ }).getByRole('heading', { level: 1 });
+  await expect(heading).toBeVisible();
+  for (let index = questions.findIndex(([title]) => title === until); ;) {
+    const title = await heading.textContent(), at = questions.findIndex(([name]) => name === title);
+    expect(at, title).toBeGreaterThanOrEqual(0);
+    if (at >= index) return;
+    if (questions[at][1]) await questions[at][1]();
+    await page.getByRole('button', { name: !questions[at][1] && skip ? 'Skip' : 'Continue', exact: true }).click();
+    await expect(heading).not.toHaveText(title);
+  }
 }

@@ -21,6 +21,7 @@ export function useFoodSearch(query: string, enabled = true) {
     try {
       const result = await api.searchFoods(search, next);
       if (latest.current !== search) return;
+      if (!Array.isArray(result?.candidates)) throw new Error('Food search is unavailable. Try again.');
       setFoods(current => mergeFoods(current, result.candidates)); setMore(result.more === true); setPage(next);
     } catch (err) { if (latest.current === search) setError(err instanceof Error ? err.message : 'Food search is unavailable. Try again.'); }
     finally { if (latest.current === search) setLoading(false); }

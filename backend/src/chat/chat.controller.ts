@@ -14,6 +14,8 @@ export class ChatRequest {
   @IsArray() @ArrayMinSize(1) @ArrayMaxSize(12) @ValidateNested({ each: true }) @Type(() => ChatMessage) messages: ChatMessage[];
   @IsOptional() @IsBoolean() includePersonalData?: boolean;
   @IsOptional() @IsString() @MaxLength(160) page?: string;
+  /** IANA name from the phone. Older apps do not send it; a name nobody knows is ignored. */
+  @IsOptional() @IsString() @MaxLength(80) timezone?: string;
 }
 @Controller('chat')
 @UseGuards(JwtAuthGuard)
@@ -24,7 +26,7 @@ export class ChatController {
     const cancellation = new AbortController();
     const onClose = () => { if (!req.res?.writableEnded) cancellation.abort(); };
     req.res?.once('close', onClose);
-    try { return await this.chat.reply(req.user.userId, body.messages, body.includePersonalData ?? false, body.page, cancellation.signal); }
+    try { return await this.chat.reply(req.user.userId, body.messages, body.includePersonalData ?? false, body.page, cancellation.signal, body.timezone); }
     finally { req.res?.off('close', onClose); }
   }
 }

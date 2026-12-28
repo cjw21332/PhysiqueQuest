@@ -1,6 +1,6 @@
-// Port of backend coach.controller.ts GET plan (+ AiRateLimitGuard) and PUT plan/day|week (coach.service.ts getPlan/writeDays).
+// Port of backend coach.controller.ts GET plan and PUT plan/day|week (coach.service.ts getPlan/writeDays).
 // Only the saved-plan path runs here. With no saved plan for the current contextHash, Render generates one
-// (ExerciseDB + OpenAI), so the request passes through untouched and Render counts the AI quota itself.
+// (ExerciseDB + OpenAI), so the request passes through untouched and Render counts the AI quota itself. A saved plan uses no AI and no quota.
 import { ObjectId } from 'bson';
 import type { Context } from 'hono';
 import { dataRoutes, fencedWrite, ok, passThrough, readBody, type DataEnv } from '../http/edge';
@@ -18,7 +18,7 @@ type Plan = Record<string, any>; // eslint-disable-line @typescript-eslint/no-ex
 const COLL = 'coach_programs';
 const Timestamped = defineModel({ defaults: {} });
 
-/** AiRateLimitGuard: both buckets in one fenced write (privacy/lifecycle-quota.ts consumeQuota). Returns a 429, or null to go on. */
+/** AiRateLimitGuard (used by the food scanner): both buckets in one fenced write (privacy/lifecycle-quota.ts consumeQuota). Returns a 429, or null to go on. */
 export async function consumeAiQuota(c: C, db: Db): Promise<Response | null> {
   const limit = (raw: string | undefined, fallback: number) => {
     if (!raw) return fallback;
@@ -102,8 +102,8 @@ export function coachPlanRoutes(deps: { db?: (env: Env) => Db } = {}) {
     r.get('/coach/plan', async c => {
       const db = dbOf(c.env);
       const plan = await savedPlan(c, db, true);
-      if (!plan) return passThrough(c);
-      return (await consumeAiQuota(c, db)) ?? ok(c, plan);
+      // A saved plan costs no AI call, so it is not counted against the AI limit (Render counts views too). Making one is: on Render.
+      return plan ? ok(c, plan) : passThrough(c);
     });
 
     r.put('/coach/plan/day', async c => {

@@ -1,4 +1,4 @@
-import { DRAW_APPEAR, DRAW_VISIBILITY, MIN_DRAW_LANDMARKS, TRACKING_UI_UPDATE_MS } from '../shared/poseConfig';
+import { createPaceCheck, DRAW_APPEAR, DRAW_VISIBILITY, LEAST_FPS, MIN_DRAW_LANDMARKS, TRACKING_UI_UPDATE_MS } from '../shared/poseConfig';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Camera } from 'expo-camera';
@@ -104,6 +104,10 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
   const targetReached = useRef(false);
   const [cadence, setCadence] = useState<number | null>(null);
   const lastCaptureTime = useRef<number | null>(null);
+  const lastTaken = useRef(-Infinity);
+  const paceCheck = useRef(createPaceCheck(LEAST_FPS.other));
+  // Stays on once shown: reps already missed do not come back when the phone speeds up.
+  const [slowPhone, setSlowPhone] = useState(false);
   const stableSegments = useRef(createStablePoseSegments(bones, DRAW_VISIBILITY, 300, DRAW_APPEAR));
   const animatedSkeleton = useAnimatedProps(() => ({ d: segmentPath(pose.value, pose.value?.bones, poseAge.value), opacity: poseOpacity(poseAge.value) }));
   const animatedFault = useAnimatedProps(() => ({ d: segmentPath(pose.value, pose.value?.faults, poseAge.value), opacity: poseOpacity(poseAge.value) }));
@@ -252,6 +256,8 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     const spec = patternSpec(patternId), range = rangeMemory.get(name);
     counter.current = createExerciseCounter(patternId, { override, exerciseName: name, range });
     repReport.current = createRepReport();
+    paceCheck.current = createPaceCheck(spec.minRepMs <= 250 ? LEAST_FPS.quick : LEAST_FPS.other);
+    setSlowPhone(false);
     learningRef.current = range || spec.mode === 'hold' || spec.wholeBody ? null : 0;
     setLearning(learningRef.current);
     setSnapshot(null);
@@ -381,6 +387,10 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
       lastCaptureTime.current = captureTime;
     }
     const ts = typeof captureTime === 'number' && Number.isFinite(captureTime) ? captureTime : performance.now();
+    if (paceCheck.current(ts) && counting.current && patternSpec(patternId).mode !== 'hold') setSlowPhone(true);
+    // The model takes longer on some pictures than on others. Reps are timed by when the picture was taken, not by when its result arrived.
+    // A phone that misreports one picture's age must not make the counter ignore the next ones as out of order.
+    const takenAt = lastTaken.current = Math.min(ts, Math.max(lastTaken.current + 1, ts - (Number.isFinite(frame?.latencyMs) ? frame!.latencyMs! : 0)));
     if (!frame || !counter.current || !Array.isArray(frame.joints) || frame.joints.length < MIN_DRAW_LANDMARKS) {
       missed(ts, framingHint(patternId, 'NOT_VISIBLE', override?.mode));
       return;
@@ -409,7 +419,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     if (view !== 'OK') {
       missed(ts, framingHint(patternId, view, override?.mode));
       // Feed missing evidence into the counter too, so stale cycles expire.
-      if (counting.current) counter.current.update({ landmarks: measurementJoints, timestamp: ts, aspect });
+      if (counting.current) counter.current.update({ landmarks: measurementJoints, timestamp: takenAt, aspect });
       return;
     }
     lostSince.current = null;
@@ -427,7 +437,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
     safetyEnabled.current = true;
     safety.current.observe(frame.joints, ts);
     clock.current.start();
-    const next = counter.current.update({ landmarks: measurementJoints, timestamp: ts, aspect });
+    const next = counter.current.update({ landmarks: measurementJoints, timestamp: takenAt, aspect });
     if (learningRef.current !== null) {
       if (next.counted) { safety.current.rep(ts); learnRep(next.reps + next.partials); }
       return;
@@ -581,6 +591,7 @@ export default function PoseTrackerNative({ name, pattern, support, contactName,
         {/* Inside the camera on purpose: a line appearing below it would resize the camera, and Android restarts it on every resize. */}
         <View style={[styles.hudBottom, landscape && styles.hudBeside]} pointerEvents="none">
           {notice && <Text style={styles.notice} accessibilityLiveRegion="polite">{notice}</Text>}
+          {slowPhone && <Text style={styles.notice} accessibilityLiveRegion="polite">This phone is running slowly, so the count may be off. {set ? 'You can type your reps after the set.' : 'Count your reps yourself too.'}</Text>}
           <View style={styles.hudRow}>
             <View style={styles.safetyPill} accessibilityLiveRegion="polite">
               <View style={[styles.dot, { backgroundColor: monitoring ? C.green : C.muted }]} />

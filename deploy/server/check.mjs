@@ -52,27 +52,27 @@ if (mode) {
   // 25 accounts reading what the app reads when it opens. Request-limited routes are left out: a limit is not a slow server.
   const PATHS = process.env.ONLY ? [process.env.ONLY] : ['/api/nutrition', '/api/workouts?limit=20', '/api/settings', '/api/activity/state?timezone=UTC', '/api/nutrition/foods/900000044'], rows = [], people = [];
   const passwordHash = await bcrypt.hash(password, 10);
-  for (let i = 0; i < 25; i++) {
+  for (let i = 0; i < Number(process.env.PEOPLE ?? 25); i++) {
     const id = new mongoose.Types.ObjectId(), address = `trial-${id}@example.test`;
     await db.collection('users').insertOne({ _id: id, email: address, name: 'Trial', passwordHash, role: 'user', isActive: true, emailVerified: true, authPolicyVersion: 2, sessionVersion: 0, failedLoginAttempts: 0, deletedAt: null, createdAt: new Date() });
     await db.collection('account_lifecycle').insertOne({ _id: id, status: 'active', generation: 0, writeVersion: 0 });
     const signedIn = await call('/api/auth/login', { method: 'POST', body: { email: address, password } });
     if (signedIn.json?.access_token) people.push(signedIn.json.access_token);
   }
-  console.log(`${people.length} of 25 accounts signed in`);
+  console.log(`${people.length} accounts signed in`);
   assert(people.length, 'Nobody could sign in');
   const end = Date.now() + Number(seconds) * 1000;
   // The food route allows 60 a minute per person, so it is asked once in a while only.
-  const user = async index => { for (let i = index, foods = 0; Date.now() < end; i++) { let path = PATHS[i % PATHS.length]; if (path.includes('/foods/') && foods++ >= 40) path = PATHS[0]; const at = performance.now(); let status; try { const response = await fetch(SITE + path, { headers: { authorization: `Bearer ${people[index % people.length]}` } }); await response.arrayBuffer(); status = response.status; } catch { status = 'no answer'; } rows.push({ path, status, ms: performance.now() - at }); } };
+  const user = async index => { for (let i = index, foods = 0; Date.now() < end; i++) { let path = PATHS[i % PATHS.length]; if (path.includes('/foods/') && foods++ >= 40) path = PATHS[0]; const at = performance.now(); let status; try { const response = await fetch(SITE + path, { signal: AbortSignal.timeout(15_000), headers: { authorization: `Bearer ${people[index % people.length]}` } }); await response.arrayBuffer(); status = response.status; } catch (error) { status = error.name === 'TimeoutError' ? 'hung 15 s' : 'no answer'; } rows.push({ path, status, ms: performance.now() - at }); } };
   const outage = mode === 'kill' ? (async () => {
     const { stdout } = await run('docker', ['ps', '-q', '--filter', 'name=physiquequest-api-1']); const id = stdout.trim(); assert(id, 'No API copy to stop');
     await new Promise(done => setTimeout(done, Number(seconds) * 250)); console.log('killing one copy'); await run('docker', ['kill', id]);
     await new Promise(done => setTimeout(done, Number(seconds) * 250)); console.log('starting it again'); await run('docker', ['start', id]);
   })() : null;
-  await Promise.all(Array.from({ length: 25 }, (_, index) => user(index))); await outage;
+  await Promise.all(Array.from({ length: Number(process.env.PEOPLE ?? 25) }, (_, index) => user(index))); await outage;
   const at = (list, share) => Math.round(list.map(row => row.ms).sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * share))]);
   const statuses = Object.fromEntries([...new Set(rows.map(row => row.status))].map(status => [status, rows.filter(row => row.status === status).length]));
-  console.log(`25 people at once, ${seconds} s: ${Math.round(rows.length / Number(seconds))} answers a second, half within ${at(rows, 0.5)} ms, 95% within ${at(rows, 0.95)} ms, results ${JSON.stringify(statuses)}`);
+  console.log(`${process.env.PEOPLE ?? 25} people at once, ${seconds} s: ${Math.round(rows.length / Number(seconds))} answers a second, half within ${at(rows, 0.5)} ms, 95% within ${at(rows, 0.95)} ms, results ${JSON.stringify(statuses)}`);
   for (const path of PATHS) { const list = rows.filter(row => row.path === path); console.log(`  ${path}: half ${at(list, 0.5)} ms, 95% ${at(list, 0.95)} ms, slowest ${at(list, 1)} ms, over 1 s: ${list.filter(row => row.ms > 1000).length} of ${list.length}`); }
 }
 process.exit();

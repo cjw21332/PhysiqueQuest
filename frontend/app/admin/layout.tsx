@@ -128,7 +128,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <p className="adm-login-help">Forgot it? A reset code is emailed to the administrator&apos;s registered address.</p>
       </form> : <form className="adm-login-form" onSubmit={changePassword}>
         <h1>Set a new password</h1>
-        <p className="adm-sub">Choose a new password before opening the dashboard: 8–15 characters with an uppercase letter, a lowercase letter and a number.</p>
+        <p className="adm-sub">Choose a new password before opening the dashboard: 8 to 64 characters with an uppercase letter, a lowercase letter and a number.</p>
         <label className="adm-field">Current password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
         <label className="adm-field">New password<input type="password" autoComplete="new-password" required value={newPassword} onChange={e => setNewPassword(e.target.value)} /></label>
         <label className="adm-field">Confirm new password<input type="password" autoComplete="new-password" required value={confirmation} onChange={e => setConfirmation(e.target.value)} /></label>

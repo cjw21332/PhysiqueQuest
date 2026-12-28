@@ -90,7 +90,8 @@ test('library highlights available camera options and keeps filters usable on mo
   await setup(page, (route, url, headers) => route.fulfill({ json: { items: [manual, camera], total: 2, page: 1, limit: 12, pages: 1 }, headers }));
   const items = page.locator('.lib-item');
   await expect(items).toHaveCount(2);
-  await expect(items.first()).toContainText('Camera Example');
+  // Every catalog exercise now has a tracker, so both rank the same and keep the server's order.
+  await expect(items).toContainText(['Manual Example', 'Camera Example']);
   const toggle = page.getByRole('button', { name: 'Filters & sorting' });
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.click();
@@ -153,7 +154,7 @@ test('Coach library loads API records, searches, filters, pages and opens real d
   expect(picture.y).toBeGreaterThanOrEqual(sheet.y);
   expect(picture.width).toBeLessThanOrEqual(sheet.width);
   await page.getByRole('button', { name: 'Pause exercise demonstration' }).click();
-  await expect(page.locator('.lib-demo canvas')).toBeVisible();
+  await expect(page.locator('.lx-demo canvas')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Play exercise demonstration' })).toBeVisible();
   await page.getByRole('button', { name: 'Close exercise details' }).click();
   await page.getByRole('searchbox', { name: 'Search exercises' }).fill('seated');
@@ -279,7 +280,7 @@ test('storage quota failures leave the library usable', async ({ page }) => {
 test('API failure stays visible, retry loads an honest empty library', async ({ page }) => {
   let fail = true;
   await setup(page, (route, url, headers) => fail ? route.fulfill({ status: 503, json: { message: 'Catalog temporarily unavailable' }, headers }) : route.fulfill({ json: { items: [], total: 0, page: 1, limit: 12, pages: 0 }, headers }));
-  await expect(page.locator('.lib').getByRole('alert')).toContainText('Could not load exercises');
+  await expect(page.locator('.lx').getByRole('alert')).toContainText('Could not load exercises');
   await expect(page.getByText('Dumbbell bench press', { exact: true })).toHaveCount(0);
   await expect(page.getByText('No exercises match those filters.')).toHaveCount(0);
   fail = false;
@@ -308,38 +309,6 @@ test('full exercise names and wrapped filters remain usable across library sizes
   await expect(page.locator('.library-equipment-panel')).toHaveCount(0);
 });
 
-test('Me opens the backend admin catalog and saves muscle/equipment before refreshing', async ({ page }) => {
-  let saved;
-  const records = [{ ...exercise, group: 'Shoulders · Dumbbell' }];
-  await setup(page, async (route, url, headers) => {
-    if (!url.pathname.includes('/admin/')) return route.fulfill({ json: { items: [], total: 0, page: 1, limit: 12, pages: 0 }, headers });
-    if (route.request().method() === 'POST') {
-      saved = route.request().postDataJSON();
-      records.push({ ...saved, _id: 'created' });
-      return route.fulfill({ json: records.at(-1), headers });
-    }
-    return route.fulfill({ json: records, headers });
-  });
-  await page.goto('/me');
-  await page.getByRole('button', { name: /Exercise library/ }).click();
-  await expect(page.getByText(/Backend seated press/i)).toBeVisible();
-  await expect(page.getByText('Sample data', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: /New/ }).click();
-  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Catalog test row');
-  await page.getByRole('textbox', { name: 'Equipment', exact: true }).fill('Dumbbell');
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByText(/Catalog test row/i)).toBeVisible();
-  expect(saved).toMatchObject({ name: 'Catalog test row', targetMuscle: 'Chest', equipment: 'Dumbbell', status: 'draft', pose: 'missing' });
-});
-
-test('Me admin denial renders authorization error without sample exercises', async ({ page }) => {
-  await setup(page, (route, url, headers) => url.pathname.includes('/admin/') ? route.fulfill({ status: 403, json: { message: 'Forbidden' }, headers }) : route.fulfill({ json: { items: [], total: 0, page: 1, limit: 12, pages: 0 }, headers }));
-  await page.goto('/me');
-  await page.getByRole('button', { name: /Exercise library/ }).click();
-  await expect(page.locator('.admin-tools-screen').getByRole('alert')).toContainText('Admin access is required');
-  await expect(page.getByText('Sample data', { exact: true })).toHaveCount(0);
-});
-
 test('quick chips filter by Bitalyze equipment and muscle groups, and details show muscle roles, history and notes', async ({ page }) => {
   const queries = [];
   const detailed = { ...exercise, targetMuscles: ['delts'], secondaryMuscles: ['triceps'] };
@@ -349,13 +318,12 @@ test('quick chips filter by Bitalyze equipment and muscle groups, and details sh
   await equipmentChips.filter({ hasText: 'Smith Machine' }).click();
   await expect(equipmentChips.filter({ hasText: 'Smith Machine' })).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => queries.at(-1)).toContain('equipment=Smith+machine');
-  await page.getByRole('group', { name: 'Quick filter by' }).getByRole('button', { name: 'Muscles' }).click();
   await page.getByRole('group', { name: 'Muscles', exact: true }).getByRole('button', { name: 'Core' }).click();
   await expect.poll(() => queries.at(-1)).toContain('waist');
   await page.getByRole('button', { name: /Backend seated press/i }).first().click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.locator('.lib-muscles')).toContainText('DeltsPrimary');
-  await expect(dialog.locator('.lib-muscles')).toContainText('TricepsSecondary');
+  await expect(dialog.locator('.lx-muscles')).toContainText('ShouldersPrimary');
+  await expect(dialog.locator('.lx-muscles')).toContainText('TricepsSecondary');
   await dialog.getByRole('button', { name: 'History' }).click();
   await expect(dialog.getByText(/No sessions yet/)).toBeVisible();
   await dialog.getByRole('textbox', { name: /Notes/ }).fill('Tuck elbows');
@@ -374,6 +342,22 @@ test('history shows how form changed and how close the camera count was', async 
   await page.getByRole('button', { name: 'History', exact: true }).click();
   await expect(page.getByText('2 of 10 reps last session, 5 of 10 before. Improving.')).toBeVisible();
   await expect(page.getByText(/within 1 rep of what you saved in 2 of 2 sets/)).toBeVisible();
-  await page.locator('.lib-form').scrollIntoViewIfNeeded();
+  await page.locator('.lx-form').scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('form-history.png'), animations: 'disabled' });
+});
+
+test('an exercise can be added to a day of a saved program', async ({ page }) => {
+  let saved;
+  const program = { id: 'p1', name: 'Push and pull', source: 'custom', days: [{ id: 'd1', title: 'Push day', weekday: 0, exercises: [] }] };
+  await setup(page, (route, url, headers) => route.fulfill({ json: { items: [exercise], total: 1, page: 1, pages: 1, limit: 12 }, headers }));
+  await page.route('**/coach/programs**', route => {
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    if (route.request().method() === 'PUT') { saved = route.request().postDataJSON(); return route.fulfill({ json: { items: [saved] }, headers }); }
+    return route.fulfill({ status: route.request().method() === 'OPTIONS' ? 204 : 200, json: { items: [program] }, headers });
+  });
+  await page.getByRole('button', { name: /Backend seated press/i }).click();
+  await page.getByRole('button', { name: 'Add to program' }).click();
+  await page.getByRole('button', { name: /Push day/ }).click();
+  await expect(page.getByText('Added to Push day in Push and pull.')).toBeVisible();
+  expect(saved.days[0].exercises).toMatchObject([{ exerciseId: 'api-press', name: 'Backend seated press', sets: expect.any(Number) }]);
 });

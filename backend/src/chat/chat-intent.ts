@@ -18,6 +18,7 @@ export function normalizeChatQuestion(value: string): string {
     .replace(/\b(?:h2o|fluids?)\b/g, 'water')
     .replace(/\bcheck[ -]?in reminder\b/g, 'daily reminder')
     .replace(/\bbody[ -]?weight\b/g, 'weight')
+    .replace(/\b(?:best|heaviest|max(?:imum)?|highest) (?:weight|lift|load)(?: i(?:'ve| have)? (?:ever )?(?:lifted|done|used))? (?=(?:on|for|in) )/g, 'personal record ')
     .replace(/\bcurent\b/g, 'current')
     .replace(/\bcarb\b/g, 'carbs')
     .replace(/\bfats\b/g, 'fat')

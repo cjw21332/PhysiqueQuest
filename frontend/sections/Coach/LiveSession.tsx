@@ -307,10 +307,11 @@ export default function LiveSession({ exercise, workoutId, thresholdSeconds, con
   return (
     <section className={renderRoutine ? 'manual-session' : 'live-session'}>
       {renderRoutine ? <header className="wo-head">
-        <div><h1>{routineTitle}</h1><b className="session-time" role="timer" aria-live="off" aria-label="Elapsed time">{time}</b></div>
-        <button type="button" className={`wo-pause${paused ? ' is-paused' : ''}`} aria-label={paused ? 'Resume workout' : 'Pause workout'} disabled={busy || controlsDisabled} onClick={() => void togglePause()}>{paused ? <Icon name="play" size={16}/> : <Icon name="pause" size={16}/>}{paused ? 'Resume' : 'Pause'}</button>
-        <button type="button" className="wo-icon" aria-label="Workout menu" aria-haspopup="dialog" onClick={onMenu}><Icon name="more" size={24}/></button>
+        <h1 className="visually-hidden">{routineTitle}</h1>
+        <b className="session-time" role="timer" aria-live="off" aria-label="Elapsed time">{time}</b>
         {routineProgress}
+        <button type="button" className={`wo-pause${paused ? ' is-paused' : ''}`} aria-label={paused ? 'Resume workout' : 'Pause workout'} disabled={busy || controlsDisabled} onClick={() => void togglePause()}>{paused ? <Icon name="play" size={16}/> : <Icon name="pause" size={16}/>}<span>{paused ? 'Resume' : 'Pause'}</span></button>
+        <button type="button" className="wo-icon" aria-label="Workout menu" aria-haspopup="dialog" onClick={onMenu}><Icon name="more" size={24}/></button>
         {paused && <p className="wo-paused" role="status">Session paused. Resume to log sets.</p>}
         {error && <p className="wo-alert is-error" role="alert">{error}</p>}
       </header> : <header className="live-session-head">

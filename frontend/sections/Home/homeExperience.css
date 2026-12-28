@@ -5,15 +5,17 @@
 .jn-grow { display: block; flex: 1; min-width: 0; }
 
 /* Goal */
-.k-page .jn-goal-name { margin: 4px 0 12px; font-size: var(--t-section); font-weight: 650; letter-spacing: -.02em; }
+.k-page .jn-goal-name { flex: 1 1 8rem; }
 .jn-goal-figures { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; margin-bottom: 14px; }
-.jn-goal-target { text-align: right; }
+.jn-goal-target { margin-left: auto; text-align: right; }
 .jn-goal-target .k-figure { justify-content: flex-end; font-size: 2rem; }
 .k-page .jn-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--muted); font-size: var(--t-cap); font-variant-numeric: tabular-nums; }
 .jn-ends > span:last-child { text-align: right; }
-.k-page .jn-gap { display: flex; align-items: flex-start; gap: 8px; }
-.jn-gap > svg { flex: none; margin-top: 2px; color: var(--green); }
-.jn-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 16px; }
+.jn-goal-track { height: 10px; }
+.jn-status { display: flex; align-items: flex-start; gap: 14px; margin-top: 20px; }
+.jn-status strong { display: block; font-weight: 600; }
+.k-page .jn-status p { margin-top: 4px; color: var(--muted); font-size: var(--t-sub); }
+.jn-status.is-reached { align-items: center; padding: 16px; border-radius: var(--r-card); background: var(--green-light); }
 .jn-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 16px; }
 .jn-day { display: grid; justify-items: center; gap: 6px; color: var(--muted); font-size: var(--t-cap); }
 .jn-day i { display: grid; place-items: center; box-sizing: border-box; width: 32px; max-width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 50%; }
@@ -21,36 +23,22 @@
 .jn-day.is-complete i { border-color: var(--green); background: var(--green); color: var(--on-green); }
 .jn-day.is-today { color: var(--ink); font-weight: 700; }
 .jn-day.is-today > span { text-decoration: underline 2px; text-underline-offset: 4px; }
-.k-page .jn-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; color: var(--muted); font-size: var(--t-cap); }
-.jn-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.jn-legend i { box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--green); border-radius: 50%; }
-.jn-legend i.is-complete { background: var(--green); }
-.jn-timeline li { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 0 0 20px 24px; }
-.jn-timeline li::before { content: ""; position: absolute; top: 6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
-.jn-timeline li:not(:last-child)::after { content: ""; position: absolute; top: 20px; bottom: 2px; left: 4px; border-left: 2px solid var(--line); }
-.jn-timeline strong { display: block; font-weight: 600; }
-.jn-timeline small { color: var(--muted); font-size: var(--t-cap); }
-.jn-timeline b { font-size: 1.125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Progress */
-.k-page .jn-views > button { padding-inline: 2px; font-size: var(--t-cap); }
-.k-page .jn-add { width: auto; min-height: 44px; padding: 8px 16px; font-size: var(--t-sub); }
-.k-page .jn-measure { display: grid; justify-items: start; gap: 4px; margin: 4px 0 12px; }
-.jn-delta { color: var(--green); font-size: var(--t-sub); font-weight: 650; font-variant-numeric: tabular-nums; }
+.k-page .jn-measure { display: grid; justify-items: start; gap: 6px; margin: 24px 0 16px; }
+.jn-delta { display: flex; align-items: center; gap: 6px; color: var(--green); font-size: var(--t-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+.k-page .jn-chart-skel { min-height: 200px; }
+.k-page .jn-after { margin-top: 20px; }
 .jn-form { display: grid; gap: 12px; margin-bottom: 12px; }
 .jn-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 8px; }
 .jn-dates > p { grid-column: 1 / -1; }
 .k-page .jn-range { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--muted); font-size: var(--t-cap); }
-.k-page .jn-history { margin-top: 16px; }
 .jn-history summary { list-style: none; box-sizing: border-box; }
 .jn-history summary::-webkit-details-marker { display: none; }
 .jn-history[open] summary > svg { rotate: 180deg; }
-.jn-history li { border-top: var(--hairline); }
 .jn-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .jn-stats span { display: block; color: var(--muted); font-size: var(--t-sub); }
 .jn-stats strong { display: block; font-size: 1.5rem; font-weight: 700; letter-spacing: -.035em; line-height: 1.15; font-variant-numeric: tabular-nums; }
-
-/* Measurement chart */
 
 /* Exercise and muscle progress */
 .k-page .jn-label { display: block; margin: 12px 0 6px; }
@@ -64,7 +52,7 @@
 .jn-trend { margin-top: 8px; }
 .k-page .jn-sessions { margin-top: 24px; }
 .jn-sessions h5 { margin: 0 0 4px; font-size: var(--t-body); font-weight: 650; }
-.jn-session { display: grid; gap: 2px; padding: 12px 0; border-bottom: var(--hairline); font-size: var(--t-sub); }
+.jn-session { display: grid; gap: 2px; padding: 10px 0; font-size: var(--t-sub); }
 .jn-session small { color: var(--muted); font-size: var(--t-cap); }
 
 /* Records */
@@ -77,26 +65,26 @@
 .jn-record b { color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* Notifications */
-.jn-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.jn-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
 .jn-toolbar > span { flex: 1; }
-.k-page .jn-safety { display: flex; gap: 12px; margin-top: 8px; border-color: var(--red-text); background: var(--red-light); }
-.jn-safety > svg { flex: none; color: var(--red-text); }
+.jn-safety { display: flex; gap: 14px; margin-top: 8px; padding: 16px; border-radius: var(--r-card); background: var(--red-light); }
+.jn-safety .k-mark { background: var(--raised); }
+.jn-safety strong { display: block; font-weight: 650; }
 .jn-safety-label { display: block; color: var(--red-text); font-size: var(--t-cap); font-weight: 650; }
-.k-page .jn-note-day h4 { margin: 12px 0 6px; font-weight: 600; }
-.jn-note { align-items: flex-start; }
+.k-page .jn-note-day h2 { margin: 24px 0 6px; font-size: var(--t-section); font-weight: 650; letter-spacing: -.022em; }
+.jn-note { align-items: flex-start; margin-bottom: 2px; }
+.jn-note.is-unread { background: var(--green-light); }
+.jn-note.is-unread .k-mark { background: var(--raised); }
 .jn-note:not(.is-unread) strong { font-weight: 500; }
-.jn-new { display: inline-flex; flex: none; align-items: center; gap: 6px; color: var(--green); font-size: var(--t-cap); font-weight: 700; }
-.jn-new::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-.k-page .jn-form.k-group { margin: 0 0 12px; }
+.jn-new { flex: none; color: var(--green); font-size: var(--t-cap); font-weight: 700; }
+.jn-none { padding-top: 18dvh; }
 .pq-action .jn-grow strong { display: block; font-weight: 600; }
 .k-page .jn-analytics .jn-space { margin-top: 12px; }
 
-:root[data-large-text=true] .jn-timeline li { flex-wrap: wrap; }
 .jn-gap-block { margin-top: 16px; }
 .k-block + .jn-training { margin-top: 32px; }
+.jn-training + .k-block { margin-top: 32px; }
 .k-page .jn-gap-block + .k-note { margin-top: 8px; }
-:root[data-large-text=true] .jn-views { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-:root[data-large-text=true] .jn-views > button { font-size: var(--t-sub); }
 :root[data-large-text=true] .jn-dates { grid-template-columns: minmax(0, 1fr); }
 .jn-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .jn-metrics .k-chip { justify-content: center; padding: 0 4px; }

@@ -4,7 +4,7 @@ import { titleCase } from '../../lib/titleCase';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { mealNames, type MealName } from './types';
 import { api, type FoodCandidate, type FoodDetail } from '../../lib/api';
-import { isOurFood } from '../../lib/foodLibrary';
+import { isOurFood, phoneFoodDetail } from '../../lib/foodLibrary';
 import { useFoodSearch } from '../../hooks/useFoodSearch';
 import FoodSearchMore from './FoodSearchMore';
 import ReportFood from './ReportFood';
@@ -49,7 +49,7 @@ export default function AddFood({
   const search = useFoodSearch(query, !preview);
   const previewResults: FoodSelection[] = !preview ? [] : query.trim() ? previewFoods.filter(food => food.description.toLowerCase().includes(query.trim().toLowerCase())) : previewFoods.slice(0, 3);
   const results: FoodSelection[] = preview ? previewResults : search.results, { loading } = search;
-  const [selected, setSelected] = useState<FoodSelection | null>(preview ? previewFoods[0] : null);
+  const [selected, setSelected] = useState<FoodSelection | null>(null);
   const [recent, setRecent] = useState<string[]>(SUGGESTIONS);
   const [amount, setAmount] = useState('150');
   const [unit, setUnit] = useState<'grams' | 'servings'>('grams');
@@ -58,6 +58,7 @@ export default function AddFood({
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const detailRequestRef = useRef(0);
+  const pageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (preview) return;
@@ -77,7 +78,7 @@ export default function AddFood({
   useEffect(() => {
     detailRequestRef.current += 1;
     setDetailLoading(false); setError('');
-    setSelected(preview ? (query.trim() ? previewFoods.find(food => food.description.toLowerCase().includes(query.trim().toLowerCase())) ?? null : previewFoods[0]) : null);
+    setSelected(null);
   }, [query, preview]);
 
   const selectFood = async (food: FoodCandidate) => {
@@ -87,6 +88,8 @@ export default function AddFood({
     const item: FoodSelection = results.find(result => result.fdc_id === food.fdc_id) ?? { ...food };
     setSelected(item);
     setError('');
+    // A picked food is its own short step: start it at the top.
+    pageRef.current?.closest('.scan-content')?.scrollTo(0, 0);
     if (item.detail) { setDetailLoading(false); return; }
     setDetailLoading(true);
     try {
@@ -142,8 +145,45 @@ export default function AddFood({
   };
 
   const validAmount = Number.isFinite(Number(amount)) && Number(amount) > 0 && Number.isFinite(grams) && grams <= 100000;
+
+  if (selected) {
+    // One tap for the usual amounts: servings where the weight of one is known, else grams.
+    const taps: [string, number][] = servingSizeG ? [['½', .5], ['1', 1], ['1½', 1.5], ['2', 2]].map(([text, count]) => [String(text), unit === 'servings' ? Number(count) : Math.round(servingSizeG * Number(count))]) : unit === 'grams' ? [50, 100, 150, 200].map(value => [`${value} g`, value]) : [];
+    const shown = (value: number | null | undefined) => value == null ? 'Unavailable' : `${value.toFixed(1)} g`;
+    return <div className="k-page sn-has-dock k-enter" ref={pageRef} key="picked">
+      <PageBar title="Add food" backLabel="Back" onBack={() => { detailRequestRef.current += 1; setSelected(null); setDetailLoading(false); setError(''); }}/>
+      <div className="sn-stack">
+        <div><h3 className="sn-state">{titleCase(selected.description)}</h3><p className="sn-small">{selected.source || 'USDA'} · {selected.data_type}</p></div>
+        {detailLoading && <p className="k-note" role="status">Loading nutrition…</p>}
+        {!detailLoading && !selected.detail && error && <p className="k-error" role="alert">{error}</p>}
+        <section className="sn-picked" aria-label="Nutrition for this amount">
+          <p className="sn-total">{calculated?.kcal != null ? `${Math.round(calculated.kcal)} kcal` : 'Calories unavailable'}</p>
+          <div className="sn-grams">{([['Protein', calculated?.protein, 'protein'], ['Carbs', calculated?.carbs, 'carbs'], ['Fat', calculated?.fat, 'fat']] as const).map(([name, value, macro]) => <div key={macro} data-macro={macro}><small>{name}</small><strong>{shown(value)}</strong></div>)}</div>
+        </section>
+        <section className="sn-choice"><h3>{servingSizeG ? `Servings of ${round(servingSizeG)} g` : 'Amount'}</h3>
+          {taps.length > 0 && <div className="k-chips" role="group" aria-label="Quick amounts">{taps.map(([text, value]) => <button type="button" key={text} className="k-chip" aria-pressed={amount === String(value)} onClick={() => setAmount(String(value))}>{text}</button>)}</div>}
+          <label className="k-field"><span className="k-label">{unit === 'grams' ? 'Grams' : 'Number of servings'}</span><input className="k-input" type="number" min="0.1" step="any" inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} aria-label="Quantity" aria-invalid={!validAmount ? true : undefined} aria-describedby={!validAmount ? 'add-food-amount-error' : undefined} /></label>
+          <div className="k-seg sn-unit" role="group" aria-label="Portion unit">
+            {(['grams', 'servings'] as const).map(value => <button type="button" key={value} className="sn-cap" aria-pressed={unit === value} onClick={() => { if (value === unit) return; if (Number.isFinite(grams) && servingSizeG) setAmount(String(Number((value === 'grams' ? grams : grams / servingSizeG).toFixed(6)))); else if (value === 'servings') setAmount('1'); else setAmount(''); setUnit(value); }}>{value}</button>)}
+          </div>
+          {unit === 'servings' && !selected.detail?.serving_size_g && <label className="k-field"><span className="k-label">Grams per serving</span><input className="k-input" type="number" min="0.000001" max="100000" step="any" inputMode="decimal" value={customServing} onChange={event => setCustomServing(event.target.value)} aria-invalid={!validAmount ? true : undefined} aria-describedby={!validAmount ? 'add-food-amount-error' : undefined} placeholder="Enter serving weight" /></label>}
+        </section>
+        <section className="sn-choice"><h3>Meal</h3><div className="k-chips" role="group" aria-label="Choose a meal">
+          {mealNames.map(item => <button type="button" key={item} className="k-chip" aria-pressed={meal === item} onClick={() => setMeal(item)}>{item}</button>)}
+        </div></section>
+        {selected.detail && isOurFood(selected.fdc_id) && <div><ReportFood key={selected.fdc_id} fdcId={selected.fdc_id}/></div>}
+      </div>
+      <footer className="k-dock sn-dock-col">
+        {!validAmount && <p id="add-food-amount-error" className="k-error" role="alert">Enter a valid quantity and serving weight (up to 100,000 g).</p>}
+        {error && selected.detail && <p className="k-error" role="alert">{error}</p>}
+        {calculated && Object.values(calculated).some(value => value === null) && <p className="sn-small sn-warn-text">Nutrition information is missing. Known values will be saved.</p>}
+        <button type="button" className="pq-button is-primary" disabled={saving || !selected.detail || detailLoading || !calculated || !validAmount} onClick={()=>void handleSave()}>{saving ? 'Saving…' : error && selected.detail ? 'Try again' : `Save to ${meal.toLowerCase()}`}</button>
+      </footer>
+    </div>;
+  }
+
   return (
-    <div className="k-page sn-has-dock k-enter">
+    <div className="k-page k-enter" ref={pageRef} key="search">
       <PageBar title="Add food" onBack={onBack}/>
 
         <label className="sn-searchbox">
@@ -152,26 +192,25 @@ export default function AddFood({
           {query && <button type="button" className="k-icon" onClick={() => setQuery('')} aria-label="Clear search"><Icon name="close" size={16} /></button>}
         </label>
 
-        <div className="k-chips is-scroll k-block" style={{ marginTop: 12 }} aria-label="Choose a meal">
-          {mealNames.map(item => <button type="button" key={item} className="k-chip" aria-pressed={meal === item} onClick={() => setMeal(item)}>{item}</button>)}
-        </div>
-
-        <section className="k-block" aria-label="Recent and frequent foods">
-          <div className="k-head"><h3>Recent &amp; frequent</h3></div>
-          <div className="k-chips is-scroll">{(recent.length ? recent : SUGGESTIONS).map(food => <button key={food} type="button" className="k-chip" onClick={() => useRecent(food)}>{food}</button>)}</div>
-        </section>
+        {!query && <section className="k-block" aria-label="Recent and frequent foods">
+          <div className="k-head"><h3>Recent</h3></div>
+          <div className="k-group">{(recent.length ? recent : SUGGESTIONS).map(food => <button key={food} type="button" className="k-row" onClick={() => useRecent(food)}><Icon name="catch-up" size={20}/><span className="k-grow">{food}</span></button>)}</div>
+        </section>}
 
         {(query || results.length > 0) && <section className="k-block" aria-label="Search results">
           <div className="k-head"><h3>Results</h3></div>
           {loading && !results.length && <p className="k-note" role="status">Searching foods…</p>}
           {results.length > 0 && <div className="k-group">
             {results.map(food => {
-              const isSelected = selected?.fdc_id === food.fdc_id;
-              const detail = isSelected ? selected?.detail : food.detail;
-              return <button type="button" className="k-row" key={food.fdc_id} aria-pressed={isSelected} onClick={() => void selectFood(food)}>
-                <i className="sn-pick" aria-hidden="true" />
-                <span className="k-grow"><strong>{titleCase(food.description)}</strong><small>{food.source || 'USDA'} · {food.data_type} · per 100 g</small></span>
-                <span className="k-end">{detail ? detail.per_100g.kcal === null ? 'Calories unavailable' : `${Math.round(detail.per_100g.kcal)} kcal` : 'Select to load'}</span>
+              // Calories only from what the phone already holds: no request per row.
+              const detail = food.detail ?? phoneFoodDetail(food.fdc_id);
+              const per100 = detail?.per_100g.kcal, serving = detail?.serving_size_g;
+              // Our own recipes need no source on every row; web and reviewed ones keep theirs.
+              const source = food.source === 'PhysiqueQuest' ? /^(Web|Reviewed)/.test(food.data_type) ? food.data_type : '' : food.source || 'USDA';
+              return <button type="button" className="k-row" key={food.fdc_id} onClick={() => void selectFood(food)}>
+                <span className="k-grow"><strong>{titleCase(food.description)}</strong>{source && <small>{source}</small>}</span>
+                {detail && <span className="k-end">{per100 == null ? 'Calories unavailable' : <><strong>{Math.round(serving ? per100 * serving / 100 : per100)} kcal</strong><small>{serving ? `per ${Math.round(serving)} g serving` : 'per 100 g'}</small></>}</span>}
+                <Icon name="chevron-right" size={18}/>
               </button>;
             })}
           </div>}
@@ -181,39 +220,6 @@ export default function AddFood({
           </>}
           {!preview && query.trim() && <FoodSearchMore search={search} query={query} onFound={food => void selectFood(food)}/>}
         </section>}
-
-        {/* Amounts mean nothing until there is a food to measure. */}
-        {selected && <><section className="k-block sn-stack">
-          <div className="k-head"><h3>Portion</h3></div>
-          <div className="sn-grid">
-            <label className="k-field"><span className="k-label">Quantity</span><input className="k-input" type="number" min="0.1" step="any" inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} aria-label="Quantity" aria-invalid={selected && !validAmount ? true : undefined} aria-describedby={selected && !validAmount ? 'add-food-amount-error' : undefined} /></label>
-            <div className="k-seg" aria-label="Portion unit">
-              {(['grams', 'servings'] as const).map(value => <button type="button" key={value} className="sn-cap" aria-pressed={unit === value} onClick={() => { if (value === unit) return; if (Number.isFinite(grams) && servingSizeG) setAmount(String(Number((value === 'grams' ? grams : grams / servingSizeG).toFixed(6)))); else if (value === 'servings') setAmount('1'); else setAmount(''); setUnit(value); }}>{value}</button>)}
-            </div>
-          </div>
-          {unit === 'servings' && !selected?.detail?.serving_size_g && <label className="k-field"><span className="k-label">Grams per serving</span><input className="k-input" type="number" min="0.000001" max="100000" step="any" inputMode="decimal" value={customServing} onChange={event => setCustomServing(event.target.value)} aria-invalid={selected && !validAmount ? true : undefined} aria-describedby={selected && !validAmount ? 'add-food-amount-error' : undefined} placeholder="Enter serving weight" /></label>}
-          {unit === 'servings' && servingSizeG && <p className="sn-small">One serving = {round(servingSizeG)} g</p>}
-        </section>
-
-        <section className="k-block">
-          <div className="k-head"><h3>Nutrition</h3><span>{unit === 'grams' ? `${Number(amount) || 0} g` : `${round(grams) || 0} g`}</span></div>
-          {detailLoading && <p className="k-note" role="status">Loading nutrition…</p>}
-          {!detailLoading && selected && !selected.detail && error && <p className="k-error" role="alert">{error}</p>}
-          <div className="k-group sn-values">{[
-            ['Calories', calculated?.kcal != null ? `${Math.round(calculated.kcal)} kcal` : 'Unavailable', ''],
-            ['Protein', calculated?.protein != null ? `${calculated.protein.toFixed(1)} g` : 'Unavailable', 'protein'],
-            ['Carbohydrates', calculated?.carbs != null ? `${calculated.carbs.toFixed(1)} g` : 'Unavailable', 'carbs'],
-            ['Fat', calculated?.fat != null ? `${calculated.fat.toFixed(1)} g` : 'Unavailable', 'fat'],
-          ].map(([label, value, macro]) => <div key={label} data-macro={macro || undefined}><span>{label}</span><b className={value === 'Unavailable' ? 'is-missing' : undefined}>{value}</b></div>)}</div>
-          {selected.detail && isOurFood(selected.fdc_id) && <ReportFood key={selected.fdc_id} fdcId={selected.fdc_id}/>}
-        </section></>}
-
-      <footer className="k-dock sn-dock-col">
-        {selected && !validAmount && <p id="add-food-amount-error" className="k-error" role="alert">Enter a valid quantity and serving weight (up to 100,000 g).</p>}
-        {error && selected?.detail && <p className="k-error" role="alert">{error}</p>}
-        {calculated && Object.values(calculated).some(value => value === null) && <p className="sn-small sn-warn-text">Nutrition information is missing. Known values will be saved.</p>}
-        <button type="button" className="pq-button is-primary" disabled={saving || !selected?.detail || detailLoading || !calculated || !validAmount} onClick={()=>void handleSave()}>{saving ? 'Saving…' : `Save to ${meal}`}</button>
-      </footer>
     </div>
   );
 }

@@ -118,14 +118,15 @@ export function workoutWriteRoutes(deps: { db?: (env: Env) => Db } = {}) {
   async function notifyCompleted(c: C, workoutId: string) {
     const db = dbOf(c), userId = user(c), id = `workout:${workoutId}`;
     try {
-      await fencedWrite(c, db, { op: 'findOneAndUpdate', coll: 'notifications', returnDocument: 'after', upsert: true, filter: { userId },
-        update: Notifications.upsert({ $setOnInsert: { userId, items: [] } }, 'findOneAndUpdate') });
-      const pushed = await fencedWrite(c, db, { op: 'updateOne', coll: 'notifications', filter: { userId, 'items.id': { $ne: id } },
-        update: Notifications.update({ $push: { items: { icon: 'clipboard', title: 'Workout completed', subtitle: '', body: 'Your workout is saved. Review your progress in the app.', time: 'now', group: 'Today', unread: true, id, createdAt: new Date() } } }) }) as { modifiedCount: number };
-      if (!pushed.modifiedCount) return;
+      const saved = await db.fenced(c.var.user.userId, c.var.user.generation, [{ op: 'findOneAndUpdate', coll: 'notifications', returnDocument: 'after', upsert: true, filter: { userId },
+        update: Notifications.upsert({ $setOnInsert: { userId, items: [] } }, 'findOneAndUpdate') },
+      { op: 'updateOne', coll: 'notifications', filter: { userId, 'items.id': { $ne: id } },
+        update: Notifications.update({ $push: { items: { icon: 'clipboard', title: 'Workout completed', subtitle: '', body: 'Your workout is saved. Review your progress in the app.', time: 'now', group: 'Today', unread: true, id, createdAt: new Date() } } }) }]);
+      if (!saved.ok || !(saved.results[1] as { modifiedCount: number }).modifiedCount) return;
       const generation = await lifecycleGeneration(db, c.var.user.userId);
       if (!await db.collection('notifications').findOne({ userId, 'items.id': id }, { projection: { _id: 1 } })) return;
       const devices = await db.collection('push_devices').find({ userId }, { projection: { _id: 1, version: 1 } });
+      if (!devices.length) return;
       const result = await db.fenced(c.var.user.userId, generation, devices.map(device => ({
         op: 'findOneAndUpdate' as const, coll: 'push_deliveries', upsert: true as const, filter: { notificationId: id, deviceId: device._id },
         update: PushDelivery.upsert({ $setOnInsert: { userId, generation, deviceId: device._id, deviceVersion: device.version, notificationId: id, status: 'pending', attempts: 0, runAt: new Date() } }, 'updateOne'),

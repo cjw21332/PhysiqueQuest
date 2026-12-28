@@ -9,35 +9,29 @@ export type SessionAnswer = { rating: number; tags: string[]; notes?: string };
 const TAGS: [string, string][] = [['great_session', 'Great session'], ['right_length', 'Right length'], ['too_long', 'Too long'], ['too_short', 'Too short'], ['too_hard', 'Too hard'], ['too_easy', 'Too easy'], ['low_energy', 'Low energy'], ['needs_variety', 'Needs more variety'], ['unclear_instructions', 'Unclear instructions']];
 const RATING_WORDS = ['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'];
 
-/** One overall rating for the whole workout: stars, quick tags and a comment. */
-/** Asked once when the workout report closes; "Not now", Escape or Android Back skip it and carry on. */
-export function SessionFeedbackDialog({ sessionRef, onDone }: { sessionRef: string; onDone: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  // Open as a bottom sheet with focus on the sheet itself, so no field grabs focus and the keyboard stays closed.
-  useEffect(() => { const element = dialog.current; element?.showModal(); element?.focus(); }, []);
-  return <dialog ref={dialog} tabIndex={-1} className="session-feedback-dialog" aria-labelledby="session-feedback-title"
-    onCancel={event => { event.preventDefault(); onDone(); }}
-    onClick={event => { if (event.target === event.currentTarget) onDone(); }}>
-    <span className="session-sheet-handle" aria-hidden="true"/>
-    <button type="button" className="session-sheet-close" aria-label="Close" onClick={onDone}><Icon name="close" size={20}/></button>
-    <SessionFeedback sessionRef={sessionRef} compact onSaved={() => window.setTimeout(onDone, 900)}/>
-    <button type="button" className="session-feedback-skip" onClick={onDone}>Not now</button>
-  </dialog>;
-}
-
-export default function SessionFeedback({ sessionRef, saved, onSaved, compact = false }: { sessionRef: string; saved?: SessionAnswer | null; onSaved?: () => void; compact?: boolean }) {
+/** One overall rating for the whole workout. A star is saved as it is tapped; tags and a comment are optional and sent together. */
+export default function SessionFeedback({ sessionRef, saved }: { sessionRef: string; saved?: SessionAnswer | null }) {
   const [rating, setRating] = useState(saved?.rating ?? 0);
   const [tags, setTags] = useState<string[]>(saved?.tags ?? []);
   const [notes, setNotes] = useState(saved?.notes ?? '');
   const [state, setState] = useState<'ready' | 'saving' | 'saved'>(saved ? 'saved' : 'ready');
   const [error, setError] = useState('');
-  useEffect(() => { if (!saved) return; setRating(saved.rating); setTags(saved.tags); setNotes(saved.notes ?? ''); setState('saved'); }, [saved]);
-  const touch = () => { if (state === 'saved') setState('ready'); setError(''); };
+  const touch = () => { setState('ready'); setError(''); };
+  // One request at a time, so the last answer is the one that stays.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const send = (value: number) => {
+    const answer = { sessionRef, rating: value, tags, notes: notes.trim() || undefined };
+    return queue.current = queue.current.catch(() => {}).then(() => api.saveSessionFeedback(answer));
+  };
+  // Leaving is one tap and never asks, so anything not sent yet goes out then.
+  const unsent = useRef<() => void>(() => {});
+  unsent.current = () => { if (rating && state === 'ready') void send(rating).catch(() => {}); };
+  useEffect(() => () => unsent.current(), []);
 
-  async function save() {
-    if (!rating) { setError('Choose a star rating first.'); return; }
+  async function save(value: number) {
     setState('saving'); setError('');
-    try { await api.saveSessionFeedback({ sessionRef, rating, tags, notes: notes.trim() || undefined }); setState('saved'); onSaved?.(); }
+    const request = send(value);
+    try { await request; if (queue.current === request) setState(current => current === 'saving' ? 'saved' : current); }
     catch (err) {
       const code = err instanceof ApiRequestError ? err.statusCode : 0;
       setError(code === 404 ? 'Session feedback is not available on the server yet. Please try again after the next update.' : code === 401 || code === 403 ? 'Sign in again to save feedback.' : 'Could not save your feedback. Check your connection and try again.');
@@ -46,26 +40,25 @@ export default function SessionFeedback({ sessionRef, saved, onSaved, compact = 
   }
 
   return <section className="session-feedback" aria-labelledby="session-feedback-title">
-    <div className="k-head"><h3 id="session-feedback-title">How was this session overall?</h3></div>
-    <fieldset className="session-stars" onChange={touch}>
-      <legend>Rate this session from 1 to 5 stars</legend>
+    <h3 id="session-feedback-title">How was this session overall?</h3>
+    <fieldset className="session-stars">
+      <legend className="visually-hidden">Rate this session from 1 to 5 stars</legend>
       {[1, 2, 3, 4, 5].map(value => <label key={value} className={value <= rating ? 'is-on' : ''}>
-        <input type="radio" name="session-rating" value={value} checked={rating === value} onChange={() => setRating(value)} aria-label={`${value} ${value === 1 ? 'star' : 'stars'}: ${RATING_WORDS[value]}`}/>
-        <Icon name="rating" weight={value <= rating ? 'fill' : 'regular'} size={34}/>
+        <input type="radio" name="session-rating" value={value} checked={rating === value} onChange={() => { setRating(value); void save(value); }} aria-label={`${value} ${value === 1 ? 'star' : 'stars'}: ${RATING_WORDS[value]}`}/>
+        <Icon name="rating" weight={value <= rating ? 'fill' : 'regular'} size={40}/>
       </label>)}
-      <span className="session-stars-word" aria-hidden="true">{rating ? RATING_WORDS[rating] : ''}</span>
+      <span className="session-stars-word" aria-hidden="true">{RATING_WORDS[rating]}</span>
     </fieldset>
-    {(!compact || rating > 0) && <>
+    {rating > 0 && <>
     <fieldset className="session-tags">
       <legend>What stood out? <em>optional</em></legend>
-      <div>{TAGS.map(([id, label]) => <button type="button" key={id} aria-pressed={tags.includes(id)} onClick={() => { touch(); setTags(current => current.includes(id) ? current.filter(tag => tag !== id) : [...current, id]); }}>{label}</button>)}</div>
+      <div className="k-chips">{TAGS.map(([id, label]) => <button type="button" className="k-chip" key={id} aria-pressed={tags.includes(id)} onClick={() => { touch(); setTags(current => current.includes(id) ? current.filter(tag => tag !== id) : [...current, id]); }}>{label}</button>)}</div>
     </fieldset>
-    <label className="session-notes"><span>Comments or ideas to improve <em>optional</em></span>
-      <textarea value={notes} maxLength={1000} rows={3} onChange={event => { touch(); setNotes(event.target.value); }} placeholder="What should change next time?"/>
-      <small aria-hidden="true">{notes.length}/1000</small>
+    <label className="k-field"><span className="k-label">Comments or ideas to improve <em>optional</em></span>
+      <textarea className="k-input" value={notes} maxLength={1000} rows={3} onChange={event => { touch(); setNotes(event.target.value); }} placeholder="What should change next time?"/>
     </label>
-    <button type="button" className="session-feedback-save" onClick={save} disabled={state === 'saving' || state === 'saved'}>{state === 'saving' ? 'Saving…' : state === 'saved' ? 'Feedback saved' : saved ? 'Update feedback' : 'Send feedback'}</button>
+    <button type="button" className="pq-button" onClick={() => void save(rating)} disabled={state !== 'ready'}>{state === 'saving' ? 'Saving…' : state === 'saved' ? 'Feedback saved' : 'Send feedback'}</button>
     </>}
-    {error && <p role="alert" className="workout-feedback-error">{error}</p>}
+    {error && <p role="alert" className="k-error">{error}</p>}
   </section>;
 }

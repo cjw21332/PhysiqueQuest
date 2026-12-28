@@ -18,6 +18,7 @@ import { activityRoutes } from './routes/activity';
 import { analyticsRoutes } from './routes/analytics';
 import { notificationRoutes } from './routes/notifications';
 import { safetyRoutes } from './routes/safety';
+import { homeRoutes } from './routes/home';
 import { coachServiceRoutes } from './routes/coach-service';
 import { corsAllowed } from './auth/http';
 
@@ -84,6 +85,7 @@ app.route('/', activityRoutes());
 app.route('/', notificationRoutes());
 app.route('/', safetyRoutes());
 app.route('/', analyticsRoutes());
+app.route('/', homeRoutes());
 
 // Everything not answered above goes to Render unchanged.
 app.all('*', c => proxyToOrigin(c.req.raw, c.env));

@@ -5,19 +5,19 @@ import { EQUIPMENT_CATEGORIES, EQUIPMENT_CHOICES, FULL_GYM, toggleEquipmentChoic
 /** Shared by onboarding (CalibrationFlow) and Me › Goals / Training preference so both always offer the same choices. */
 
 export const GOAL_OPTIONS = [
-  { title: 'Weight loss', detail: 'Calorie deficit + conditioning', icon: 'weight-loss' },
-  { title: 'Build muscle', detail: 'Hypertrophy split, higher protein', icon: 'library-dumbbells' },
-  { title: 'Strength', detail: 'Low reps, progressive overload', icon: 'strength' },
-  { title: 'Endurance', detail: 'Circuit and interval focus', icon: 'pulse' },
-  { title: 'General fitness', detail: 'Balanced weekly plan', icon: 'health' },
+  { title: 'Build muscle', icon: 'library-dumbbells' },
+  { title: 'Weight loss', icon: 'weight-loss' },
+  { title: 'Strength', icon: 'strength' },
+  { title: 'Endurance', icon: 'pulse' },
+  { title: 'General fitness', icon: 'health' },
 ];
 
 export function GoalPicker({ value, onChange }: { value: string; onChange: (goal: string) => void }) {
-  return <div className="k-group" role="group" aria-label="Training goal">
-    {GOAL_OPTIONS.map(option => <button type="button" key={option.title} className="k-row f-pick" aria-pressed={value === option.title} onClick={() => onChange(option.title)}>
-      <Icon name={option.icon} size={22}/>
-      <span className="k-grow"><strong>{option.title}</strong><small>{option.detail}</small></span>
-      <span className="f-mark" aria-hidden="true"><Icon name="check" size={14}/></span>
+  return <div className="k-options" role="group" aria-label="Training goal">
+    {GOAL_OPTIONS.map(option => <button type="button" key={option.title} className="k-option" aria-pressed={value === option.title} onClick={() => onChange(option.title)}>
+      <Icon name={option.icon} size={26}/>
+      <span className="k-grow"><strong>{option.title}</strong></span>
+      {value === option.title && <span className="k-tick" aria-hidden="true"><Icon name="check" size={16}/></span>}
     </button>)}
   </div>;
 }
@@ -29,22 +29,22 @@ export function EquipmentPicker({ value, onChange }: { value: string[]; onChange
   const option = (choice: EquipmentChoice) => {
     const selected = value.includes(choice.value);
     const included = fullGym && !selected;
-    return <button type="button" key={choice.value} className={`k-row f-pick ${included ? 'is-included' : ''}`} aria-pressed={selected} onClick={() => onChange(toggleEquipmentChoice(value, choice.value))}>
-      <span className="f-gear" aria-hidden="true"><Icon name={choice.icon} size={28}/></span>
+    return <button type="button" key={choice.value} className="k-row" aria-pressed={selected} onClick={() => onChange(toggleEquipmentChoice(value, choice.value))}>
+      <Icon name={choice.icon} size={28}/>
       <span className="k-grow"><strong>{choice.label}</strong><small>{included ? 'Included in Full Gym' : choice.detail}</small></span>
-      <span className="f-mark is-square" aria-hidden="true"><Icon name="check" size={14}/></span>
+      <span className={`k-tick is-square${included ? ' is-on' : ''}`} aria-hidden="true"><Icon name="check" size={16}/></span>
     </button>;
   };
   return <>
     <p className="k-note">Bodyweight exercises are always included.</p>
-    <div className="k-group f-gear-grid">{EQUIPMENT_CHOICES.filter(choice => !choice.category).map(option)}</div>
+    <div className="k-group">{EQUIPMENT_CHOICES.filter(choice => !choice.category).map(option)}</div>
     {EQUIPMENT_CATEGORIES.map(category => {
       const choices = EQUIPMENT_CHOICES.filter(choice => choice.category === category);
       const picked = choices.filter(choice => fullGym || value.includes(choice.value)).length;
       // Collapsible so long lists can be hidden; selections are kept while closed.
       return <details className="k-group f-gear-set" key={category} aria-label={category} open>
         <summary className="k-row"><span className="k-grow"><strong>{category}</strong></span><span className="k-end">{picked}/{choices.length} selected</span><Icon name="chevron-down" size={20}/></summary>
-        <div className="f-gear-grid">{choices.map(option)}</div>
+        <div>{choices.map(option)}</div>
       </details>;
     })}
   </>;

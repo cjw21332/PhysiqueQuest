@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 // Signed-in pages show What's New once per release; mark it seen so it never covers the controls under test.
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { sessionStorage.setItem('pq-whats-new-shown', '1'); } catch {} }); });
-async function fixture(page) {
+async function fixture(page,days=[]) {
   let profile = { name:'Student',email:'student@example.test',goal:'Strength',equipment:['Bodyweight only'],days:['Monday'],duration:'30 min',contactName:'Maria',contactPhone:'09123456789' };
   let values={threshold:30}, writes=0;
   await page.addInitScript(()=>localStorage.setItem('physiquequest-auth',JSON.stringify({id:'polish-user',token:'test',name:'Student'})));
@@ -12,7 +12,7 @@ async function fixture(page) {
     if(path.includes('/auth/session/'))json={access_token:'test',expires_in:3600,user:{id:'polish-user',name:'Student',email:'student@example.test',emailVerified:true}};
     if(path.endsWith('/settings')){if(request.method()==='PUT')values={...values,...request.postDataJSON().values};json={values};}
     if(path.endsWith('/activity/state'))json={state:{level:1},dailyMissions:[],badges:[]};
-    if(path.endsWith('/coach/plan'))json={days:[],libraryReady:true};
+    if(path.endsWith('/coach/plan'))json={days,libraryReady:true};
     if(path.endsWith('/workouts/active'))json=null;
     if(path.endsWith('/exercises'))json={items:[],total:0,page:1,pages:0};
     return route.fulfill({json});
@@ -20,7 +20,11 @@ async function fixture(page) {
   return {get writes(){return writes;},get profile(){return profile;}};
 }
 test('Coach empty states and library search retain readable contrast and keyboard focus',async({page},info)=>{
+  const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((name,index)=>({name,index,title:'Rest day',isWorkoutDay:false,exercises:[]}));
   await fixture(page);await page.goto('/coach');
+  await expect(page.getByText('No plan yet')).toHaveCSS('color','rgb(31, 36, 33)');
+  await expect(page.getByRole('button',{name:'Browse programs'})).toBeVisible();
+  await fixture(page,days);await page.reload();
   await expect(page.getByRole('heading',{name:'Rest day'})).toHaveCSS('color','rgb(31, 36, 33)');
   for(const [width,height] of [[320,568],[390,844],[768,1024],[1440,900]]){
     await page.setViewportSize({width,height});
@@ -35,13 +39,14 @@ test('Coach empty states and library search retain readable contrast and keyboar
   expect(await input.evaluate(el=>getComputedStyle(el,'::placeholder').color)).toBe('rgb(95, 102, 95)');
 });
 test('saved safety threshold announces selection and omitted targets read cleanly',async({page})=>{
-  await fixture(page);await page.goto('/me');
+  await fixture(page);await page.goto('/me/settings');
   const group=page.getByRole('group',{name:'Inactivity threshold'});
   await expect(group.getByRole('button',{name:'30 s',exact:true})).toHaveAttribute('aria-pressed','true');
   await group.getByRole('button',{name:'45 s',exact:true}).click();
   await expect(group.getByRole('button',{name:'45 s',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(group.getByRole('button',{name:'30 s',exact:true})).toHaveAttribute('aria-pressed','false');
-  await expect(page.locator('.k-row').filter({hasText:'Goals'})).not.toContainText('— by —');
+  await page.getByRole('button',{name:'Back to profile'}).click();
+  await expect(page.locator('.k-row').filter({hasText:'My goal'})).not.toContainText('— by —');
 });
 test('profile save stays successful when only the optional local cache fails',async({page})=>{
   const state=await fixture(page);await page.goto('/me');

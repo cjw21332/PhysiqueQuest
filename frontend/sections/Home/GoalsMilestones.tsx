@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { Profile } from './types';
 import { Icon } from './icons';
 import PageBar from '../../components/PageBar';
+import { IconTile } from '../../components/Tone';
 import { goalPace } from '../../lib/goalProjection';
 import { useProgress } from '../../hooks/useProgress';
 import { useWorkoutSummary } from '../../hooks/useWorkoutSummary';
@@ -50,22 +51,25 @@ export default function GoalsMilestones({ profile, refreshProfile }: { profile: 
     <PageBar title="Goals" onBack={() => push('/home')} backLabel="Back to Home"/>
 
     <section aria-labelledby="goal-primary">
-      <h2 id="goal-primary" className="jn-goal-name">{profile.goal || 'Choose your goal'}</h2>
+      <div className="k-head"><h2 id="goal-primary" className="jn-goal-name">{profile.goal || 'Choose your goal'}</h2><button type="button" className="k-text" onClick={() => push('/me/goals?from=goals')}>{profile.goal ? 'Edit goal' : 'Set a goal'}</button></div>
       <div className="jn-goal-figures">
         <div><span className="jn-muted">Current</span><p className="k-figure">{hasCurrent ? <>{current.toLocaleString()}<small>{unit}</small></> : <small>Not set</small>}</p></div>
-        <div className="jn-goal-target"><span className="jn-muted">Target</span><p className="k-figure">{hasTarget ? <>{target.toLocaleString()}<small>{unit}</small></> : <small>Not set</small>}</p></div>
+        <div className="jn-goal-target"><span className="jn-muted">Target</span><p className="k-figure">{hasTarget ? <>{target.toLocaleString()}<small>{unit}</small></> : <small>Not set</small>}</p><span className="jn-muted">{validDate ? `by ${shortDate(validDate.toISOString())}` : 'No target date'}</span></div>
       </div>
       {travelled !== null && start !== null && <>
-        <div className="k-track" role="progressbar" aria-label="Goal progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={travelled}><span style={{ width: `${travelled}%` }}/></div>
+        <div className="k-track jn-goal-track" role="progressbar" aria-label="Goal progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={travelled}><span style={{ width: `${travelled}%` }}/></div>
         <p className="jn-ends"><span>Start {Number(start.toFixed(1))} {unit}</span><span>{travelled}%</span></p>
       </>}
-      <p className="jn-gap"><Icon name={reached ? 'check-circle' : 'flag'} size={18}/><span>{difference === null ? 'Add a current and target weight to compare.' : reached ? 'You’re at your target weight.' : `${Number(difference.toFixed(1))} ${unit} ${current < target ? 'below' : 'above'} your target`}</span></p>
-      {pace && !reached && <p className="jn-muted">{pace.past ? 'This date has passed. Pick a new target date.' : pace.fast && pace.days < 14 ? `This date is only ${pace.days} day${pace.days === 1 ? '' : 's'} away, too soon to change ${Math.round(pace.remaining * 10) / 10} ${unit} safely. Pick a later date.` : `About ${pace.perWeek} ${unit} per week to reach it by this date.${pace.fast ? " That's faster than usually recommended (about 1% of body weight a week); consider a later date." : ''}`}</p>}
-      <div className="jn-actions"><button type="button" className="pq-button is-primary" onClick={() => setWeightOpen(true)}>Update weight</button><button type="button" className="pq-button" onClick={() => push('/me/goals?from=goals')}>{profile.goal ? 'Edit goal' : 'Set a goal'}</button></div>
+      <div className={`jn-status${reached ? ' is-reached' : ''}`}>
+        <IconTile name={reached ? 'check-circle' : 'flag'} tone={reached ? 'green' : 'amber'}/>
+        <div>
+          <strong>{difference === null ? 'Add a current and target weight to compare.' : reached ? 'You’re at your target weight.' : `${Number(difference.toFixed(1))} ${unit} ${current < target ? 'below' : 'above'} your target`}</strong>
+          {pace && !reached && <p>{pace.past ? 'This date has passed. Pick a new target date.' : pace.fast && pace.days < 14 ? `This date is only ${pace.days} day${pace.days === 1 ? '' : 's'} away, too soon to change ${Math.round(pace.remaining * 10) / 10} ${unit} safely. Pick a later date.` : `About ${pace.perWeek} ${unit} per week to reach it by this date.${pace.fast ? " That's faster than usually recommended (about 1% of body weight a week); consider a later date." : ''}`}</p>}
+        </div>
+      </div>
+      {reached && <button type="button" className="pq-button jn-gap" onClick={() => push('/me/goals?from=goals')}>Set a new goal</button>}
       {weightNotice && <p className="k-notice jn-gap" role="status">{weightNotice}</p>}
     </section>
-
-    <div className="k-group k-block"><button type="button" className="k-row" onClick={() => push('/me/goals?from=goals')} aria-label="Edit target date"><span className="k-grow"><small>Target date</small><strong>{validDate ? shortDate(validDate.toISOString()) : 'No date set'}</strong></span><Icon name="chevron-right" size={18}/></button></div>
 
     <section className="k-block" aria-labelledby="training-heading">
       <div className="k-head"><h2 id="training-heading">This week’s training</h2><button type="button" className="k-text" onClick={() => push('/me/training?from=goals')}>Schedule</button></div>
@@ -78,10 +82,10 @@ export default function GoalsMilestones({ profile, refreshProfile }: { profile: 
       {workoutLoading && <p role="status" className="k-note">Loading training activity…</p>}{workoutError && <p role="alert" className="k-notice is-danger">Training activity couldn’t be loaded. <button type="button" className="k-text" onClick={() => void refreshWorkouts()}>Try again</button></p>}
     </section>
 
-    <section className="k-block" aria-labelledby="checkins-heading">
-      <div className="k-head"><h2 id="checkins-heading">Recent check-ins</h2><button type="button" className="k-text" onClick={() => push('/progress?from=goals')}>View all</button></div>
-      <div aria-busy={loading}>{loading ? <p role="status" className="k-note">Loading your check-ins…</p> : error ? <p role="alert" className="k-notice is-danger">Your check-ins couldn’t be loaded. <button type="button" className="k-text" onClick={() => void refresh()}>Try again</button></p> : ordered.length ? <ol className="jn-timeline">{ordered.slice(0, 3).map((entry, index) => <li key={entry._id}><div><strong>{index === 0 ? 'Latest check-in' : 'Weight check-in'}</strong><small>{shortDate(entry.measuredAt ?? entry.date)}</small></div><b>{Number(Number(entry.value).toFixed(1))} <small>{entry.unit}</small></b></li>)}</ol> : <div className="k-empty"><strong>Your first check-in starts here</strong><button type="button" className="k-text" onClick={() => setWeightOpen(true)}>Log weight</button></div>}</div>
+    <section className="k-block" aria-label="Weight check-ins" aria-busy={loading}>
+      {loading ? <p role="status" className="k-note">Loading your check-ins…</p> : error ? <p role="alert" className="k-notice is-danger">Your check-ins couldn’t be loaded. <button type="button" className="k-text" onClick={() => void refresh()}>Try again</button></p> : ordered.length ? <div className="k-group"><button type="button" className="k-row" onClick={() => push('/progress?from=goals')}><span className="k-grow"><strong>Weight check-ins</strong><small>Latest {Number(Number(ordered[0].value).toFixed(1))} {ordered[0].unit}, {shortDate(ordered[0].measuredAt ?? ordered[0].date)}</small></span><Icon name="chevron-right" size={18}/></button></div> : <p className="k-empty"><strong>Your first check-in starts here</strong>Update your weight to begin.</p>}
     </section>
+    <footer className="k-dock"><button type="button" className="pq-button is-primary" onClick={() => setWeightOpen(true)}>Update weight</button></footer>
     {weightOpen && <WeightModal profile={profile} onClose={() => setWeightOpen(false)} onSaved={message => { setWeightOpen(false); setWeightNotice(message); void refresh(); void refreshProfile(); }}/>}
   </div>;
 }

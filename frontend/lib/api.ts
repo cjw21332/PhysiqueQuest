@@ -5,6 +5,8 @@ import { appVersionHeaders, clearAuthSession, session } from './session';
 import { resolveApiBaseUrl } from './apiBaseUrl.mjs';
 import { resolveCoachBaseUrl } from './coachBaseUrl.mjs';
 import { createDeviceCache } from './deviceCache.mjs';
+import type { HomeKey } from './deviceCache.mjs';
+import { createHomeSync, type HomeSource } from './homeSync';
 import { ApiNetworkError, friendlyRequestMessage, normalizeTransportError } from './apiErrors.mjs';
 import { announceDataChange } from './dataChanges.mjs';
 
@@ -19,7 +21,10 @@ export const deviceCache = createDeviceCache({
   },
   storage: () => typeof window === 'undefined' ? undefined : window.localStorage,
   validate: (key, data) => {
+    if (key === 'active-workout' && data === null) return true;
     if (!data || typeof data !== 'object') return false;
+    if (key === 'active-workout') return typeof data._id === 'string';
+    if (key === 'personal-exercises') return Array.isArray(data.items);
     if (key === 'profile') return typeof data.name === 'string';
     if (key === 'settings') return !!data.values && typeof data.values === 'object' && !Array.isArray(data.values);
     if (key === 'coach') return Array.isArray(data.days) && data.days.every((day: any) => day && Array.isArray(day.exercises));
@@ -378,6 +383,58 @@ export interface PasswordRecoveryRequest {
 }
 
 class ApiClient {
+  private cached<T = any>(key: HomeKey, force: boolean): Promise<T> { return deviceCache.fetch<T>(key, () => this.home.load(key), force); }
+
+  private homeSources(): Record<HomeKey, HomeSource> {
+    const timezone = () => encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+    const get = (endpoint: string, options?: RequestOptions) => ({ single: () => this.request<any>(endpoint, options) });
+    const progress = (metric: string): HomeSource => ({ single: () => this.allProgress(metric), full: rows => rows?.length >= 365 });
+    return {
+      profile: get('/profile', { method: 'GET', timeoutMs: 15_000 }),
+      settings: get('/settings'),
+      nutrition: get('/nutrition', { timeoutMs: 15_000 }),
+      notifications: get('/notifications'),
+      activity: { single: () => this.request<any>(`/activity/state?timezone=${timezone()}`, { timeoutMs: 15_000 }) },
+      'workout-summary': { single: () => this.request<any>(`/workouts/summary?timezone=${timezone()}`) },
+      workouts: {
+        single: () => this.allWorkouts(),
+        full: rows => rows?.length >= 100,
+        use: async (rows: WorkoutSessionRecord[], current: boolean) => {
+          if (!Array.isArray(rows)) throw new Error('Some information could not be loaded. Please try again.');
+          const owner = this.workoutOwner();
+          // A newer read or save may already have written the offline copy.
+          if (current && typeof indexedDB !== 'undefined') await workoutHistorySnapshot(owner, rows);
+          return this.withLocalWorkouts(owner, rows);
+        },
+        held: (rows: WorkoutSessionRecord[]) => this.withLocalWorkouts(this.workoutOwner(), rows.filter(row => !row._id.startsWith('local-'))),
+        offline: true,
+      },
+      'saved-programs': { single: async () => {
+        const key = this.programQueueKey();
+        await this.flushProgramQueue();
+        if (this.programQueueKey() !== key) throw new Error('Account changed.');
+        return this.request<any>('/coach/programs');
+      } },
+      'personal-exercises': get('/coach/personal-exercises'),
+      'active-workout': { ...get('/workouts/active', { cache: 'no-store' }), offline: true },
+      'progress:weight': progress('weight'), 'progress:chest': progress('chest'), 'progress:waist': progress('waist'), 'progress:arms': progress('arms'), 'progress:benchPress': progress('benchPress'),
+    };
+  }
+
+  private home = createHomeSync({
+    cache: deviceCache,
+    account: () => {
+      const base = getApiBaseUrl();
+      const user = session.current(base);
+      return user?.id && (user.token || user.offlineOnly) ? `${base}:${user.id}:${user.sessionKey}` : '';
+    },
+    request: version => this.request(`/home?timezone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')}${version ? `&version=${encodeURIComponent(version)}` : ''}`, { timeoutMs: 20_000 }),
+    sources: this.homeSources(),
+    // Programs changed offline must reach the account before it is read back.
+    before: async () => this.programQueue().length ? this.flushProgramQueue().then(() => ({}), error => ({ 'saved-programs': error })) : {},
+    offline: error => error instanceof ApiNetworkError,
+  });
+
   private async request<T>(
     endpoint: string,
     options: RequestOptions = {},
@@ -441,11 +498,11 @@ class ApiClient {
 
     // Chat and capped calls (photo scans) show their own progress; everything else reports when it is slow.
     let slow = false;
-    const slowTimer = ownApi && !cap && endpoint !== '/chat' && typeof window !== 'undefined' ? setTimeout(() => { slow = true; reportSlow(1); }, SLOW_REQUEST_MS) : null;
+    const slowTimer = ownApi && (!cap || endpoint.startsWith('/home?')) && endpoint !== '/chat' && typeof window !== 'undefined' ? setTimeout(() => { slow = true; reportSlow(1); }, SLOW_REQUEST_MS) : null;
     try {
       if (config.signal?.aborted) throw config.signal.reason ?? new Error('Request cancelled');
       let response = await fetch(url, config);
-      if (ownApi && (!config.method || config.method === 'GET') && (endpoint === '/profile' || endpoint === '/nutrition') && response.status >= 500 && !timedOut) {
+      if (ownApi && (!config.method || config.method === 'GET') && (endpoint === '/profile' || endpoint === '/nutrition' || endpoint.startsWith('/home?')) && response.status >= 500 && !timedOut) {
         await new Promise(resolve => setTimeout(resolve, 300));
         if (!timedOut) response = await fetch(url, config);
       }
@@ -470,6 +527,8 @@ class ApiClient {
       }
 
       const result = await response.json();
+      // A home request sent before this save must not answer a load made after it.
+      if (ownApi && config.method && config.method !== 'GET' && !isAuth) this.home.written();
       if (ownApi && token && typeof window !== 'undefined') window.dispatchEvent(new Event('physiquequest:connection-restored'));
       if (token && token === this.getToken() && requestBaseUrl === (baseUrl ?? getApiBaseUrl()) && config.method && config.method !== 'GET') {
         const changed: string[] = [];
@@ -485,7 +544,8 @@ class ApiClient {
           changed.push('nutrition', 'activity');
           for (const range of ANALYTICS_RANGES) { deviceCache.invalidate(`analytics:nutrition:${range}`); changed.push(`analytics:nutrition:${range}`); }
         }
-        if (endpoint.startsWith('/workouts')) { deviceCache.invalidate('activity'); deviceCache.invalidate('workouts'); deviceCache.invalidate('workout-summary'); changed.push('activity', 'workouts', 'workout-summary'); for (const range of ANALYTICS_RANGES) for (const kind of ['strength', 'training'] as const) { deviceCache.invalidate(`analytics:${kind}:${range}`); changed.push(`analytics:${kind}:${range}`); } if (endpoint.endsWith('/complete')) { deviceCache.invalidate('notifications'); changed.push('notifications'); } }
+        if (endpoint.startsWith('/coach/personal-exercises/')) deviceCache.invalidate('personal-exercises');
+        if (endpoint.startsWith('/workouts')) { deviceCache.invalidate('active-workout'); deviceCache.invalidate('activity'); deviceCache.invalidate('workouts'); deviceCache.invalidate('workout-summary'); changed.push('activity', 'workouts', 'workout-summary'); for (const range of ANALYTICS_RANGES) for (const kind of ['strength', 'training'] as const) { deviceCache.invalidate(`analytics:${kind}:${range}`); changed.push(`analytics:${kind}:${range}`); } if (endpoint.endsWith('/complete')) { deviceCache.invalidate('notifications'); changed.push('notifications'); } }
         if (endpoint.startsWith('/progress')) for (const metric of ['weight', 'chest', 'waist', 'arms', 'benchPress'] as const) { deviceCache.invalidate(`progress:${metric}`); changed.push(`progress:${metric}`); }
         if (endpoint === '/feedback') { deviceCache.invalidate('coach'); changed.push('coach'); }
         if (endpoint === '/settings') { deviceCache.publish('settings', result); deviceCache.invalidate('coach'); changed.push('coach', 'settings'); }
@@ -499,6 +559,8 @@ class ApiClient {
       }
       return result;
     } catch (error) {
+      // A workout save that failed may still have reached the server, or been refused as out of date.
+      if (ownApi && config.method && config.method !== 'GET' && endpoint.startsWith('/workouts')) deviceCache.invalidate('active-workout');
       if (externalSignal?.aborted && !timedOut) throw externalSignal.reason ?? error;
       const failure = normalizeTransportError(error);
       if (ownApi && token && typeof window !== 'undefined' && (timedOut || failure instanceof ApiNetworkError)) window.dispatchEvent(new Event('physiquequest:connection-lost'));
@@ -624,10 +686,7 @@ class ApiClient {
   /** The profile last loaded on this phone. Tracking works offline, and its alarm must still know who to text. */
   savedProfile() { return deviceCache.get('profile').data ?? null; }
   async getProfile(force = false) {
-    return deviceCache.fetch('profile', () => this.request<any>('/profile', {
-      method: 'GET',
-      timeoutMs: 15_000,
-    }), force);
+    return this.cached('profile', force);
   }
 
   async updateProfile(data: unknown) {
@@ -637,72 +696,101 @@ class ApiClient {
     });
   }
 
-  async getNutrition(force = false) { return deviceCache.fetch('nutrition', () => this.request<any>('/nutrition', { timeoutMs: 15_000 }), force); }
+  async getNutrition(force = false) { return this.cached('nutrition', force); }
   async setDietaryPlan(data: { goal: string; calories: number; protein: number; carbs: number; fat: number; activity?: string; startedAt?: string }) { return this.request<any>('/nutrition/plan', { method: 'PUT', body: JSON.stringify(data) }); }
   async recommendDietaryPlan() { return this.request<{ goal: string; calories: number; protein: number; carbs: number; fat: number; source?: 'formula' }>('/nutrition/plan/recommend', { method: 'POST', body: '{}' }); }
   async addMeal(data: unknown) { return this.request<any>('/nutrition/meals', { method: 'POST', body: JSON.stringify(data) }); }
   async updateMeal(id: string, data: unknown) { return this.request<any>(`/nutrition/meals/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) }); }
   async deleteMeal(id: string) { return this.request<any>(`/nutrition/meals/${encodeURIComponent(id)}`, { method: 'DELETE' }); }
   async setWater(data: { date: string; glasses: number }) { return this.request<any>('/nutrition/water', { method: 'PUT', body: JSON.stringify(data) }); }
-  async getSettings(force = false) { return deviceCache.fetch('settings', () => this.request<any>('/settings'), force); }
+  async getSettings(force = false) { return this.cached('settings', force); }
   async updateSettings(values: Record<string, unknown>) { return this.request<any>('/settings', { method: 'PUT', body: JSON.stringify({ values }) }); }
-  async getActivity(force = false) {
-    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    return deviceCache.fetch('activity', () => this.request<any>(`/activity/state?timezone=${encodeURIComponent(timezone)}`, { timeoutMs: 15_000 }), force);
-  }
+  async getActivity(force = false) { return this.cached('activity', force); }
+  /** Straight from the server: other people move your rank, which the combined home answer cannot notice. */
+  async getActivityNow() { return deviceCache.fetch('activity', () => this.home.single('activity'), true); }
   async updateActivity(state: Record<string, unknown>) { return this.request<any>('/activity/state', { method: 'PUT', body: JSON.stringify({ state }) }); }
   async getLeaderboard(period: LeaderboardPeriod = 'week') { return this.request<LeaderboardRecord>(`/leaderboard?period=${encodeURIComponent(period)}`); }
   async getLeaderboardPhotos(ids: string[]) { return this.request<{ photos: Record<string, string> }>(`/leaderboard/photos?ids=${ids.map(encodeURIComponent).join(',')}`); }
   async getStrengthLeaderboard(exerciseId: string, metric: 'heaviest' | 'relative') { const params = new URLSearchParams({ metric }); if (exerciseId) params.set('exerciseId', exerciseId); return this.request<StrengthLeaderboardRecord>(`/leaderboard/strength?${params}`); }
   async saveProfilePhoto(photo: string | null) { const profile = await this.request<any>('/profile/photo', photo ? { method: 'PUT', body: JSON.stringify({ photo }) } : { method: 'DELETE' }); deviceCache.publish('profile', profile); return profile; }
   async chat(messages: { role: 'user' | 'assistant'; text: string }[], includePersonalData = false, page?: string, signal?: AbortSignal) {
-    return this.request<{ reply: string; sources?: { id: string; label: string }[]; privacy: { personalDataIncluded: boolean; historyStored: false; provider: 'openai' } }>('/chat', { method: 'POST', body: JSON.stringify({ messages, includePersonalData, page }), timeoutMs: 60000, signal });
+    return this.request<{ reply: string; sources?: { id: string; label: string }[]; privacy: { personalDataIncluded: boolean; historyStored: false; provider: 'openai' } }>('/chat', { method: 'POST', body: JSON.stringify({ messages, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || undefined, includePersonalData, page }), timeoutMs: 60000, signal });
   }
   // Program changes made offline wait in a per-account queue (last change per program wins) and are
   // sent before the next read, so My programs never loses an offline edit.
   private programQueueKey() { const user = session.current(getApiBaseUrl()); return user?.id ? `physiquequest-program-queue:${getApiBaseUrl()}:${user.id}` : null; }
-  private programQueue(): ({ id: string; program?: SavedProgram })[] {
-    try { const key = this.programQueueKey(); const value = key ? JSON.parse(localStorage.getItem(key) ?? '[]') : []; return Array.isArray(value) ? value.filter(row => row && typeof row.id === 'string') : []; } catch { return []; }
+  private programQueue(key = this.programQueueKey()): ({ id: string; program?: SavedProgram })[] {
+    try { const value = key ? JSON.parse(localStorage.getItem(key) ?? '[]') : []; return Array.isArray(value) ? value.filter(row => row && typeof row.id === 'string') : []; } catch { return []; }
   }
-  private setProgramQueue(rows: ({ id: string; program?: SavedProgram })[]) {
-    const key = this.programQueueKey(); if (!key) return;
+  private setProgramQueue(key: string, rows: ({ id: string; program?: SavedProgram })[]) {
     if (rows.length) localStorage.setItem(key, JSON.stringify(rows)); else localStorage.removeItem(key);
   }
+  private flushing = new Map<string, Promise<void>>();
   private async writeProgram(id: string, program?: SavedProgram) {
+    // The account that made this change, however long it takes.
+    const key = this.programQueueKey();
+    // A flush already on its way must not land after this newer change.
+    if (key) await this.flushing.get(key)?.catch(() => {});
+    if (this.programQueueKey() !== key) throw new Error('Account changed.');
+    const older = this.programQueue(key).filter(row => row.id === id).map(row => JSON.stringify(row));
     try {
-      if (!program) return await this.request<{ items: SavedProgram[] }>(`/coach/programs/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      const { updatedAt: _updatedAt, ...body } = program;
-      return await this.request<{ items: SavedProgram[] }>(`/coach/programs/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) });
+      let result: { items: SavedProgram[] };
+      if (!program) result = await this.request<{ items: SavedProgram[] }>(`/coach/programs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      else {
+        const { updatedAt: _updatedAt, ...body } = program;
+        result = await this.request<{ items: SavedProgram[] }>(`/coach/programs/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) });
+      }
+      // The server has something newer than these now.
+      if (key && older.length) this.setProgramQueue(key, this.programQueue(key).filter(row => !older.includes(JSON.stringify(row))));
+      return result;
     } catch (error) {
-      if (!(error instanceof ApiNetworkError || error instanceof ApiTimeoutError)) throw error;
+      if (!(error instanceof ApiNetworkError || error instanceof ApiTimeoutError) || !key) throw error;
       // Offline: keep the change on the device and show it in My programs now.
-      this.setProgramQueue([...this.programQueue().filter(row => row.id !== id), { id, program }]);
-      const current = deviceCache.get<{ items: SavedProgram[] }>('saved-programs').data?.items ?? [];
+      this.setProgramQueue(key, [...this.programQueue(key).filter(row => row.id !== id), { id, program }]);
+      const current = this.programQueueKey() === key ? deviceCache.get<{ items: SavedProgram[] }>('saved-programs').data?.items ?? [] : [];
       const items = program ? [program, ...current.filter(item => item.id !== id)] : current.filter(item => item.id !== id);
-      deviceCache.publish('saved-programs', { items });
+      if (this.programQueueKey() === key) deviceCache.publish('saved-programs', { items });
       return { items };
     }
   }
   /** Sends queued offline program changes; throws (keeping the queue) while still offline. */
-  async flushProgramQueue() {
-    for (const row of this.programQueue()) {
+  flushProgramQueue(): Promise<void> {
+    const key = this.programQueueKey();
+    if (!key) return Promise.resolve();
+    let run = this.flushing.get(key);
+    if (!run) { run = this.sendProgramQueue(key).finally(() => { this.flushing.delete(key); }); this.flushing.set(key, run); }
+    return run;
+  }
+  private async sendProgramQueue(key: string) {
+    let kept: unknown;
+    for (const row of this.programQueue(key)) {
+      // Never send one account's changes as whoever signed in meanwhile.
+      if (this.programQueueKey() !== key) return;
       try {
-        if (row.program) { const { updatedAt: _updatedAt, ...body } = row.program; await this.request(`/coach/programs/${encodeURIComponent(row.id)}`, { method: 'PUT', body: JSON.stringify(body) }); }
-        else await this.request(`/coach/programs/${encodeURIComponent(row.id)}`, { method: 'DELETE' });
+        const options = { timeoutMs: 10_000 };
+        if (row.program) { const { updatedAt: _updatedAt, ...body } = row.program; await this.request(`/coach/programs/${encodeURIComponent(row.id)}`, { ...options, method: 'PUT', body: JSON.stringify(body) }); }
+        else await this.request(`/coach/programs/${encodeURIComponent(row.id)}`, { ...options, method: 'DELETE' });
       } catch (error) {
-        // Offline or server trouble: keep everything queued. A rejected change (e.g. over the program limit) can never succeed, so drop it.
-        if (!(error instanceof ApiRequestError && error.statusCode < 500)) throw error;
+        // Drop only a change that can never be accepted (invalid, too large, over the program limit); keep it otherwise.
+        const refused = error instanceof ApiRequestError && (error.statusCode === 400 || error.statusCode === 413 || error.statusCode === 409 && /keep up to \d+ programs/i.test(error.message));
+        if (!refused) {
+          // Refused for now: keep it, but let the other programs through. Offline, signed out or busy stops them all.
+          if (!(error instanceof ApiRequestError) || ![403, 404, 409].includes(error.statusCode ?? 0)) throw error;
+          kept ??= error;
+          continue;
+        }
       }
       // Remove only this exact change; a newer edit to the same program made meanwhile stays queued.
-      this.setProgramQueue(this.programQueue().filter(other => JSON.stringify(other) !== JSON.stringify(row)));
+      this.setProgramQueue(key, this.programQueue(key).filter(other => JSON.stringify(other) !== JSON.stringify(row)));
     }
+    if (kept) throw kept;
   }
   /** Uploads offline program changes, then reloads My programs; a plain read when nothing is queued. */
   async syncSavedPrograms(force = false) { return this.getSavedPrograms(force || this.programQueue().length > 0); }
-  async getSavedPrograms(force = false) { return deviceCache.fetch('saved-programs', async () => { await this.flushProgramQueue(); return this.request<{ items: SavedProgram[] }>('/coach/programs'); }, force); }
+  async getSavedPrograms(force = false) { return this.cached<{ items: SavedProgram[] }>('saved-programs', force); }
   async saveProgram(program: SavedProgram) { return this.writeProgram(program.id, program); }
   async deleteProgram(id: string) { return this.writeProgram(id); }
-  async getPersonalExercises() { return this.request<{ items: unknown[] }>('/coach/personal-exercises'); }
+  async getPersonalExercises(force = false) { return this.cached<{ items: unknown[] }>('personal-exercises', force); }
   async savePersonalExercise(item: { _id: string; name: string; targetMuscle: string; equipment: string; pose: 'missing' }) { return this.request(`/coach/personal-exercises/${encodeURIComponent(item._id)}`, { method: 'PUT', body: JSON.stringify(item) }); }
   async deletePersonalExercise(id: string) { return this.request(`/coach/personal-exercises/${encodeURIComponent(id)}`, { method: 'DELETE' }); }
   async getCoachPlan(force = false) { return deviceCache.fetch('coach', () => this.request<CoachPlanRecord>('/coach/plan', { timeoutMs: 30_000 }), force); }
@@ -748,7 +836,7 @@ class ApiClient {
     return Promise.allSettled([this.getProfile(force), this.getSettings(force), this.getNutrition(force), this.getActivity(force), this.getCoachPlan(force), this.getAllWorkouts(force),
       this.syncSavedPrograms(force), this.getNotifications(force), this.getWorkoutSummary(force), ...PROGRESS_METRICS.map(metric => this.getProgress(metric, 365, force))]);
   }
-  async getNotifications(force = false) { return deviceCache.fetch('notifications', () => this.request<any>('/notifications'), force); }
+  async getNotifications(force = false) { return this.cached('notifications', force); }
   async setNotificationReminder(reminder: { enabled: boolean; hour: number; minute: number; timezone: string }) { return this.request<any>('/notifications/reminder', { method: 'PUT', body: JSON.stringify(reminder) }); }
   async registerPushDevice(deviceId: string, token: string) { return this.request<{ registered: boolean; mode: string }>('/push/devices', { method: 'PUT', body: JSON.stringify({ deviceId, token }) }); }
   async revokePushDevice(deviceId: string) { return this.request('/push/devices/' + encodeURIComponent(deviceId), { method: 'DELETE' }); }
@@ -796,8 +884,11 @@ class ApiClient {
   }
 
   async getProgress(metric: string, limit = 90, force = false) {
-    const load = async () => {
-      if (limit !== 365) return this.request<ProgressRecord[]>(`/progress?metric=${encodeURIComponent(metric)}&limit=${limit}`);
+    if ([90, 365].includes(limit) && PROGRESS_METRICS.includes(metric)) return this.cached<ProgressRecord[]>(`progress:${metric}` as HomeKey, force);
+    if (limit !== 365) return this.request<ProgressRecord[]>(`/progress?metric=${encodeURIComponent(metric)}&limit=${limit}`);
+    return this.allProgress(metric);
+  }
+  private async allProgress(metric: string) {
       const all: ProgressRecord[] = [];
       const seen = new Set<string>();
       for (;;) {
@@ -807,9 +898,6 @@ class ApiClient {
         all.push(...page);
         if (page.length < 365) return all;
       }
-    };
-    if (![90, 365].includes(limit) || !PROGRESS_METRICS.includes(metric)) return load();
-    return deviceCache.fetch(`progress:${metric}` as 'progress:weight' | 'progress:chest' | 'progress:waist' | 'progress:arms' | 'progress:benchPress', load, force);
   }
   async addProgress(data: any) { return this.request<any>('/progress', { method: 'POST', body: JSON.stringify(data) }); }
   async deleteProgress(id: string) { return this.request<any>(`/progress/${encodeURIComponent(id)}`, { method: 'DELETE' }); }
@@ -881,8 +969,11 @@ class ApiClient {
   }
   async getWorkouts(limit = 20, force = false) { if (limit === 20) return (await this.getAllWorkouts(force)).slice(0, limit); return this.request<WorkoutSessionRecord[]>(`/workouts?limit=${encodeURIComponent(limit)}`); }
   async getAllWorkouts(force = false) {
-    const owner = this.workoutOwner();
-    return deviceCache.fetch('workouts', async () => {
+    this.workoutOwner();
+    return this.cached<WorkoutSessionRecord[]>('workouts', force);
+  }
+  private async allWorkouts() {
+      const owner = this.workoutOwner();
       const all: WorkoutSessionRecord[] = [];
       let before = '';
       try {
@@ -901,16 +992,22 @@ class ApiClient {
       } catch (error) {
         if (!(error instanceof ApiNetworkError) || typeof indexedDB === 'undefined') throw error;
         all.splice(0,all.length,...await workoutHistorySnapshot(owner));
+        // An older copy must not sit under a version the server would call unchanged.
+        this.home.written();
       }
-      const local = typeof indexedDB === 'undefined' ? [] : await journals(owner);
-      if (owner !== this.workoutOwner()) throw new Error('Account changed.');
-      return [...local.map(row => row.workout), ...all.filter(item => !local.some(row => row.serverId === item._id))]
-        .sort((a,b) => b.startedAt.localeCompare(a.startedAt));
-    }, force);
+      return this.withLocalWorkouts(owner, all);
+  }
+  /** The account's workouts with the ones recorded on this phone, which always win over the server's copy. */
+  private async withLocalWorkouts(owner: string, rows: WorkoutSessionRecord[]) {
+    const local = typeof indexedDB === 'undefined' ? [] : await journals(owner);
+    if (owner !== this.workoutOwner()) throw new Error('Account changed.');
+    return [...local.map(row => row.workout), ...rows.filter(item => !local.some(row => row.serverId === item._id || row.id === item._id))]
+      .sort((a,b) => b.startedAt.localeCompare(a.startedAt));
   }
   async getAnalytics<K extends AnalyticsKind>(kind: K, range: AnalyticsRange, force = false) { const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; return deviceCache.fetch(`analytics:${kind}:${range}`, () => this.request<AnalyticsResult[K]>(`/analytics/${kind}?range=${range}&timezone=${encodeURIComponent(timezone)}`), force); }
-  async getWorkoutSummary(force = false) { const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; return deviceCache.fetch('workout-summary', () => this.request<WorkoutSummary>(`/workouts/summary?timezone=${encodeURIComponent(timezone)}`), force); }
-  async getActiveWorkout() { const active = typeof indexedDB !== 'undefined' && (await journals(this.workoutOwner())).find(row => row.workout.status === 'active'); if (active) return active.workout; return this.request<WorkoutSessionRecord | null>('/workouts/active', { cache: 'no-store' }).catch(error => { if (error instanceof ApiNetworkError) return null; throw error; }); }
+  async getWorkoutSummary(force = false) { return this.cached<WorkoutSummary>('workout-summary', force); }
+  /** The journal on this phone is always read; the server's answer is reused for a minute, and any workout save drops it. */
+  async getActiveWorkout(force = false) { const active = typeof indexedDB !== 'undefined' && (await journals(this.workoutOwner())).find(row => row.workout.status === 'active'); if (active) return active.workout; return this.cached<WorkoutSessionRecord | null>('active-workout', force).catch(error => { if (error instanceof ApiNetworkError) return null; throw error; }); }
   async getWorkout(id: string) { if (id.startsWith('local-')) {
     const row = (await journals(this.workoutOwner())).find(row => row.id === id);
     if (!row) throw new Error('Saved workout unavailable.');
@@ -942,8 +1039,6 @@ class ApiClient {
     }); return {cancelled:true};
   } return this.request<{ cancelled: boolean }>(`/workouts/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: JSON.stringify({ expectedRevision }) }); }
   async createWorkout(data: any) { return this.request<any>('/workouts', { method: 'POST', body: JSON.stringify(data) }); }
-  async getAdminExercises() { return this.request<any[]>('/admin/exercises'); }
-  async createAdminExercise(data: any) { return this.request<any>('/admin/exercises', { method: 'POST', body: JSON.stringify(data) }); }
   async updateAdminExercise(id: string, data: Record<string, unknown>) { return this.request<any>(`/admin/exercises/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) }); }
   async deleteAdminExercise(id: string) { return this.request<any>(`/admin/exercises/${encodeURIComponent(id)}`, { method: 'DELETE' }); }
   async getAdminUsers(search = '', page = 1) { return this.request<{ items: { _id: string; name: string; email: string; isActive: boolean; createdAt?: string; lastSignIn?: string | null }[]; total: number; page: number; pageSize: number }>(`/admin/dashboard/users?${new URLSearchParams({search, page: String(page)})}`); }

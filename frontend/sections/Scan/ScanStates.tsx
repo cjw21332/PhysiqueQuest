@@ -13,15 +13,15 @@ export const useDeviceOnline = () => useSyncExternalStore(subscribe, () => navig
 // SessionBoundary re-checks the service on focus, so this asks for an immediate check.
 const checkNow = () => window.dispatchEvent(new Event('focus'));
 
-/** Explains why Scan is read-only: no internet, or internet but the service is still connecting. */
-export function ScanConnectionBanner({ online }: { online: boolean }) {
-  return <section className={`k-notice sn-conn${online ? '' : ' is-danger'}`} role="status" aria-live="polite">
-    <span aria-hidden="true">{online ? <span className="sn-spinner" style={{ display: 'block' }}/> : <Icon name="warning" size={18}/>}</span>
+/** Says why Scan is read-only while there is internet but the service is still connecting. */
+export function ScanConnectingBanner() {
+  return <section className="k-notice sn-conn" role="status" aria-live="polite">
+    <span aria-hidden="true"><span className="sn-spinner" style={{ display: 'block' }}/></span>
     <span className="k-grow">
-      <strong>{online ? 'Connecting to PhysiqueQuest…' : 'You’re offline'}</strong>
-      <small>{online ? 'Showing saved meals. Logging unlocks once sync finishes.' : 'Showing saved meals. Logging unlocks when you reconnect.'}</small>
+      <strong>Connecting to PhysiqueQuest…</strong>
+      <small>Showing saved meals. Logging unlocks once sync finishes.</small>
     </span>
-    {online && <button type="button" className="k-text" onClick={checkNow}>Try again</button>}
+    <button type="button" className="k-text" onClick={checkNow}>Try again</button>
   </section>;
 }
 
@@ -29,9 +29,9 @@ export function ScanConnectionBanner({ online }: { online: boolean }) {
 export function ScanSkeleton({ label = 'Loading your nutrition…' }: { label?: string }) {
   return <div className="k-page sn-stack" role="status" aria-busy="true" aria-label={label}>
     <p className="k-note" style={{ paddingTop: 16 }}>{label}</p>
-    <div className="sn-skel-days">{Array.from({ length: 7 }, (_, i) => <span key={i} className="k-skel"/>)}</div>
-    <span className="k-skel" style={{ minHeight: 120 }}/>
+    <span className="k-skel sn-skel-ring"/>
     <span className="k-skel" style={{ minHeight: 64 }}/>
+    <div className="sn-actions" aria-hidden="true">{Array.from({ length: 4 }, (_, i) => <span key={i} className="k-skel"/>)}</div>
     <span className="k-skel" style={{ minHeight: 240 }}/>
   </div>;
 }

@@ -59,18 +59,18 @@ export default function WorkoutFeedback({ source, exercise, sessionRef, saved }:
   }
   if (answer && !editing) return <div className="workout-feedback workout-feedback-answered">
     <div><strong>{status.state === 'saved' ? `Saved` : 'Your feedback'}</strong><p role="status">{answerSummary(answer)}</p>{answer.notes && <p className="workout-feedback-notes">“{answer.notes}”</p>}</div>
-    <button type="button" className="workout-feedback-edit" onClick={() => { setEditing(true); setStatus({ state: 'ready' }); }} aria-label={`Edit feedback for ${name}`}>Edit</button>
+    <button type="button" className="k-text" onClick={() => { setEditing(true); setStatus({ state: 'ready' }); }} aria-label={`Edit feedback for ${name}`}>Edit</button>
   </div>;
   const saving = status.state === 'saving';
   return <details className="workout-feedback" open={editing || undefined}><summary>How did {name} feel?</summary>
     <form onSubmit={submit} onChange={() => { if (status.state === 'error') setStatus({ state: 'ready' }); }}>
-      <label>Effort (1 = very easy, 10 = maximal)<input required type="number" inputMode="numeric" name="rpe" min="1" max="10" step="1" defaultValue={answer?.rpe}/></label>
-      <label>Difficulty<select required name="difficulty" defaultValue={answer?.difficulty ?? ''}><option value="" disabled>Choose difficulty</option><option value="too_easy">Too easy</option><option value="just_right">Just right</option><option value="too_hard">Too hard</option></select></label>
-      <label>Enjoyment (optional, 1 to 5)<input type="number" inputMode="numeric" name="enjoyment" min="1" max="5" step="1" defaultValue={answer?.enjoyment}/></label>
-      <label>Pain locations (optional, separated by commas)<input name="pain" defaultValue={answer?.painLocations.join(', ')} maxLength={(MAX_PAIN_LENGTH + 2) * MAX_PAIN_LOCATIONS} placeholder="e.g. left knee, lower back"/></label>
-      <label>Private notes (optional)<textarea name="notes" maxLength={500} defaultValue={answer?.notes}/></label>
-      <p className="workout-feedback-note">Pain locations and notes are stored privately and never shared with chat. Sharp or lasting pain should be checked by a health professional.</p>
-      <button disabled={saving}>{saving ? 'Saving…' : 'Save feedback'}</button>
-      {status.state === 'error' && <p role="alert" className="workout-feedback-error">{status.message}</p>}
+      <label>Effort (1 = very easy, 10 = maximal)<input className="k-input" required type="number" inputMode="numeric" name="rpe" min="1" max="10" step="1" defaultValue={answer?.rpe}/></label>
+      <label>Difficulty<select className="k-input" required name="difficulty" defaultValue={answer?.difficulty ?? ''}><option value="" disabled>Choose difficulty</option><option value="too_easy">Too easy</option><option value="just_right">Just right</option><option value="too_hard">Too hard</option></select></label>
+      <label>Enjoyment (optional, 1 to 5)<input className="k-input" type="number" inputMode="numeric" name="enjoyment" min="1" max="5" step="1" defaultValue={answer?.enjoyment}/></label>
+      <label>Pain locations (optional, separated by commas)<input className="k-input" name="pain" defaultValue={answer?.painLocations.join(', ')} maxLength={(MAX_PAIN_LENGTH + 2) * MAX_PAIN_LOCATIONS} placeholder="e.g. left knee, lower back"/></label>
+      <label>Private notes (optional)<textarea className="k-input" name="notes" maxLength={500} defaultValue={answer?.notes}/></label>
+      <p className="k-note">Pain locations and notes are stored privately and never shared with chat. Sharp or lasting pain should be checked by a health professional.</p>
+      <button className="pq-button" disabled={saving}>{saving ? 'Saving…' : 'Save feedback'}</button>
+      {status.state === 'error' && <p role="alert" className="k-error">{status.message}</p>}
     </form></details>;
 }

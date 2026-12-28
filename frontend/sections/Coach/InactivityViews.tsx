@@ -1,5 +1,7 @@
 'use client';
 
+import './emergency-alarm.css';
+
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../Home/icons';
 import { COUNTDOWN_SECONDS, HOLD_TO_STOP_MS, alertStatusText } from '../../lib/inactivityConstants.mjs';
@@ -149,48 +151,27 @@ export function EmergencyAlarm({
     return () => { active = false; };
   }, [canViewAdmin, resolved, status]);
 
+  const reason = status === 'failed' ? alertStatusText(status, errorCode).replace(/^Not delivered[:.]\s*/, '') : '';
+
   return (
     <section className="inactivity-view emergency-alarm" aria-label="Emergency alarm">
-      <div className="alarm-bell" aria-hidden="true"><Icon name="bell" size={36} /></div>
-      <p className="alarm-state">{resolved ? 'Alarm stopped' : 'Alarm active · current phone volume'}</p>
-      <h2 className="alarm-title">Emergency detected</h2>
-      <p className="alarm-copy">
-        {resolved ? 'Session ended and flagged.' : 'Hold the stop control for 3 seconds to end the alarm.'} Recorded at {recordedAt} during your {exerciseName}.
-      </p>
-      <div className="alarm-card">
-        <div className="alarm-card-head">
-          <span>{status === 'delivered' ? 'Alert sent to' : status === 'failed' ? 'Alert not delivered to' : status === 'cancelled' ? 'Alert not sent to' : 'Sending alert to'}</span>
-          <span className={`alarm-badge ${status}`} role="status">{alertStatusText(status, errorCode)}</span>
+      <div className="ea-body">
+        <span className="ea-bell" aria-hidden="true"><Icon name="bell" size={34} /></span>
+        <h2>{resolved ? 'Alarm stopped' : 'Emergency detected'}</h2>
+        <p className="ea-state">{resolved ? 'Session ended and flagged' : 'The alarm is on'}</p>
+        <div className={`ea-status is-${status}`} role="status">
+          <span className="ea-mark" aria-hidden="true"><Icon name={status === 'delivered' ? 'check' : status === 'pending' ? 'bell' : 'warning'} size={24} /></span>
+          <p>
+            <strong>{status === 'delivered' ? 'Alert delivered to' : status === 'failed' ? 'Alert not delivered to' : status === 'cancelled' ? 'Alert not sent to' : 'Sending alert to'}</strong>{' '}
+            <b>{contactName || 'No contact saved'}</b>{' '}
+            {reason && <small>{reason}</small>}{' '}
+            <small>{contactPhone || 'No phone number saved'}, {locationShared ? 'location shared' : 'location unavailable'}</small>
+          </p>
         </div>
-        <b className="alarm-contact">{contactName || 'No contact saved'}</b>
-        <small>{contactPhone || 'No phone number saved'} · {locationShared ? 'location shared' : 'Location unavailable'}</small>
+        {stopError && <p className="alarm-error" role="alert">{stopError}</p>}
+        {adminAccessError && <p className="alarm-error" role="alert">{adminAccessError}</p>}
+        <p className="ea-detail">Recorded at {recordedAt} during your {exerciseName}.</p>
       </div>
-      {stopError && <p className="alarm-error" role="alert">{stopError}</p>}
-      {adminAccessError && <p className="alarm-error" role="alert">{adminAccessError}</p>}
-      {!resolved && (
-        <button
-          type="button"
-          className="alarm-hold"
-          disabled={stopping}
-          aria-describedby="alarm-hold-help"
-          onPointerDown={beginHold}
-          onPointerUp={cancelHold}
-          onPointerLeave={cancelHold}
-          onPointerCancel={cancelHold}
-          onKeyDown={onKeyDown}
-          onKeyUp={onKeyUp}
-          onBlur={cancelHold}
-        >
-          <span className="alarm-hold-fill" style={{ transform: `scaleX(${holdProgress})` }} aria-hidden="true" />
-          <span className="alarm-hold-label">{stopping ? 'Stopping alarm…' : 'Hold to stop alarm'}</span>
-        </button>
-      )}
-      {!resolved && <p id="alarm-hold-help" className="alarm-hint">Hold for 3 seconds. This prevents accidental dismissal.</p>}
-      {resolved && (
-        <button type="button" className="alarm-finish" disabled={finishing} onClick={() => void onFinishSession()}>
-          {finishing ? 'Saving workout…' : 'Finish workout'}
-        </button>
-      )}
       {canViewAdmin && (
         <section className="alarm-log" aria-label="Emergency alert log">
           <div className="alarm-log-head"><b>Emergency alert log</b><span>Admin view</span></div>
@@ -214,6 +195,30 @@ export function EmergencyAlarm({
           )}
         </section>
       )}
+      <div className="ea-dock">
+        {!resolved && (
+          <button
+            type="button"
+            className="alarm-hold"
+            disabled={stopping}
+            onPointerDown={beginHold}
+            onPointerUp={cancelHold}
+            onPointerLeave={cancelHold}
+            onPointerCancel={cancelHold}
+            onKeyDown={onKeyDown}
+            onKeyUp={onKeyUp}
+            onBlur={cancelHold}
+          >
+            <span className="alarm-hold-fill" style={{ transform: `scaleX(${holdProgress})` }} aria-hidden="true" />
+            <span className="alarm-hold-label">{stopping ? 'Stopping alarm…' : holdProgress > 0 ? 'Keep holding…' : 'Hold 3 seconds to stop alarm'}</span>
+          </button>
+        )}
+        {resolved && (
+          <button type="button" className="alarm-finish" disabled={finishing} onClick={() => void onFinishSession()}>
+            {finishing ? 'Saving workout…' : 'Finish workout'}
+          </button>
+        )}
+      </div>
       <p className="visually-hidden" aria-live="polite">{holdProgress > 0 && holdProgress < 1 ? 'Keep holding to stop the alarm' : ''}</p>
     </section>
   );

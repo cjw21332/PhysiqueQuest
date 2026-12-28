@@ -71,6 +71,18 @@ describe('OpenAI chat boundary', () => {
     vi.mocked(openAIResponse).mockRejectedValueOnce(new Error('SECRET PROVIDER DETAILS'));
     await expect(provider().generate([], ['system-home'])).rejects.not.toThrow('SECRET');
   });
+  it('asks what a question means with only the question, and rejects a plan outside the fixed list', async () => {
+    const plan = { language: 'fil', scope: 'own_data', safety: 'none', queries: [{ kind: 'last_time_food', name: 'sinigang', englishName: 'Pork sinigang' }], routeIds: [], answer: null };
+    vi.mocked(openAIResponse).mockResolvedValueOnce(result(plan));
+    await expect(provider().understand('Kailan ako huling kumain ng sinigang?', ['Hi'], '/scan', undefined, '2026-10-30')).resolves.toMatchObject(plan);
+    const [input] = vi.mocked(openAIResponse).mock.calls[0] as unknown as [Array<{ role: string; content: string }>];
+    expect(input.some(message => message.content.includes('Today is 2026-10-30.'))).toBe(true);
+    expect(JSON.parse(input.at(-1)!.content)).toEqual({ question: 'Kailan ako huling kumain ng sinigang?', previousUserQuestions: ['Hi'], page: '/scan' });
+    vi.mocked(openAIResponse).mockResolvedValueOnce(result({ ...plan, queries: [{ kind: 'find', filter: {} }] }));
+    await expect(provider().understand('x')).rejects.toThrow('could not interpret');
+    vi.mocked(openAIResponse).mockResolvedValueOnce(result({ text: '' }));
+    await expect(provider().translate('Your best is [[A]].', 'es')).rejects.toThrow('unavailable');
+  });
   it('limits concurrent requests and releases slots after failures', async () => {
     const releases: Array<() => void> = [];
     vi.mocked(openAIResponse).mockImplementation(() => new Promise((_, reject) => { releases.push(() => reject(new Error('failure'))); }));

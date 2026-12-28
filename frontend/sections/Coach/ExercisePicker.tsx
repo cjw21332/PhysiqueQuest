@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type CoachPlanRecord, type ExerciseRecord } from '../../lib/api';
 import { readPersonalExercises } from '../../lib/personalExercises';
 import { titleCase } from '../../lib/titleCase';
@@ -8,7 +8,10 @@ import { soreReportFor } from '../../lib/soreAreas';
 import { useCoachPlan } from '../../hooks/useCoachPlan';
 import { useSoreReports } from '../../hooks/useSoreReports';
 import { fineLabel } from './PainSheet';
+import { muscleLabel } from './programModel';
+import { equipmentLabel } from '../../lib/equipment';
 import { Icon } from '../Home/icons';
+import './library.css';
 
 export type PickedExercise = { _id: string; name: string; equipment: string; prescription?: string };
 type Row = PickedExercise & { muscle: string; group: string; days: string[]; mine: boolean };
@@ -50,7 +53,7 @@ export function splitExercises(plan: Pick<CoachPlanRecord, 'days'> | null, perso
 }
 
 const libraryMuscle = (item: ExerciseRecord) => item.targetMuscle || item.targetMuscles?.[0] || item.group || item.bodyParts?.[0] || '';
-const subtitle = (...parts: (string | undefined)[]) => parts.filter(Boolean).map(part => titleCase(part!)).join(' · ') || 'Exercise';
+const subtitle = (muscle?: string, equipment?: string) => [muscle && muscleLabel(muscle), equipment && equipmentLabel(titleCase(equipment))].filter(Boolean).join(' · ') || 'Exercise';
 
 /**
  * Replace or add an exercise: your weekly split first (same muscle on top), then the library. Tapping a row selects it;
@@ -104,49 +107,48 @@ export default function ExercisePicker({ busy, error, excluded, replacing, ident
 
   const row = (item: PickedExercise, title: string, sub: string, tags: React.ReactNode) => {
     const on = selected?._id === item._id;
-    return <li key={item._id}><button type="button" className={on ? 'is-selected' : ''} aria-pressed={on} disabled={busy} onClick={() => setSelected(on ? null : item)}>
-      <span className="xp-text"><strong>{title}</strong><small>{sub}</small>{tags && <span className="xp-tags">{tags}</span>}</span>
-      <span className="xp-check" aria-hidden="true">{on && <Icon name="check" size={16}/>}</span>
+    return <li key={item._id}><button type="button" className="k-row" aria-pressed={on} disabled={busy} onClick={() => setSelected(on ? null : item)}>
+      <span className="k-grow"><strong>{title}</strong> <small>{sub}</small> {tags && <small>{tags}</small>}</span>
+      <span className="k-tick" aria-hidden="true">{on && <Icon name="check" size={16}/>}</span>
     </button></li>;
   };
 
   return <dialog ref={dialog} className="exercise-picker" aria-labelledby="exercise-picker-title" aria-describedby="exercise-picker-sub" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }} onClick={event => { if (event.target === dialog.current && !busy) onClose(); }}>
-    <div className="xp-sheet">
-      <span className="xp-grip" aria-hidden="true"/>
-      <header className="xp-head">
+    <div className="lx-pick">
+      <header className="lx-pick-head">
         <div><h2 id="exercise-picker-title">{identify ? 'Which exercise is this?' : replacing ? 'Replace exercise' : 'Add exercise'}</h2><p id="exercise-picker-sub">{identify ? 'Pick the one in your video.' : replacing ? <>Swapping out <b>{titleCase(replacing.name)}</b>. The new one starts with fresh sets.</> : 'It goes to the end of this workout.'}</p></div>
-        <button type="button" className="xp-close" disabled={busy} onClick={onClose} aria-label="Close exercise picker"><Icon name="close" size={20}/></button>
+        <button type="button" className="k-icon" disabled={busy} onClick={onClose} aria-label="Close exercise picker"><Icon name="close" size={20}/></button>
       </header>
-      <div className="xp-search">
+      <div className="lx-search">
         <Icon name="search" size={18}/>
         <label htmlFor="exercise-picker-search" className="visually-hidden">Search exercises</label>
-        <input id="exercise-picker-search" ref={searchInput} type="search" enterKeyHint="search" autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search exercises"/>
-        {query && <button type="button" className="xp-clear" onClick={() => { setQuery(''); searchInput.current?.focus(); }} aria-label="Clear search"><Icon name="close" size={16}/></button>}
+        <input className="k-input" id="exercise-picker-search" ref={searchInput} type="search" enterKeyHint="search" autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search exercises"/>
+        {query && <button type="button" className="k-icon" onClick={() => { setQuery(''); searchInput.current?.focus(); }} aria-label="Clear search"><Icon name="close" size={16}/></button>}
       </div>
-      {groups.length > 0 && <div className="xp-chips" role="group" aria-label="Filter by muscle group">{['All', ...groups].map(name => <button key={name} type="button" aria-pressed={group === name} onClick={() => setGroup(name)}>{name}</button>)}</div>}
+      {groups.length > 0 && <div className="k-chips is-scroll" role="group" aria-label="Filter by muscle group">{['All', ...groups].map(name => <button key={name} type="button" className="k-chip" aria-pressed={group === name} onClick={() => setGroup(name)}>{name}</button>)}</div>}
       <p className="visually-hidden" aria-live="polite">{loading && planLoading ? 'Loading exercises' : `${total} ${total === 1 ? 'exercise' : 'exercises'} shown`}</p>
-      <div className="xp-scroll">
-        {avoiding && <div className="xp-note xp-sore"><p>Exercises that may load a sore spot are hidden.</p>{sore.reports.filter((report, index, all) => report.area === 'Somewhere else' || all.findIndex(row => row.area === report.area) === index).map(report => <button key={`${report.area}:${report.exercise}`} type="button" className="xp-link" onClick={() => sore.fine(report)}>{fineLabel(report)}</button>)}</div>}
+      <div className="lx-pick-scroll">
+        {avoiding && <div className="lx-pick-note"><p>Exercises that may load a sore spot are hidden.</p>{sore.reports.filter((report, index, all) => report.area === 'Somewhere else' || all.findIndex(row => row.area === report.area) === index).map(report => <button key={`${report.area}:${report.exercise}`} type="button" className="k-text" onClick={() => sore.fine(report)}>{fineLabel(report)}</button>)}</div>}
         <section aria-labelledby="xp-mine-title">
-          <h3 id="xp-mine-title" className="xp-group">Your weekly split<span>{mine.length}</span></h3>
-          {planLoading && !plan ? <ul className="xp-list is-loading" aria-hidden="true">{[0, 1, 2].map(index => <li key={index}><span/></li>)}</ul>
-            : mine.length ? <ul className="xp-list">{mine.map(item => row(item, titleCase(item.name), subtitle(item.muscle, item.equipment), <>
-              {closeness(item) === 2 && <span className="xp-tag is-match">Same muscle</span>}
-              {item.mine ? <span className="xp-tag is-mine">My exercise</span> : item.days.map(day => <span key={day} className="xp-tag">{day}</span>)}
+          <h3 id="xp-mine-title">Your weekly split<span>{mine.length}</span></h3>
+          {planLoading && !plan ? <ul className="lx-list" aria-hidden="true">{[0, 1, 2].map(index => <li key={index}><span className="k-skel lx-gap"/></li>)}</ul>
+            : mine.length ? <ul className="lx-list">{mine.map(item => row(item, titleCase(item.name), subtitle(item.muscle, item.equipment), <>
+              {closeness(item) === 2 && <><span className="is-match">Same muscle</span> </>}
+              {item.mine ? <span>My exercise</span> : item.days.map(day => <Fragment key={day}><span className="is-day">{day}</span> </Fragment>)}
             </>))}</ul>
-            : <p className="xp-note">{filtered ? 'No match in your split.' : 'No other exercises in your weekly plan yet.'}</p>}
+            : <p className="lx-pick-note">{filtered ? 'No match in your split.' : 'No other exercises in your weekly plan yet.'}</p>}
         </section>
         <section aria-labelledby="xp-library-title">
-          <h3 id="xp-library-title" className="xp-group">Exercise library{!loading && <span>{library.length}</span>}</h3>
-          {loading ? <ul className="xp-list is-loading" aria-hidden="true">{[0, 1, 2, 3].map(index => <li key={index}><span/></li>)}</ul>
-            : library.length ? <ul className="xp-list">{library.map(item => row({ _id: item._id, name: item.name, equipment: item.equipment || item.equipments?.join(', ') || '' }, titleCase(item.name), subtitle(libraryMuscle(item), item.equipment || item.equipments?.join(', ')), null))}</ul>
-            : !searchError && <p className="xp-note">No exercises found.{filtered && <> <button type="button" className="xp-link" onClick={reset}>Clear search and filter</button></>}</p>}
-          {searchError && <p className="xp-note is-error" role="alert">{searchError} <button type="button" className="xp-link" onClick={() => setRetry(value => value + 1)}>Try again</button></p>}
+          <h3 id="xp-library-title">Exercise library{!loading && <span>{library.length}</span>}</h3>
+          {loading ? <ul className="lx-list" aria-hidden="true">{[0, 1, 2, 3].map(index => <li key={index}><span className="k-skel lx-gap"/></li>)}</ul>
+            : library.length ? <ul className="lx-list">{library.map(item => row({ _id: item._id, name: item.name, equipment: item.equipment || item.equipments?.join(', ') || '' }, titleCase(item.name), subtitle(libraryMuscle(item), item.equipment || item.equipments?.join(', ')), null))}</ul>
+            : !searchError && <p className="lx-pick-note">No exercises found.{filtered && <> <button type="button" className="k-text" onClick={reset}>Clear search and filter</button></>}</p>}
+          {searchError && <p className="lx-pick-note is-error" role="alert">{searchError} <button type="button" className="k-text" onClick={() => setRetry(value => value + 1)}>Try again</button></p>}
         </section>
       </div>
-      <footer className="xp-foot">
-        {error && <p className="xp-note is-error" role="alert">{error}</p>}
-        <button type="button" className="xp-confirm" disabled={busy || !selected} onClick={() => selected && onPick(selected)}>{busy ? 'Saving…' : selected ? `${identify ? 'Use' : replacing ? 'Replace with' : 'Add'} ${titleCase(selected.name)}` : 'Choose an exercise'}</button>
+      <footer className="lx-pick-foot">
+        {error && <p className="lx-pick-note is-error" role="alert">{error}</p>}
+        <button type="button" className="pq-button is-primary" disabled={busy || !selected} onClick={() => selected && onPick(selected)}>{busy ? 'Saving…' : selected ? `${identify ? 'Use' : replacing ? 'Replace with' : 'Add'} ${titleCase(selected.name)}` : 'Choose an exercise'}</button>
       </footer>
     </div>
   </dialog>;

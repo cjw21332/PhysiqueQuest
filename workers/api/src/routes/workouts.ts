@@ -21,7 +21,7 @@ export function validTime(value: string, name: string) {
   if (!Number.isFinite(date.getTime()) || date.getTime() > Date.now() + 60_000) throw httpError(400, `${name} is invalid or in the future`);
   return date;
 }
-const validZone = (timezone: string) => { try { new Intl.DateTimeFormat('en', { timeZone: timezone }); return true; } catch { return false; } };
+export const validZone = (timezone: string) => { try { new Intl.DateTimeFormat('en', { timeZone: timezone }); return true; } catch { return false; } };
 
 /** WorkoutsService.forDay after its checks: the week's candidates (lean), kept when their calendar date is `date`. */
 export async function dayWorkouts(db: Db, userId: ObjectId, date: string, timezone: string): Promise<Doc[]> {
@@ -76,6 +76,23 @@ export async function workoutSummary(db: Db, userId: ObjectId, timezone: string)
   };
 }
 
+/** One history page of GET /workouts (also part of GET /home). */
+export async function workoutPage(db: Db, userId: ObjectId, limit: number, page: Doc = {}) {
+  const rows = await db.collection(COLL).find({ userId, ...page }, { sort: { startedAt: -1, _id: -1 }, limit: Math.min(Math.max(limit, 1), 100) });
+  return workoutsFrom(rows);
+}
+
+/** Every session of one person, newest first: GET /home takes the first history page, the active session and the activity from it. */
+export const allWorkouts = (db: Db, userId: ObjectId) => db.collection(COLL).find({ userId }, { sort: { startedAt: -1, _id: -1 } });
+export const workoutsFrom = (rows: Doc[]) => rows.map(w => Workout.toJSON(w, { hydrated: true }));
+export const activeFrom = (latest?: Doc) => latest?.status === 'active' ? Workout.toJSON(latest, { hydrated: true }) : null;
+
+/** GET /workouts/active's body. Recovery follows the latest full session; recorded sets are not sessions. No session → null. */
+export async function activeWorkout(db: Db, userId: ObjectId) {
+  const [latest] = await db.collection(COLL).find({ userId, origin: { $ne: 'recorded-set' } }, { sort: { startedAt: -1, _id: -1 }, limit: 1 });
+  return activeFrom(latest);
+}
+
 export function workoutRoutes(deps: { db?: (env: Env) => Db } = {}) {
   const dbOf = (env: Env) => (deps.db ?? getDb)(env);
   return dataRoutes('workouts', r => {
@@ -96,15 +113,10 @@ export function workoutRoutes(deps: { db?: (env: Env) => Db } = {}) {
       const page = boundary
         ? cursorId ? { $or: [{ startedAt: { $lt: boundary } }, { startedAt: boundary, _id: { $lt: new ObjectId(cursorId) } }] } : { startedAt: { $lt: boundary } }
         : {};
-      const rows = await dbOf(c.env).collection(COLL).find({ userId, ...page }, { sort: { startedAt: -1, _id: -1 }, limit: Math.min(Math.max(limit, 1), 100) });
-      return ok(c, rows.map(w => Workout.toJSON(w, { hydrated: true })));
+      return ok(c, await workoutPage(dbOf(c.env), userId, limit, page));
     });
 
-    r.get('/workouts/active', async c => {
-      // Recovery follows the latest full session; recorded sets are not sessions. No session → the literal null.
-      const [latest] = await dbOf(c.env).collection(COLL).find({ userId: new ObjectId(c.var.user.userId), origin: { $ne: 'recorded-set' } }, { sort: { startedAt: -1, _id: -1 }, limit: 1 });
-      return c.json(latest?.status === 'active' ? Workout.toJSON(latest, { hydrated: true }) : null);
-    });
+    r.get('/workouts/active', async c => c.json(await activeWorkout(dbOf(c.env), new ObjectId(c.var.user.userId))));
 
     r.get('/workouts/summary', async c => {
       const timezone = c.req.query('timezone') ?? 'UTC';

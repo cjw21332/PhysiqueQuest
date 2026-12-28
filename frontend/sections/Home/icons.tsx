@@ -1,14 +1,9 @@
-import { Activity, History, ScanText, Award, CalendarCheck, ChartPie, ChevronsUp, Flag, Hourglass, Layers, ListTodo, MessageCircle, Milestone, Pill, ArrowDown, ArrowLeft, ArrowUp, BicepsFlexed, BookOpen, Calendar, Camera, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleMinus, ClipboardList, Clock, Crown, Delete, Download, Dumbbell, Ellipsis, Flame, Funnel, GlassWater, GripVertical, HeartPulse, House, Image, KeyRound, Lightbulb, ListChecks, Lock, LogOut, Mail, Medal, Minus, Pencil, Phone, Plus, RotateCcw, ScanEye, ScanLine, Search, Share2, ShieldCheck, Smartphone, Star, Sun, Sunrise, Trash2, TrendingDown, TrendingUp, TriangleAlert, Trophy, Upload, User, X, type LucideIcon, Bell, Eye, EyeOff, LayoutGrid, Library, UserCheck, UserX, Users, Inbox, RefreshCw, SlidersHorizontal, Menu, ArrowRight, LayoutDashboard, Square, Zap } from 'lucide-react';
-import { BarbellIcon } from '@phosphor-icons/react/Barbell';
-import { HouseIcon } from '@phosphor-icons/react/House';
+import { Activity, History, ScanText, Award, CalendarCheck, ChartPie, ChevronsUp, Flag, Hourglass, Layers, ListTodo, MessageCircle, Milestone, Pill, ArrowDown, ArrowLeft, ArrowUp, BicepsFlexed, BookOpen, Calendar, Camera, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleMinus, ClipboardList, Clock, Crown, Delete, Download, Dumbbell, Ellipsis, Flame, Funnel, GlassWater, GripVertical, HeartPulse, House, Image, KeyRound, Lightbulb, ListChecks, Lock, LogOut, Mail, Medal, Minus, Pencil, Phone, Plus, RotateCcw, ScanEye, ScanLine, Search, Share2, ShieldCheck, Smartphone, Star, Sun, Sunrise, Trash2, TrendingDown, TrendingUp, TriangleAlert, Trophy, Upload, User, X, type LucideIcon, Bell, Eye, EyeOff, LayoutGrid, Library, UserCheck, UserX, Users, Inbox, RefreshCw, SlidersHorizontal, Menu, ArrowRight, LayoutDashboard, Square, Zap, Apple, Coffee, Settings, Soup, Target, Utensils } from 'lucide-react';
 import { PauseIcon } from '@phosphor-icons/react/Pause';
 import { PlayIcon } from '@phosphor-icons/react/Play';
-import { ScanIcon } from '@phosphor-icons/react/Scan';
 import { StarIcon } from '@phosphor-icons/react/Star';
 import { TireIcon } from '@phosphor-icons/react/Tire';
 import { TowelIcon } from '@phosphor-icons/react/Towel';
-import { TrophyIcon } from '@phosphor-icons/react/Trophy';
-import { UserIcon } from '@phosphor-icons/react/User';
 import type { Icon as PhosphorIcon, IconWeight } from '@phosphor-icons/react';
 import { IconBallTennis, IconBarbell, type Icon as TablerIcon } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
@@ -17,18 +12,20 @@ import { healthIcons } from './healthIcons';
 // Approved sources only: Lucide for screens, Phosphor for anything with an on/off state, Health Icons for food, body and devices, Tabler for gaps.
 const tabler: Record<string, TablerIcon> = { 'eq-barbell': IconBarbell, 'eq-massage-ball': IconBallTennis };
 
-// "fill" and "bold" match the weight of a 2px Lucide stroke; tabs and stars pass their own weight.
+// "fill" and "bold" match the weight of a 2px Lucide stroke; stars pass their own weight.
 const phosphor: Record<string, [PhosphorIcon, IconWeight]> = {
-  'tab-home': [HouseIcon, 'regular'], 'tab-coach': [BarbellIcon, 'regular'], 'tab-scan': [ScanIcon, 'regular'], 'tab-quests': [TrophyIcon, 'regular'], 'tab-me': [UserIcon, 'regular'],
   play: [PlayIcon, 'fill'], pause: [PauseIcon, 'fill'], rating: [StarIcon, 'regular'], 'eq-tire': [TireIcon, 'bold'], 'eq-towel': [TowelIcon, 'bold'],
 };
 
 const health: Record<string, string> = {
-  scale: 'weight', meal: 'nutrition', food: 'nutrition', 'meal-breakfast': 'dairy', 'meal-lunch': 'vegetables', 'meal-dinner': 'hot-meal', 'meal-snack': 'fruits',
+  scale: 'weight',
   'eq-bodyweight': 'body', 'eq-stationary-bike': 'exercise-bicycle',
 };
 
 const lucide: Record<string, LucideIcon> = {
+  meal: Utensils, food: Utensils, 'meal-breakfast': Coffee, 'meal-lunch': Soup, 'meal-dinner': Utensils, 'meal-snack': Apple, goal: Target, settings: Settings,
+  // The tab bar sets its own line weight in bottomNav.css.
+  'tab-home': House, 'tab-coach': Dumbbell, 'tab-scan': ScanLine, 'tab-quests': Trophy, 'tab-me': User,
   home: House, flash: Zap, scan: ScanLine, camera: Camera, smartphone: Smartphone, 'phone-device': Smartphone, phone: Phone,
   upload: Upload, download: Download, share: Share2, image: Image, trash: Trash2, trophy: Trophy, user: User, fire: Flame, clock: Clock, calendar: Calendar,
   dumbbell: Dumbbell, close: X, 'check-circle': CircleCheck, warning: TriangleAlert, 'chart-bars': ChartColumn, retake: RotateCcw, water: GlassWater,

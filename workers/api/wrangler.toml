@@ -18,7 +18,7 @@ COACH_ORIGIN_URL = "https://physiquequest-coach.onrender.com"
 # Re-enabled 2026-12-16 after the idle-shutdown fix. leaderboard and activity on 2026-12-25: one 128 MB holder awake all day is
 # about 10,800 GB-s, under the Free plan's 13,000 a day, so more routes on the same holder cannot use the allowance up alone.
 # coach-service on 2026-12-21 (P3, staging parity 22/22): catalog reads from Atlas; plan generation still goes to Render coach.
-MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan,leaderboard,activity,coach-service,foodscan,notifications,analytics,safety"
+MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan,leaderboard,activity,coach-service,foodscan,notifications,analytics,safety,home"
 AI_RATE_LIMIT_PER_USER_HOUR = "30"
 AI_RATE_LIMIT_GLOBAL_DAY = "500"
 # One holder per environment (2026-12-16): ~11 users, and every extra holder spends the Free plan's Durable Objects duration.
@@ -80,7 +80,7 @@ not_found_handling = "404-page"
 ORIGIN_URL = "https://physiquequest-api.onrender.com"
 # Standalone coach service behind /api/coach-service/* (key coach-service answers catalog reads from Atlas).
 COACH_ORIGIN_URL = "https://physiquequest-coach.onrender.com"
-MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan,leaderboard,activity,coach-service,foodscan,notifications,analytics,safety"
+MOVED_ROUTES = "auth-session,profile,settings,progress,nutrition,workouts,sync,ready,workout-writes,coach-data,coach-plan,leaderboard,activity,coach-service,foodscan,notifications,analytics,safety,home"
 AI_RATE_LIMIT_PER_USER_HOUR = "30"
 AI_RATE_LIMIT_GLOBAL_DAY = "500"
 # One holder per environment (2026-12-16): ~11 users, and every extra holder spends the Free plan's Durable Objects duration.

@@ -119,3 +119,10 @@ test('the check-in repeats daily at one time, and signing out clears everything'
   await clearNotices(); // queued behind the card that was still being shown
   assert.deepEqual([state.showing.size, state.scheduled.size], [0, 0]);
 });
+
+test('the phone files match the app: fats use the chart colour and Call links can find the dialler', () => {
+  const file = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const fat = file('../frontend/app/theme.css').match(/--chart-fat: (#[0-9a-f]{6})/)[1];
+  for (const mode of ['values', 'values-night']) assert.match(file(`android/app/src/main/res/${mode}/colors.xml`), new RegExp(`card_fats">${fat}<`));
+  assert.match(file('android/app/src/main/AndroidManifest.xml'), /<queries>[\s\S]*intent\.action\.DIAL"\/>\s*<data android:scheme="tel"[\s\S]*<\/queries>/);
+});

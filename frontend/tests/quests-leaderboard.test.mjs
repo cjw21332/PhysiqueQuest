@@ -7,8 +7,8 @@ const source = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 test('quests screen opens a period-switchable leaderboard with an account ranking', async () => {
   const screen = await source('sections/Quests Section/QuestSection.tsx');
   assert.match(screen, /setScreen\('leaderboard'\)/);
-  assert.match(screen, /This week/);
-  assert.match(screen, /This month/);
+  assert.match(screen, /label: 'Week'/);
+  assert.match(screen, /label: 'Month'/);
   assert.match(screen, /All time/);
   assert.match(screen, /aria-pressed/);
   assert.match(screen, /showLeaderboard/);

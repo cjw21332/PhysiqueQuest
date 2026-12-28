@@ -32,9 +32,9 @@ async function body(c: C): Promise<Record<string, unknown>> {
   } catch { throw httpException(400, 'Request body is not valid JSON'); }
 }
 
-/** Port of AuthThrottleGuard for the moved routes: 30 (refresh: 120) per IP and 10 per email, per minute. */
+/** Port of AuthThrottleGuard for the moved routes: 150 (refresh: 120) per IP and 10 per email, per minute. */
 async function throttle(c: C, db: Db, kind: 'login' | 'refresh', email?: unknown) {
-  const keys: Array<[string, number]> = [[`ip:${clientIp(c)}`, kind === 'refresh' ? 120 : 30]];
+  const keys: Array<[string, number]> = [[`ip:${clientIp(c)}`, kind === 'refresh' ? 120 : 150]];
   if (typeof email === 'string') keys.push([`email:${email.trim().toLowerCase()}`, 10]);
   const limits = db.collection('auth_rate_limits');
   for (const [identity, maximum] of keys) {

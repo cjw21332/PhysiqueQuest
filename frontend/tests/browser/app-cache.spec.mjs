@@ -84,34 +84,37 @@ test('Me shows saved information offline and prevents edits until reconnecting',
   const fixture = await setup(page);
   await page.goto('/me');
   await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('switch', { name: 'Inactivity monitoring' })).toBeVisible();
   fixture.offline();
   await page.evaluate(() => window.dispatchEvent(new Event('offline')));
   const offlineDialog = page.getByRole('button', { name: 'Continue offline' });
   await expect(offlineDialog).toBeVisible();
   await offlineDialog.click();
+  await expect(page.getByRole('switch', { name: 'Inactivity monitoring' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Back to profile' }).click();
   await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
   await expect(page.getByText(profile.name)).toBeVisible();
-  await expect(page.getByRole('switch', { name: 'Inactivity monitoring' })).toBeDisabled();
-  await page.getByRole('button', { name: /Personal data/ }).click();
+  await page.getByRole('button', { name: 'Edit profile' }).click();
   await expect(page.getByLabel('Full name')).toHaveValue(profile.name);
   await expect(page.getByLabel('Full name')).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Save changes' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Go back' }).click();
   fixture.release();
   await page.evaluate(() => window.dispatchEvent(new Event('physiquequest:connection-restored')));
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('switch', { name: 'Inactivity monitoring' })).toBeEnabled();
 });
 
 test('offline tabs open their own screens and personal exercises persist locally', async ({ page }) => {
   const fixture = await setup(page);
   await page.goto('/scan');
-  await expect(page.getByRole('heading', { name: 'Nutrition', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Food', exact: true })).toBeVisible();
   await page.goto('/me');
   await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
   await page.goto('/home');
   await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
-  await expect(page.locator('.td-top')).toContainText('Mon, Oct 19');
+  await expect(page.locator('.hm-week [aria-current]')).toContainText('Monday 19');
   await page.waitForTimeout(1500);
   fixture.offline();
   await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }); window.dispatchEvent(new Event('offline')); });
@@ -129,12 +132,12 @@ test('offline tabs open their own screens and personal exercises persist locally
   await page.getByLabel('Exercise name').fill('Offline cable row');
   await page.getByRole('button', { name: 'Save exercise' }).click();
   await expect(page.getByText('Offline Cable Row', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Back to account settings' }).click();
+  await page.getByRole('button', { name: 'Back to profile' }).click();
   await page.getByRole('button', { name: /My exercises/ }).click();
   await expect(page.getByText('Offline Cable Row', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Back to account settings' }).click();
+  await page.getByRole('button', { name: 'Back to profile' }).click();
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Scan food and nutrition' }).click();
-  await expect(page.getByRole('heading', { name: 'Nutrition', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Food', exact: true })).toBeVisible();
   await expect(page.getByText('Offline · showing saved nutrition')).toHaveCount(0);
 });
 
@@ -152,12 +155,12 @@ test('programs saved to the account open offline even when only Home was visited
   await expect(page.getByText('Could not load your programs')).toHaveCount(0);
   // Every other tab still opens from saved data.
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  for (const [tab, heading] of [['Scan food and nutrition', 'Nutrition'], ['Profile, account and settings', 'Profile'], ['Home', 'Today']]) {
+  for (const [tab, heading] of [['Scan food and nutrition', 'Food'], ['Profile, account and settings', 'Profile'], ['Home', 'Today']]) {
     await nav.getByRole('button', { name: tab, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
   }
   await nav.getByRole('button', { name: 'Quests', exact: true }).click();
-  await expect(page.getByText('Drink 8 Glasses of Water')).toBeVisible();
+  await expect(page.getByText('Drink 8 glasses of water')).toBeVisible();
 });
 
 test('a program saved offline shows in My programs and reaches the account after reconnecting', async ({ page }) => {
@@ -167,11 +170,11 @@ test('a program saved offline shows in My programs and reaches the account after
   fixture.offline();
   await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }); window.dispatchEvent(new Event('offline')); });
   await page.getByRole('button', { name: 'Continue offline' }).click();
-  await page.locator('.ch-program').filter({ hasText: 'Upper / Lower' }).first().click();
+  await page.locator('.lx-program').filter({ hasText: 'Upper / Lower' }).first().click();
   await page.getByRole('button', { name: 'Save program' }).click();
   await expect(page.getByText(/saved to My programs/)).toBeVisible();
   await page.getByRole('button', { name: /Back/ }).first().click();
-  await expect(page.locator('.ch-saved')).toHaveCount(2);
+  await expect(page.locator('.lx-saved')).toHaveCount(2);
   expect(fixture.programs).toHaveLength(1);
   fixture.release();
   await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: true }); window.dispatchEvent(new Event('online')); });
@@ -231,7 +234,7 @@ test('offline leaderboard shows a preview and reconnects only after a successful
   await expect(page.getByRole('heading', { name: 'Quests', exact: true })).toBeVisible();
   fixture.offline();
   await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }); window.dispatchEvent(new Event('offline')); });
-  await page.getByRole('button', { name: 'Leaderboard', exact: true }).click();
+  await page.getByRole('button', { name: /^(Leaderboard|Rank \d+ this week)$/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Connect to see rankings' });
   await expect(dialog).toBeVisible();
   await expect(page.locator('.qx-preview')).toBeVisible();
@@ -240,7 +243,7 @@ test('offline leaderboard shows a preview and reconnects only after a successful
   await expect(dialog.getByRole('status')).toContainText('Still offline');
   await dialog.getByRole('button', { name: 'Back to quests' }).click();
   await expect(page.getByRole('heading', { name: 'Quests', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Leaderboard', exact: true }).click();
+  await page.getByRole('button', { name: /^(Leaderboard|Rank \d+ this week)$/ }).click();
   fixture.release(); leaderboardAvailable = true;
   await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { configurable: true, value: true }));
   await page.getByRole('dialog', { name: 'Connect to see rankings' }).getByRole('button', { name: 'Try again' }).click();
@@ -256,7 +259,7 @@ test('measurement errors use clear language without exposing technical details',
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/progress');
   await page.getByRole('button', { name: 'Chest', exact: true }).click();
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add chest', exact: true }).click();
   await page.getByLabel('Log chest (cm)').fill('90');
   await page.getByRole('button', { name: 'Save measurement' }).click();
   const dialog = page.getByRole('dialog', { name: 'Something went wrong' });
@@ -278,7 +281,9 @@ test('page headings align the back icon and title consistently', async ({ page }
     const iconBox = await back.boundingBox();
     const titleBox = await heading.boundingBox();
     expect(iconBox.width).toBeGreaterThanOrEqual(44);
-    expect(titleBox.x - (iconBox.x + iconBox.width)).toBe(4);
+    // Back at the start, the title centred on the page.
+    expect(titleBox.x).toBeGreaterThanOrEqual(iconBox.x + iconBox.width);
+    expect(Math.abs((titleBox.x + titleBox.width / 2) - 195)).toBeLessThan(8); // a scrollbar shifts the centre by half its width
     expect(Math.abs((iconBox.y + iconBox.height / 2) - (titleBox.y + titleBox.height / 2))).toBeLessThan(2);
     expect(await heading.evaluate(node => getComputedStyle(node).fontSize)).toBe('17px');
   }
@@ -361,10 +366,10 @@ test('restores saved Home, Coach and Scan data while refreshing, then replaces i
   await page.goto('/coach');
   await expect(page.getByRole('heading', { name: 'Updated workout' })).toBeVisible();
   await page.goto('/scan');
-  await expect(page.getByRole('heading', { name: 'Nutrition', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Food', exact: true })).toBeVisible();
   await page.goto('/quests');
   await expect(page.getByRole('heading', { name: 'Quests', exact: true })).toBeVisible();
-  await expect(page.getByText('Drink 8 Glasses of Water', { exact: true })).toBeVisible();
+  await expect(page.getByText('Drink 8 glasses of water', { exact: true })).toBeVisible();
   fixture.release();
 });
 

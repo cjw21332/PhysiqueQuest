@@ -79,6 +79,13 @@ function isJpeg(photo: string): boolean {
   }
 }
 
+/** GET /profile's body (also part of GET /home). */
+export async function readProfile(db: Db, env: Env, userId: string) {
+  const doc = await db.collection(COLL).findOne({ userId: new ObjectId(userId) });
+  if (!doc) throw notFound();
+  return present({ env } as C, doc);
+}
+
 export function profileRoutes(deps: { db?: (env: Env) => Db } = {}) {
   const dbOf = (c: C) => (deps.db ?? getDb)(c.env);
   return dataRoutes('profile', r => {
@@ -94,11 +101,7 @@ export function profileRoutes(deps: { db?: (env: Env) => Db } = {}) {
       return ok(c, Profile.toJSON(doc, { hydrated: true }));
     });
 
-    r.get('/profile', async c => {
-      const doc = await dbOf(c).collection(COLL).findOne({ userId: owner(c) });
-      if (!doc) throw notFound();
-      return ok(c, await present(c, doc));
-    });
+    r.get('/profile', async c => ok(c, await readProfile(dbOf(c), c.env, c.var.user.userId)));
 
     r.put('/profile', async c => {
       const dto = validate<Doc>(UpdateProfile, await readBody(c));

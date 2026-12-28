@@ -17,5 +17,5 @@ export class PasswordResetVerifyDto {
 }
 export class PasswordResetConfirmDto {
   @IsString() @Matches(/^[a-f0-9]{64}$/) resetToken: string;
-  @IsString() @IsStrongPassword({ message: 'Password must contain an uppercase letter, a lowercase letter, and a number; use 8–15 characters' }) password: string;
+  @IsString() @IsStrongPassword() password: string;
 }

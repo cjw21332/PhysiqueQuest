@@ -7,7 +7,7 @@
 
 /* Start */
 .vb-start { padding-top: 4px; }
-.vb-start > h2 { font-size: var(--t-title); font-weight: 700; letter-spacing: -.035em; line-height: 1.1; text-wrap: balance; }
+.vb-start > h2 { font-size: var(--t-title); font-weight: 750; letter-spacing: -.022em; line-height: 1.1; text-wrap: balance; }
 .vb-start > .pq-button { margin-top: 8px; }
 :is(.vb-start > .pq-button, .vb-again) { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
 .vb-start > .k-note { display: flex; align-items: center; justify-content: center; gap: 6px; }

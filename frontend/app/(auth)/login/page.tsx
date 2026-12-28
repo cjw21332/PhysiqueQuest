@@ -98,6 +98,7 @@ export default function LoginPage() {
       </main>
       {showForgotPassword && (
         <ForgotPasswordFlow
+          accountEmail={email.trim()}
           onClose={() => setShowForgotPassword(false)}
           onSuccess={handleForgotPasswordSuccess}
         />

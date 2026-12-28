@@ -31,7 +31,7 @@
 .ch-map figure { margin: 0; }
 .ch-map figcaption { color: var(--muted); font-size: var(--t-cap); text-align: center; }
 .ch-scale { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: var(--t-cap); }
-.ch-scale i { width: 20px; height: 8px; border-radius: 2px; }
+.ch-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; }
 .ch-list { margin: 12px 0; }
 .ch-list .k-end { text-align: right; font-variant-numeric: tabular-nums; }
 .ch-list .k-row[aria-pressed="true"] { background: var(--green-light); }

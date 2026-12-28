@@ -22,7 +22,7 @@ test('program pickers filter exercises and fit narrow screens', async ({ page })
     await route.fulfill({ json });
   });
   await page.goto('/progress');
-  await page.getByRole('button', { name: 'Exercises', exact: true }).click();
+  await page.getByRole('button', { name: 'Lifts', exact: true }).click();
   await page.getByRole('button', { name: /^Workout day:/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: /Monday.*Upper Body/ }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -75,7 +75,7 @@ test('analytics show a baseline, a trend, and bodyweight reps', async ({ page })
   });
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/progress');
-  await page.getByRole('button', { name: 'Exercises', exact: true }).click();
+  await page.getByRole('button', { name: 'Lifts', exact: true }).click();
   await page.getByRole('button', { name: /^Workout day:/ }).click();
   await expect(page.getByRole('dialog').getByRole('button', { name: /Other.*Logged workouts/i })).toHaveCount(0);
   await page.getByRole('dialog').getByRole('button', { name: /Thursday.*Upper/ }).click();
@@ -96,7 +96,7 @@ test('analytics show a baseline, a trend, and bodyweight reps', async ({ page })
   await page.getByRole('button', { name: 'Best set per workout' }).click();
   await expect(page.getByRole('img', { name: /best set per workout:.*set 1, 80 kg × reps.*set 1, 120 kg × reps/ })).toBeVisible();
   await expect(page.locator('.ch-marks').first().locator('circle')).toHaveCount(2);
-  await page.getByRole('button', { name: 'Exercises', exact: true }).click();
+  await page.getByRole('button', { name: 'Lifts', exact: true }).click();
   await page.getByRole('button', { name: /^Workout day:/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: /Monday.*Upper Body/ }).click();
   await page.getByRole('button', { name: /^Exercise:/ }).click();

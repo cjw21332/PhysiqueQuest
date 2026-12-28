@@ -1,28 +1,20 @@
-/* A new badge: the same poster the share image uses, filling the screen. */
+/* A new badge: large on its family's colour, like the share image. */
 .badge-celebration { position: fixed; inset: 0; z-index: 10000; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; padding: var(--sat, 0px) var(--gutter) max(16px, var(--sab, 0px)); color: #fffaf0; font-family: Inter, system-ui, sans-serif; }
-.badge-celebration-ripples { position: absolute; top: 34%; left: 50%; width: min(86vw, 48vh); translate: -50% -50%; overflow: visible; pointer-events: none; }
-.badge-celebration-ripples path { transform-origin: 200px 200px; fill: none; stroke: #fffaf0; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.badge-celebration-close { position: absolute; z-index: 1; top: calc(var(--sat, 0px) + 8px); right: 8px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.badge-celebration-close { position: absolute; z-index: 1; top: calc(var(--sat, 0px) + 8px); left: 8px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .badge-celebration-body { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; padding-top: 32px; overflow-y: auto; text-align: center; }
-.badge-celebration-medal { position: relative; width: min(82vw, 44vh, 380px); aspect-ratio: 1; flex: none; }
+.badge-celebration-medal { width: min(68vw, 40vh, 300px); aspect-ratio: 1; flex: none; filter: drop-shadow(0 18px 26px rgb(0 0 0 / .35)); }
 .badge-celebration-medal .badge-crest { width: 100%; height: 100%; }
-/* One pass of light across the medal; its own picture is the mask, so nothing spills over the edge. */
-.badge-celebration-medal::after { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 42%, rgb(255 255 255 / .55) 50%, transparent 58%) no-repeat 180% 0 / 260% 100%; -webkit-mask: var(--medal) center / contain no-repeat; mask: var(--medal) center / contain no-repeat; pointer-events: none; }
-.badge-celebration h2 { margin: 20px 0 8px; font-size: clamp(2rem, 9vw, 2.75rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; }
-.badge-celebration p { max-width: 32ch; margin: 0; font-size: var(--t-body); line-height: 1.45; text-wrap: balance; }
-.badge-celebration .badge-celebration-tier { margin-top: 8px; color: rgb(255 250 240 / .78); font-size: var(--t-sub); }
+.badge-celebration h2 { margin: 26px 0 10px; font-size: clamp(2rem, 9vw, 2.5rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; }
+.badge-celebration p { max-width: 32ch; margin: 0; color: rgb(255 255 255 / .86); font-size: var(--t-body); line-height: 1.45; text-wrap: balance; }
 .badge-celebration-actions { position: relative; display: grid; gap: 4px; width: min(100%, 420px); margin: 16px auto 0; }
-.badge-celebration .pq-button.is-primary { background: #fffaf0; color: #1f2421; }
+.badge-celebration .pq-button.is-primary { min-height: 60px; background: #fff; color: var(--ground); }
 .badge-celebration .pq-button:not(.is-primary) { background: none; color: #fffaf0; }
 .badge-celebration button:focus-visible { outline: 2px solid #fffaf0; outline-offset: 2px; }
-@media (max-height: 560px) and (orientation: landscape) { .badge-celebration-medal { width: 40vh; } .badge-celebration h2 { margin-top: 8px; font-size: 1.75rem; } .badge-celebration-actions { grid-template-columns: 1fr 1fr; } }
+.badge-celebration .badge-celebration-next { margin: 4px auto 0; font-weight: 600; text-align: center; }
+@media (max-height: 560px) and (orientation: landscape) { .badge-celebration-medal { width: 40vh; } .badge-celebration h2 { margin-top: 8px; font-size: 1.75rem; } .badge-celebration-actions { grid-template-columns: 1fr 1fr; } .badge-celebration .badge-celebration-next { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: no-preference) {
   .badge-celebration { animation: bc-in .2s ease-out; }
   .badge-celebration-medal { animation: bc-medal .5s cubic-bezier(.2, .9, .25, 1.12) both; }
-  .badge-celebration-medal::after { animation: bc-light .9s .45s ease-in-out both; }
-  .badge-celebration-ripples path { animation: bc-ripple .6s ease-out backwards; }
   @keyframes bc-in { from { opacity: 0; } }
   @keyframes bc-medal { from { opacity: 0; transform: scale(.72) rotate(-8deg); } }
-  @keyframes bc-light { from { background-position: 180% 0; } to { background-position: -80% 0; } }
-  @keyframes bc-ripple { from { opacity: 0; } }
 }

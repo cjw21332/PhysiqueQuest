@@ -7,6 +7,7 @@ import { Icon } from './icons';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
 import PageBar from '../../components/PageBar';
 import Switch from '../../components/Switch';
+import { IconTile, type Tone } from '../../components/Tone';
 import { enableAlerts, forgetPushDevice, noticeStatus, onPhone, tellPhone, useNoticeChoice, type NoticeStatus } from '../../lib/notices';
 
 const dayLabel = (createdAt?: string) => {
@@ -18,6 +19,8 @@ const dayLabel = (createdAt?: string) => {
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
+const toneOf = (icon: string): Tone => /trophy|medal|crown|star/.test(icon) ? 'violet' : /fire|meal|food|goal|target/.test(icon) ? 'amber' : /water/.test(icon) ? 'sky' : /shield|alert|warning|health/.test(icon) ? 'red' : 'green';
+
 export default function Notifications({ onBack }: { onBack: () => void }) {
   const { items, reminder, loading, error, refresh, markRead, markAllRead, clearNotifications } = useNotifications();
   const [alerts, setAlerts] = useNoticeChoice('alerts');
@@ -25,6 +28,7 @@ export default function Notifications({ onBack }: { onBack: () => void }) {
   const [status, setStatus] = useState<NoticeStatus | null>(null);
   const [alertMessage, setAlertMessage] = useState('');
   const [reminderMessage, setReminderMessage] = useState('');
+  const [settings, setSettings] = useState(false);
   const [native, setNative] = useState(false);
   const [busy, setBusy] = useState(false);
   const [reminderTime, setReminderTime] = useState('20:00');
@@ -109,26 +113,10 @@ export default function Notifications({ onBack }: { onBack: () => void }) {
     }
     finally { setClearing(false); }
   };
-  return <div className="k-page">
-    <PageBar title="Notifications" onBack={onBack} backLabel="Back to Home"/>
-    {items.length > 0 && <div className="jn-toolbar" aria-label="Notification actions">
-      <span className="jn-muted">{unread ? `${unread} unread` : 'All caught up'}</span>
-      {unread > 0 && <button type="button" className="k-text" disabled={clearing} onClick={() => void markAllRead()}>Mark all read</button>}
-      {remaining.length > 0 && <button type="button" className="k-text is-danger" disabled={clearing} onClick={() => { setClearFailed(false); setClearSelection({ ids: remaining.slice(0, 1000).map(item => item.id), hasMore: remaining.length > 1000, pinned: Boolean(safety) }); }}>Clear notifications</button>}
-    </div>}
-    {clearMessage && <p role="status" className="k-notice">{clearMessage}</p>}
-    {clearSelection && <DeleteConfirmation title="Clear notifications?" description={`Remove ${clearSelection.ids.length} notification${clearSelection.ids.length === 1 ? '' : 's'}?${clearSelection.pinned ? ' Your pinned safety notice will stay.' : ''}`} confirmLabel="Clear notifications" busyLabel="Clearing…" busy={clearing} error={clearFailed ? 'Could not clear notifications. Please try again.' : undefined} onCancel={() => setClearSelection(null)} onConfirm={() => void clearRecent()}/>}
-    {error && !clearFailed && <div role="alert" className="k-notice is-danger"><p>{error}</p><button type="button" className="k-text" onClick={() => void refresh()}>Try again</button></div>}
-    {clearFailed && !clearSelection && <p role="alert" className="k-notice is-danger">Could not clear notifications. Please try again.</p>}
-    {loading && !items.length ? <p role="status" className="k-note">Loading notifications…</p> : !items.length && !error ? <p className="k-empty"><strong>You’re all caught up</strong></p> : <>
-      {safety && <section className="k-group is-pad jn-safety" aria-label="Pinned safety notice">
-        <Icon name="shield" size={22}/>
-        <div className="jn-grow"><span className="jn-safety-label">Safety notice · pinned</span><strong>{safety.title}</strong><p>{safety.body}</p><span className="jn-muted">{safety.createdAt ? new Date(safety.createdAt).toLocaleDateString() : safety.time}</span>{safety.unread && <button type="button" className="k-text" onClick={() => void markRead(safety.id)}>Mark as read</button>}</div>
-      </section>}
-      {remaining.length > 0 && <section className="k-block" aria-label="Your notifications">{days.map(day => <div key={day.label} className="jn-note-day"><h3 className="jn-muted">{day.label}</h3><div className="k-group">{day.rows.map(item => <button type="button" className={`k-row jn-note${item.unread ? ' is-unread' : ''}`} key={item.id} onClick={() => { if (item.unread) void markRead(item.id); }} aria-label={`${item.title}, ${item.body}${item.unread ? ', unread, mark as read' : ''}`}><Icon name={item.icon} size={20}/><span className="k-grow"><strong>{item.title}</strong><small>{item.body}</small><small>{item.createdAt ? new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : item.time}</small></span>{item.unread && <span className="notification-unread-label jn-new">New</span>}</button>)}</div></div>)}</section>}
-    </>}
+  if (settings) return <div className="k-page">
+    <PageBar title="Notification settings" onBack={() => setSettings(false)} backLabel="Back to Notifications"/>
     <section className="k-block" aria-labelledby="phone-alerts-title">
-      <div className="k-head"><h3 id="phone-alerts-title">On this phone</h3></div>
+      <div className="k-head"><h2 id="phone-alerts-title">On this phone</h2></div>
       {!native ? <p className="k-note">Open the PhysiqueQuest phone app to get alerts and to see your nutrition on the lock screen.</p> : <div className="k-group">
         <div className="k-row"><span className="k-grow"><strong>{alertsOn ? 'Alerts are on' : 'Alerts'}</strong><small>{blocked ? 'Blocked in your phone settings.' : 'Daily check-in, finished workouts and safety notices.'}</small></span>
           {blocked ? <button type="button" className="k-text" onClick={() => tellPhone({ type: 'notice-settings' })}>Open settings</button> : !alertsOn && <button type="button" className="k-text" disabled={busy} onClick={() => void enable()}>{busy ? 'Enabling…' : 'Enable alerts'}</button>}</div>
@@ -138,15 +126,34 @@ export default function Notifications({ onBack }: { onBack: () => void }) {
       {alertMessage && <p role="status" className="k-notice jn-gap">{alertMessage}</p>}
     </section>
     <section className="k-block" aria-labelledby="notification-settings-title">
-      <div className="k-head"><h3 id="notification-settings-title">Daily check-in</h3><span>{reminder?.enabled ? 'On' : 'Off'}</span></div>
-      <div className="k-group is-pad jn-form">
+      <div className="k-head"><h2 id="notification-settings-title">Daily check-in</h2><span>{reminder?.enabled ? 'On' : 'Off'}</span></div>
+      <div className="jn-form">
         <label htmlFor="reminder-time" className="k-label">Reminder time</label>
         <input id="reminder-time" className="k-input" type="time" value={reminderTime} onChange={event => setReminderTime(event.target.value)} disabled={reminderBusy}/>
         <button type="button" className="pq-button is-primary" disabled={reminderBusy || busy} onClick={() => void saveReminder(true)}>{reminderBusy ? 'Saving…' : reminder?.enabled ? 'Update reminder' : 'Save reminder'}</button>
-        <p className="k-note">Times use your device’s time zone{reminder?.enabled && reminder.timezone ? ` · ${reminder.timezone}` : ''}.</p>
+        <p className="k-note">Times use your device’s time zone{reminder?.enabled && reminder.timezone ? `, ${reminder.timezone}` : ''}.</p>
         {reminder?.enabled && <button type="button" className="pq-button" disabled={reminderBusy} onClick={() => void saveReminder(false)}>Turn off</button>}
         {reminderMessage && <p role="status" className="k-notice">{reminderMessage}</p>}
       </div>
     </section>
+  </div>;
+  return <div className="k-page">
+    <PageBar title="Notifications" onBack={onBack} backLabel="Back to Home"><button type="button" className="k-icon" aria-label="Notification settings" onClick={() => setSettings(true)}><Icon name="settings"/></button></PageBar>
+    {items.length > 0 && <div className="jn-toolbar" aria-label="Notification actions">
+      <span className="jn-muted">{unread ? `${unread} unread` : 'All caught up'}</span>
+      {unread > 0 && <button type="button" className="k-text" disabled={clearing} onClick={() => void markAllRead()}>Mark all read</button>}
+      {remaining.length > 0 && <button type="button" className="k-text is-danger" aria-label="Clear notifications" disabled={clearing} onClick={() => { setClearFailed(false); setClearSelection({ ids: remaining.slice(0, 1000).map(item => item.id), hasMore: remaining.length > 1000, pinned: Boolean(safety) }); }}>Clear</button>}
+    </div>}
+    {clearMessage && <p role="status" className="k-notice">{clearMessage}</p>}
+    {clearSelection && <DeleteConfirmation title="Clear notifications?" description={`Remove ${clearSelection.ids.length} notification${clearSelection.ids.length === 1 ? '' : 's'}?${clearSelection.pinned ? ' Your pinned safety notice will stay.' : ''}`} confirmLabel="Clear notifications" busyLabel="Clearing…" busy={clearing} error={clearFailed ? 'Could not clear notifications. Please try again.' : undefined} onCancel={() => setClearSelection(null)} onConfirm={() => void clearRecent()}/>}
+    {error && !clearFailed && <div role="alert" className="k-notice is-danger"><p>{error}</p><button type="button" className="k-text" onClick={() => void refresh()}>Try again</button></div>}
+    {clearFailed && !clearSelection && <p role="alert" className="k-notice is-danger">Could not clear notifications. Please try again.</p>}
+    {loading && !items.length ? <p role="status" className="k-note">Loading notifications…</p> : !items.length && !error ? <div className="k-empty jn-none"><IconTile name="bell" tone="green"/><strong>You’re all caught up</strong></div> : <>
+      {safety && <section className="jn-safety" aria-label="Pinned safety notice">
+        <IconTile name="shield" tone="red"/>
+        <div className="jn-grow"><span className="jn-safety-label">Safety notice · pinned</span><strong>{safety.title}</strong><p>{safety.body}</p><span className="jn-muted">{safety.createdAt ? new Date(safety.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : safety.time}</span>{safety.unread && <button type="button" className="k-text" onClick={() => void markRead(safety.id)}>Mark as read</button>}</div>
+      </section>}
+      {remaining.length > 0 && <section aria-label="Your notifications">{days.map(day => <div key={day.label} className="jn-note-day"><h2>{day.label}</h2><div className="k-group">{day.rows.map(item => <button type="button" className={`k-row jn-note${item.unread ? ' is-unread' : ''}`} key={item.id} onClick={() => { if (item.unread) void markRead(item.id); }} aria-label={`${item.title}, ${item.body}${item.unread ? ', unread, mark as read' : ''}`}><IconTile name={item.icon} tone={toneOf(item.icon)}/><span className="k-grow"><strong>{item.title}</strong><small>{item.body}</small>{!item.createdAt && <small>{item.time}</small>}</span>{item.unread && <span className="notification-unread-label jn-new">New</span>}</button>)}</div></div>)}</section>}
+    </>}
   </div>;
 }

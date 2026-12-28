@@ -2,14 +2,17 @@ import { DurableObject } from 'cloudflare:workers';
 import { EJSON, ObjectId } from 'bson';
 import { MongoClient, type ClientSession } from 'mongodb';
 import type { Env } from './env';
-import { METHODS, poolSize, remoteDb, retryOnStaleConnection, type FencedOp, type FencedResult, type HolderRpc, type Method } from './db';
-import { leaderboardService, PERIODS, type LeaderboardPeriod } from './leaderboard/service';
+import { METHODS, fenceInc, poolSize, remoteDb, retryOnStaleConnection, type FencedOp, type FencedResult, type HolderRpc, type Method } from './db';
+import { boardMemory, leaderboardService, movesBoard, PERIODS, type LeaderboardPeriod } from './leaderboard/service';
 import { activityState } from './activity/service';
+import { homeAnswer } from './home/service';
 import { idleCloser } from './idle';
 
 const encode = (value: unknown) => EJSON.stringify(value ?? null, { relaxed: false });
 const decode = (text: string) => EJSON.parse(text, { relaxed: true });
 const COLLECTION = /^[a-z_]+$/;
+/** The server's default first batch is 101 documents; every further one is another operation (a reply still stops at 16 MB). */
+const ONE_REPLY = { batchSize: 10_000 };
 
 class Abort { constructor(readonly result: FencedResult) {} }
 
@@ -25,6 +28,10 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
     const ms = Number(this.env.MONGO_IDLE_MS);
     return this.idleState ??= idleCloser(Number.isInteger(ms) && ms >= 1000 ? ms : 30_000, () => { void this.reset(); });
   }
+
+  private readonly boards = boardMemory();
+  /** Only a lone holder sees every save, so with more of them (MONGO_SHARDS) each request computes its own board. */
+  private leaderboards() { return leaderboardService(remoteDb(this), this.env.MONGO_SHARDS === '1' ? this.boards : undefined); }
 
   private mongo() {
     this.client ??= new MongoClient(this.env.MONGODB_URI!, { maxPoolSize: poolSize(this.env), serverSelectionTimeoutMS: 5000 } as ConstructorParameters<typeof MongoClient>[1])
@@ -47,12 +54,12 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
   private async runOp(collection: string, method: Method, args: string): Promise<string> {
     const coll = (await this.mongo()).db().collection(collection) as unknown as Record<Method, (...a: unknown[]) => Promise<unknown>>;
     const a = decode(args) as unknown[];
-    if (method === 'aggregate') return encode(await (coll as unknown as { aggregate(p: unknown): { toArray(): Promise<unknown[]> } }).aggregate(a[0]).toArray());
+    if (method === 'aggregate') return encode(await (coll as unknown as { aggregate(p: unknown, o: unknown): { toArray(): Promise<unknown[]> } }).aggregate(a[0], ONE_REPLY).toArray());
     if (method === 'find') {
       // find returns a cursor: apply sort/skip/limit/projection, then read it fully.
       type Cursor = { sort(s: unknown): Cursor; skip(n: number): Cursor; limit(n: number): Cursor; toArray(): Promise<unknown[]> };
       const [filter, o = {}] = a as [unknown, { sort?: unknown; skip?: number; limit?: number; projection?: unknown }];
-      let cursor = (coll as unknown as { find(f: unknown, p?: unknown): Cursor }).find(filter, o.projection ? { projection: o.projection } : undefined);
+      let cursor = (coll as unknown as { find(f: unknown, p?: unknown): Cursor }).find(filter, { ...ONE_REPLY, ...(o.projection ? { projection: o.projection } : {}) });
       if (o.sort) cursor = cursor.sort(o.sort);
       if (o.skip) cursor = cursor.skip(o.skip);
       if (o.limit) cursor = cursor.limit(o.limit);
@@ -65,7 +72,12 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
   async fenced(userId: string, generation: number | null, opsText: string): Promise<string> {
     const ops = decode(opsText) as FencedOp[];
     if (!ObjectId.isValid(userId) || ops.some(o => !COLLECTION.test(o.coll))) throw new Error('Operation not allowed');
-    return this.idle.run(() => retryOnStaleConnection(() => this.runFenced(userId, generation, ops), () => this.reset()));
+    try {
+      return await this.idle.run(() => retryOnStaleConnection(() => this.runFenced(userId, generation, ops), () => this.reset()));
+    } finally {
+      // Before the save is answered (a failed one may still have committed): the next board read has it.
+      if (movesBoard(ops)) this.boards.drop();
+    }
   }
 
   private async runFenced(userId: string, generation: number | null, ops: FencedOp[]): Promise<string> {
@@ -77,7 +89,7 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
       await session.withTransaction(async () => {
         results = [];
         const generationFilter = generation === null ? {} : generation === 0 ? { $or: [{ generation: 0 }, { generation: { $exists: false } }] } : { generation };
-        const fence = await db.collection('account_lifecycle').updateOne({ _id: new ObjectId(userId), status: 'active', ...generationFilter } as never, { $inc: { writeVersion: 1 } }, { session });
+        const fence = await db.collection('account_lifecycle').updateOne({ _id: new ObjectId(userId), status: 'active', ...generationFilter } as never, { $inc: fenceInc(ops) }, { session });
         if (!fence.matchedCount) throw new Abort({ ok: false, reason: 'fence' });
         for (const [index, o] of ops.entries()) {
           const coll = db.collection(o.coll);
@@ -109,7 +121,7 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
    */
   async leaderboard(userId: string, period: string, capture: boolean): Promise<string> {
     if (!ObjectId.isValid(userId) || !PERIODS.includes(period as LeaderboardPeriod)) throw new Error('Operation not allowed');
-    const service = leaderboardService(remoteDb(this));
+    const service = this.leaderboards();
     const board = await this.idle.run(() => service.get(userId, period as LeaderboardPeriod, capture));
     this.idle.track(service.lastCapture);
     return encode(board);
@@ -118,14 +130,20 @@ export class MongoHolder extends DurableObject<Env> implements HolderRpc {
   /** GET /activity/state's work (ActivityService.get), run here for the same CPU reason as the leaderboard. */
   async activityState(userId: string, timezone: string | null, generation: number): Promise<string> {
     if (!ObjectId.isValid(userId) || !Number.isSafeInteger(generation)) throw new Error('Operation not allowed');
-    const leaderboard = leaderboardService(remoteDb(this));
+    const leaderboard = this.leaderboards();
     const state = await this.idle.run(() => activityState(remoteDb(this), userId, timezone ?? undefined, generation, { leaderboard }));
     this.idle.track(leaderboard.lastCapture);
     return encode(state);
   }
 
+  /** GET /home's answer as the JSON text, so the Worker spends none of its 10 ms parsing it. */
+  async home(userId: string, timezone: string | null, generation: number, version: string | null): Promise<string> {
+    if (!ObjectId.isValid(userId) || !Number.isSafeInteger(generation)) throw new Error('Operation not allowed');
+    return this.idle.run(() => homeAnswer(remoteDb(this), this.env, userId, timezone, generation, version, this.leaderboards()));
+  }
+
   /** The weekly ranker pass alone, for the Monday Cron Trigger. */
   async rankerPass(): Promise<void> {
-    await this.idle.run(() => leaderboardService(remoteDb(this)).ensureRankerWeek());
+    await this.idle.run(() => this.leaderboards().ensureRankerWeek());
   }
 }

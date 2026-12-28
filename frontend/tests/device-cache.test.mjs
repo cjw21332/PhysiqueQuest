@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createDeviceCache } from '../lib/deviceCache.mjs';
+import { createDeviceCache, HOME_KEYS } from '../lib/deviceCache.mjs';
 
 function fixture() {
   const values = new Map();
@@ -195,4 +195,23 @@ test('a full device keeps saved programs offline by dropping the re-downloadable
   const restored = createDeviceCache({ ...f.options, storage: () => limited });
   assert.deepEqual(restored.get('saved-programs').data, { items: [{ id: 'prog-1', days: [] }] });
   assert.equal(restored.get('exercise-library').data, undefined);
+});
+
+test('the home version lives only as long as every home entry it describes', () => {
+  const f = fixture();
+  const fill = () => { for (const key of HOME_KEYS) f.cache.publish(key, {}); f.cache.setHomeVersion('v1'); };
+  fill();
+  assert.equal(createDeviceCache(f.options).homeVersion(), 'v1');
+  f.cache.invalidate('settings');
+  assert.equal(f.cache.homeVersion(), undefined);
+  assert.equal(createDeviceCache(f.options).homeVersion(), undefined);
+  fill();
+  f.cache.clear();
+  assert.equal(createDeviceCache(f.options).homeVersion(), undefined);
+  fill();
+  const [key, raw] = [...f.values][0];
+  const snapshot = JSON.parse(raw);
+  delete snapshot.entries.profile;
+  f.values.set(key, JSON.stringify(snapshot));
+  assert.equal(createDeviceCache(f.options).homeVersion(), undefined);
 });

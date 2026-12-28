@@ -10,7 +10,11 @@ import { PinoLogger } from '../src/common/foodscan/pino-logger.js';
 import { FoodScanModule, SCANNER_ROUTE_PATHS } from '../src/foodscan/foodscan.module.js';
 import { ScanRateLimitGuard } from '../src/common/foodscan/scan-rate-limit.guard.js';
 import { AiRateLimitGuard } from '../src/common/ai-rate-limit.guard.js';
+import { FOOD_DB, type FoodDb } from '../src/foodscan/services/learned-foods.js';
 import { FoodScanUsageService } from '../src/foodscan/foodscan-usage.service.js';
+
+/** No learned foods: these specs run without Mongoose. */
+export const emptyFoodDb: FoodDb = { collection: () => ({ findOne: async () => null, find: async () => [], insertOne: async () => ({}), updateOne: async () => ({}), findOneAndUpdate: async () => null }) };
 
 export const TEST_USER_ID = '64b7f1c2a1b2c3d4e5f60718';
 
@@ -36,7 +40,7 @@ export async function buildScannerApp(
   });
   builder.overrideGuard(ScanRateLimitGuard).useValue({ canActivate: () => true });
   builder.overrideGuard(AiRateLimitGuard).useValue({ canActivate: () => true });
-  builder.overrideProvider(FoodScanUsageService).useValue({ begin: async () => 'test', finish: async () => {}, summary: async () => ({}) });
+  builder.overrideProvider(FoodScanUsageService).useValue({ begin: async () => 'test', finish: async () => {}, summary: async () => ({}) }).overrideProvider(FOOD_DB).useValue(emptyFoodDb);
 
   if (opts.auth === false) {
     builder.overrideGuard(JwtAuthGuard).useValue({

@@ -18,6 +18,7 @@ async function phone(page, { granted = false, canAsk = true, allow = true, token
       if (message.type === 'request-push-permission') reply('physiquequest-push-registration', { granted: shell.granted, canAsk: shell.canAsk, ...(shell.granted && token ? { token } : {}) });
     } };
   }, { granted, canAsk, allow, token });
+  await page.route('**/ready', route => route.fulfill({ json: { status: 'ready' }, headers }));
   await page.route('**/api/**', async route => {
     const request = route.request(), path = new URL(request.url()).pathname;
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
@@ -38,11 +39,13 @@ async function phone(page, { granted = false, canAsk = true, allow = true, token
 }
 const sent = (page, type) => page.evaluate(type => window.shell.sent.filter(message => message.type === type), type);
 const last = async (page, type) => (await sent(page, type)).at(-1);
+const offerRow = page => page.getByRole('button', { name: 'Show nutrition on your lock screen?' }); // a row first, never a pop-up of its own
 
 test('the lock screen card is offered once, then the phone asks, then today\'s numbers are sent', async ({ page }) => {
   await phone(page);
   await page.goto('/home');
   const sheet = page.getByRole('dialog', { name: 'Nutrition on your lock screen' });
+  await offerRow(page).click();
   const card = sheet.locator('.lock-preview'); // the same four numbers the phone will draw, from today's meals
   await expect(card.locator('p')).toHaveText('640of 2,300');
   await expect(card.locator('dl')).toHaveText('Protein42 gCarbs70 gFats18 g');
@@ -54,6 +57,7 @@ test('the lock screen card is offered once, then the phone asks, then today\'s n
   await page.reload();
   await expect.poll(async () => (await last(page, 'lock-nutrition'))?.on).toBe(true); // each start puts it back
   await page.waitForTimeout(2200);
+  await expect(offerRow(page)).toHaveCount(0);
   await expect(sheet).toHaveCount(0);
 });
 
@@ -61,19 +65,23 @@ test('closing the offer is not an answer: it waits for the next start', async ({
   await phone(page);
   await page.goto('/home');
   const sheet = page.getByRole('dialog', { name: 'Nutrition on your lock screen' });
+  await offerRow(page).click();
   await sheet.getByRole('button', { name: 'Close', exact: true }).click();
   await page.waitForTimeout(2200);
   await expect(sheet).toHaveCount(0);
+  await expect(offerRow(page)).toHaveCount(0);
   await page.reload();
-  await expect(sheet).toBeVisible();
+  await expect(offerRow(page)).toBeVisible();
 });
 
 test('saying no is remembered and nothing personal reaches the lock screen', async ({ page }) => {
   await phone(page);
   await page.goto('/home');
+  await offerRow(page).click();
   await page.getByRole('dialog', { name: 'Nutrition on your lock screen' }).getByRole('button', { name: 'Not now' }).click();
   await page.goto('/scan');
   await page.waitForTimeout(2200);
+  await expect(offerRow(page)).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect((await sent(page, 'lock-nutrition')).some(message => message.on)).toBe(false);
   expect(await page.evaluate(() => window.shell.prompts)).toBe(0);
@@ -98,6 +106,7 @@ test('a food without values makes the card say at least', async ({ page }) => {
 test('Enable alerts works while the server does not send, and turns on the daily check-in', async ({ page }) => {
   const state = await phone(page);
   await page.goto('/home/notifications');
+  await page.getByRole('button', { name: 'Notification settings' }).click();
   await page.getByRole('button', { name: 'Enable alerts' }).click();
   await expect(page.getByText('Alerts are on. Your daily check-in comes from this phone. Other alerts appear in this list.')).toBeVisible();
   await expect(page.getByText(/not enabled on the server/)).toHaveCount(0);
@@ -106,6 +115,7 @@ test('Enable alerts works while the server does not send, and turns on the daily
   await page.getByRole('button', { name: 'Send a test alert' }).click();
   expect(await sent(page, 'notice-test')).toHaveLength(1);
   await page.reload();
+  await page.getByRole('button', { name: 'Notification settings' }).click();
   await expect(page.getByText('Alerts are on', { exact: true })).toBeVisible(); // the real state, not a button that forgot
   await page.getByRole('button', { name: 'Turn off' }).first().click();
   await expect.poll(async () => (await last(page, 'daily-check-in')).enabled).toBe(false);
@@ -114,6 +124,7 @@ test('Enable alerts works while the server does not send, and turns on the daily
 test('a phone without a push token still has working alerts', async ({ page }) => {
   const state = await phone(page, { token: null });
   await page.goto('/home/notifications');
+  await page.getByRole('button', { name: 'Notification settings' }).click();
   await page.getByRole('button', { name: 'Enable alerts' }).click();
   await expect(page.getByText('Alerts are on', { exact: true })).toBeVisible();
   expect(state.registered).toBe(0);
@@ -122,6 +133,7 @@ test('a phone without a push token still has working alerts', async ({ page }) =
 test('when the server sends too, the page just says alerts are on', async ({ page }) => {
   await phone(page, { mode: 'expo' });
   await page.goto('/home/notifications');
+  await page.getByRole('button', { name: 'Notification settings' }).click();
   await page.getByRole('button', { name: 'Enable alerts' }).click();
   await expect(page.getByText('Alerts are on.', { exact: true })).toBeVisible();
 });
@@ -129,6 +141,7 @@ test('when the server sends too, the page just says alerts are on', async ({ pag
 test('blocked notifications lead to the phone settings, and coming back updates the page', async ({ page }) => {
   await phone(page, { canAsk: false });
   await page.goto('/home/notifications');
+  await page.getByRole('button', { name: 'Notification settings' }).click();
   await expect(page.getByText('Blocked in your phone settings.')).toBeVisible();
   await expect(page.getByRole('switch', { name: 'Nutrition on lock screen' })).toBeDisabled();
   await page.getByRole('button', { name: 'Open settings' }).click();
@@ -140,6 +153,7 @@ test('blocked notifications lead to the phone settings, and coming back updates 
 test('the lock screen switch asks the phone, and saving a reminder turns alerts on', async ({ page }) => {
   await phone(page);
   await page.goto('/home/notifications');
+  await page.getByRole('button', { name: 'Notification settings' }).click();
   await page.getByRole('switch', { name: 'Nutrition on lock screen' }).click();
   await expect(page.getByRole('switch', { name: 'Nutrition on lock screen' })).toBeChecked();
   await expect.poll(async () => (await last(page, 'lock-nutrition'))?.on).toBe(true);
@@ -185,6 +199,7 @@ test('alerts turned off without a connection reach the server later', async ({ p
   await store(page, { 'pq-alerts:phone-user': 'on', 'pq-push-device:phone-user': 'device-1234567890', 'pq-lock-nutrition:phone-user': 'off' });
   const state = await phone(page, { granted: true, reminder: { enabled: false, hour: 20, minute: 0 } });
   await page.goto('/home/notifications');
+  await page.getByRole('button', { name: 'Notification settings' }).click();
   state.offline = true;
   await page.getByRole('button', { name: 'Turn off' }).first().click();
   await expect(page.getByText('Alerts are off.')).toBeVisible();
@@ -200,10 +215,12 @@ test('a registration from an older version goes to the signed-in account, and th
   await store(page, { 'physiquequest-push-device': 'device-1234567890', 'pq-push-device:someone-else': 'device-0987654321', 'pq-alerts:someone-else': 'on' });
   await phone(page, { granted: true });
   await page.goto('/home/notifications');
+  await page.getByRole('button', { name: 'Notification settings' }).click();
   await expect(page.getByText('Alerts are on', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => [localStorage.getItem('physiquequest-push-device'), localStorage.getItem('pq-push-device:phone-user')])).toEqual([null, 'device-1234567890']);
   await page.evaluate(() => { localStorage.removeItem('pq-alerts:phone-user'); localStorage.removeItem('pq-push-device:phone-user'); });
   await page.reload();
+  await page.getByRole('button', { name: 'Notification settings' }).click();
   await expect(page.getByRole('button', { name: 'Enable alerts' })).toBeVisible(); // someone else's choice is not mine
 });
 
@@ -211,6 +228,7 @@ test('Enable alerts never replaces a check-in time that is still loading', async
   const state = await phone(page, { reminder: { enabled: true, hour: 6, minute: 30 } });
   state.listDelay = 1500;
   await page.goto('/home/notifications');
+  await page.getByRole('button', { name: 'Notification settings' }).click();
   await page.getByRole('button', { name: 'Enable alerts' }).click();
   await expect(page.getByText('Alerts are on', { exact: true })).toBeVisible();
   await expect.poll(() => last(page, 'daily-check-in')).toMatchObject({ enabled: true, hour: 6, minute: 30 });
@@ -222,7 +240,8 @@ test('the offer waits while the phone blocks notifications', async ({ page }) =>
   await phone(page, { canAsk: false });
   await page.goto('/home');
   await expect.poll(() => sent(page, 'notice-status').then(list => list.length)).toBeGreaterThan(1);
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(2200);
+  await expect(offerRow(page)).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 

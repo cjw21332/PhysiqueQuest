@@ -10,6 +10,7 @@ test('quest progress is derived from server records and cannot be tapped into co
   assert.match(screen, /dailyMissions/);
   assert.doesNotMatch(screen, /updateMission|onClick=\{\(\) => update/);
   assert.doesNotMatch(screen, /Missing all daily missions|1 of 3 strikes|30-day streak/);
+  assert.match(screen, /askedServer\.current = true; void api\.getActivityNow\(\)\.catch/);
   assert.match(hook, /timezone/);
   assert.match(service, /dailyMissions/);
   assert.match(service, /questProgress/);

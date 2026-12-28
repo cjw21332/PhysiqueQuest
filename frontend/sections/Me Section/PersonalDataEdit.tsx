@@ -2,8 +2,12 @@
 import { useState, useMemo } from 'react';
 import type { Profile } from '../Home/types';
 import MeEditLayout from './MeEditLayout';
+import { Icon } from '../Home/icons';
+import './me.css';
 import { recordWeightChange } from '../../lib/weightUpdate';
 import WeightModal from '../../components/WeightModal';
+import RulerField from './RulerField';
+import { FEET, feetAndInches } from '../../components/RulerPicker';
 
 type Props = {
   profile: Profile;
@@ -48,6 +52,14 @@ export default function PersonalDataEdit({ profile, onBack, onSave, error }: Pro
   }, [data.height, data.heightInches, data.weight, profile.heightUnit, profile.weightUnit]);
 
   const setField = (key: keyof typeof data, value: string) => setData(curr => ({ ...curr, [key]: value }));
+  const imperial = profile.heightUnit === 'ft & in.';
+  // The ruler works in total inches; the profile keeps feet and inches apart.
+  const height = !imperial ? data.height : data.height || data.heightInches ? String(Number((Number(data.height) * 12 + Number(data.heightInches)).toFixed(1))) : '';
+  const setHeight = (value: string) => {
+    if (!imperial) return setField('height', value);
+    const { feet, inches } = feetAndInches(Number(value));
+    setData(curr => ({ ...curr, height: value ? String(feet) : '', heightInches: value ? String(inches) : '' }));
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -73,29 +85,14 @@ export default function PersonalDataEdit({ profile, onBack, onSave, error }: Pro
         </div>
       </label>
 
-      <div className="f-grid">
-        <label className="k-field">
-          <span className="k-label">Age</span>
-          <div className="f-box">
-            <input type="number" inputMode="decimal" value={data.age} min={13} max={100} onChange={e => setField('age', e.target.value)} />
-            <small>yrs</small>
-          </div>
-        </label>
-        <label className="k-field">
-          <span className="k-label">Height</span>
-          <div className="f-box">
-            <input type="number" inputMode="decimal" value={data.height} min={profile.heightUnit === 'ft & in.' ? 2 : 80} max={profile.heightUnit === 'ft & in.' ? 8 : 250} onChange={e => setField('height', e.target.value)} />
-            <small>{profile.heightUnit === 'ft & in.' ? 'ft' : 'cm'}</small>
-            {profile.heightUnit === 'ft & in.' && <><input type="number" aria-label="Height inches" inputMode="decimal" min={0} max={11.9} step="0.1" value={data.heightInches} onChange={e => setField('heightInches', e.target.value)}/><small>in</small></>}
-          </div>
-        </label>
-      </div>
-
-      <div className="k-field">
-        <span className="k-label">Weight</span>
-        <div className="f-box is-value">
-          <span>{data.weight || 'Not set'} <small>{data.weight ? profile.weightUnit || 'kg' : ''}</small></span><button type="button" className="k-text" onClick={() => setWeightOpen(true)}>Update weight</button>
-        </div>
+      <div className="k-group">
+        <RulerField label="Age" unit="years" value={data.age} min={13} max={100} step={1} start={25} onChange={value => setField('age', value)}/>
+        <RulerField label="Height" unit={imperial ? FEET : 'cm'} value={height} {...(imperial ? { min: 32, max: 98 } : { min: 80, max: 250 })} step={1} start={imperial ? 67 : 170} onChange={setHeight}/>
+        <button type="button" className="k-row" aria-haspopup="dialog" onClick={() => setWeightOpen(true)}>
+          <span className="k-grow"><strong>Weight</strong></span>
+          <span className="k-end">{data.weight ? `${data.weight} ${profile.weightUnit || 'kg'}` : 'Not set'}</span>
+          <Icon name="chevron-right" size={20}/>
+        </button>
       </div>
       {weightNotice && <p role="status">{weightNotice}</p>}
       {weightOpen && <WeightModal profile={{ ...profile, weight: data.weight }} onClose={() => setWeightOpen(false)} onSaved={(message, weight) => { setWeightOpen(false); setField('weight', weight); setWeightNotice(message); void onSave({ weight }); }}/>}
@@ -110,8 +107,8 @@ export default function PersonalDataEdit({ profile, onBack, onSave, error }: Pro
         </div>
       </div>
 
-      <div className="f-set">
-        <div className="f-title"><b>Body measurements</b><small>Optional</small></div>
+      <details className="me-fold">
+        <summary className="k-row"><span className="k-grow"><strong>Body measurements</strong><small>{[['Chest', data.chest], ['Waist', data.waist], ['Arms', data.arms]].filter(([, value]) => value).map(([label, value]) => `${label} ${value}`).join(' · ') || 'Optional'}</small></span><Icon name="chevron-down" size={18}/></summary>
         <div className="f-grid is-three">
           {(['Chest', 'Waist', 'Arms'] as const).map(label => {
             const key = label.toLowerCase() as 'chest' | 'waist' | 'arms';
@@ -126,7 +123,7 @@ export default function PersonalDataEdit({ profile, onBack, onSave, error }: Pro
             );
           })}
         </div>
-      </div>
+      </details>
 
       <div className="f-set">
         <b>Activity level</b>

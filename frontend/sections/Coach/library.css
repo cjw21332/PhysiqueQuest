@@ -1,0 +1,165 @@
+/* Library, exercise detail, pickers and programs. Shared parts are in app/kit.css. Prefix lx- so coach.css cannot stack on these. */
+
+.lx-gap { margin-top: 16px !important; }
+.lx-center { text-align: center; }
+
+/* Search and quick filters */
+.lx-search { position: relative; display: block; flex: none; }
+.lx-search > svg { position: absolute; z-index: 1; top: 50%; translate: 0 -50%; left: 16px; color: var(--muted); pointer-events: none; }
+.lx-search input.k-input { padding-inline: 48px; appearance: none; }
+.lx-search .k-icon { position: absolute; top: 0; bottom: 0; margin: auto 0; right: 4px; }
+.lx-search ::-webkit-search-cancel-button { display: none; }
+.lx-chips { margin-top: 10px !important; }
+.lx-toggle > svg:last-child { transition: rotate .2s ease-out; }
+.lx-toggle[aria-expanded="true"] > svg:last-child { rotate: 180deg; }
+.lx-clear { color: var(--green); font-weight: 600; }
+
+/* Exercise rows: a still picture, then the words. */
+.lx-thumb { position: relative; display: grid; flex: none; place-items: center; width: 64px; height: 64px; overflow: hidden; border-radius: 16px; background: var(--green-light); color: var(--green); }
+.lx-thumb > :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.lx-thumb > img { opacity: 0; }
+.lx-mine { padding: 12px 12px 0; }
+.lx-name { text-transform: none; }
+.lx-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; color: var(--muted); font-size: var(--t-sub); }
+.lx-credit { margin-top: 8px !important; }
+.lx-credit a { display: inline-block; padding: 12px 4px; color: var(--green); font-weight: 600; }
+
+/* One exercise, on its own page */
+.lx-sheet .pq-sheet-head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-detail > * + * { margin-top: 24px; }
+.lx-detail :is(h2, h3, h4, p, ol, ul) { margin-block: 0; }
+.lx-detail :is(ol, ul) { padding: 0; list-style: none; }
+.lx-detail h3 { font-size: var(--t-section); font-weight: 650; letter-spacing: -.022em; }
+.lx-title { font-size: var(--t-big); font-weight: 750; letter-spacing: -.022em; line-height: 1.15; overflow-wrap: anywhere; }
+.lx-title + p { margin-top: 6px; color: var(--muted); }
+.lx-demo { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; margin: 0 calc(var(--gutter) * -1); overflow: hidden; background: #fff; height: min(44dvh, 340px); }
+.lx-demo > :is(img, canvas, video) { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.lx-play { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--green); color: var(--on-green); cursor: pointer; }
+.lx-nomedia { display: grid; justify-items: center; gap: 8px; padding: 0 24px; color: var(--muted); text-align: center; }
+.lx-note { margin-top: 8px !important; color: var(--muted); font-size: var(--t-cap); }
+.lx-note a { display: inline-block; padding: 12px 4px; color: var(--green); font-weight: 600; }
+.lx-muscles ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lx-muscles li { display: grid; padding: 8px 14px; border-radius: 14px; background: var(--green-light); }
+.lx-muscles li.is-secondary { background: var(--soft); }
+.lx-muscles b { font-weight: 600; }
+.lx-muscles span { color: var(--muted); font-size: var(--t-cap); }
+.lx-tabs.k-tabs { margin-bottom: 16px; }
+.lx-steps ol { display: grid; gap: 18px; margin-top: 16px; }
+.lx-steps li { display: flex; gap: 14px; line-height: 1.55; }
+.lx-steps li > span { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--green-light); color: var(--green); font-size: var(--t-sub); font-weight: 700; font-variant-numeric: tabular-nums; }
+.lx-steps li > p { flex: 1; min-width: 0; padding-top: 2px; }
+.lx-cues { margin-top: 28px; }
+.lx-cues ul { display: grid; gap: 10px; margin-top: 12px; }
+.lx-cues li { display: flex; gap: 12px; line-height: 1.5; }
+.lx-cues li > svg { flex: none; margin-top: 2px; color: var(--green); }
+.lx-history li { display: grid; gap: 2px; padding: 10px 0; }
+.lx-history span { color: var(--muted); font-size: var(--t-sub); }
+.lx-form { margin-top: 24px; }
+.lx-accuracy { margin-top: 16px !important; color: var(--muted); font-size: var(--t-sub); }
+.lx-detail .lx-record { display: grid; gap: 2px; margin-bottom: 8px; padding: 16px; border-radius: var(--r-card); background: var(--violet-tint); color: var(--muted); font-size: var(--t-cap); }
+.lx-record strong { color: var(--ink); font-size: 1.125rem; }
+.lx-notes { display: grid; gap: 8px; margin-top: 24px; }
+.lx-notes small { color: var(--muted); font-size: var(--t-cap); font-weight: 400; }
+.lx-notes > div { display: flex; align-items: center; justify-content: space-between; }
+.lx-dock { display: flex; gap: 10px; }
+
+/* Guide over a running workout */
+.lx-guide-media { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; max-height: 46dvh; overflow: hidden; border-radius: var(--r); background: var(--soft); color: var(--muted); text-align: center; }
+.lx-guide-media :is(img, video) { width: 100%; height: 100%; background: #fff; object-fit: contain; }
+.lx-guide-media .pq-button { width: auto; }
+.lx-guide-media p { padding: 0 24px; }
+
+/* Picker inside a workout. The workout owns the dialog's position. */
+.lx-pick { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.lx-pick-head { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 10px 0 var(--gutter); }
+.lx-pick-head h2 { margin: 0; font-size: var(--t-title); font-weight: 750; letter-spacing: -.022em; line-height: 1.15; }
+.lx-pick-head p { margin: 6px 0 0; color: var(--muted); font-size: var(--t-sub); }
+.lx-pick > .lx-search { margin: 14px var(--gutter) 0; }
+.lx-pick > .k-chips { flex: none; margin: 4px 0 0; padding: 6px var(--gutter); }
+.lx-pick-scroll { flex: 1; min-height: 0; padding: 0 var(--gutter) 16px; overflow-y: auto; overscroll-behavior: contain; }
+.lx-pick-scroll h3 { display: flex; align-items: baseline; justify-content: space-between; margin: 0; padding: 18px 0 6px; font-size: var(--t-section); font-weight: 650; letter-spacing: -.02em; }
+.lx-pick-scroll h3 span { color: var(--muted); font-size: var(--t-sub); font-weight: 400; }
+.lx-list { margin: 0 -12px; padding: 0; list-style: none; }
+.lx-list small > span { margin-right: 10px; }
+.lx-list small > .is-match { color: var(--green); font-weight: 650; }
+.lx-list .k-tick { color: transparent; }
+.lx-list [aria-pressed="true"] .k-tick { border-color: var(--green); background: var(--green); color: var(--on-green); }
+.lx-pick-note { margin: 0; padding: 12px 0; color: var(--muted); font-size: var(--t-sub); }
+.lx-pick-note.is-error { color: var(--red-text); }
+.lx-pick-foot { flex: none; padding: 12px var(--gutter) max(12px, var(--sab, 0px)); }
+.lx-pick-foot .pq-button { min-height: 56px; }
+
+/* Programs */
+.lx-title-block h2 { margin-top: 8px; }
+.lx-match-tag { display: block; margin-top: 4px; color: var(--green); font-size: var(--t-cap); font-style: normal; font-weight: 650; }
+.lx-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.lx-dots i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--muted); font-size: .75rem; font-style: normal; }
+.lx-dots .is-on { background: var(--green-light); color: var(--green); font-weight: 700; }
+.lx-match > span { min-width: 0; }
+.lx-group { margin-top: 20px; }
+.lx-group > h4 { margin: 0; font-size: var(--t-body); font-weight: 650; }
+button.sp-card { display: block; width: 100%; padding: 0; text-align: left; cursor: pointer; }
+button.sp-card > .sp-pick { padding-bottom: 14px; }
+button.sp-card .sp-head > svg { flex: none; color: var(--gray-mid); }
+.lx-match { display: flex; align-items: center; justify-content: space-between; gap: 0 12px; }
+.lx-stats { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 20px 0 !important; }
+.lx-stats dt { color: var(--muted); font-size: var(--t-cap); }
+.lx-stats dd { font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.lx-adapt summary { display: flex; align-items: center; gap: 12px; min-height: 56px; list-style: none; font-size: var(--t-sub); font-weight: 600; }
+.lx-adapt summary::-webkit-details-marker { display: none; }
+.lx-adapt summary > svg { flex: none; color: var(--green); }
+.lx-adapt small { display: block; color: var(--muted); font-size: var(--t-cap); font-weight: 400; }
+.lx-adapt ul { color: var(--muted); font-size: var(--t-sub); }
+.lx-weekday { flex: 0 0 44px; color: var(--muted); font-size: var(--t-sub); font-weight: 650; }
+.lx-rest { display: flex; gap: 14px; padding: 10px 12px; color: var(--muted); font-size: var(--t-sub); }
+.lx-exercises > li { display: flex; gap: 12px; padding: 12px; }
+.lx-exercises > li > div { flex: 1; min-width: 0; }
+.lx-exercises strong { display: block; font-weight: 600; }
+.lx-exercises small { display: block; color: var(--muted); font-size: var(--t-cap); }
+.lx-num { flex: 0 0 20px; color: var(--green); font-weight: 700; }
+.lx-spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 8px; margin-top: 8px !important; }
+.lx-spec dt { color: var(--muted); font-size: var(--t-cap); }
+.lx-spec dd { font-size: var(--t-sub); font-weight: 600; font-variant-numeric: tabular-nums; }
+.lx-spec em { display: block; color: var(--muted); font-size: var(--t-cap); font-style: normal; font-weight: 400; }
+.lx-tab small, .lx-tab em { font-size: var(--t-cap); font-style: normal; font-weight: 500; }
+.lx-name-button { display: block; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; }
+.lx-name-button .k-big { display: block; }
+.lx-name-button .k-text { justify-content: flex-start; padding: 0; }
+.lx-builder em { color: var(--muted); font-style: normal; font-weight: 400; }
+.lx-stack { display: grid; gap: 16px; }
+.lx-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(112px, .6fr); gap: 12px; }
+.lx-fold > svg { transition: rotate .2s ease-out; }
+.lx-fold[aria-expanded="true"] > svg { rotate: 180deg; }
+.lx-fold-body { display: grid; gap: 12px; padding: 4px 12px 16px; }
+.lx-grid .k-input.k-input { min-height: 56px; }
+.lx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 16px 12px; }
+.lx-wide { grid-column: 1 / -1; }
+.lx-weight { display: flex; gap: 8px; }
+.lx-weight .k-chip { min-height: 56px; border-radius: var(--r); white-space: nowrap; }
+.lx-weight .k-input { flex: 1; min-width: 0; }
+.lx-weight .k-seg { flex: 0 0 112px; }
+.lx-stepper { display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-radius: var(--r); background: var(--soft); }
+.lx-stepper button { display: grid; flex: 0 0 48px; place-items: center; height: 56px; padding: 0; border: 0; background: none; color: var(--green); }
+.lx-stepper button:disabled { opacity: .35; }
+.lx-stepper output { font-weight: 650; font-variant-numeric: tabular-nums; text-align: center; }
+.lx-arrange { display: flex; align-items: center; margin: 0 -12px; }
+.lx-arrange .k-text { margin-left: auto; padding-right: 12px; }
+.lx-undo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lx-save { align-items: center; }
+.lx-save .k-note { flex: 1; }
+.lx-save .k-note:empty { display: none; }
+.lx-save .pq-button { flex: 1.4; }
+.lx-note-input { min-height: 260px; }
+.lx-pick-list { margin: 8px -12px; padding: 0; list-style: none; }
+.lx-edit-row { gap: 4px; padding-right: 0; }
+.lx-inline-picker { padding: 12px; border-radius: var(--r-card); background: var(--soft); }
+.lx-inline-picker h4 { margin: 0; font-weight: 650; }
+.lx-inline-list { max-height: 320px; margin: 8px -12px 0; overflow-y: auto; }
+
+:root[data-large-text=true] :is(.lx-fields, .lx-grid) { grid-template-columns: 1fr; }
+:root[data-large-text=true] :is(.lx-weight, .lx-dock) { flex-wrap: wrap; }
+:root[data-large-text=true] .lx-match { flex-wrap: wrap; }
+:root[data-large-text=true] .lx-save { flex-direction: column; align-items: stretch; }
+:root[data-large-text=true] .lx-spec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:root[data-large-text=true] .lx-thumb { width: 52px; height: 52px; }
+@media (prefers-reduced-motion: reduce) { :is(.lx-toggle > svg, .lx-fold > svg) { transition: none; } }

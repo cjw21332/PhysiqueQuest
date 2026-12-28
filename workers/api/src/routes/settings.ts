@@ -10,13 +10,16 @@ import type { Env } from '../env';
 const COLL = 'settings';
 const Settings = defineModel({ defaults: { values: () => ({}) } });
 
+/** GET /settings' body (also part of GET /home). */
+export async function readSettings(db: Db, userId: string) {
+  const doc = await db.collection(COLL).findOne({ userId: new ObjectId(userId) });
+  return doc ? Settings.toJSON(doc, { hydrated: true }) : { values: {} };
+}
+
 export function settingsRoutes(deps: { db?: (env: Env) => Db } = {}) {
   const dbOf = (env: Env) => (deps.db ?? getDb)(env);
   return dataRoutes('settings', r => {
-    r.get('/settings', async c => {
-      const doc = await dbOf(c.env).collection(COLL).findOne({ userId: new ObjectId(c.var.user.userId) });
-      return ok(c, doc ? Settings.toJSON(doc, { hydrated: true }) : { values: {} });
-    });
+    r.get('/settings', async c => ok(c, await readSettings(dbOf(c.env), c.var.user.userId)));
 
     r.put('/settings', async c => {
       const dto = validate<{ values?: Record<string, unknown> }>(UpdateSettings, await readBody(c));

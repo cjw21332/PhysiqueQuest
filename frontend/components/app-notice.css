@@ -1,0 +1,11 @@
+.app-notice { display: flex; flex: none; align-items: center; gap: 4px; padding: calc(var(--sat, 0px) + 4px) 8px 4px var(--gutter); border-bottom: var(--hairline); background: var(--green-light); color: var(--ink); }
+.app-notice button { min-height: 44px; border: 0; border-radius: var(--r); background: none; cursor: pointer; }
+.app-notice-open { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 0; color: var(--ink); font: 600 var(--t-sub)/1.35 Inter, system-ui, sans-serif; text-align: left; }
+.app-notice-open svg { flex: none; color: var(--green); }
+.app-notice-close { display: grid; flex: none; place-items: center; width: 44px; color: var(--muted); }
+.app-notice button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+/* The row already clears the status bar, so the page below must not clear it again. */
+.app-notice ~ .scene { --sat: 0px; }
+/* Above an emerald tab header the row is emerald too, so the light clock stays readable. */
+.app-notice:has(~ .scene .k-band) { border-color: transparent; background: var(--green); }
+.app-notice:has(~ .scene .k-band) :is(button, svg) { color: var(--on-green); }

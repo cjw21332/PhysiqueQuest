@@ -13,6 +13,7 @@ import type { DietaryPlan } from '../hooks/useNutrition';
 import type { NotificationReminder } from '../hooks/useNotifications';
 import { Icon } from '../sections/Home/icons';
 import Sheet from './Sheet';
+import AppNotice from './AppNotice';
 
 /** Reads what the app has already loaded. It never asks the server, so it adds no traffic to the pages it sits behind. */
 const useLoaded = <T,>(key: CachedResource) => useSyncExternalStore(deviceCache.subscribe, () => deviceCache.get<T>(key).data, () => undefined);
@@ -28,8 +29,9 @@ export default function PhoneNotices({ ready }: { ready: boolean }) {
   const [day, setDay] = useState(formatLocalDate);
   const [allowed, setAllowed] = useState(false);
   const [returns, setReturns] = useState(0); // times the app came back to the screen
-  const [asking, setAsking] = useState(false);
-  const [closed, setClosed] = useState(false); // closing the sheet is not an answer: it comes back the next time the app opens
+  const [asking, setAsking] = useState(false); // the offer is due: a row, never a pop-up of its own
+  const [open, setOpen] = useState(false);
+  const [closed, setClosed] = useState(false); // closing is not an answer: it comes back the next time the app opens
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!onPhone()) return;
@@ -65,17 +67,19 @@ export default function PhoneNotices({ ready }: { ready: boolean }) {
   // Asked once, on a calm page, after the numbers are there to show. Android 12 and older has no prompt of its own.
   useEffect(() => {
     if (!ready || closed || lock !== null || !nutrition || !onPhone() || !['/home', '/scan'].includes(pathname)) return;
-    const timer = setTimeout(() => { if (!document.querySelector('dialog[open], .badge-celebration')) void noticeStatus().then(status => { if (status?.granted || status?.canAsk) setAsking(true); }); }, 1500);
+    const timer = setTimeout(() => { if (!document.querySelector('dialog[open], .badge-celebration, .sn-cam-overlay')) void noticeStatus().then(status => { if (status?.granted || status?.canAsk) setAsking(true); }); }, 1500);
     return () => clearTimeout(timer);
   }, [ready, closed, lock, nutrition, pathname]);
   if (!asking || !nutrition) return null;
+  const later = () => { setAsking(false); setOpen(false); setClosed(true); };
+  if (!open) return ready && ['/home', '/scan'].includes(pathname) ? <AppNotice text="Show nutrition on your lock screen?" onOpen={() => setOpen(true)} onClose={later} closeLabel="Dismiss lock screen offer"/> : null;
   const answer = async (yes: boolean) => {
     setBusy(true);
     setLock(yes && (await noticeStatus(true))?.granted ? 'on' : 'off');
     setBusy(false); setAsking(false);
   };
   const now = today(nutrition, day);
-  return <Sheet title="Nutrition on your lock screen" busy={busy} onClose={() => { setAsking(false); setClosed(true); }} description="See how your day is going without opening the app. Anyone holding your phone can see it too." footer={<div className="k-pair"><button type="button" className="pq-button" disabled={busy} onClick={() => void answer(false)}>Not now</button><button type="button" className="pq-button is-primary" disabled={busy} onClick={() => void answer(true)}>Show it</button></div>}>
+  return <Sheet title="Nutrition on your lock screen" busy={busy} onClose={later} description="See how your day is going without opening the app. Anyone holding your phone can see it too." footer={<div className="k-pair"><button type="button" className="pq-button" disabled={busy} onClick={() => void answer(false)}>Not now</button><button type="button" className="pq-button is-primary" disabled={busy} onClick={() => void answer(true)}>Show it</button></div>}>
     <CardPreview now={now}/>
     <p className="k-note">You can turn this off in Notifications.</p>
   </Sheet>;

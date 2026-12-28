@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../sections/Home/icons';
+import './connection-toast.css';
 
 export type ToastTone = 'offline' | 'connecting' | 'online' | 'sync';
 
@@ -17,7 +18,7 @@ type Props = {
   autoHideMs?: number;
 };
 
-/** Top-of-screen connection status. Dismiss with the close button or by swiping sideways or up. */
+/** Connection status in its own row above the page, so it covers nothing. Dismiss with the close button or by swiping sideways or up. */
 export default function ConnectionToast({ tone, title, message, action, dismissLabel = 'Dismiss', onDismiss, autoHideMs }: Props) {
   const [drag, setDrag] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
@@ -61,7 +62,7 @@ export default function ConnectionToast({ tone, title, message, action, dismissL
   const offset = leaving === 'left' ? { x: -420, y: 0 } : leaving === 'right' ? { x: 420, y: 0 } : leaving === 'up' ? { x: 0, y: -160 } : drag;
   const fade = leaving ? 0 : Math.max(0.35, 1 - Math.abs(drag.x) / 240 - Math.abs(drag.y) / 120);
   return <div className={`pq-toast pq-toast-${tone}${dragging ? ' is-dragging' : ''}`} role="status" aria-live="polite"
-    style={{ transform: `translate(calc(-50% + ${offset.x}px), ${offset.y}px)`, opacity: fade }}
+    style={{ transform: `translate(${offset.x}px, ${offset.y}px)`, opacity: fade }}
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
     <span className="pq-toast-icon" aria-hidden="true">{tone === 'connecting' ? <span className="pq-toast-spinner"/> : <Icon name={ICONS[tone]} size={18}/>}</span>
     <span className="pq-toast-copy"><strong>{title}</strong>{message && <small>{message}</small>}

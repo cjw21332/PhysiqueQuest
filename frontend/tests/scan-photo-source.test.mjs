@@ -9,6 +9,7 @@ test('meal scanning offers camera capture and photo upload into the same analysi
   const dashboard = await source('sections/Scan/NutritionDashboard.tsx');
 
   assert.match(dashboard, /onClick=\{onScan\}/);
+  assert.match(scan, /onScan=\{\(\)=>openCamera\('meal'\)\}/);
   const camera = await source('sections/Scan/FoodCamera.tsx');
   assert.match(camera, /getUserMedia/);
   assert.match(camera, /track\.stop\(\)/);
@@ -16,21 +17,21 @@ test('meal scanning offers camera capture and photo upload into the same analysi
   assert.match(camera, /Analyse meal/);
   assert.match(scan, /aria-label="Upload a meal photo"/);
   assert.match(scan, /setCameraOpen\(true\)/);
-  assert.match(scan, /onClick=\{\(\)=>\{scanMode\.current='meal';uploadInput\.current\?\.click\(\);\}\}/);
-  assert.match(scan, /onCapture=\{file=>\{setCameraOpen\(false\);setDescription\(''\);if\(scanMode\.current==='label'\)\{onPhoto\(file\);return;\}setUploadPending\(file\);setDescriptionOpen\(true\);\}\}/);
-  // A nutrition label photo skips the meal description and goes to the label reader.
+  assert.match(scan, /onUpload=\{\(\)=>\{scanMode\.current=.meal.;uploadInput\.current\?\.click\(\);\}\}/);
+  assert.match(scan, /onCapture=\{\(file,description\)=>\{setCameraOpen\(false\);onPhoto\(file,description\);\}\}/);
+  // A nutrition label photo has no meal description and goes to the label reader.
   assert.match(scan, /scanMode\.current==='label' \? await api\.analyzeLabel\(/);
+  assert.match(camera, /!label && <label/);
   assert.match(scan, /setUploadPending\(file\)/);
-  assert.match(scan, /setUploadPending\(null\);onPhoto\(file,value\)/);
-  assert.match(scan, /<FoodDescriptionDialog/);
-  assert.match(scan, /onConfirm=\{\(\)=>setDescriptionOpen\(true\)\}/);
+  assert.match(scan, /setUploadPending\(null\);onPhoto\(uploadPending,description\)/);
   const confirmation = await source('sections/Scan/PhotoConfirmation.tsx');
+  assert.match(confirmation, /!label && <label/);
   assert.match(confirmation, /Your photo is sent to our AI service to identify the food/);
   assert.match(confirmation, /showModal\(\)/);
   assert.match(confirmation, /onCancel=\{event/);
   assert.match(camera, /Your photo (?:is|will be) sent to our AI service to identify the food/);
   assert.match(scan, /api\.analyzeImage\(image, undefined, foodDescription, controller\.signal\)/);
-  assert.match(scan, /const retake=.*setPhotoSourceOpen\(true\)/);
+  assert.match(scan, /const retake=.*setCameraOpen\(true\)/);
 });
 
 test('photo inputs stay mounted during nutrition refresh and the review opens immediately', async () => {
@@ -51,8 +52,8 @@ test('dashboard shows calorie and macro targets with live meals and water contro
   assert.match(types, /nutritionTargets = \{ calories: 2300, protein: 140, carbs: 240, fats: 70 \}/);
   assert.match(dashboard, /nutritionTargets/);
   // Partial totals are shown as partial rather than silently rounded to zero.
-  assert.match(dashboard, /<CalorieProgress calories=\{calories \?\? knownCalories\.total\} target=\{calorieTarget\}/);
-  assert.match(dashboard, /partial=\{calories === null/);
+  assert.match(dashboard, /shownCalories = calories \?\? knownCalories\.total/);
+  assert.match(dashboard, /calories === null \? ', known values only'/);
   assert.match(dashboard, /role="progressbar"/);
   assert.match(dashboard, /onClick=\{onHistory\}/);
   assert.match(dashboard, /<MealDiary readOnly=\{readOnly\} meals=\{meals\} onAdd=\{onAdd\} onEdit=\{onEdit\}/);

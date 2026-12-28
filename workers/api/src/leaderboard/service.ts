@@ -3,7 +3,7 @@
 // is its own: on the Free plan the scans and scoring would not fit the 10 ms a Worker request gets.
 // Mongoose-only behaviour reproduced: `.lean()` reads (no defaults), LeaderboardSnapshot `timestamps: true`.
 import { ObjectId } from 'bson';
-import type { Db, Doc } from '../db';
+import type { Db, Doc, FencedOp } from '../db';
 import { defineModel } from '../model';
 import { mealMissionGoal, mealMissionPoints } from '../activity/meal-mission';
 import { savedScanMealDates } from '../nutrition/saved-scan-meals';
@@ -34,7 +34,40 @@ export type Board = { period: LeaderboardPeriod; creditPolicyVersion: 2; creditP
 
 const warn = (message: string) => console.warn(message);
 
-export function leaderboardService(db: Db) {
+type PublicStanding = Omit<Standing, 'isCurrentUser'>;
+type Ranked = { userId: string; name: string; points: number; rank: number };
+/** One computed board. `rows` holds only what every member may see; the rest stays with the request that computed it. */
+type Computed = { rows: PublicStanding[]; ranked: Ranked[]; standing: (entry: Ranked) => PublicStanding };
+
+/** Everybody asks for the same board, so the holder keeps the last one this long. */
+const BOARD_MS = 5_000;
+// shortcut: a rank that moved within this time before a week ends, with no visit after it, keeps its older snapshot
+// (only the up/down arrow of the next week reads it). Lower it if the arrows ever need to be exact.
+const CAPTURE_EVERY_MS = 5 * 60_000;
+
+/**
+ * What one MongoHolder remembers between requests: the public rows of each board (never a hidden member's points) and
+ * whether this week's ranker pass is done. `drop()` runs after every committed write that can move points.
+ */
+export function boardMemory() {
+  const boards = new Map<LeaderboardPeriod, { boundaryKey: string; until: number; rows: Promise<PublicStanding[]> }>();
+  return {
+    boards,
+    captured: new Map<string, number>(),
+    week: null as { week: string; pass: Promise<void> } | null,
+    drop: () => boards.clear(),
+  };
+}
+
+/** Whether these committed steps can change what a board shows. Saving sets inside an unfinished workout cannot. */
+export const movesBoard = (ops: FencedOp[]) => ops.some(o => {
+  if (o.op === 'findOne') return false;
+  if (o.coll !== 'workout_sessions') return ['nutrition', 'settings', 'users'].includes(o.coll);
+  const set = 'update' in o && !Array.isArray(o.update) ? { ...(o.update.$setOnInsert as Doc | undefined), ...(o.update.$set as Doc | undefined) } : {};
+  return ('doc' in o ? o.doc.status : set.status ?? o.filter.status) !== 'active';
+});
+
+export function leaderboardService(db: Db, memory = boardMemory()) {
   /** `lastCapture`: the latest fire-and-forget snapshot write, so tests (and the holder) can wait for it. */
   const service = { lastCapture: Promise.resolve() as Promise<unknown>, get, ensureRankerWeek };
 
@@ -50,38 +83,60 @@ export function leaderboardService(db: Db) {
     const now = new Date();
     const start = periodStart(period, now);
     const boundaryKey = boundaryKeyOf(period, start);
-    const generations = await activeGenerations();
-
     if (capture) await ensureRankerWeek(now).catch(() => warn('Ranker quest pass failed'));
-    const [raw, hidden, previous, penalties] = await Promise.all([
-      computePoints(start), hiddenUsers(), previousRanks(period, boundaryKey),
-      period === 'week' ? penaltiesFor(boundaryKey) : Promise.resolve(new Map<string, number>()),
-    ]);
-    const points = applyPenalties(raw, penalties);
-    const names = await namesOf();
 
-    const ranked = [...names.entries()]
-      .map(([id, name]) => ({ userId: id, name, points: points.get(id) ?? 0 }))
-      .sort(standingOrder(raw.lastDay))
-      .map((entry, index) => ({ ...entry, rank: index + 1 }));
-    if (!ranked.some(entry => entry.userId === userId)) ranked.push({ userId, name: names.get(userId) ?? 'You', points: 0, rank: ranked.length + 1 });
-
-    const toStanding = (entry: { userId: string; name: string; points: number; rank: number }): Standing => {
-      const priorRank = previous.get(entry.userId);
-      const movement = priorRank === undefined || priorRank === entry.rank ? 'same' : priorRank - entry.rank;
-      return { ...entry, movement, isCurrentUser: entry.userId === userId, ...(penalties.has(entry.userId) ? { fallen: true } : {}) };
-    };
-    const entries = ranked.filter(entry => entry.userId === userId || !hidden.has(entry.userId)).map(toStanding);
-    const self = entries.find(entry => entry.isCurrentUser) ?? toStanding(ranked.find(entry => entry.userId === userId)!);
+    const held = memory.boards.get(period);
+    let mine: Computed | undefined;
+    let rows: PublicStanding[];
+    if (held && held.boundaryKey === boundaryKey && now.getTime() < held.until) rows = await held.rows;
+    else {
+      const computing = compute(period, start, boundaryKey, now, capture);
+      const entry = { boundaryKey, until: now.getTime() + BOARD_MS, rows: computing.then(board => board.rows) };
+      memory.boards.set(period, entry);
+      // A failed board is not kept.
+      entry.rows.catch(() => { if (memory.boards.get(period) === entry) memory.boards.delete(period); });
+      mine = await computing;
+      rows = mine.rows;
+    }
+    // Hidden members, admins and brand-new accounts are not among the public rows: theirs is computed for them alone.
+    if (!rows.some(row => row.userId === userId)) {
+      const { ranked, standing } = mine ?? await compute(period, start, boundaryKey, now, false);
+      const own = ranked.find(entry => entry.userId === userId) ?? { userId, name: 'You', points: 0, rank: ranked.length + 1 };
+      rows = [...rows.filter(row => row.rank < own.rank), standing(own), ...rows.filter(row => row.rank > own.rank)];
+    }
+    const entries = rows.map(({ fallen, ...row }): Standing => ({ ...row, isCurrentUser: row.userId === userId, ...(fallen ? { fallen } : {}) }));
+    const self = entries.find(entry => entry.isCurrentUser)!;
     const above = entries.filter(entry => entry.rank < self.rank).sort((a, b) => b.rank - a.rank)[0];
-
-    if (capture) service.lastCapture = captureSnapshot(period, boundaryKey, ranked, generations).catch(() => warn('Failed to capture leaderboard history snapshot'));
 
     return {
       period, creditPolicyVersion: 2,
       creditPolicy: 'Workout credit is awarded once per training day. Historical totals use this rule too. Competition weeks start Monday at 00:00 UTC.',
       entries, self, context: above ? { previousName: above.name, pointsBehind: above.points - self.points } : null,
     };
+  }
+
+  async function compute(period: LeaderboardPeriod, start: Date | null, boundaryKey: string, now: Date, capture: boolean): Promise<Computed> {
+    // The all-time board has no earlier period, so its snapshots are never read (previousRanks) and none are written.
+    const key = `${period}:${boundaryKey}`;
+    const due = capture && period !== 'all' && now.getTime() - (memory.captured.get(key) ?? 0) >= CAPTURE_EVERY_MS;
+    if (due) memory.captured.set(key, now.getTime());
+    const generations = due ? await activeGenerations() : null;
+    const [raw, hidden, previous, penalties, names] = await Promise.all([
+      computePoints(start), hiddenUsers(), period === 'all' ? new Map<string, number>() : previousRanks(period, boundaryKey),
+      period === 'week' ? penaltiesFor(boundaryKey) : new Map<string, number>(), namesOf(),
+    ]);
+    const points = applyPenalties(raw, penalties);
+    const ranked = [...names.entries()]
+      .map(([id, name]) => ({ userId: id, name, points: points.get(id) ?? 0 }))
+      .sort(standingOrder(raw.lastDay))
+      .map((entry, index) => ({ ...entry, rank: index + 1 }));
+    if (generations) service.lastCapture = captureSnapshot(period, boundaryKey, ranked, generations).catch(() => { memory.captured.delete(key); warn('Failed to capture leaderboard history snapshot'); });
+
+    const standing = (entry: Ranked): PublicStanding => {
+      const priorRank = previous.get(entry.userId);
+      return { ...entry, movement: priorRank === undefined || priorRank === entry.rank ? 'same' : priorRank - entry.rank, ...(penalties.has(entry.userId) ? { fallen: true } : {}) };
+    };
+    return { rows: ranked.filter(entry => !hidden.has(entry.userId)).map(standing), ranked, standing };
   }
 
   async function computePoints(start: Date | null, end?: Date): Promise<ScoredPoints> {
@@ -145,8 +200,16 @@ export function leaderboardService(db: Db) {
    * here the read comes first and the write is a fenced compare-and-set on the week (Render's own filter), so a
    * second concurrent pass changes nothing. E11000 (the upsert colliding on the unique userId) is a skip, as on Render.
    */
-  async function ensureRankerWeek(now = new Date()) {
-    const week = leaderboardWeek(now), markers = db.collection('ranker_quest_weeks');
+  function ensureRankerWeek(now = new Date()): Promise<void> {
+    const week = leaderboardWeek(now);
+    if (memory.week?.week === week) return memory.week.pass;
+    const entry = memory.week = { week, pass: rankerPass(week) };
+    entry.pass.catch(() => { if (memory.week === entry) memory.week = null; });
+    return entry.pass;
+  }
+
+  async function rankerPass(week: string) {
+    const markers = db.collection('ranker_quest_weeks');
     if (await markers.findOne({ _id: week })) return;
     const previous = shiftWeek(week, -1);
     const { table, hidden } = await weekTable(previous);
@@ -167,6 +230,7 @@ export function leaderboardService(db: Db) {
       } catch (error) { if ((error as { code?: number })?.code !== 11000 && !String(error).includes('E11000')) warn('Ranker quest update skipped'); }
     }
     await markers.insertOne({ _id: week, at: new Date() }).catch(() => undefined);
+    memory.drop();
   }
 
   async function namesOf(): Promise<Map<string, string>> {

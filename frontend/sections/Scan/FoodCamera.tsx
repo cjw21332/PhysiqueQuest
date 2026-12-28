@@ -3,22 +3,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { foodPhotoCrop } from '../../../shared/foodCamera';
 import { Icon } from '../Home/icons';
+import { useDarkTop } from '../../components/useDarkTop';
+
+/** The light stays the way the user left it, also after Retake from the results or closing the camera. */
+let flashChoice = false;
 
 export default function FoodCamera({ onClose, onCapture, onGallery, label = false }: {
-  onClose: () => void; onCapture: (file: File) => void; onGallery: () => void; label?: boolean;
+  onClose: () => void; onCapture: (file: File, description: string) => void; onGallery: () => void; label?: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const nativeCapture = useRef<(() => void) | null>(null);
   /** Turns the open camera's light on or off; null when this camera has none we can control. */
   const light = useRef<((on: boolean) => void) | null>(null);
-  const [flash, setFlash] = useState(false);
+  const [flash, setFlash] = useState(flashChoice);
   const [canFlash, setCanFlash] = useState(false);
   const flashOn = useRef(false); flashOn.current = flash;
+  const [attempt, setAttempt] = useState(0);
+  useDarkTop(true);
   const [facing, setFacing] = useState<'environment' | 'user'>('environment');
   const [preview, setPreview] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [error, setError] = useState('');
+  const [description, setDescription] = useState('');
   const [ready, setReady] = useState(false);
   const callbacks = useRef({ onClose, onGallery });
   callbacks.current = { onClose, onGallery };
@@ -100,12 +107,12 @@ export default function FoodCamera({ onClose, onCapture, onGallery, label = fals
             if (flashOn.current) light.current(true);
           }
         }
-      }).catch(() => {
+      }).catch((failure: unknown) => {
         stream?.getTracks().forEach(track => track.stop());
-        if (!cancelled) setError('Could not open the camera. Check camera permission or choose a photo from your device.');
+        if (!cancelled) setError(failure instanceof DOMException && failure.name === 'NotAllowedError' ? 'Camera permission is off. Allow the camera in your phone settings, or choose a photo from your device.' : 'Could not open the camera. Check camera permission or choose a photo from your device.');
       });
     return () => { cancelled = true; light.current = null; stream?.getTracks().forEach(track => track.stop()); };
-  }, [facing, preview]);
+  }, [facing, preview, attempt]);
 
   useEffect(() => {
     if (!preview) { setPreviewUrl(''); return; }
@@ -137,14 +144,14 @@ export default function FoodCamera({ onClose, onCapture, onGallery, label = fals
 
   return <div className="sn-cam-overlay" role="dialog" aria-modal="true" aria-labelledby="food-camera-title">
     <div className="sn-cam">
-      <header className="sn-cam-head"><button type="button" className="k-icon" onClick={onClose} aria-label="Close camera"><Icon name="close" size={22}/></button><h2 id="food-camera-title">{label ? 'Label Scanner' : 'Food Scanner'}</h2>{canFlash && !preview && !error ? <button type="button" className="sn-cam-side sn-cam-flash" aria-pressed={flash} onClick={() => { setFlash(!flash); light.current?.(!flash); }}><Icon name="flash" size={20}/>Flash</button> : <span aria-hidden="true" />}</header>
+      <header className="sn-cam-head"><button type="button" className="k-icon" onClick={onClose} aria-label="Close camera"><Icon name="close" size={22}/></button><h2 id="food-camera-title">{label ? 'Label scanner' : 'Food scanner'}</h2>{canFlash && !preview && !error ? <button type="button" className="sn-cam-side sn-cam-flash" aria-pressed={flash} onClick={() => { flashChoice = !flash; setFlash(!flash); light.current?.(!flash); }}><Icon name="flash" size={20}/>Flash</button> : <span aria-hidden="true" />}</header>
       <div ref={viewport} className="sn-cam-view">
         {previewUrl ? <img src={previewUrl} alt={label ? 'Captured label preview' : 'Captured meal preview'} /> : <video ref={video} playsInline muted aria-label="Live camera preview" />}
         {!preview && !error && <><div className="sn-cam-frame" aria-hidden="true" /><span className="sn-cam-guide">{label ? 'Fit the Nutrition Facts panel inside the frame.' : 'Only food inside the frame is scanned.'}</span></>}
         {!ready && !error && !preview && <p role="status">Opening camera…</p>}
-        {error && <p role="alert">{error}</p>}
+        {error && <div className="sn-cam-error"><p role="alert">{error}</p><button type="button" className="pq-button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
       </div>
-      {preview ? <div className="sn-cam-review"><div><strong>Ready to scan?</strong><p>{label ? 'Your photo will be sent to our AI service to read the label.' : 'Your photo will be sent to our AI service to identify the food.'}</p></div><div><button type="button" className="pq-button" onClick={() => setPreview(null)}><Icon name="retake" size={18}/> Retake</button><button type="button" className="pq-button is-primary" onClick={() => onCapture(new File([preview], 'meal.jpg', { type: 'image/jpeg' }))}>{label ? 'Read label' : 'Analyse meal'}</button></div></div> : <div className="sn-cam-controls"><button type="button" className="sn-cam-side" onClick={onGallery}><Icon name="image" size={24}/>Gallery</button><button type="button" className="sn-cam-shutter" disabled={!ready} onClick={capture} aria-label="Capture photo"><span /></button><button type="button" className="sn-cam-side" onClick={() => setFacing(value => value === 'environment' ? 'user' : 'environment')}><Icon name="retake" size={24}/>Flip</button></div>}
+      {preview ? <div className="sn-cam-review"><div><strong>Ready to scan?</strong>{!label && <label className="k-field"><span className="k-label">Food description (optional)</span><textarea className="k-input sn-describe-field" rows={2} maxLength={2000} value={description} onChange={event => setDescription(event.target.value)} placeholder="e.g. 1 cup rice, fried egg"/></label>}<p>{label ? 'Your photo will be sent to our AI service to read the label.' : 'Your photo will be sent to our AI service to identify the food.'}</p></div><div><button type="button" className="pq-button" onClick={() => setPreview(null)}><Icon name="retake" size={18}/> Retake</button><button type="button" className="pq-button is-primary" onClick={() => onCapture(new File([preview], 'meal.jpg', { type: 'image/jpeg' }), description.trim())}>{label ? 'Read label' : 'Analyse meal'}</button></div></div> : <div className="sn-cam-controls"><button type="button" className="sn-cam-side" onClick={onGallery}><Icon name="image" size={24}/>Gallery</button><button type="button" className="sn-cam-shutter" disabled={!ready} onClick={capture} aria-label="Capture photo"><span /></button><button type="button" className="sn-cam-side" onClick={() => setFacing(value => value === 'environment' ? 'user' : 'environment')}><Icon name="retake" size={24}/>Flip</button></div>}
     </div>
   </div>;
 }

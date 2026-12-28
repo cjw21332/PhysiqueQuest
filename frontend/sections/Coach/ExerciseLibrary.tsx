@@ -16,12 +16,16 @@ import { Icon } from '../Home/icons';
 import { readPersonalExercises, type PersonalExercise } from '../../lib/personalExercises';
 import { useBackendConnection } from '../../hooks/useBackendConnection';
 import ExerciseInsights from './ExerciseInsights';
+import ExerciseThumb from '../../components/ExerciseThumb';
+import AddToProgram from './AddToProgram';
+import { muscleLabel } from './programModel';
+import './library.css';
 
 // Bitalyze's muscle groups, mapped to catalog body parts (Core is the catalog's "waist"; it has no Full Body part).
 const muscleChips = [['Chest', 'chest'], ['Back', 'back'], ['Shoulders', 'shoulders'], ['Upper Arms', 'upper arms'], ['Lower Arms', 'lower arms'], ['Core', 'waist'], ['Upper Legs', 'upper legs'], ['Lower Legs', 'lower legs']] as const;
 // Bitalyze's ten equipment filters, in its order (labels from lib/equipment).
 const equipmentOptions = ['Any equipment', ...['Barbell', 'Dumbbells', 'Bodyweight', 'Kettlebell', 'Cable', 'Machine', 'Smith machine', 'EZ bar', 'Pull-up bar', 'Resistance bands']];
-const metadata = (item: ExerciseRecord) => [item.targetMuscle || item.group, item.equipment, item.difficulty].filter(Boolean).join(' · ');
+const metadata = (item: ExerciseRecord) => [muscleLabel(item.targetMuscle || item.group || ''), item.equipment && equipmentLabel(titleCase(item.equipment)), item.difficulty && titleCase(item.difficulty)].filter(Boolean).join(' · ');
 const videoFallbackById = exerciseVideoFallbacks as Record<string, { url: string; sourceName: string; relation: 'exact' | 'equivalent' | 'related' }>;
 const gifFallbackById = exerciseGifFallbacks as Record<string, { url: string; sourceName: string; relation: 'exact' | 'equivalent' | 'related' }>;
 const variationDescriptors: [RegExp, string][] = [
@@ -69,7 +73,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
   const [fallbackError, setFallbackError] = useState(false);
   const [gifFallbackError, setGifFallbackError] = useState(false);
   const [detail, setDetail] = useState<ExerciseRecord | null>(null);
-  const [quick, setQuick] = useState<'equipment' | 'muscles'>('equipment');
+  const [adding, setAdding] = useState(false);
   const [detailError, setDetailError] = useState('');
   const [detailRetry, setDetailRetry] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -170,6 +174,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
     let current = true;
     const owner = getCurrentUser();
     let refreshed = false;
+    setAdding(false);
     setDetail(selected); setDetailError(''); setMediaError(false); setFallbackError(false); setGifFallbackError(false); setPlaying(false); setFrameReady(false);
     const hot = detailCache.current.get(selected._id);
     if (hot && Date.now() - hot.time < 60000 && detailRetry === 0) { setDetail(hot.value); return () => { current = false; }; }
@@ -196,84 +201,86 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
   const reset = () => { setSearchTerm(''); setEquipment('Any equipment'); setBodyPart(''); setTarget(''); setSecondary(''); setSort(undefined); setPage(1); };
   const personalMatches = personal.filter(item => item.name.toLowerCase().includes(searchTerm.trim().toLowerCase()) && (equipment === 'Any equipment' || item.equipment.toLowerCase() === equipment.toLowerCase()) && (!target || item.targetMuscle.toLowerCase() === target.toLowerCase()) && (!bodyPart || item.targetMuscle.toLowerCase() === bodyPart.toLowerCase()) && !secondary).sort((a, b) => sort === 'name-desc' ? b.name.localeCompare(a.name) : sort === 'equipment' ? a.equipment.localeCompare(b.equipment) || a.name.localeCompare(b.name) : sort === 'body-part' ? a.targetMuscle.localeCompare(b.targetMuscle) || a.name.localeCompare(b.name) : a.name.localeCompare(b.name));
 
-  return <div className="lib k-enter" ref={libraryRef}>
+  return <div className="lx k-enter" ref={libraryRef}>
     {/* Inside the Coach tabs the Library tab already names the page, so its own back/title header and intro are dropped. */}
     {embedded ? <h2 ref={headingRef} tabIndex={-1} className="visually-hidden">Exercise library</h2> : <>
       <PageBar title="Exercise library" headingRef={headingRef} backLabel="Back to Coach" onBack={onBack}/>
     </>}
     {catalog && offline && <p className="k-notice" role="status">Offline: showing saved exercises.</p>}
     {storageUnavailable && <p className="k-note" role="status">Offline saving is unavailable.</p>}
-    <label className="ch-search">
+    <label className="lx-search">
       <Icon name="search" size={20}/>
       <input className="k-input" type="search" aria-label="Search exercises" placeholder="Search exercises" maxLength={100} value={searchTerm} onChange={event => { setSearchTerm(event.target.value); setPage(1); }}/>
       {searchTerm && <button type="button" className="k-icon" onClick={() => { setSearchTerm(''); setPage(1); }} aria-label="Clear search"><Icon name="close" size={18}/></button>}
     </label>
-    <div className="lib-quick">
-      <div className="k-seg" role="group" aria-label="Quick filter by">
-        {(['equipment', 'muscles'] as const).map(mode => <button type="button" key={mode} aria-pressed={quick === mode} onClick={() => setQuick(mode)}>{mode === 'equipment' ? 'Equipment' : 'Muscles'}</button>)}
-      </div>
-      <div className="k-chips is-scroll" role="group" aria-label={quick === 'equipment' ? 'Equipment' : 'Muscles'}>
-        {quick === 'equipment'
-          ? equipmentOptions.slice(1).map(value => <button type="button" className="k-chip" key={value} aria-pressed={equipment === value} onClick={() => { setEquipment(equipment === value ? 'Any equipment' : value); setPage(1); }}>{equipmentLabel(value)}</button>)
-          : muscleChips.map(([label, value]) => <button type="button" className="k-chip" key={value} aria-pressed={bodyPart === value} onClick={() => { setBodyPart(bodyPart === value ? '' : value); setPage(1); }}>{label}</button>)}
-      </div>
+    <div className="k-chips is-scroll lx-chips" role="group" aria-label="Muscles">
+      {muscleChips.map(([label, value]) => <button type="button" className="k-chip" key={value} aria-pressed={bodyPart === value} onClick={() => { setBodyPart(bodyPart === value ? '' : value); setPage(1); }}>{label}</button>)}
     </div>
-    <button type="button" className="k-text lib-filter" aria-expanded={filtersOpen} aria-controls="library-filter-controls" onClick={() => setFiltersOpen(value => !value)}><Icon name="filter" size={18}/>Filters &amp; sorting<Icon name="chevron-down" size={18}/></button>
+    <div className="k-chips is-scroll lx-chips" role="group" aria-label="Equipment">
+      {equipmentOptions.slice(1).map(value => <button type="button" className="k-chip" key={value} aria-pressed={equipment === value} onClick={() => { setEquipment(equipment === value ? 'Any equipment' : value); setPage(1); }}>{equipmentLabel(value)}</button>)}
+    </div>
+    <button type="button" className="k-text lx-toggle" aria-expanded={filtersOpen} aria-controls="library-filter-controls" onClick={() => setFiltersOpen(value => !value)}><Icon name="filter" size={18}/>Filters &amp; sorting<Icon name="chevron-down" size={18}/></button>
     <div id="library-filter-controls" className="k-group" hidden={!filtersOpen}>
       <FilterPicker label="Body part" value={bodyPart} options={[{ value: '', label: 'All body parts' }, ...filters.bodyParts.map(value => ({ value, label: titleCase(value) }))]} onChange={value => { setBodyPart(value); setPage(1); }}/>
       <FilterPicker label="Equipment type" value={equipment} options={[...equipmentOptions, ...filters.equipments, equipment].filter((value, index, all) => all.findIndex(other => titleCase(equipmentLabel(other)).toLowerCase() === titleCase(equipmentLabel(value)).toLowerCase()) === index).map(value => ({ value, label: titleCase(equipmentLabel(value)) }))} onChange={value => { setEquipment(value); setPage(1); }}/>
       <FilterPicker label="Target muscle" value={target} options={[{ value: '', label: 'All target muscles' }, ...filters.targetMuscles.map(value => ({ value, label: titleCase(value) }))]} onChange={value => { setTarget(value); setPage(1); }}/>
       <FilterPicker label="Secondary muscle" value={secondary} options={[{ value: '', label: 'All secondary muscles' }, ...filters.secondaryMuscles.map(value => ({ value, label: titleCase(value) }))]} onChange={value => { setSecondary(value); setPage(1); }}/>
       <FilterPicker label="Sort by" value={sort || ''} options={[{ value: '', label: 'Default order' }, { value: 'name-asc', label: 'Name A to Z' }, { value: 'name-desc', label: 'Name Z to A' }, { value: 'body-part', label: 'Body part' }, { value: 'equipment', label: 'Equipment' }]} onChange={value => { setSort((value || undefined) as ExerciseDiscoveryQuery['sort']); setPage(1); }}/>
-      {(searchTerm || equipment !== 'Any equipment' || bodyPart || target || secondary || sort) && <button type="button" className="k-row lib-clear" onClick={reset}>Clear filters</button>}
+      {(searchTerm || equipment !== 'Any equipment' || bodyPart || target || secondary || sort) && <button type="button" className="k-row lx-clear" onClick={reset}>Clear filters</button>}
     </div>
-    {personal.length > 0 && <section className="k-block" aria-labelledby="personal-library-title"><div className="k-head"><h3 id="personal-library-title">My exercises</h3><span>{personalMatches.length}</span></div>{personalMatches.length ? <div className="k-group">{personalMatches.map(item => <article className="k-entry" key={item._id}><h4>{titleCase(item.name)}</h4><p>{titleCase(item.targetMuscle)} · {titleCase(item.equipment)}</p>{onStartPersonal && <div className="k-actions is-flush"><button type="button" className="k-text" aria-label={`Log ${item.name} manually`} onClick={() => onStartPersonal(item, 'manual')}>Log manually</button><button type="button" className="k-text" aria-label={`Review a video for ${item.name}`} disabled={!online} onClick={() => onStartPersonal(item, 'upload')}>Review a video</button></div>}</article>)}</div> : <p className="k-note">No personal exercises match these filters.</p>}</section>}
-    {loading && <div role="status" aria-label="Loading exercises…" className="ch-stack ch-after"><span className="k-skel"/><span className="k-skel ch-skel-list"/></div>}
+    {personal.length > 0 && <section className="k-block" aria-labelledby="personal-library-title"><div className="k-head"><h3 id="personal-library-title">My exercises</h3><span>{personalMatches.length}</span></div>{personalMatches.length ? <div className="k-group">{personalMatches.map(item => <article className="lx-mine" key={item._id}><h4>{titleCase(item.name)}</h4><p>{muscleLabel(item.targetMuscle)} · {equipmentLabel(titleCase(item.equipment))}</p>{onStartPersonal && <div className="k-actions is-flush"><button type="button" className="k-text" aria-label={`Log ${item.name} manually`} onClick={() => onStartPersonal(item, 'manual')}>Log manually</button><button type="button" className="k-text" aria-label={`Review a video for ${item.name}`} disabled={!online} onClick={() => onStartPersonal(item, 'upload')}>Review a video</button></div>}</article>)}</div> : <p className="k-note">No personal exercises match these filters.</p>}</section>}
+    {loading && <div role="status" aria-label="Loading exercises…" className="k-outline"><span className="k-skel"/><span className="k-skel"/><span className="k-skel"/></div>}
     {error && <div className="k-empty" role="alert"><p>{error}</p><button type="button" className="k-text" onClick={() => setRetry(value => value + 1)}>Try again</button></div>}
     {!loading && catalog && <>
-      <div className="k-head k-block"><h3>Explore exercises</h3><span role="status">{catalog.total} {catalog.total === 1 ? 'exercise' : 'exercises'}</span></div>
+      <div className="k-head k-block"><h3>All exercises</h3><span role="status">{catalog.total} {catalog.total === 1 ? 'exercise' : 'exercises'}</span></div>
       <div className="k-group">
         {catalog.items.map(item => {
           const hasDemo = !!item.gifUrl || !!videoFallbackById[item._id] || !!gifFallbackById[item._id];
           const variations = exerciseVariations(item.name);
           return <button type="button" className="k-row lib-item" key={item._id} aria-haspopup="dialog" onClick={event => { openerRef.current = event.currentTarget; setMediaError(false); setFallbackError(false); setGifFallbackError(false); setSelected(item); }}>
-          <span className="k-grow"><strong>{titleCase(item.name)}</strong><small>{metadata(item)}</small>{variations.length > 0 && <small>{variations.join(' · ')}</small>}</span>{hasDemo && <span className="k-end lib-demo-tag"><Icon name="play" size={14}/>Demo</span>}
-          <Icon name="chevron-right" size={18}/>
+          <ExerciseThumb url={item.gifUrl || (gifFallbackById[item._id]?.relation === 'exact' ? gifFallbackById[item._id].url : undefined)}/>
+          <span className="k-grow"><strong>{titleCase(item.name)}</strong><small>{metadata(item)}</small>{variations.length > 0 && <small>{variations.join(' · ')}</small>}</span>{!hasDemo && <span className="k-end">No demo</span>}
         </button>; })}
         {!catalog.items.length && <div className="k-empty" role="status"><p>{searchTerm.trim() ? `No exercises match “${searchTerm.trim()}”. ` : 'No exercises match those filters.'}</p><button type="button" className="k-text" onClick={reset}>{searchTerm.trim() ? 'Clear search and filters' : 'Reset filters'}</button></div>}
       </div>
-      {catalog.pages > 1 && <nav className="lib-pages" aria-label="Exercise pages"><button type="button" className="k-text" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous page</button><span>Page {page} of {catalog.pages}</span><button type="button" className="k-text" disabled={page >= catalog.pages} onClick={() => setPage(value => value + 1)}>Next page</button></nav>}
-      {catalog.coverageNote && <p className="k-note lib-credit">{catalog.coverageNote}</p>}
-      <p className="k-note lib-credit">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a></p>
+      {catalog.pages > 1 && <nav className="lx-pages" aria-label="Exercise pages"><button type="button" className="k-text" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous page</button><span>Page {page} of {catalog.pages}</span><button type="button" className="k-text" disabled={page >= catalog.pages} onClick={() => setPage(value => value + 1)}>Next page</button></nav>}
+      {catalog.coverageNote && <p className="k-note lx-credit">{catalog.coverageNote}</p>}
+      <p className="k-note lx-credit">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a></p>
     </>}
-    {selected && <dialog ref={dialogRef} className="pq-sheet lib-sheet" aria-labelledby="library-exercise-title" onCancel={() => setSelected(null)} onClick={event => { if (event.target === event.currentTarget) setSelected(null); }}>
+    {selected && <dialog ref={dialogRef} className="pq-sheet is-page lx-sheet" aria-labelledby="library-exercise-title" onCancel={() => setSelected(null)} onClick={event => { if (event.target === event.currentTarget) setSelected(null); }}>
       <article className="pq-sheet-body">
-        <header className="pq-sheet-head"><div><h3 id="library-exercise-title">{titleCase(detail?.name || selected.name)}</h3><p>{metadata(detail || selected)}</p>{exerciseVariations(detail?.name || selected.name).length > 0 && <p>Movement variation · {exerciseVariations(detail?.name || selected.name).join(' · ')}</p>}</div><button type="button" className="pq-sheet-close" onClick={() => setSelected(null)} aria-label="Close exercise details" autoFocus><Icon name="close" size={18}/></button></header>
-        <div className="pq-sheet-scroll lib-detail">
+        <header className="pq-sheet-head"><button type="button" className="pq-sheet-close" onClick={() => setSelected(null)} aria-label="Close exercise details" autoFocus><Icon name="arrow-left" size={22}/></button><h2 aria-hidden="true">{titleCase(detail?.name || selected.name)}</h2></header>
+        <div className="pq-sheet-scroll lx-detail">
         {!detail && !detailError && <p role="status">Loading exercise details…</p>}
         {detailError && <div role="alert" className="k-notice is-danger"><p>{detailError}</p><button type="button" className="k-text is-danger" onClick={() => setDetailRetry(value => value + 1)}>Retry details</button></div>}
         {detail && <>
-          <div className="lib-demo">
+          <div className="lx-demo">
             {detail.gifUrl && !mediaError ? <>
               <img ref={imageRef} src={detail.gifUrl} loading="lazy" alt={`Exercise demonstration - ${titleCase(detail.name)}`} style={{ visibility: playing || !frameReady ? 'visible' : 'hidden' }} onLoad={() => { freezeFrame(); const url = detail.gifUrl; if (url) void exerciseMediaStatus(url, true).then(cached => { if (imageRef.current?.src === url) setMediaCached(cached); }); }} onError={() => { setMediaError(true); setPlaying(false); }}/>
               <canvas ref={canvasRef} aria-hidden="true" style={{ visibility: !playing && frameReady ? 'visible' : 'hidden' }}/>
-              <button type="button" className={`lib-play ${playing ? 'is-playing' : ''}`} aria-label={playing ? 'Pause exercise demonstration' : 'Play exercise demonstration'} onClick={() => { if (playing) freezeFrame(); setPlaying(value => !value); }}><Icon name={playing ? 'pause' : 'play'} size={22}/></button>
-            </> : videoFallbackById[detail._id] && !fallbackError ? <video className="lib-video" controls playsInline preload="metadata" aria-label={`Exercise demonstration - ${titleCase(detail.name)}`} src={videoFallbackById[detail._id].url} onError={() => setFallbackError(true)} /> : gifFallbackById[detail._id] && !gifFallbackError ? <img className="lib-gif" src={gifFallbackById[detail._id].url} loading="lazy" alt={`Exercise demonstration - ${titleCase(detail.name)}`} onError={() => setGifFallbackError(true)} /> : <span className="lib-nomedia"><Icon name="library-dumbbells" size={40}/><small>{mediaError || fallbackError || gifFallbackError ? 'Could not load this demonstration.' : 'No demonstration available'}</small></span>}
+              <button type="button" className={`lx-play ${playing ? 'is-playing' : ''}`} aria-label={playing ? 'Pause exercise demonstration' : 'Play exercise demonstration'} onClick={() => { if (playing) freezeFrame(); setPlaying(value => !value); }}><Icon name={playing ? 'pause' : 'play'} size={22}/></button>
+            </> : videoFallbackById[detail._id] && !fallbackError ? <video className="lib-video" controls playsInline preload="metadata" aria-label={`Exercise demonstration - ${titleCase(detail.name)}`} src={videoFallbackById[detail._id].url} onError={() => setFallbackError(true)} /> : gifFallbackById[detail._id] && !gifFallbackError ? <img className="lib-gif" src={gifFallbackById[detail._id].url} loading="lazy" alt={`Exercise demonstration - ${titleCase(detail.name)}`} onError={() => setGifFallbackError(true)} /> : <span className="lx-nomedia"><Icon name="library-dumbbells" size={40}/><small>{mediaError || fallbackError || gifFallbackError ? 'Could not load this demonstration.' : 'No demonstration available'}</small></span>}
           </div>
-          {(!detail.gifUrl || mediaError) && videoFallbackById[detail._id] && <p className="k-note lib-credit">{videoFallbackById[detail._id].relation === 'related' ? `Related variation shown: ${videoFallbackById[detail._id].sourceName}. ` : videoFallbackById[detail._id].relation === 'equivalent' ? `Similar movement shown: ${videoFallbackById[detail._id].sourceName}. ` : `Movement shown: ${videoFallbackById[detail._id].sourceName}. `}<a href="https://github.com/harshvishu/free-exercise-db-with-videos" target="_blank" rel="noreferrer">Free Exercise DB with Videos</a>.</p>}
-          {(!detail.gifUrl || mediaError) && !videoFallbackById[detail._id] && gifFallbackById[detail._id] && <p className="k-note lib-credit">{gifFallbackById[detail._id].relation === 'related' ? `Related variation shown: ${gifFallbackById[detail._id].sourceName}. ` : gifFallbackById[detail._id].relation === 'equivalent' ? `Similar movement shown: ${gifFallbackById[detail._id].sourceName}. ` : `Movement shown: ${gifFallbackById[detail._id].sourceName}. `}<a href="https://github.com/Alejor-Dev/ejercicios-dataset" target="_blank" rel="noreferrer">ExerciseDB media archive</a> (educational use).</p>}
-          {(fallbackError || gifFallbackError || (mediaError && !videoFallbackById[detail._id] && !gifFallbackById[detail._id])) && <button type="button" className="k-text ch-flush" onClick={() => { setFallbackError(false); setGifFallbackError(false); setDetailRetry(value => value + 1); }}>Retry demonstration</button>}
-          {detail.gifUrl && !mediaError && <p className="k-note lib-credit">{mediaCached ? 'Demonstration available offline.' : 'Demonstration requires a connection.'}</p>}
-          {detail.recommended && <p className="lib-dose">Recommended <b>{detail.recommended}</b></p>}
+          {(!detail.gifUrl || mediaError) && videoFallbackById[detail._id] && <p className="lx-note">{videoFallbackById[detail._id].relation === 'related' ? `Related variation shown: ${videoFallbackById[detail._id].sourceName}. ` : videoFallbackById[detail._id].relation === 'equivalent' ? `Similar movement shown: ${videoFallbackById[detail._id].sourceName}. ` : `Movement shown: ${videoFallbackById[detail._id].sourceName}. `}<a href="https://github.com/harshvishu/free-exercise-db-with-videos" target="_blank" rel="noreferrer">Free Exercise DB with Videos</a>.</p>}
+          {(!detail.gifUrl || mediaError) && !videoFallbackById[detail._id] && gifFallbackById[detail._id] && <p className="lx-note">{gifFallbackById[detail._id].relation === 'related' ? `Related variation shown: ${gifFallbackById[detail._id].sourceName}. ` : gifFallbackById[detail._id].relation === 'equivalent' ? `Similar movement shown: ${gifFallbackById[detail._id].sourceName}. ` : `Movement shown: ${gifFallbackById[detail._id].sourceName}. `}<a href="https://github.com/Alejor-Dev/ejercicios-dataset" target="_blank" rel="noreferrer">ExerciseDB media archive</a> (educational use).</p>}
+          {(fallbackError || gifFallbackError || (mediaError && !videoFallbackById[detail._id] && !gifFallbackById[detail._id])) && <button type="button" className="k-text" onClick={() => { setFallbackError(false); setGifFallbackError(false); setDetailRetry(value => value + 1); }}>Retry demonstration</button>}
+          {detail.gifUrl && !mediaError && <p className="lx-note">{mediaCached ? 'Demonstration available offline.' : 'Demonstration requires a connection.'}</p>}
+          <div><h2 className="lx-title" id="library-exercise-title">{titleCase(detail.name)}</h2><p>{metadata(detail)}</p>{exerciseVariations(detail.name).length > 0 && <p>Movement variation · {exerciseVariations(detail.name).join(' · ')}</p>}{trackingPriority(detail) < 3 && <p>Camera tracking is available.</p>}</div>
+          {detail.recommended && <p>Recommended <b>{detail.recommended}</b></p>}
           {detail.description && !detail.targetMuscles?.length && <p>{detail.description}</p>}
           <ExerciseInsights exerciseId={detail._id} primary={detail.targetMuscles?.length ? detail.targetMuscles : detail.targetMuscle ? [detail.targetMuscle] : []} secondary={detail.secondaryMuscles ?? []}>
-          <section className="lib-steps"><h4>How to do it</h4>{detail.instructions?.length ? <ol>{detail.instructions.map((step, index) => <li key={index}><span aria-hidden="true">{index + 1}</span><p>{step.replace(/^Step\s*\d+\s*[:.\-]?\s*/i, '')}</p></li>)}</ol> : <p>No instructions are available for this exercise.</p>}</section>
-          {!!detail.checks?.length && <section className="lib-cues"><h4>Form cues</h4><ul>{detail.checks.map((cue, index) => <li key={index}>{cue}</li>)}</ul></section>}
+          <section className="lx-steps"><h3>How to do it</h3>{detail.instructions?.length ? <ol>{detail.instructions.map((step, index) => <li key={index}><span aria-hidden="true">{index + 1}</span><p>{step.replace(/^Step\s*\d+\s*[:.\-]?\s*/i, '')}</p></li>)}</ol> : <p>No instructions are available for this exercise.</p>}</section>
+          {!!detail.checks?.length && <section className="lx-cues"><h3>Form cues</h3><ul>{detail.checks.map((cue, index) => <li key={index}><Icon name="check" size={18}/>{cue}</li>)}</ul></section>}
           </ExerciseInsights>
-          <p className="k-note lib-credit">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a></p>
+          <p className="lx-note">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a></p>
         </>}
         </div>
+        {detail && <footer className="pq-sheet-foot lx-dock">
+          <button type="button" className={`pq-button ${onStartPersonal ? '' : 'is-primary'}`} onClick={() => setAdding(true)}>Add to program</button>
+          {onStartPersonal && <button type="button" className="pq-button is-primary" onClick={() => { setSelected(null); onStartPersonal({ _id: detail._id, name: detail.name, targetMuscle: detail.targetMuscle || detail.group || '', equipment: detail.equipment || '', pose: 'missing' }, 'manual'); }}>Log this exercise</button>}
+        </footer>}
       </article>
     </dialog>}
+    {selected && adding && detail && <AddToProgram exercise={{ exerciseId: detail._id, name: detail.name, targetMuscle: detail.targetMuscle || detail.group || '', equipment: detail.equipment || '' }} onClose={() => setAdding(false)}/>}
   </div>;
 }

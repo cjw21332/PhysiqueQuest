@@ -22,6 +22,10 @@ export type FencedOp =
   | { op: 'findOneAndDelete'; coll: string; filter: Doc }
   | { op: 'updateOne'; coll: string; filter: Doc; update: Doc; require?: true }
   | { op: 'findOneAndUpdate'; coll: string; filter: Doc; update: Doc | Doc[]; returnDocument?: 'before' | 'after'; upsert?: true; require?: true };
+/** Sign-in and rate-limit records: nothing the app shows comes from them. */
+const UNSEEN = new Set(['auth_sessions', 'sign_in_events', 'auth_rate_limits']);
+/** What the fence adds to account_lifecycle. `unseenWrites` lets GET /home ignore writes that changed nothing the app shows. */
+export const fenceInc = (ops: FencedOp[]) => ({ writeVersion: 1, ...(ops.length && ops.every(o => o.op === 'findOne' || UNSEEN.has(o.coll)) ? { unseenWrites: 1 } : {}) });
 export type FencedResult = { ok: true; results: unknown[] } | { ok: false; reason: 'fence' | 'required'; index?: number };
 
 export interface Db {
@@ -41,6 +45,7 @@ export interface HolderRpc {
   leaderboard?(userId: string, period: string, capture: boolean): Promise<string>;
   rankerPass?(): Promise<void>;
   activityState?(userId: string, timezone: string | null, generation: number): Promise<string>;
+  home?(userId: string, timezone: string | null, generation: number, version: string | null): Promise<string>;
 }
 export const METHODS = ['findOne', 'insertOne', 'updateOne', 'findOneAndUpdate', 'find', 'aggregate', 'countDocuments'] as const;
 export type Method = (typeof METHODS)[number];

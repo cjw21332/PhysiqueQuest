@@ -13,7 +13,7 @@ type C = Context<DataEnv>;
 
 /** backend common/query-validation.middleware.ts: GET may carry only these keys (single string values); other methods none. */
 const ALLOWED_QUERIES: Record<string, string[]> = {
-  '/api/sync': ['resource', 'since', 'cursor', 'limit'],
+  '/api/sync': ['resource', 'since', 'cursor', 'limit'], '/api/home': ['timezone', 'version'],
   '/api/workouts': ['limit', 'before', 'date', 'timezone'], '/api/workouts/summary': ['timezone'],
   '/api/analytics/strength': ['range', 'timezone'], '/api/analytics/training': ['range', 'timezone'], '/api/analytics/nutrition': ['range', 'timezone'],
   '/api/activity/state': ['timezone'], '/api/progress': ['metric', 'limit', 'skip'], '/api/leaderboard': ['period'],

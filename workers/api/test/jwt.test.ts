@@ -40,6 +40,19 @@ describe('verifyAccess', () => {
   it('rejects when the user signed out everywhere (sessionVersion bumped)', async () => {
     expect(await verifyAccess(NEST_TOKENS.valid, env, seed({ user: { sessionVersion: 4 } }))).toBeNull();
   });
+  it('asks the database once', async () => {
+    const db = seed(), real = db.collection.bind(db), asked: string[] = [];
+    db.collection = name => { asked.push(name); return real(name); };
+    await verifyAccess(NEST_TOKENS.valid, env, db);
+    expect(asked).toEqual(['users']);
+  });
+  it('rejects a missing session row, one of someone else, and a missing user or account', async () => {
+    expect(await verifyAccess(NEST_TOKENS.valid, env, seed({ session: { _id: 'b'.repeat(64) } }))).toBeNull();
+    expect(await verifyAccess(NEST_TOKENS.valid, env, seed({ session: { userId: new ObjectId() } }))).toBeNull();
+    expect(await verifyAccess(NEST_TOKENS.valid, env, seed({ user: { _id: new ObjectId() } }))).toBeNull();
+    expect(await verifyAccess(NEST_TOKENS.valid, env, seed({ lifecycle: null }))).toBeNull();
+    expect(await verifyAccess(NEST_TOKENS.valid, env, seed({ lifecycle: { _id: new ObjectId() } }))).toBeNull();
+  });
   it('rejects an inactive user', async () => {
     expect(await verifyAccess(NEST_TOKENS.valid, env, seed({ user: { isActive: false } }))).toBeNull();
   });

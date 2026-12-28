@@ -37,15 +37,15 @@ export default function VerifyEmailPage() {
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Could not verify. Check your connection.'); }
     finally { setBusy(false); }
   }
-  return <main className="scene"><div className="app-shell"><section className="k-screen"><div className="k-scroll"><div className="k-page au-page">
-    <div className="au-brand"><img src="/physiquequest-icon.png" width={32} height={32} alt=""/><span>PhysiqueQuest</span></div>
-    <div className="au-heading"><h1>Verify your email</h1></div>
-    <p className="k-notice" role="status">{message}</p>
-    {token && <button type="button" className="pq-button is-primary" disabled={busy} onClick={() => void submit(true)}>Confirm email</button>}
-    <form className="f-form" onSubmit={event => { event.preventDefault(); void submit(false); }}>
-      <label className="k-field"><span className="k-label">Email address</span><input className="k-input" type="email" required value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" /></label>
-      <button className={`pq-button ${token ? '' : 'is-primary'}`} disabled={busy} type="submit">{busy ? 'Please wait…' : 'Send verification email'}</button>
-    </form>
-    <div className="k-pair"><Link className="k-text" href="/home">Continue to app</Link><Link className="k-text" href="/login">Sign in</Link></div>
-  </div></div></section></div></main>;
+  return <main className="scene"><div className="app-shell"><section className="k-screen au-screen"><div className="k-scroll"><form className="k-page" onSubmit={event => { event.preventDefault(); void submit(false); }}>
+    <h1 className="k-big">Verify your email</h1>
+    <p className="k-lead" role="status">{message}</p>
+    <div className="au-form">
+      <label className="k-field"><span className="k-label">Email address</span><input className="k-input" type="email" inputMode="email" autoCapitalize="none" required value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" /></label>
+      {token && <button className="pq-button" disabled={busy} type="submit">Send verification email</button>}
+      <div className="k-pair"><Link className="k-text" href="/home">Continue to app</Link><Link className="k-text" href="/login">Sign in</Link></div>
+    </div>
+    <div className="k-dock">{token ? <button type="button" className="pq-button is-primary" disabled={busy} onClick={() => void submit(true)}>Confirm email</button>
+      : <button className="pq-button is-primary" disabled={busy} type="submit">{busy ? 'Please wait…' : 'Send verification email'}</button>}</div>
+  </form></div></section></div></main>;
 }

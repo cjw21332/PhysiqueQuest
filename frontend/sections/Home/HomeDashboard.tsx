@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react';
 import { knownNutrientTotal, nutrientTotal } from '../Scan/nutrientTotal';
 
 import { Icon } from './icons';
-import CalorieProgress from './CalorieProgress';
-import { Spark } from '../../components/Charts';
+import Ring from './Ring';
+import TabHeader from '../../components/TabHeader';
+import { BodyFigure, trainedRegions } from '../../components/BodyMap';
+import { IconTile, StatCard } from '../../components/Tone';
 import { useActivity } from '../../hooks/useActivity';
 import { useNutrition } from '../../hooks/useNutrition';
 import { useCoachPlan } from '../../hooks/useCoachPlan';
@@ -17,19 +19,20 @@ import './home.css';
 import { nutritionTargets } from '../Scan/types';
 import { planTargets } from '../Scan/DietaryPlan';
 import { useActiveWorkout } from '../../hooks/useActiveWorkout';
+import { useBackendConnection } from '../../hooks/useBackendConnection';
+import { session } from '../../lib/session';
 import { useProgress } from '../../hooks/useProgress';
 import { useWorkoutSummary } from '../../hooks/useWorkoutSummary';
-import { weeklyInsight } from './weeklyInsight';
+import { WATER_GOAL_GLASSES, weeklyInsight } from './weeklyInsight';
 
 export default function HomeDashboard({ profile, onNotify }: {
   profile: Profile;
   onNotify: () => void;
 }) {
   const { push: navigate } = useRouter();
-  const { activity, dailyMissions, loading: activityLoading, error: activityError, refresh: refreshActivity } = useActivity();
-  const { meals, waterLog, dietaryPlan, loading: nutritionLoading, error: nutritionError, refresh: refreshNutrition } = useNutrition();
+  const { activity, rankerQuest, loading: activityLoading, error: activityError, refresh: refreshActivity } = useActivity();
+  const { meals, water, waterLog, dietaryPlan, loading: nutritionLoading, error: nutritionError, refresh: refreshNutrition } = useNutrition();
   const targets = dietaryPlan ? planTargets(dietaryPlan) : nutritionTargets;
-  const macroTargets = { Protein: targets.protein, Carbs: targets.carbs, Fats: targets.fats };
   const { summary: workoutSummary } = useWorkoutSummary();
   const { plan, loading: planLoading, error: planError, refresh: refreshPlan } = useCoachPlan();
   const { items: notifications } = useNotifications();
@@ -42,6 +45,9 @@ export default function HomeDashboard({ profile, onNotify }: {
     document.addEventListener('visibilitychange', refreshDate);
     return () => { window.clearInterval(timer); window.removeEventListener('focus', refreshDate); document.removeEventListener('visibilitychange', refreshDate); };
   }, []);
+  // The connection row above already says why and retries; parts without a saved copy then only say so.
+  const connected = useBackendConnection();
+  const unsaved = !connected && (!navigator.onLine || Boolean(window.ReactNativeWebView) || Boolean(session.current()?.offlineOnly)) ? 'Not on this phone yet' : '';
   const today = formatLocalDate(now);
   const todayIndex = (now.getDay() + 6) % 7;
   const todayPlan = plan?.days.find(day => day.index === todayIndex);
@@ -59,11 +65,8 @@ export default function HomeDashboard({ profile, onNotify }: {
     Fats: knownNutrientTotal(todayMeals, item => item.fat).total,
   };
   const incompleteNutrition = Object.values(totals).some(value => value === null);
-  const required = dailyMissions.filter(mission => !mission.bonus);
-  const completed = required.filter(mission => mission.complete).length;
   const workoutDay = !!todayPlan?.isWorkoutDay && todayPlan.exercises.length > 0;
   const calories = totals.calories ?? knownTotals.calories;
-  const partialCalories = totals.calories === null && knownTotals.calories !== null;
   const remaining = calories === null ? null : Math.round(targets.calories - calories);
 
   const activeWorkout = useActiveWorkout();
@@ -76,118 +79,94 @@ export default function HomeDashboard({ profile, onNotify }: {
   const week = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - todayIndex + index);
     const state = trainedDates.has(formatLocalDate(date)) ? 'trained' : index >= todayIndex && plan?.days.find(day => day.index === index)?.isWorkoutDay ? 'planned' : 'rest';
-    return { index, state, letter: date.toLocaleDateString('en-US', { weekday: 'narrow' }), name: date.toLocaleDateString('en-US', { weekday: 'long' }) };
+    return { index, state, day: date.getDate(), letter: date.toLocaleDateString('en-US', { weekday: 'narrow' }), name: date.toLocaleDateString('en-US', { weekday: 'long' }) };
   });
   const trainedCount = week.filter(day => day.state === 'trained').length, plannedCount = week.filter(day => day.state === 'planned').length;
 
-  const { entries: weights, loading: weightLoading, error: weightError } = useProgress('weight');
-  const weightLog = weights.flatMap(entry => entry.unit === profile.weightUnit && entry.measuredAt ? [{ value: entry.value, at: Date.parse(entry.measuredAt) }] : []).sort((a, b) => a.at - b.at);
-  const currentWeight = weightLog.at(-1)?.value ?? (Number(profile.weight) || null);
-  const weightChange = weightLog.length > 1 ? Number((weightLog.at(-1)!.value - weightLog[0].value).toFixed(1)) : null;
+  const { entries: weights } = useProgress('weight');
+  const currentWeight = weights.flatMap(entry => entry.unit === profile.weightUnit && entry.measuredAt ? [{ value: entry.value, at: Date.parse(entry.measuredAt) }] : []).sort((a, b) => a.at - b.at).at(-1)?.value ?? (Number(profile.weight) || null);
 
-  return <div className="td">
-    <header className="td-top">
-      <div><h1>Today</h1><p suppressHydrationWarning>{now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</p></div>
-      <button type="button" className="td-ask" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('physiquequest:open-phiq'))}>Ask Phiq</button>
-      <button type="button" className="td-bell" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onClick={onNotify}><Icon name="bell" size={24} />{unread > 0 && <span aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}</button>
-      <button type="button" className="td-avatar" aria-label="Open profile" onClick={() => navigate('/me')}><img className={profile.photo ? 'user-photo' : undefined} src={profile.photo || '/logo.jpg'} alt="" /></button>
-    </header>
+  // The ring fills by calories; the parts are where they came from (4, 4 and 9 kcal per gram). One plain part when a macro is unknown.
+  const eaten = calories === null || !targets.calories ? 0 : Math.min(1, calories / targets.calories);
+  const energy = [(totals.Protein ?? 0) * 4, (totals.Carbs ?? 0) * 4, (totals.Fats ?? 0) * 9], energySum = energy[0] + energy[1] + energy[2];
+  const ring = incompleteNutrition || !energySum ? [{ share: eaten }] : ['var(--green)', 'var(--chart-carbs)', 'var(--chart-fat)'].map((color, index) => ({ share: eaten * energy[index] / energySum, color }));
 
-    <section className="td-next" aria-label="Today's session">
-      {activeWorkout ? <>
-        <p className="td-next-label">Workout in progress</p>
-        <h2>{activeWorkout.routineName || 'Your workout'}</h2>
-        {setsPlanned > 0 && <><p>{setsLogged} of {setsPlanned} sets logged</p><span className="td-next-bar" aria-hidden="true"><i style={{ width: `${setsLogged / setsPlanned * 100}%` }}/></span></>}
-        <button type="button" onClick={() => navigate('/coach')}><Icon name="play" size={16}/>Resume workout</button>
-      </> : planError ? <>
-        <h2>Your plan did not load</h2><p role="alert">{planError}</p>
-        <button type="button" onClick={() => void refreshPlan()}>Try again</button>
-      </> : <>
-        {!planLoading && todayPlan && (!todayPlan.isWorkoutDay || trainedToday) && <p className="td-next-label">{trainedToday ? 'Trained today' : 'Recovery day'}</p>}
-        <h2>{planLoading ? 'Preparing your plan…' : todayPlan?.title || 'Your plan is ready'}</h2>
-        {!planLoading && workoutDay && <p>{[`${todayPlan!.exercises.length} ${todayPlan!.exercises.length === 1 ? 'exercise' : 'exercises'}`, `About ${plan?.duration || profile.duration}`].join(' · ')}</p>}
-        <button type="button" disabled={planLoading} onClick={() => navigate('/coach')}>{workoutDay && !trainedToday ? <><Icon name="play" size={16}/>Start workout</> : 'View plan'}</button>
-      </>}
-    </section>
+  const regions = trainedRegions(activeWorkout?.exercises ?? (workoutDay ? todayPlan!.exercises : []));
+  const exerciseCount = todayPlan?.exercises.length ?? 0;
+  // This week's place, for members with a ranking quest. Home asks the server for nothing more, so anyone else sees a way to the ranking.
+  const rank = rankerQuest?.live && rankerQuest.live.points > 0 ? rankerQuest.live.rank : null;
 
-    <section className="td-week" aria-label="This week’s training">
-      <ol>{week.map(day => <li key={day.index} className={`is-${day.state}`} aria-current={day.index === todayIndex ? 'date' : undefined}>
-        <span aria-hidden="true">{day.letter}</span><i aria-hidden="true">{day.state === 'trained' && <Icon name="check" size={16}/>}</i><span className="visually-hidden">{day.name}: {day.state}</span>
-      </li>)}</ol>
-      <p>{trainedCount + plannedCount ? `${trainedCount} of ${trainedCount + plannedCount} workouts done this week` : 'No workouts planned this week'}</p>
-    </section>
+  return <div className="k-page is-wide hm">
+    <TabHeader as="h1" title="Today">
+      <button type="button" className={`k-icon${unread ? ' has-dot' : ''}`} aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onClick={onNotify}><Icon name="bell"/></button>
+    </TabHeader>
 
-    <section className="td-block" aria-labelledby="td-goal-title">
-      <div className="td-head"><h2 id="td-goal-title">Goal and progress</h2></div>
-      <button type="button" className="td-weight" onClick={() => navigate('/progress')} aria-label={`Weight ${currentWeight === null ? 'not recorded' : `${currentWeight} ${profile.weightUnit}`}. Open progress`}>
-        <span><small>Current weight</small><strong>{currentWeight === null ? 'Not set' : <>{currentWeight}<em> {profile.weightUnit}</em></>}</strong>
-          <small>{weightError ? 'Weight history did not load' : weightLoading && !weights.length ? 'Loading weight history…' : weightChange === null ? 'Log your weight to see a trend' : weightChange === 0 ? 'No change since your first entry' : `${weightChange > 0 ? 'Up' : 'Down'} ${Math.abs(weightChange)} ${profile.weightUnit} since ${new Date(weightLog[0].at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}</small></span>
-        {weightLog.length > 1 && <Spark values={weightLog.map(entry => entry.value)}/>}
-      </button>
-      <button type="button" className="td-row" onClick={() => navigate('/goals')}><span><b>{profile.goal || 'Set your goal'}</b><small>{profile.targetWeight ? `Target ${profile.targetWeight} ${profile.weightUnit}` : 'Goals and milestones'}</small></span><Icon name="chevron-right" size={20} /></button>
-    </section>
+    <ol className="hm-week" aria-label={trainedCount + plannedCount ? `This week: ${trainedCount} of ${trainedCount + plannedCount} workouts done` : 'This week: no workouts planned'}>{week.map(day => <li key={day.index} className={`is-${day.state}`} aria-current={day.index === todayIndex ? 'date' : undefined}>
+      <span aria-hidden="true">{day.letter}</span><b aria-hidden="true" suppressHydrationWarning>{day.day}</b><i aria-hidden="true">{day.state === 'trained' && <Icon name="check" size={14}/>}</i><span className="visually-hidden">{day.name} {day.day}: {day.state}</span>
+    </li>)}</ol>
 
-    <div className="td-grid">
-      <section className="td-block" aria-labelledby="td-nutrition-title">
-        <div className="td-head"><h2 id="td-nutrition-title">Nutrition today</h2><button type="button" className="td-link" onClick={() => navigate('/scan')}>Log food</button></div>
-        {nutritionError ? <p role="alert" className="td-note">{nutritionError} <button type="button" onClick={() => void refreshNutrition()}>Try again</button></p> : nutritionLoading ? <p role="status" className="td-note">Loading your nutrition…</p> : <>
-          {remaining !== null && <p className="td-figure"><strong>{Math.abs(remaining).toLocaleString()}</strong> kcal {remaining < 0 ? 'over' : 'left'}</p>}
-          <CalorieProgress line calories={calories} target={targets.calories} partial={partialCalories}/>
-          <p className="td-note">{calories === null ? 'Calories incomplete' : calories === 0 ? 'Nothing logged yet' : `${Math.round(calories).toLocaleString()} of ${targets.calories.toLocaleString()} kcal`}</p>
-          <div className="td-macros">
-            {(Object.keys(macroTargets) as (keyof typeof macroTargets)[]).map(label => <MacroProgress key={label} label={label} value={totals[label]} known={knownTotals[label]} target={macroTargets[label]} />)}
-          </div>
-          {incompleteNutrition && <p className="td-note">Some foods have no nutrition values, so totals are low. <button type="button" onClick={() => navigate('/scan')}>Review meals</button></p>}
-          {!dietaryPlan && <p className="td-note"><button type="button" onClick={() => navigate('/scan/plan')}>Set your dietary plan</button></p>}
-
+    <div className="hm-grid">
+      <section className="hm-hero" aria-label="Today's session">
+        {regions.length > 0 && !planError && <div className="hm-figure"><BodyFigure regions={regions} female={profile.gender === 'Female'}/></div>}
+        {activeWorkout ? <>
+          <div><p>Workout in progress</p><h2>{activeWorkout.routineName || 'Your workout'}</h2>
+            {setsPlanned > 0 && <p>{setsLogged} of {setsPlanned} sets logged</p>}</div>
+          {setsPlanned > 0 && <span className="k-track" aria-hidden="true"><span style={{ width: `${Math.min(100, setsLogged / setsPlanned * 100)}%` }}/></span>}
+          <button type="button" className="pq-button is-light" onClick={() => navigate('/coach')}>Resume workout</button>
+        </> : planError && unsaved ? <>
+          <div><h2>Today’s plan</h2><p>{unsaved}</p></div>
+          <button type="button" className="pq-button is-light" onClick={() => navigate('/coach')}>Open Coach</button>
+        </> : planError ? <>
+          <div><h2>Your plan did not load</h2><p role="alert">{planError}</p></div>
+          <button type="button" className="pq-button is-light" onClick={() => void refreshPlan()}>Try again</button>
+        </> : planLoading ? <div role="status"><h2>Loading your plan…</h2></div> : <>
+          <div>{trainedToday ? <p>Trained today</p> : todayPlan && !todayPlan.isWorkoutDay && <p>Recovery day</p>}
+            <h2>{todayPlan?.title || (plan?.days.length ? 'Your plan is ready' : 'No plan yet')}</h2>
+            {workoutDay && <p>{exerciseCount} {exerciseCount === 1 ? 'exercise' : 'exercises'}, {`about ${plan?.duration || profile.duration}`.replaceAll(' ', '\u00a0')}</p>}</div>
+          <button type="button" className="pq-button is-light" onClick={() => navigate('/coach')}>{workoutDay && !trainedToday ? 'Start workout' : plan?.days.length ? 'View plan' : 'Open Coach'}</button>
         </>}
       </section>
 
-      <section className="td-block" aria-labelledby="td-quests-title">
-        <div className="td-head"><h2 id="td-quests-title">Today’s quests</h2><button type="button" className="td-link" onClick={() => navigate('/quests')}>View all</button></div>
-        {activityError ? <p role="alert" className="td-note">{activityError} <button type="button" onClick={() => void refreshActivity()}>Try again</button></p> : activityLoading ? <p role="status" className="td-note">Loading your quests…</p> : <>
-          {dailyMissions.length ? <><p className="td-note">{completed} of {required.length} done</p><ul className="td-quests">{dailyMissions.map(mission => <MissionRow key={mission.key} title={mission.title} current={mission.progress} total={mission.target} complete={mission.complete} />)}</ul></> : <p className="td-note">No quests available right now.</p>}
-          <p className="td-level"><b>Level {activity.level}</b>{activity.dayStreak > 0 && <span>{activity.dayStreak}-day streak</span>}{activity.earnedPoints > 0 && <span>{activity.earnedPoints.toLocaleString()} points today</span>}</p>
-        </>}
-      </section>
+      <div>
+        <section className="hm-food" aria-labelledby="hm-food-title">
+          <Ring parts={nutritionError || nutritionLoading ? [] : ring}>{!nutritionError && !nutritionLoading && remaining !== null && <><strong>{Math.abs(remaining).toLocaleString()}</strong><small>{remaining < 0 ? 'kcal over' : 'kcal left'}</small></>}</Ring>
+          <div><h2 id="hm-food-title">Food</h2>
+            {nutritionError ? unsaved ? <p>{unsaved}</p> : <p role="alert">{nutritionError}</p> : nutritionLoading ? <p role="status">Loading your food…</p>
+              : <p>{calories === null ? 'Calories incomplete' : `${Math.round(calories).toLocaleString()} of ${targets.calories.toLocaleString()} kcal`}{!incompleteNutrition && energySum > 0 && <span className="visually-hidden">. Protein {Math.round(totals.Protein!)} g, carbs {Math.round(totals.Carbs!)} g, fat {Math.round(totals.Fats!)} g.</span>}</p>}
+            {nutritionError ? !unsaved && <button type="button" className="k-pill" onClick={() => void refreshNutrition()}><Icon name="refresh" size={18}/>Try again</button>
+              : <button type="button" className="k-pill" onClick={() => navigate('/scan')}><Icon name="plus" size={18}/>Add food</button>}</div>
+        </section>
+        {!nutritionError && !nutritionLoading && incompleteNutrition && <p className="k-note">Some foods have no nutrition values, so totals are low. <button type="button" className="k-text" onClick={() => navigate('/scan')}>Review meals</button></p>}
+        {!nutritionError && !nutritionLoading && !dietaryPlan && <button type="button" className="k-text hm-plan" onClick={() => navigate('/scan/plan')}>Set your dietary plan</button>}
 
-      {!nutritionLoading && !nutritionError && (() => {
-        const insight = weeklyInsight({ today, meals, water: waterLog, trainingDates: workoutSummary?.trainingDates ?? [], recordDates: (workoutSummary?.personalRecords ?? []).flatMap(record => !record.date ? [] : record.date.includes('T') ? [formatLocalDate(new Date(record.date))] /* timestamps count on the user's local day */ : [record.date.slice(0, 10)]), calorieTarget: targets.calories, proteinTarget: targets.protein });
-        // A week with nothing in it has nothing to say.
-        if (insight.avgCalories === null && insight.avgProtein === null && !insight.trainingDays && !insight.waterGoalDays) return null;
-        return <section className="td-block" aria-labelledby="td-average-title">
-          <div className="td-head"><h2 id="td-average-title">Last 7 days</h2></div>
+        <div className="k-stats">
+          {activityError ? <StatCard icon="fire" tone="amber" value="Streak" label={unsaved ? 'Not loaded' : 'Try again'} onClick={() => unsaved ? navigate('/quests') : void refreshActivity()}/>
+            : <StatCard icon="fire" tone="amber" value={activityLoading ? 'Streak' : `${activity.dayStreak} ${activity.dayStreak === 1 ? 'day' : 'days'}`} label={activityLoading ? 'Loading…' : 'Streak'} onClick={() => navigate('/quests')}/>}
+          <StatCard icon="water" tone="sky" value={nutritionLoading || nutritionError ? 'Water' : `${water} of ${WATER_GOAL_GLASSES}`} label={nutritionLoading ? 'Loading…' : nutritionError ? 'Not loaded' : 'Glasses'} onClick={() => navigate('/scan#water-tracker-title')}/>
+          <StatCard icon="trophy" tone="violet" value={rank ? `Rank ${rank}` : 'Ranking'} label={rank ? 'This week' : 'See your place'} onClick={() => navigate('/quests/leaderboard')}/>
+        </div>
 
-          <dl>
-            {insight.avgCalories !== null && <div><dt>Average calories</dt><dd>{insight.avgCalories.toLocaleString()}<small> of {insight.calorieTarget.toLocaleString()} kcal</small></dd></div>}
-            {insight.avgProtein !== null && <div><dt>Average protein</dt><dd>{insight.avgProtein}<small> of {insight.proteinTarget} g</small></dd></div>}
-            <div><dt>Training days</dt><dd>{insight.trainingDays}<small> of 7</small></dd></div>
-            <div><dt>Water goal met</dt><dd>{insight.waterGoalDays}<small> of 7 days</small></dd></div>
-          </dl>
-          {insight.avgCalories !== null && <p className="td-note">Averages use days with logged food.</p>}
-        </section>;
-      })()}
+        <div className="k-group hm-links">
+          <button type="button" className="k-row td-weight" onClick={() => navigate('/progress')}><IconTile name="trend" tone="green"/><span className="k-grow"><strong>Progress</strong></span>{currentWeight !== null && <span className="k-end">{currentWeight} {profile.weightUnit}</span>}<Icon name="chevron-right" size={20}/></button>
+          <button type="button" className="k-row" onClick={() => navigate('/goals')}><IconTile name="goal" tone="amber"/><span className="k-grow"><strong>Goals</strong></span>{profile.goal && <span className="k-end">{profile.goal}</span>}<Icon name="chevron-right" size={20}/></button>
+        </div>
+
+        {!nutritionLoading && !nutritionError && (() => {
+          const insight = weeklyInsight({ today, meals, water: waterLog, trainingDates: workoutSummary?.trainingDates ?? [], recordDates: (workoutSummary?.personalRecords ?? []).flatMap(record => !record.date ? [] : record.date.includes('T') ? [formatLocalDate(new Date(record.date))] /* timestamps count on the user's local day */ : [record.date.slice(0, 10)]), calorieTarget: targets.calories, proteinTarget: targets.protein });
+          // A week with nothing in it has nothing to say.
+          if (insight.avgCalories === null && insight.avgProtein === null && !insight.trainingDays && !insight.waterGoalDays) return null;
+          return <section className="hm-recent" aria-label="Last 7 days"><details>
+            <summary><strong>Last 7 days</strong><Icon name="chevron-down" size={20}/></summary>
+            <dl>
+              {insight.avgCalories !== null && <div><dt>Average calories</dt><dd>{insight.avgCalories.toLocaleString()}<small> of {insight.calorieTarget.toLocaleString()} kcal</small></dd></div>}
+              {insight.avgProtein !== null && <div><dt>Average protein</dt><dd>{insight.avgProtein}<small> of {insight.proteinTarget} g</small></dd></div>}
+              <div><dt>Training days</dt><dd>{insight.trainingDays}<small> of 7</small></dd></div>
+              <div><dt>Water goal met</dt><dd>{insight.waterGoalDays}<small> of 7 days</small></dd></div>
+            </dl>
+            {insight.avgCalories !== null && <p className="k-note">Averages use days with logged food.</p>}
+          </details></section>;
+        })()}
+      </div>
     </div>
-  </div>;
-}
-
-function MissionRow({ title, current, total, complete }: { title: string; current: number; total: number; complete: boolean }) {
-  const percent = total > 0 ? Math.max(0, Math.min(100, current / total * 100)) : 0;
-  return <li className={complete ? 'is-done' : ''}>
-    <span className="td-quest-mark" aria-hidden="true">{complete && <Icon name="check" size={16}/>}</span>
-    <span className="td-quest-copy"><b>{title}</b><small>{complete ? 'Done' : `${current} of ${total}`}</small>
-      {!complete && total > 1 && <span className="td-bar" role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.min(total, Math.max(0, current))} aria-valuetext={`${current} of ${total}`}><span style={{ width: `${percent}%` }}/></span>}</span>
-  </li>;
-}
-
-function MacroProgress({ label, value, known, target }: { label: string; value: number | null; known: number | null; target: number }) {
-  const shown = value ?? known;
-  const tone = label.toLowerCase();
-  if (shown === null) return <div><span>{label}</span><b>Unavailable</b></div>;
-  const percent = Math.min(100, target > 0 ? shown / target * 100 : 0);
-  return <div>
-    <span>{label}</span>
-    <b>{Math.round(shown)}<small>{value === null ? ' g' : ` / ${target} g`}</small></b>
-    <div className={`td-bar is-${tone}`} role="progressbar" aria-label={`${label} intake`} aria-valuemin={0} aria-valuemax={target} {...(value === null ? { 'aria-valuetext': `${Math.round(shown)} grams known; total incomplete` } : { 'aria-valuenow': Math.min(target, Math.round(shown)) })}><span style={{ width: `${percent}%` }} /></div>
   </div>;
 }

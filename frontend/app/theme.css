@@ -30,10 +30,10 @@
   --gray-light: #f1ede4;
   --gray-mid: #8b9189;
   --chart-rest: #c3beb0; /* Muted remainder in stacked bars. */
-  --chart-carbs: #a9bf6a; /* Macro chart; protein is --green. Told apart with colour-blind vision. */
-  --chart-fat: #857a6a;
+  --chart-carbs: #a9bf6a; /* Macro chart; protein is --green. Bars and rings only, never text. */
+  --chart-fat: #d98a1c; /* Darker than carbs, for red-green colour-blind people. Still label both and keep a gap between. */
   --gray-dark: #5f665f;
-  /* Data only: protein teal, carbohydrate amber, fat violet, water sky. */
+  /* One meaning each, used through data-tone in kit.css: amber food, streak and goals; sky water and emergency contact; violet rank and badges. */
   --teal: #0f766e;
   --teal-tint: #dcefec;
   --amber: var(--orange-mid);
@@ -44,17 +44,20 @@
   --sky-tint: #dfedf5;
 
   /* rem, so the type follows the reader's text size. 12px is the floor. */
-  --t-hero: clamp(2.5rem, 12vw, 3.5rem);
-  --t-title: clamp(1.75rem, 7.6vw, 2.125rem);
+  --t-hero: clamp(2.75rem, 15vw, 3.625rem);
+  --t-big: min(2rem, 10.5vw); /* Capped so no word splits at double text size. */
+  --t-title: 1.875rem;
   --t-section: 1.25rem;
   --t-body: 1rem;
-  --t-sub: .875rem;
+  --t-sub: .9375rem;
   --t-cap: .8125rem;
   --r-sm: 8px;
-  --r: 14px;
-  --r-lg: 22px;
+  --r: 16px; /* Buttons and fields. */
+  --r-card: 20px; /* Options, stat cards and white surfaces. */
+  --r-lg: 26px; /* The emerald card. */
   --r-sheet: 28px;
-  --gutter: 20px;
+  --gutter: 22px;
+  --shadow: 0 3px 12px rgb(31 36 33 / .08);
   --hairline: 1px solid var(--line);
 }
 @media (max-width: 340px) { :root { --gutter: 16px; } }

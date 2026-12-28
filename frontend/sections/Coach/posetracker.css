@@ -12,18 +12,18 @@
 .pose-tracker-session [role="alert"]:not(.equipment-check-alert) { margin: 16px 0; padding-top: 12px; border-top: 2px solid var(--red-line); }
 .pose-setup-header { display: grid; gap: 4px; margin-bottom: 16px; }
 .pose-setup-header .pq-page-heading { display: flex; align-items: center; gap: 8px; margin-left: -12px; }
-.pose-setup-header h2 { font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
+.pose-setup-header h2 { font-size: var(--t-title); font-weight: 750; letter-spacing: -.022em; line-height: 1.15; }
 .pose-chips { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .pose-chip { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--t-sub); }
 .pose-chip:is(.pose-chip-low, .pose-chip-moderate, .pose-chip-high)::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 .pose-chip.pose-chip-moderate::before { background: var(--amber); }
 .pose-chip.pose-chip-high::before { background: var(--red-line); }
-.pose-setup-exercise { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-block: var(--hairline); }
+.pose-setup-exercise { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: var(--r-card); background: var(--green-light); }
 .pose-exercise-thumb { flex: none; width: 72px; height: 64px; object-fit: contain; border-radius: var(--r-sm); }
 .pose-setup-exercise strong, .pose-step strong { font-size: var(--t-body); font-weight: 600; }
 .pose-setup-exercise p, .pose-step p { margin-top: 2px; color: var(--muted); }
 .pose-steps { display: grid; margin: 0; padding: 0; list-style: none; }
-.pose-step { display: flex; gap: 14px; padding: 16px 0; border-bottom: var(--hairline); }
+.pose-step { display: flex; gap: 14px; padding: 14px 0; }
 .pose-step-num { flex: 0 0 18px; color: var(--muted); font-size: var(--t-body); line-height: 1.5; }
 .pose-step > div { flex: 1; min-width: 0; }
 .pose-step .pose-step-muted { margin-top: 6px; }
@@ -33,7 +33,7 @@
 .pose-consent label { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; font-size: var(--t-body); line-height: 1.45; }
 .pose-consent input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--green); }
 .pose-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; }
-.pose-actions > button { flex: 1; min-height: 52px; border-radius: var(--r); font-size: var(--t-body); font-weight: 700; }
+.pose-actions > button { flex: 1; min-height: 56px; border-radius: var(--r); font-size: 1.0625rem; font-weight: 650; }
 .pose-actions .primary { display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: var(--green); color: var(--surface); }
 .pose-actions .primary:disabled { background: var(--line); color: var(--muted); }
 .pose-tracker-session .pose-setup-help { color: var(--muted); font-size: var(--t-cap); }
@@ -43,10 +43,10 @@
 .pose-live-camera { position: relative; width: 100%; height: 100%; height: 100dvh; overflow: hidden; }
 .pose-live-camera iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--surface); }
 .pose-live-loading { display: grid; place-items: center; height: 100%; }
-.pose-live-counter { position: absolute; top: max(16px, env(safe-area-inset-top)); left: var(--gutter); display: flex; align-items: baseline; gap: 8px; padding: 4px 14px 8px; border-radius: var(--r); background: rgb(11 15 21 / 80%); pointer-events: none; }
-.pose-live-counter strong { font-size: 88px; font-weight: 800; letter-spacing: -.06em; line-height: .95; font-variant-numeric: tabular-nums; }
+.pose-live-counter { position: absolute; top: max(16px, env(safe-area-inset-top)); left: var(--gutter); display: flex; align-items: baseline; gap: 8px; padding: 4px 14px 8px; border-radius: var(--r); background: rgb(250 247 241 / 92%); pointer-events: none; }
+.pose-live-counter strong { font-size: 88px; font-weight: 750; letter-spacing: -.06em; line-height: .95; font-variant-numeric: tabular-nums; }
 .pose-live-counter span { font-size: var(--t-body); }
-.pose-live-bottom { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 16px; padding: 14px var(--gutter) max(14px, env(safe-area-inset-bottom)); border-top: var(--hairline); background: rgb(11 15 21 / 88%); }
+.pose-live-bottom { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 16px; padding: 14px var(--gutter) max(14px, env(safe-area-inset-bottom)); border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: rgb(250 247 241 / 94%); }
 .pose-live-status { flex: 1; min-width: 0; font-size: var(--t-body); font-weight: 600; }
 .pose-live-status span { display: block; margin-top: 2px; color: var(--muted); font-size: var(--t-sub); font-weight: 400; font-variant-numeric: tabular-nums; }
 .pose-live-stop { min-height: 52px; padding: 0 18px; border: 1px solid var(--muted); border-radius: var(--r); background: none; color: var(--ink); font: inherit; font-weight: 600; }
@@ -55,11 +55,11 @@
 /* Results: safety events first, then form notes, then rating */
 .pose-summary { padding: 24px 0; }
 .pose-summary-kicker { color: var(--green); font-weight: 600; }
-.pose-summary h2 { margin: 4px 0; font-size: clamp(34px, 11vw, 44px); font-weight: 800; letter-spacing: -.035em; line-height: 1.02; }
+.pose-summary h2 { margin: 4px 0; font-size: var(--t-big); font-weight: 750; letter-spacing: -.022em; line-height: 1.15; }
 .pose-summary h2 + p { color: var(--muted); font-size: var(--t-body); }
-.pose-summary-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 12px; margin-top: 24px; padding: 16px 0 20px; border-block: var(--hairline); }
+.pose-summary-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 12px; margin-top: 24px; padding: 16px; border-radius: var(--r-card); background: var(--soft); }
 .pose-summary-stats div { display: grid; gap: 2px; }
-.pose-summary-stats strong { font-size: 32px; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pose-summary-stats strong { font-size: 32px; font-weight: 750; letter-spacing: -.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .pose-summary-stats span, .pose-tracker-session .pose-summary-note { color: var(--muted); font-size: var(--t-cap); }
 .pose-summary-safety { margin-top: 24px; padding-top: 16px; border-top: 2px solid var(--red-line); }
 .pose-summary ul { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -77,7 +77,7 @@
 /* On-device prototype */
 .generic-tracking { max-width: 680px; margin: auto; padding: 20px var(--gutter); color: var(--ink); overflow-wrap: anywhere; }
 .generic-tracking-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.generic-tracking-head h3 { margin: 4px 0 0; font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
+.generic-tracking-head h3 { margin: 4px 0 0; font-size: var(--t-title); font-weight: 750; letter-spacing: -.022em; line-height: 1.15; }
 /* The shared .secondary rule is full width; this icon-only close control stays a square tap target. */
 .generic-tracking-head > button { flex: none; width: auto; min-width: 44px; margin-left: auto; border: 0; background: none; }
 .generic-tracking-tag, .generic-tracking-note, .generic-tracking-status span, .generic-tracking-metrics span, .generic-tracking-progress { color: var(--muted); font-size: var(--t-sub); }
@@ -89,7 +89,7 @@
 .generic-tracking-status { display: grid; gap: 4px; margin: 16px 0; }
 .generic-tracking-metrics { display: flex; gap: 24px; padding: 16px 0; border-block: var(--hairline); }
 .generic-tracking-metrics div { display: grid; flex: 1; gap: 2px; }
-.generic-tracking-metrics strong { font-size: 44px; font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.generic-tracking-metrics strong { font-size: 44px; font-weight: 750; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
 .generic-tracking-progress { display: block; margin: 16px 0; }
 .generic-tracking-progress progress { display: block; width: 100%; margin-top: 8px; accent-color: var(--green); }
 .generic-tracking-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
@@ -97,12 +97,3 @@
 .generic-tracking button { min-height: 48px; }
 .generic-tracking button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .generic-tracking-summary { padding: 16px 0; line-height: 1.5; }
-
-/* Admin tester */
-.pose-admin { max-width: 960px; margin: auto; padding: 24px; }
-.pose-admin label { display: grid; gap: 8px; margin: 12px 0; }
-.pose-admin :is(input, select, textarea) { max-width: 100%; padding: 10px; border: 1px solid #435064; border-radius: var(--r); background: #15202b; color: inherit; }
-.pose-admin button { margin: 6px; padding: 12px; }
-.pose-admin-results { max-height: 260px; overflow: auto; }
-.pose-admin-results button { display: block; width: 95%; text-align: left; }
-.pose-metrics { margin: 16px 0; padding: 16px 0; border-block: var(--hairline); }

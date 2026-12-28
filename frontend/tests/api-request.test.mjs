@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
-import { createDeviceCache } from '../lib/deviceCache.mjs';
+import { createDeviceCache, HOME_KEYS } from '../lib/deviceCache.mjs';
 import { resolveApiBaseUrl } from '../lib/apiBaseUrl.mjs';
 import { resolveCoachBaseUrl } from '../lib/coachBaseUrl.mjs';
 import * as errors from '../lib/apiErrors.mjs';
@@ -13,7 +13,10 @@ function client(fetcher, { initialUser = {}, refresh = async current => current 
   const warnings = [];
   let current = { id: 'test-user', token: 'test-access', sessionKey: 1, expiresAt: Date.now() + 900_000, ...initialUser };
   let runtimeApiUrl = null;
+  const homeSync = {};
+  runInNewContext(ts.transpileModule(readFileSync(new URL('../lib/homeSync.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, { exports: homeSync, require: () => ({ HOME_KEYS }) });
   const modules = {
+    './homeSync': homeSync,
     './session': { appVersionHeaders: () => ({ 'X-App-Version': '1.0.0' }), clearAuthSession: () => { current = null; }, session: { current: () => current, refresh: async () => { current = await refresh(current); return current; } } },
     './apiBaseUrl.mjs': { resolveApiBaseUrl }, './coachBaseUrl.mjs': { resolveCoachBaseUrl },
     './deviceCache.mjs': { createDeviceCache }, './apiErrors.mjs': errors,
@@ -41,12 +44,14 @@ test('account requests include credentials; independent Coach requests omit them
   const { api } = client(async (url, config) => { calls.push({ url, config }); return { ok: true, json: async () => url.endsWith('/settings') ? { values: {} } : ({}) }; });
   await api.getSettings();
   await api.getExercises();
+  // getSettings shares the home request, so the Coach call is found by address, not by position.
+  const coach = calls.find(call => call.url.includes('/exercises'));
   assert.equal(calls[0].config.credentials, 'include');
   assert.equal(calls[0].config.headers.Authorization, 'Bearer test-access');
   assert.equal(calls[0].config.headers['X-App-Version'], '1.0.0');
-  assert.equal(calls[1].config.credentials, 'omit');
-  assert.equal(calls[1].config.headers.Authorization, undefined);
-  assert.equal(calls[1].config.headers['X-App-Version'], undefined);
+  assert.equal(coach.config.credentials, 'omit');
+  assert.equal(coach.config.headers.Authorization, undefined);
+  assert.equal(coach.config.headers['X-App-Version'], undefined);
 });
 
 test('failed data refresh reports its endpoint and a successful retry clears the cached error', async () => {
@@ -81,7 +86,7 @@ test('private chat defaults to guide-only requests and preserves consent on a sa
   await api.chat([{ role: 'user', text: 'How does Coach work?' }]);
   assert.equal(calls.length, 2);
   assert.equal(calls[1].config.headers.Authorization, 'Bearer refreshed-access');
-  assert.deepEqual(JSON.parse(calls[1].config.body), { messages: [{ role: 'user', text: 'How does Coach work?' }], includePersonalData: false });
+  assert.deepEqual(JSON.parse(calls[1].config.body), { messages: [{ role: 'user', text: 'How does Coach work?' }], timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, includePersonalData: false });
 });
 
 for (const replacement of [{ id: 'another-user' }, { sessionKey: 2 }]) {
@@ -126,7 +131,7 @@ test('chat sends only the pathname context and composes real cancellation with i
   await rejection;
   assert.equal(calls.length, 1);
   assert.equal(calls[0].config.signal.aborted, true);
-  assert.deepEqual(JSON.parse(calls[0].config.body), { messages: [{ role: 'user', text: 'How do I use this page?' }], includePersonalData: false, page: '/scan/history' });
+  assert.deepEqual(JSON.parse(calls[0].config.body), { messages: [{ role: 'user', text: 'How do I use this page?' }], timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, includePersonalData: false, page: '/scan/history' });
   assert.equal(environment.warnings.length, 0);
 });
 

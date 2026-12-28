@@ -51,35 +51,43 @@ export function savePersonalExercises(items: PersonalExercise[]) {
   void syncPersonalExercises().catch(() => {});
 }
 
-let syncing: Promise<void> | null = null;
+let syncing: { key: string; done: Promise<void> } | null = null;
 /** Sends device changes to the account, then keeps the account's list on the device. Safe to call often. */
 export function syncPersonalExercises(): Promise<void> {
   if (typeof navigator !== 'undefined' && !navigator.onLine) return Promise.resolve();
   if (!getCurrentUser()?.token) return Promise.resolve();
-  return syncing ??= (async () => {
-    try {
-      // A change the server rejects (bad data, over the limit) can never succeed; drop it so it cannot block the rest.
-      const send = (request: Promise<unknown>, id: string) => request.catch(error => {
-        if (!(error instanceof ApiRequestError && error.statusCode < 500)) throw error;
-        const now = readPending(); writePending({ ...now, deviceOnly: [...new Set([...(now.deviceOnly ?? []), id])] });
-      });
-      for (const id of readPending().deletes) {
-        await send(api.deletePersonalExercise(id), id);
-        const now = readPending(); writePending({ ...now, deletes: now.deletes.filter(other => other !== id) });
-      }
-      for (const id of readPending().upserts) {
-        const item = readPersonalExercises().find(row => row._id === id);
-        if (item) await send(api.savePersonalExercise(item), id);
-        // Edited again while uploading: keep it queued for the next sync.
-        const current = readPersonalExercises().find(row => row._id === id);
-        if (!item || JSON.stringify(current) === JSON.stringify(item)) { const now = readPending(); writePending({ ...now, upserts: now.upserts.filter(other => other !== id) }); }
-      }
-      const server = (await api.getPersonalExercises()).items.filter(valid);
-      const pending = readPending();
-      // Anything still queued (a failed or newer edit) wins over the account copy until it uploads.
-      const queued = readPersonalExercises().filter(item => pending.upserts.includes(item._id) || pending.deviceOnly?.includes(item._id));
-      writeList([...server.filter(item => !pending.deletes.includes(item._id) && !queued.some(row => row._id === item._id)), ...queued]);
-      writePending(pending);
-    } finally { syncing = null; }
-  })();
+  // Everything below belongs to this account; it stops the moment someone else is signed in.
+  const mine = storageKey();
+  if (syncing?.key === mine) return syncing.done;
+  const switched = () => getCurrentUser()?.id === undefined || storageKey() !== mine;
+  const done = (async () => {
+    // A change the server rejects (bad data, over the limit) can never succeed; drop it so it cannot block the rest.
+    const send = (request: Promise<unknown>, id: string) => request.catch(error => {
+      if (switched() || !(error instanceof ApiRequestError && error.statusCode < 500)) throw error;
+      const now = readPending(); writePending({ ...now, deviceOnly: [...new Set([...(now.deviceOnly ?? []), id])] });
+    });
+    for (const id of readPending().deletes) {
+      await send(api.deletePersonalExercise(id), id);
+      if (switched()) return;
+      const now = readPending(); writePending({ ...now, deletes: now.deletes.filter(other => other !== id) });
+    }
+    for (const id of readPending().upserts) {
+      const item = readPersonalExercises().find(row => row._id === id);
+      if (item) await send(api.savePersonalExercise(item), id);
+      if (switched()) return;
+      // Edited again while uploading: keep it queued for the next sync.
+      const current = readPersonalExercises().find(row => row._id === id);
+      if (!item || JSON.stringify(current) === JSON.stringify(item)) { const now = readPending(); writePending({ ...now, upserts: now.upserts.filter(other => other !== id) }); }
+    }
+    // Forced: another tab may have added one that the copy held here does not have yet.
+    const server = (await api.getPersonalExercises(true)).items.filter(valid);
+    if (switched()) return;
+    const pending = readPending();
+    // Anything still queued (a failed or newer edit) wins over the account copy until it uploads.
+    const queued = readPersonalExercises().filter(item => pending.upserts.includes(item._id) || pending.deviceOnly?.includes(item._id));
+    writeList([...server.filter(item => !pending.deletes.includes(item._id) && !queued.some(row => row._id === item._id)), ...queued]);
+    writePending(pending);
+  })().finally(() => { if (syncing?.done === done) syncing = null; });
+  syncing = { key: mine, done };
+  return done;
 }

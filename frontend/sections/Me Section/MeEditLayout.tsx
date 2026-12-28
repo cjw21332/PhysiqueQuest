@@ -39,7 +39,7 @@ export default function MeEditLayout({
           {error && <p id="me-edit-error" className="k-error" role="alert">{error}</p>}
         </fieldset>
         {connected && <footer className="k-dock">
-          <button type="button" className="pq-button" onClick={onDiscard} disabled={isSaving || !isDirty}>Discard</button>
+          {isDirty && <button type="button" className="pq-button" onClick={onDiscard} disabled={isSaving}>Discard</button>}
           <button type="button" className="pq-button is-primary" disabled={!isDirty || isSaving} onClick={onSave}>{isSaving ? 'Saving...' : saveLabel}</button>
         </footer>}
       </div></div>

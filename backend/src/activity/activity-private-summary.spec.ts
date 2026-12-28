@@ -123,4 +123,11 @@ describe('private assistant quest computation', () => {
     vi.setSystemTime(new Date('2026-10-31T06:00:00Z'));
     expect((await fixture().service.getForAssistant(OWNER)).state.dayStreak).toBe(0);
   });
+
+  it("counts today's missions by the phone's own day before the saved zone", async () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-29T18:30:00Z')); // 02:30 on Oct 30 in Manila
+    const water = async (zone?: string) => (await fixture().service.getForAssistant(OWNER, zone)).state.questProgress.water;
+    expect(await water('UTC')).toBe(8);
+    expect(await water('Asia/Manila')).toBe(0);
+  });
 });

@@ -2,14 +2,23 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { BookOpen, ChevronRight, Info, Phone, ShieldAlert, TrendingUp, Trophy, Utensils } from 'lucide-react';
 import { Icon } from '../sections/Home/icons';
 import { api, ApiRequestError, ApiTimeoutError, getApiBaseUrl } from '../lib/api';
 import { session } from '../lib/session';
+import { useDarkTop } from './useDarkTop';
+import './coach-chat.css';
+
+// The only numbers that become call buttons; a link is never built from reply text.
+const CRISIS_NUMBERS = ['911', '1553', '1800-1888-1553'];
+const crisisNumbers = (text: string) => CRISIS_NUMBERS.filter(number => new RegExp(`(?<![\\d-])${number}(?![\\d-])`).test(text));
 
 type ChatMessage = {
   role: 'user' | 'assistant';
   text: string;
   sources?: string[];
+  /** A fixed health or safety reply: shown so it stands out. */
+  safety?: boolean;
 };
 
 // Replies are plain text. A trailing "Sources:" part and the API's sources list go into a collapsible footer.
@@ -39,6 +48,10 @@ export default function CoachChat({ offline = false }: { offline?: boolean }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [includePersonalData, setIncludePersonalData] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [showAccess, setShowAccess] = useState(false);
+  // A light full-screen page: the clock needs dark text, even when opened over an emerald band.
+  useDarkTop(open ? false : undefined);
   const bottom = useRef<HTMLDivElement>(null);
   const generation = useRef(0);
   const pending = useRef(false);
@@ -52,6 +65,7 @@ export default function CoachChat({ offline = false }: { offline?: boolean }) {
     submitted.current = null;
     pending.current = false;
     setMessages([]);
+    setShowAccess(false);
     if (!keepDraft) setText('');
     setError('');
     setNotice('');
@@ -88,10 +102,14 @@ export default function CoachChat({ offline = false }: { offline?: boolean }) {
     };
   }, []);
 
-  useEffect(() => { bottom.current?.scrollIntoView({ block: 'nearest' }); }, [messages, busy]);
+  useEffect(() => {
+    // A safety reply is read from its first line; anything else keeps the newest text in view.
+    if (messages.at(-1)?.safety && !busy) bottom.current?.previousElementSibling?.scrollIntoView({ block: 'start' });
+    else bottom.current?.scrollIntoView({ block: 'nearest' });
+  }, [messages, busy]);
   // Every page header has an "Ask Phiq" button that opens this chat and gets focus back.
   useEffect(() => {
-    const open = () => { if (dialog.current?.open) return; opener.current = document.activeElement as HTMLElement | null; dialog.current?.showModal(); };
+    const open = () => { if (dialog.current?.open) return; opener.current = document.activeElement as HTMLElement | null; dialog.current?.showModal(); setOpen(true); };
     window.addEventListener('physiquequest:open-phiq', open);
     return () => window.removeEventListener('physiquequest:open-phiq', open);
   }, []);
@@ -114,7 +132,7 @@ export default function CoachChat({ offline = false }: { offline?: boolean }) {
     try {
       const result = await api.chat(next.slice(-11).map(({ role, text }) => ({ role, text })), includePersonalData, pathname ?? undefined, controller.signal);
       if (currentGeneration === generation.current) {
-        setMessages(current => [...current, { role: 'assistant', ...parseReply(result.reply, result.sources?.map(source => source.label)) }]);
+        setMessages(current => [...current, { role: 'assistant', safety: result.sources?.some(source => source.id === 'system-safety'), ...parseReply(result.reply, result.sources?.map(source => source.label)) }]);
       }
     } catch (failure) {
       if (currentGeneration === generation.current) {
@@ -154,47 +172,58 @@ export default function CoachChat({ offline = false }: { offline?: boolean }) {
     requestAnimationFrame(() => input.current?.focus());
   };
 
-  return <>
-    <dialog ref={dialog} className="coach-chat-dialog" aria-labelledby="coach-chat-title" onClose={() => opener.current?.focus()}>
-      <header className="coach-chat-header">
-        <span className="coach-chat-avatar"><img src="/phiq-avatar.png" alt="" /></span>
-        <div><h2 id="coach-chat-title">Phiq</h2></div>
-        <button type="button" className="coach-chat-clear" onClick={() => clearChat()}><Icon name="trash" size={16}/> <span>Clear chat</span></button>
-        <button type="button" aria-label="Close Phiq" autoFocus onClick={() => dialog.current?.close()}><Icon name="close" size={20}/></button>
-      </header>
-      <p className="coach-chat-disclaimer">Guidance only, not medical advice.</p>
-      <div className="coach-chat-messages" role="log" aria-live="polite" aria-relevant="additions">
-        {!messages.length && <div className="coach-chat-welcome">
-          <div className="coach-chat-welcome-heading"><h3>How can I help today?</h3></div>
+  // Questions about saved records are offered only while Phiq may read them.
+  const examples = [
+    ...(includePersonalData ? [{ Glyph: Utensils, label: 'Ano ang kinain ko kahapon?' }, { Glyph: Trophy, label: 'Ano ang personal record ko?' }] : [{ Glyph: Utensils, label: 'Paano mag-log ng pagkain?' }]),
+    { Glyph: TrendingUp, label: 'How do I break a plateau?' },
+    { Glyph: BookOpen, label: 'Explain this page', question: 'How do I use this page?' },
+  ];
+  const started = messages.length > 0;
+  const accessText = <p>Phiq uses your messages to answer your questions. With access on, it can also use relevant saved fitness records from your account. Messages and relevant records may be processed outside PhysiqueQuest. Health and emergency contact details are handled separately by PhysiqueQuest when requested. Other accounts, passwords, photos and videos are excluded. PhysiqueQuest does not save chat history. Turning access off or changing accounts clears this chat.</p>;
+  const avatar = <span className="phiq-avatar"><img src="/phiq-avatar.png" alt="" /></span>;
 
-          <div className="coach-chat-prompts" role="group" aria-label="Suggested questions">
-            <button type="button" disabled={busy || offline} onClick={() => void ask('How do I use this page?')}><Icon name="book-open" size={18}/><span>Explain this page</span><Icon name="chevron-right" size={16}/></button>
-            <button type="button" disabled={busy || offline} onClick={() => void ask('What can you do?')}><Icon name="scan" size={18}/><span>Explore app features</span><Icon name="chevron-right" size={16}/></button>
-            <button type="button" disabled={busy || offline} onClick={() => void ask('What data can you access?')}><Icon name="shield" size={18}/><span>My data access</span><Icon name="chevron-right" size={16}/></button>
+  return <>
+    <dialog ref={dialog} className="phiq" aria-labelledby="phiq-title" onClose={() => { setOpen(false); opener.current?.focus(); }}>
+      <header className="phiq-header">
+        <button type="button" className="k-icon" aria-label="Close Phiq" autoFocus onClick={() => dialog.current?.close()}><Icon name="arrow-left"/></button>
+        {avatar}
+        <div><h2 id="phiq-title">Phiq</h2><p>Guidance only, not medical advice.</p></div>
+        <button type="button" className="k-icon" aria-label="Clear chat" title="Clear chat" disabled={!messages.length && !text && !error && !notice} onClick={() => clearChat()}><Icon name="trash" size={20}/></button>
+      </header>
+      <div className="phiq-messages" role="log" aria-live="polite" aria-relevant="additions">
+        {!messages.length && <div className="phiq-welcome">
+          {avatar}
+          <h3>How can I help today?</h3>
+          <div className="phiq-prompts" role="group" aria-label="Suggested questions">
+            {examples.map(({ Glyph, label, question = label }) => <button type="button" key={label} disabled={busy || offline} onClick={() => void ask(question)}><Glyph size={20} aria-hidden="true"/><span>{label}</span><ChevronRight size={18} aria-hidden="true"/></button>)}
           </div>
         </div>}
-        {messages.map((message, index) => <div className={`coach-chat-message ${message.role}`} key={index}>
-          {message.role === 'assistant' && <span className="coach-chat-avatar"><img src="/phiq-avatar.png" alt="" /></span>}
-          <div className="coach-chat-content"><p>{message.text}</p>{!!message.sources?.length && <details className="coach-chat-sources"><summary>Sources</summary><ul aria-label="Reply sources">{message.sources.map((source, i) => <li key={i}>{source}</li>)}</ul></details>}</div>
+        {messages.map((message, index) => <div className={`phiq-message ${message.role}${message.safety ? ' is-safety' : ''}`} key={index}>
+          {message.role === 'assistant' && avatar}
+          <div className="phiq-bubble">
+            {message.safety && <strong className="phiq-safety-label"><ShieldAlert size={18} aria-hidden="true"/>Health and safety</strong>}
+            <p>{message.safety ? message.text.split(/(\d+(?:-\d+)+)/).map((part, i) => i % 2 ? <span className="phiq-number" key={i}>{part}</span> : part) : message.text}</p>
+            {message.safety && crisisNumbers(message.text).map(number => <a className="phiq-call" key={number} href={`tel:${number.replace(/-/g, '')}`}><Phone size={20} aria-hidden="true"/>Call {number}</a>)}
+            {!message.safety && !!message.sources?.length && <details className="phiq-sources"><summary>Sources</summary><ul aria-label="Reply sources">{message.sources.map((source, i) => <li key={i}>{source}</li>)}</ul></details>}
+          </div>
         </div>)}
-        {busy && <div className="coach-chat-pending"><p className="coach-chat-privacy" role="status">Phiq is thinking…</p><button type="button" onClick={stopWaiting}>Stop waiting</button></div>}
-        {error && <div className="coach-chat-retry"><p className="coach-chat-error" role="alert">{error}</p><button type="button" disabled={!text.trim()} onClick={() => void ask(text)}>Try again</button></div>}
-        {notice && <p className="coach-chat-privacy" role="status">{notice}</p>}
+        {busy && <div className="phiq-pending">{avatar}<p role="status">Phiq is thinking…</p><button type="button" className="k-text" onClick={stopWaiting}>Stop waiting</button></div>}
+        {error && <div className="phiq-retry"><p role="alert">{error}</p><button type="button" className="k-pill" disabled={!text.trim()} onClick={() => void ask(text)}>Try again</button></div>}
+        {notice && <p className="phiq-note" role="status">{notice}</p>}
         <div ref={bottom}/>
       </div>
-      <footer className="coach-chat-dock">
-          <div className={`coach-chat-access ${includePersonalData ? 'is-enabled' : ''}`}>
-          <div className="coach-chat-access-row">
-            <label className="coach-chat-consent"><input type="checkbox" checked={includePersonalData} onChange={event => { if (messages.length && !window.confirm('Changing this clears the current chat. Your unsent message stays. Continue?')) return; clearChat(true); setIncludePersonalData(event.target.checked); }} aria-describedby="coach-chat-consent-note" /><span>Use my saved fitness data</span></label>
+      <footer className="phiq-dock">
+        <div className="phiq-access">
+          <div className="phiq-consent-row">
+            <label className="phiq-consent"><span>Use my saved fitness data</span><input type="checkbox" checked={includePersonalData} onChange={event => { if (messages.length && !window.confirm('Changing this clears the current chat. Your unsent message stays. Continue?')) return; clearChat(true); setIncludePersonalData(event.target.checked); }} aria-describedby="phiq-consent-note" /></label>
+            {started && <button type="button" className="k-icon" aria-label="What can Phiq access?" aria-expanded={showAccess} onClick={() => setShowAccess(shown => !shown)}><Info size={22} aria-hidden="true"/></button>}
           </div>
-          <p className="coach-chat-consent-note" id="coach-chat-consent-note">{includePersonalData ? 'Only relevant records from your account' : 'Turn on to ask about your saved records'}</p>
-          <details className="coach-chat-access-details">
-            <summary>What can Phiq access?</summary>
-            <p>Phiq uses your messages to answer your questions. With access on, it can also use relevant saved fitness records from your account. Messages and relevant records may be processed outside PhysiqueQuest. Health and emergency contact details are handled separately by PhysiqueQuest when requested. Other accounts, passwords, photos and videos are excluded. PhysiqueQuest does not save chat history. Turning access off or changing accounts clears this chat.</p>
-          </details>
+          <p className="phiq-consent-note" id="phiq-consent-note" hidden={started && !showAccess}>{includePersonalData ? 'Only relevant records from your account. Your questions are sent to our AI service.' : 'Turn on to ask about your saved records. Your questions are sent to our AI service.'}</p>
+          {!started ? <details className="phiq-access-details"><summary>What can Phiq access?</summary>{accessText}</details>
+            : showAccess && <div className="phiq-access-details">{accessText}</div>}
         </div>
-        {offline && <p className="coach-chat-privacy" role="status">Phiq needs a connection</p>}
-        <form className="coach-chat-composer" onSubmit={send}><label className="visually-hidden" htmlFor="coach-chat-input">Ask Phiq a question</label><input ref={input} id="coach-chat-input" placeholder="Ask Phiq a question…" maxLength={2000} value={text} onChange={event => setText(event.target.value)} disabled={busy || offline} /><button type="submit" aria-label="Send message" disabled={busy || offline || !text.trim()}><Icon name="arrow-up" size={20}/></button></form>
+        {offline && <p className="phiq-offline" role="status">Phiq needs a connection</p>}
+        <form className="phiq-composer" onSubmit={send}><label className="visually-hidden" htmlFor="phiq-input">Ask Phiq a question</label><input ref={input} id="phiq-input" className="k-input" placeholder="Ask Phiq a question…" maxLength={2000} value={text} onChange={event => setText(event.target.value)} disabled={busy || offline} /><button type="submit" aria-label="Send message" disabled={busy || offline || !text.trim()}><Icon name="arrow-up" size={22}/></button></form>
       </footer>
     </dialog>
   </>;

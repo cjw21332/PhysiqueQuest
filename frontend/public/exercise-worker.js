@@ -1,4 +1,4 @@
-const CACHE = 'physiquequest-offline-exercises-v5';
+const CACHE = 'physiquequest-offline-exercises-v6';
 const MEDIA_CACHE = 'physiquequest-viewed-exercise-media-v1';
 const MAX_MEDIA = 6;
 const candidates = new Map();

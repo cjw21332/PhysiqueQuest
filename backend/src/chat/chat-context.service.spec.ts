@@ -94,7 +94,7 @@ describe('Phiq owner-scoped context', () => {
     expect(activity.observedWaterGlassesToday).toBe(4);
     expect(activity.observedCreditableWorkoutsToday).toBe(1);
     expect(activity).not.toHaveProperty('level');
-    expect(activitySummary.getForAssistant).toHaveBeenCalledExactlyOnceWith(OWNER);
+    expect(activitySummary.getForAssistant).toHaveBeenCalledExactlyOnceWith(OWNER, 'Asia/Singapore');
     expect(activity.state).toMatchObject({ level: 7, currentExp: 60, nextLevelExp: 100, totalExperience: 660, experienceToNextLevel: 40, dayStreak: 3 });
     expect(activity.badges).toEqual([expect.objectContaining({ id: 'first-pr', earned: true })]);
     expect(activity.leaderboard).toMatchObject({ status: 'unavailable', top10Badge: 'unavailable' });
@@ -103,8 +103,8 @@ describe('Phiq owner-scoped context', () => {
   it('reads only relevant personal topics and bounds all mixed nested output', async () => {
     const meal = { name: 'x'.repeat(10000), date: new Date().toISOString().slice(0, 10), calories: Infinity, protein: -1, carbs: { malicious: true }, fat: 3 };
     const { service, calls } = fixture({ nutrition: [owned({ meals: Array(200).fill(meal), water: Array(100).fill({ date: meal.date, glasses: 3 }), dietaryPlan: { goal: ['not a string'], protein: 40000 } })] });
-    const result = await service.build(OWNER, 'Summarize my nutrition', true);
-    expect(calls.map(call => call.collection)).toEqual(['activity', 'nutrition', 'settings']);
+    const result = await service.build(OWNER, 'Summarize my nutrition', true, undefined, 'UTC');
+    expect(calls.map(call => call.collection)).toEqual(['nutrition', 'settings']);
     const nutrition = result.sources.find(source => source.id === 'user-nutrition')!.data as any;
     expect(nutrition.meals).toHaveLength(20);
     expect(nutrition.water).toHaveLength(14);
@@ -140,8 +140,8 @@ describe('Phiq owner-scoped context', () => {
 
   it('preserves explicit summaries while avoiding profile reads for conversational me', async () => {
     const { service, calls } = fixture();
-    await service.build(OWNER, 'Tell me my saved meals', true);
-    expect(calls.map(call => call.collection)).toEqual(['activity', 'nutrition', 'settings']);
+    await service.build(OWNER, 'Tell me my saved meals', true, undefined, 'UTC');
+    expect(calls.map(call => call.collection)).toEqual(['nutrition', 'settings']);
     calls.length = 0;
     for (const question of ['How am I doing?', 'What should I do today?', 'my home overview']) {
       const result = await service.build(OWNER, question, true);
@@ -288,7 +288,7 @@ describe('Phiq owner-scoped context', () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-29T06:00:00Z'));
     const meal = { name: 'Rice', meal: 'Lunch', date: '2026-10-29', calories: 100, protein: 10, carbs: 15, fat: 2, id: 'PRIVATE-MEAL-ID' };
     const { service, calls } = fixture({ nutrition: [owned({ meals: Array(100).fill(meal), water: [{ date: '2026-10-29', glasses: 6 }] })] });
-    const result = await service.build(OWNER, 'What have I eaten today?', true);
+    const result = await service.build(OWNER, 'What have I eaten today?', true, undefined, 'UTC');
     const nutrition = result.sources.find(source => source.id === 'user-nutrition')!.data as any;
     expect(nutrition.meals).toHaveLength(20);
     expect(nutrition.today).toMatchObject({ date: '2026-10-29', timezone: 'UTC', status: 'available', mealCount: 100, waterGlasses: 6, totals: { calories: 10000, protein: 1000, carbs: 1500, fat: 200 } });
@@ -308,6 +308,20 @@ describe('Phiq owner-scoped context', () => {
     const nutrition = result.sources.find(source => source.id === 'user-nutrition')!.data as any;
     expect(nutrition.today).toMatchObject({ date: '2026-10-30', timezone: 'Asia/Singapore', totals: { calories: 200, protein: 10, carbs: 20, fat: 4 }, waterGlasses: 0 });
     expect(nutrition.selectedDay).toMatchObject({ date: '2026-10-29', totals: { calories: 500, protein: 20, carbs: null, fat: 10 } });
+  });
+  it('uses the zone the app sent, then a workout zone, then Manila, and never the default UTC record', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-29T18:00:00Z')); // 02:00 on the 30th in Manila
+    const today = async (seed: Record<string, Record<string, unknown>[]>, sent?: string) => {
+      const { service } = fixture({ nutrition: [owned({ meals: [], water: [] })], ...seed });
+      const { sources } = await service.build(OWNER, 'What have I eaten today?', true, undefined, sent), day = (sources.find(source => source.id === 'user-nutrition')!.data as any).today;
+      expect(await service.calendar(OWNER, sent)).toEqual({ today: day.date, timezone: day.timezone });
+      return [day.date, day.timezone];
+    };
+    const activity = [owned({ state: { timezone: 'UTC' } })], workouts = [owned({ timezone: 'America/New_York' })];
+    expect(await today({ activity })).toEqual(['2026-10-30', 'Asia/Manila']);
+    expect(await today({ activity, workouts })).toEqual(['2026-10-29', 'America/New_York']);
+    expect(await today({ activity, workouts }, 'Asia/Manila')).toEqual(['2026-10-30', 'Asia/Manila']);
+    for (const wrong of ['Mars/Olympus', '', "x'; drop"]) expect(await today({ activity }, wrong)).toEqual(['2026-10-30', 'Asia/Manila']);
   });
   it('distinguishes absent nutrition from a saved empty log and maps valid plan percentages to app gram targets', async () => {
     const missing = await fixture().service.build(OWNER, 'my diet plan', true);

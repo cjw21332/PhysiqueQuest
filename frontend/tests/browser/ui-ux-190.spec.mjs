@@ -16,6 +16,7 @@ async function mockApi(page, { leaderboard, coachPlan } = {}) {
     else if (path.endsWith('/settings')) json = { showLeaderboard: true };
     else if (path.endsWith('/nutrition')) json = { meals: [], water: [] };
     else if (path.endsWith('/notifications')) json = { items: [] };
+    else if (path.endsWith('/workouts/active')) json = null;
     else if (path.endsWith('/workouts')) json = [];
     else if (path.endsWith('/coach/plan')) json = coachPlan ?? { days: [] };
     await route.fulfill({ json });
@@ -25,6 +26,8 @@ async function mockApi(page, { leaderboard, coachPlan } = {}) {
 test('training preference explains equipment, duration, days and previews splits on your week', async ({ page }) => {
   await mockApi(page);
   await page.goto('/me/training');
+  await expect(page.getByRole('button', { name: /^Full Gym/ })).toBeHidden();
+  await page.locator('summary').filter({ hasText: 'Equipment available' }).click();
   await expect(page.getByRole('button', { name: /^Dumbbell/ })).toContainText('Included in Full Gym');
   await page.getByRole('button', { name: /^Dumbbell/ }).click();
   await expect(page.getByRole('button', { name: /^Full Gym/ })).toHaveAttribute('aria-pressed', 'false');
@@ -37,7 +40,7 @@ test('training preference explains equipment, duration, days and previews splits
   await page.getByRole('group', { name: 'Rest between sets' }).getByRole('button', { name: '2 min', exact: true }).click();
   await expect(page.getByText('At least 2 min between sets and 3 min before the next exercise.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Monday', exact: true })).toHaveText('Mo');
-  await expect(page.getByRole('group', { name: 'Training split' }).getByText(/Mon .+ · Wed .+ · Fri /).first()).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Training split' }).getByText(/^Monday .+, Tuesday rest, Wednesday .+, Thursday rest, Friday /).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -55,9 +58,9 @@ test('goals show where you stand, the implied pace and no commitment question', 
 test('quests label points and open where a mission is done', async ({ page }) => {
   await mockApi(page);
   await page.goto('/quests');
-  await expect(page.getByText(/· 60 pts$/).first()).toBeVisible();
+  await expect(page.getByText('60 pts', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /Drink 8 glasses/ })).toHaveCount(0); // finished missions stay plain rows
-  await page.getByRole('button', { name: /Log 3 Meals.*Opens Scan/ }).click();
+  await page.getByRole('button', { name: /Log 3 meals.*Opens Scan/ }).click();
   await expect(page).toHaveURL(/\/scan$/);
 });
 
@@ -90,9 +93,13 @@ test('missed training days fold into today as a compound catch-up without changi
   await page.goto('/coach');
   const card = page.getByRole('region', { name: 'Catch up on Push and Pull' });
   await expect(card).toBeVisible();
-  await card.getByText(/lifts · .* sets/).click();
+  await card.getByText(/\d lifts, \d+ sets/).click();
   await expect(card.getByRole('listitem')).toHaveText([/Barbell Back Squat.*Today.*3 × 5/, /Leg Extension.*Today/, /Barbell Row.*From Pull/, /Barbell Bench Press.*From Push.*2 ×/, /Cable Fly.*From Push/, /Barbell Curl.*From Pull/]);  // The regular Legs session is still there, unchanged.
-  await expect(page.getByRole('heading', { name: 'Legs', level: 3 })).toBeVisible();
-  await card.getByRole('button', { name: 'Start catch-up session' }).click();
-  await expect(page.getByRole('dialog', { name: 'Choose how to train' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Legs', level: 2 })).toBeVisible();
+  await card.getByRole('button', { name: 'Start catch-up workout' }).click();
+  // With no other way of training saved, it starts by hand at once, with the catch-up exercises.
+  await expect(page).toHaveURL(/\/coach\/session$/);
+  await page.getByRole('button', { name: 'Skip warm-up' }).click();
+  await page.getByRole('button', { name: 'Exercise 1 of 6, show all' }).click();
+  await expect(page.getByRole('dialog', { name: 'Exercises' }).getByRole('button', { name: 'View Barbell Row' })).toBeVisible();
 });

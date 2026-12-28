@@ -1,27 +1,38 @@
 /**
- * What every badge is: its family (silhouette and enamel colours), its rarity (the metal) and what earning it means.
- * The pictures are drawn in scripts/badges/art.mjs and rendered into public/badges; run that again after changing a shape, a ground or a rarity.
+ * What every badge is: its family (field colour), its rarity (frame shape and metal), its symbol and milestone number,
+ * and what earning it means. BadgeCrest.tsx draws the picture from this.
  */
 export type BadgeCategory = 'personal' | 'rhythm' | 'forge' | 'iron' | 'fuel' | 'questline' | 'ascension';
 export type BadgeTier = 'common' | 'rare' | 'epic' | 'legendary';
 
-/** `shape` is the medal's outline on a 400 x 400 board; `ground` and `band` are its two main enamels. */
-export const BADGE_CATEGORIES: { id: BadgeCategory; name: string; ground: string; band: string; shape: string }[] = [
-  { id: 'personal', name: 'Yours alone', ground: '#4e213b', band: '#7c3350',
-    shape: 'M386 200 L385.6 202.9 L384.5 207.7 L382.7 213.6 L380.3 220.3 L377.1 227.7 L373.3 235.5 L368.8 243.8 L363.7 252.3 L358.1 261.1 L351.8 270.0 L345.1 279.0 L338 288 L330.4 296.8 L322.4 305.6 L314.1 314.1 L305.6 322.4 L296.8 330.4 L288 338 L279.0 345.1 L270.0 351.8 L261.1 358.1 L252.3 363.7 L243.8 368.8 L235.5 373.3 L227.7 377.1 L220.3 380.3 L213.6 382.7 L207.7 384.5 L202.9 385.6 L200 386 L197.0 385.6 L192.2 384.5 L186.3 382.7 L179.6 380.3 L172.2 377.1 L164.4 373.3 L156.1 368.8 L147.6 363.7 L138.8 358.1 L129.9 351.8 L120.9 345.1 L112 338 L103.1 330.4 L94.3 322.4 L85.8 314.1 L77.5 305.6 L69.6 296.8 L62 288 L54.8 279.0 L48.1 270.0 L41.9 261.1 L36.2 252.3 L31.1 243.8 L26.6 235.5 L22.8 227.7 L19.7 220.3 L17.2 213.6 L15.4 207.7 L14.3 202.9 L14 200 L14.3 197.0 L15.4 192.2 L17.2 186.3 L19.7 179.6 L22.8 172.2 L26.6 164.4 L31.1 156.1 L36.2 147.6 L41.9 138.8 L48.1 129.9 L54.8 120.9 L62 112 L69.6 103.1 L77.5 94.3 L85.8 85.8 L94.3 77.5 L103.1 69.6 L112 62 L120.9 54.8 L129.9 48.1 L138.8 41.9 L147.6 36.2 L156.1 31.1 L164.4 26.6 L172.2 22.8 L179.6 19.7 L186.3 17.2 L192.2 15.4 L197.0 14.3 L200 14 L202.9 14.3 L207.7 15.4 L213.6 17.2 L220.3 19.7 L227.7 22.8 L235.5 26.6 L243.8 31.1 L252.3 36.2 L261.1 41.9 L270.0 48.1 L279.0 54.8 L288 62 L296.8 69.6 L305.6 77.5 L314.1 85.8 L322.4 94.3 L330.4 103.1 L338 112 L345.1 120.9 L351.8 129.9 L358.1 138.8 L363.7 147.6 L368.8 156.1 L373.3 164.4 L377.1 172.2 L380.3 179.6 L382.7 186.3 L384.5 192.2 L385.6 197.0 Z' },
-  { id: 'rhythm', name: 'Rhythm', ground: '#7d2418', band: '#c9452a',
-    shape: 'M26 200 a174 174 0 1 0 348 0 a174 174 0 1 0 -348 0 Z' },
-  { id: 'forge', name: 'The Forge', ground: '#0b5d42', band: '#073b2b',
-    shape: 'M200 22 C240 48 296 58 354 56 V196 C354 292 284 350 200 382 C116 350 46 292 46 196 V56 C104 58 160 48 200 22 Z' },
-  { id: 'iron', name: 'Iron', ground: '#25323c', band: '#7f97a4',
-    shape: 'M160.1 33 Q200 10 239.8 33 L324.7 82 Q364.5 105 364.5 151 L364.5 249 Q364.5 295 324.7 318 L239.8 367 Q200 390 160.1 367 L75.3 318 Q35.4 295 35.4 249 L35.4 151 Q35.4 105 75.3 82 Z' },
-  { id: 'fuel', name: 'Fuel', ground: '#11697c', band: '#0a4050',
-    shape: 'M200 14 C244 92 352 150 352 244 A152 138 0 0 1 48 244 C48 150 156 92 200 14 Z' },
-  { id: 'questline', name: 'Questline', ground: '#4b2c18', band: '#c98a1f',
-    shape: 'M167.2 35.2 A47 47 0 0 1 232.7 35.2 A47 47 0 0 1 293.3 60.3 A47 47 0 0 1 339.6 106.6 A47 47 0 0 1 364.7 167.2 A47 47 0 0 1 364.7 232.7 A47 47 0 0 1 339.6 293.3 A47 47 0 0 1 293.3 339.6 A47 47 0 0 1 232.7 364.7 A47 47 0 0 1 167.2 364.7 A47 47 0 0 1 106.6 339.6 A47 47 0 0 1 60.3 293.3 A47 47 0 0 1 35.2 232.7 A47 47 0 0 1 35.2 167.2 A47 47 0 0 1 60.3 106.6 A47 47 0 0 1 106.6 60.3 A47 47 0 0 1 167.2 35.2 Z' },
-  { id: 'ascension', name: 'Ascension', ground: '#15244a', band: '#3f5590',
-    shape: 'M52 176 A148 152 0 0 1 348 176 V346 a28 28 0 0 1 -28 28 H80 a28 28 0 0 1 -28 -28 Z' },
+/** `field` colours the badge (light, dark); `glow`, `ground` and `deep` are the full-screen and share-image background. */
+export const BADGE_CATEGORIES: { id: BadgeCategory; name: string; field: [string, string]; glow: string; ground: string; deep: string }[] = [
+  { id: 'rhythm', name: 'Streaks', field: ['#e58a1f', '#9a4a06'], glow: '#a8570c', ground: '#7a3a05', deep: '#4a2303' },
+  { id: 'forge', name: 'Workouts', field: ['#168a63', '#07402d'], glow: '#1c8a62', ground: '#0b5d42', deep: '#073b2b' },
+  { id: 'iron', name: 'Strength', field: ['#4a5650', '#171c19'], glow: '#46514b', ground: '#262d29', deep: '#151a17' },
+  { id: 'fuel', name: 'Food and water', field: ['#3a97cf', '#114567'], glow: '#1f6f9c', ground: '#114567', deep: '#0b2e46' },
+  { id: 'questline', name: 'Quests', field: ['#17988e', '#0a4a45'], glow: '#137a72', ground: '#0a4a45', deep: '#06302d' },
+  { id: 'ascension', name: 'Levels and rank', field: ['#8d6be0', '#40278a'], glow: '#6a4bc0', ground: '#40278a', deep: '#281759' },
+  { id: 'personal', name: 'Your goals', field: ['#d8574a', '#7c1f17'], glow: '#a8372c', ground: '#7c1f17', deep: '#4f120d' },
 ];
+
+/** The star with eight soft points, on the 200 x 200 board. */
+function star() {
+  const at = (radius: number, degrees: number) => [100 + radius * Math.cos((degrees - 90) * Math.PI / 180), 100 + radius * Math.sin((degrees - 90) * Math.PI / 180)];
+  const text = (point: number[]) => point.map(value => value.toFixed(1)).join(' '), mix = (from: number[], to: number[]) => from.map((value, i) => value + (to[i] - value) * .78);
+  return Array.from({ length: 8 }, (_, k) => {
+    const tip = at(99, k * 45), from = at(79, k * 45 - 22.5), to = at(79, k * 45 + 22.5);
+    return `${k ? 'L' : 'M'}${text(from)} L${text(mix(from, tip))} Q${text(tip)} ${text(mix(to, tip))}`;
+  }).join(' ') + 'Z';
+}
+
+/** Outline (200 x 200 board) and the four metal stops of each rarity. */
+export const TIER_ART: Record<BadgeTier, { d: string; metal: [string, string, string, string] }> = {
+  common: { metal: ['#f3c9a2', '#b8713c', '#7c4319', '#d99a66'], d: 'M100 8 C151 8 192 49 192 100 C192 151 151 192 100 192 C49 192 8 151 8 100 C8 49 49 8 100 8Z' },
+  rare: { metal: ['#ffffff', '#a9b4b8', '#69777d', '#dbe2e4'], d: 'M88 9 Q100 2 112 9 L173 44 Q185 51 185 65 L185 135 Q185 149 173 156 L112 191 Q100 198 88 191 L27 156 Q15 149 15 135 L15 65 Q15 51 27 44Z' },
+  epic: { metal: ['#fff0b3', '#e0a63a', '#94630f', '#f7d57a'], d: 'M100 4 C122 19 149 25 176 24 Q187 24 187 36 V96 C187 146 150 179 100 197 C50 179 13 146 13 96 V36 Q13 24 24 24 C51 25 78 19 100 4Z' },
+  legendary: { metal: ['#fff0b3', '#e8b13f', '#8f5d0b', '#ffe08a'], d: star() },
+};
 
 export const TIER_LABEL: Record<BadgeTier, string> = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
 export const TIER_ORDER: BadgeTier[] = ['legendary', 'epic', 'rare', 'common'];
@@ -65,4 +76,21 @@ export function badgeMeta(id: string): Meta {
     case 'top': return { category: 'ascension', tier: n === 1 ? 'legendary' : n <= 10 ? 'epic' : 'rare', feat: n === 1 ? 'First on the all-time leaderboard' : `In the all-time top ${n}` };
     default: return { category: 'questline', tier: 'common', feat: 'Earned in PhysiqueQuest' };
   }
+}
+
+const SERIES_ICON: Record<string, string> = { streak: 'Flame', workouts: 'Dumbbell', variety: 'Shapes', calories: 'Zap', lift: 'Weight', volume: 'Layers', hydration: 'Droplet', goal: 'ListChecks', gauntlet: 'Swords', oath: 'ShieldCheck', 'self-made': 'Target', top: 'Trophy' };
+/** Badges outside a numbered series, plus the two numbered ids that carry no number. */
+const SINGLE_ART: Record<string, [icon: string, num?: string]> = {
+  'seven-suns': ['CalendarCheck'], 'weekend-vanguard': ['CalendarDays'], 'first-workout': ['Dumbbell'], 'early-bird': ['Sunrise'], 'night-owl': ['Moon'], 'phoenix': ['RotateCcw'],
+  'personal-record': ['TrendingUp'], 'macro-master': ['ChartPie'], 'summit': ['Mountain'], 'top-1': ['Crown'],
+  'level-beginner': ['ChevronsUp', '1'], 'level-amateur': ['ChevronsUp', '5'], 'level-pro': ['ChevronsUp', '15'], 'level-veteran': ['ChevronsUp', '30'],
+};
+
+/** The symbol (a lucide icon name, `Award` for an unknown id) and the milestone printed under it, or '' for none. */
+export function badgeArt(id: string): { symbol: string; num: string } {
+  const single = SINGLE_ART[id];
+  if (single) return { symbol: single[0], num: single[1] ?? '' };
+  const [, series = '', raw] = /^([a-z-]+?)-(\d+)$/.exec(id) ?? [];
+  const n = Number(raw);
+  return SERIES_ICON[series] ? { symbol: SERIES_ICON[series], num: n >= 1000 ? `${n / 1000}K` : String(n) } : { symbol: 'Award', num: '' };
 }

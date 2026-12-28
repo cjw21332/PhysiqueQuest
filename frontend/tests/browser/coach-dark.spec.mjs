@@ -86,10 +86,10 @@ test('Coach plan, library and exercise details retain filters, playback and clos
   await capture(page, info, '03-exercise-library');
   await page.getByRole('button', { name: /Dumbbell bench press Chest/i }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgb(250, 247, 241)');
   await expect(page.getByRole('dialog')).toHaveCSS('overflow', 'hidden');
   await expect(page.getByRole('dialog')).toHaveCSS('border-top-width', '0px');
-  await expectReferenceLayout(page, ['.lib-sheet', '.lib-detail']);
+  await expectReferenceLayout(page, ['.pq-sheet', '.lx-detail']);
   await capture(page, info, '04-exercise-details');
   await page.getByRole('button', { name: 'Play exercise demonstration', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pause exercise demonstration', exact: true })).toBeVisible();
@@ -151,7 +151,7 @@ test.fixme('dark camera, upload, live session and confirmed report preserve the 
   await page.getByRole('button', { name: 'Save and end workout', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Workout report', exact: true })).toBeVisible();
   expect(state.ended).toBe(true);
-  await expect(page.getByText('42:16', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^42\s*min$/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Exercise breakdown', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Back to Coach', exact: true })).toBeVisible();
   await expectReferenceLayout(page, ['.coach-scroll', '.manual-report-header', '.manual-report-overview', '.manual-report-exercises']);
@@ -176,7 +176,8 @@ test('long equipment lists wrap inside every workout day on narrow screens', asy
   await page.goto('/coach');
   for (const day of ['Monday', 'Wednesday', 'Friday', 'Saturday']) {
     await page.getByRole('button', { name: `${day}, workout day` }).click();
-    const equipment = page.locator('.coach-dark-theme li small').first();
+    await page.locator('.ch-exercise .wr-row').first().click();
+    const equipment = page.locator('.ch-exercise .wr-facts p').first();
     await expect(equipment).toContainText(new RegExp(label.replaceAll('+', '\\+'), 'i'));
     await expect(equipment).toBeVisible();
     const layout = await equipment.evaluate(element => {

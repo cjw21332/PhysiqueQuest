@@ -53,12 +53,12 @@ export default function PersonalRecords({ records, loading, error, retry }: { re
     return { groups, available, count: visible.length };
   }, [plan, records, muscle, sort, catalog]);
   return <section aria-label="Personal records">
-    <div className="k-head"><h2>Personal records</h2></div>
+    <div className="k-head"><h2>Personal records</h2>{!error && !loading && records.some(row => (row.loadKg ?? 0) > 0) && <span>{records.filter(row => (row.loadKg ?? 0) > 0).length} total</span>}</div>
     {error ? <div role="alert" className="k-notice is-danger">{error} <button type="button" className="k-text" onClick={retry}>Try again</button></div> : loading ? <p role="status" className="k-note">Loading your records…</p> : <>
-      <div className="jn-dates">
+      {records.length > 0 && <div className="jn-dates">
         <label className="k-field"><span className="k-label">Muscle group</span><select className="k-input" value={muscle} onChange={event => setMuscle(event.target.value)}><option>All muscles</option>{grouped.available.map(name => <option key={name}>{name}</option>)}</select></label>
         <label className="k-field"><span className="k-label">Sort by</span><select className="k-input" value={sort} onChange={event => setSort(event.target.value as Sort)}><option value="weight">Heaviest</option><option value="volume">Most volume</option><option value="az">Name A to Z</option><option value="za">Name Z to A</option></select></label>
-      </div>
+      </div>}
       {grouped.groups.length ? grouped.groups.map(group => <section className="jn-record-group k-block" key={group.name} aria-label={group.name}>
         <div className="k-head"><h3>{group.name}</h3><span>{group.rows.length}</span></div>
         <div className="k-group">{group.rows.map(row => {

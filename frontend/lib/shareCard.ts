@@ -1,4 +1,8 @@
-import { BADGE_CATEGORIES, badgeMeta } from '../sections/Quests Section/badgeCatalog';
+import { createElement } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import BadgeCrest from '../sections/Quests Section/BadgeCrest';
+import { BADGE_CATEGORIES, TIER_ART, badgeArt, badgeMeta } from '../sections/Quests Section/badgeCatalog';
 import { loadImage } from './shareImage';
 
 export type CardFormat = 'story' | 'post';
@@ -17,16 +21,15 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
 }
 
 /** Deep enamel ground, a soft light, and the medal's own outline rippling outwards. */
-async function poster(format: CardFormat, ground: string, shape: string, x: number, y: number, size: number) {
+async function poster(format: CardFormat, { glow, ground, deep }: (typeof BADGE_CATEGORIES)[number], shape: string, x: number, y: number, size: number) {
   await Promise.all([500, 650, 800].map(weight => document.fonts.load(`${weight} 40px Inter`)));
   const { height, top } = CARD_FORMATS[format], canvas = document.createElement('canvas'); canvas.width = WIDTH; canvas.height = height;
   const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Could not create the image.');
-  ctx.fillStyle = ground; ctx.fillRect(0, 0, WIDTH, height);
-  const light = ctx.createRadialGradient(x, y + top, 0, x, y + top, 900); light.addColorStop(0, 'rgb(255 250 240 / .20)'); light.addColorStop(1, 'rgb(255 250 240 / 0)'); ctx.fillStyle = light; ctx.fillRect(0, 0, WIDTH, height);
+  const light = ctx.createRadialGradient(x, y + top, 0, x, y + top, height - y - top); light.addColorStop(0, glow); light.addColorStop(.46, ground); light.addColorStop(1, deep); ctx.fillStyle = light; ctx.fillRect(0, 0, WIDTH, height);
   const outline = new Path2D(shape);
   for (let i = 1; i <= 16; i++) {
-    const scale = size / 400 * (.94 + i * .15);
-    ctx.save(); ctx.translate(x, y + top); ctx.scale(scale, scale); ctx.translate(-200, -200);
+    const scale = size / 200 * (.94 + i * .15);
+    ctx.save(); ctx.translate(x, y + top); ctx.scale(scale, scale); ctx.translate(-100, -100);
     ctx.strokeStyle = `rgb(255 250 240 / ${(.20 * (1 - i / 17)).toFixed(3)})`; ctx.lineWidth = 2 / scale; ctx.stroke(outline); ctx.restore();
   }
   ctx.translate(0, top); ctx.fillStyle = CREAM; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
@@ -40,11 +43,32 @@ async function brand(ctx: CanvasRenderingContext2D, y: number) {
   ctx.textAlign = 'left'; ctx.fillStyle = CREAM; ctx.fillText(name, x + r * 2 + 18, y + 13); ctx.textAlign = 'center';
 }
 
-/** The medal on its family's colour, with its name and what it took. */
+/** The badge as a picture, without its number. */
+async function crestImage(id: string, size: number) {
+  await null; // flushSync may not run inside the caller's effect.
+  const box = document.createElement('div'), root = createRoot(box);
+  flushSync(() => root.render(createElement(BadgeCrest, { id, earned: true, size, bare: true })));
+  const svg = new XMLSerializer().serializeToString(box.firstChild!);
+  root.unmount();
+  return loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+}
+
+/** The badge's number, drawn like the one in BadgeCrest (200 x 200 board). */
+function crestNumber(ctx: CanvasRenderingContext2D, id: string, left: number, top: number, size: number) {
+  const { num } = badgeArt(id), unit = size / 200;
+  if (!num) return;
+  ctx.font = `800 ${(num.length > 3 ? 36 : num.length > 2 ? 42 : 50) * (badgeMeta(id).tier === 'legendary' ? .88 : 1) * unit}px ${FONT}`; ctx.letterSpacing = `${-1.5 * unit}px`;
+  ctx.fillStyle = 'rgb(0 0 0 / .28)'; ctx.fillText(num, left + size / 2, top + 157 * unit);
+  ctx.fillStyle = '#fff'; ctx.fillText(num, left + size / 2, top + 154 * unit);
+  ctx.fillStyle = CREAM;
+}
+
+/** The badge on its family's colour, with its name and what it took. */
 export async function badgeCard(id: string, title: string, format: CardFormat) {
-  const { ground, shape } = familyOf(id), meta = badgeMeta(id), medal = await loadImage(`/badges/${id}.webp`), size = 800, y = 446;
-  const { canvas, ctx } = await poster(format, ground, shape, WIDTH / 2, y, size);
-  ctx.drawImage(medal, (WIDTH - size) / 2, y - size / 2, size, size);
+  const meta = badgeMeta(id), size = 800, y = 446, medal = await crestImage(id, size);
+  const { canvas, ctx } = await poster(format, familyOf(id), TIER_ART[meta.tier].d, WIDTH / 2, y, size), left = (WIDTH - size) / 2;
+  ctx.save(); ctx.shadowColor = 'rgb(0 0 0 / .35)'; ctx.shadowBlur = 56; ctx.shadowOffsetY = 36; ctx.drawImage(medal, left, y - size / 2, size, size); ctx.restore();
+  crestNumber(ctx, id, left, y - size / 2, size);
   let px = 104; font(ctx, 800, px, -.045); while (wrap(ctx, title, 940).length > 2 || ctx.measureText(title).width / wrap(ctx, title, 940).length > 940) { px -= 6; font(ctx, 800, px, -.045); }
   const lines = wrap(ctx, title, 940); lines.forEach((line, i) => ctx.fillText(line, WIDTH / 2, 960 + i * px * 1.02));
   const below = 960 + (lines.length - 1) * px * 1.02;
@@ -56,7 +80,7 @@ export async function badgeCard(id: string, title: string, format: CardFormat) {
 export type WorkoutCard = { title: string; date: string; stats: [value: string, label: string][]; sets: [exercise: string, best: string][] };
 /** The workout report in the same frame: its name, three figures and the best set of each exercise. */
 export async function workoutCard({ title, date, stats, sets }: WorkoutCard, format: CardFormat) {
-  const { ground, shape } = BADGE_CATEGORIES.find(family => family.id === 'forge')!, { canvas, ctx } = await poster(format, ground, shape, WIDTH / 2, 330, 520), left = 84, right = WIDTH - 84;
+  const forge = BADGE_CATEGORIES.find(family => family.id === 'forge')!, { canvas, ctx } = await poster(format, forge, TIER_ART.epic.d, WIDTH / 2, 330, 520), left = 84, right = WIDTH - 84;
   ctx.textAlign = 'left'; ctx.globalAlpha = .8; font(ctx, 500, 38, -.015); ctx.fillText(date, left, 128); ctx.globalAlpha = 1;
   let px = 112; font(ctx, 800, px, -.045); while (wrap(ctx, title, right - left).length > 2) { px -= 6; font(ctx, 800, px, -.045); }
   const lines = wrap(ctx, title, right - left); lines.forEach((line, i) => ctx.fillText(line, left, 246 + i * px));

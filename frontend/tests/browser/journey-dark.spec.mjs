@@ -87,20 +87,21 @@ test('badge collection groups real progress and returns to quests', async ({ pag
   await page.route('**/api/nutrition**', route => route.fulfill({ json: { meals: [], water: [{ date: '2026-10-19', glasses: 8 }] } }));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/quests');
-  await expect(page.getByText(/of \d+ earned/)).toBeVisible();
-  // Quests shows the rarest earned badges and the two closest to being earned.
-  await expect(page.locator('.qx-shelf button').first()).toBeEnabled();
-  await expect(page.locator('.qx-next-badge')).toHaveCount(2);
-  await page.getByRole('button', { name: 'All badges', exact: true }).click();
+  // Quests shows a row of badges; the whole collection is one tap further.
+  await page.getByRole('button', { name: 'See all badges' }).click();
   await expect(page).toHaveURL(/\/quests\/badges$/);
   await expect(page.getByRole('heading', { name: 'Badges', exact: true })).toBeVisible();
-  const crests = page.locator('.qx-crest'), total = Number(await page.getByRole('progressbar', { name: 'Badges earned' }).getAttribute('aria-valuemax'));
+  const crests = page.locator('.qx-crest'), total = Number((await page.getByText(/^\d+ of \d+ earned$/).textContent()).match(/of (\d+)/)[1]);
   expect(total).toBeGreaterThanOrEqual(60);
   await expect(crests).toHaveCount(total);
-  await expect(crests.locator('img.badge-crest')).toHaveCount(total);
-  // Every medal really loads, earned or blank.
-  expect(await crests.locator('img').evaluateAll(async images => { const bad = []; for (const image of images) { image.loading = 'eager'; try { await image.decode(); } catch { bad.push(image.src); } } return bad; })).toEqual([]);
-  for (const name of ['Rhythm', 'The Forge', 'Fuel', 'Ascension']) await expect(page.getByRole('heading', { name, exact: true })).toBeAttached();
+  await expect(crests.locator('svg.badge-crest')).toHaveCount(total);
+  // Every crest really draws, earned or blank: its own symbol, a painted shape, and gradients that resolve to this document's one element of that id.
+  expect(await crests.locator('svg.badge-crest').evaluateAll(crests => crests.filter(crest => {
+    const references = [...crest.innerHTML.matchAll(/url\(#([^)"]+)\)/g)].map(match => match[1]);
+    return !crest.querySelector('svg.lucide') || !crest.getBBox().width || (crest.classList.contains('is-earned') && !references.length)
+      || references.some(id => document.querySelectorAll(`[id="${id}"]`).length !== 1 || !crest.querySelector(`[id="${id}"]`));
+  }).map(crest => crest.parentElement.textContent))).toEqual([]);
+  for (const name of ['Streaks', 'Workouts', 'Food and water', 'Levels and rank']) await expect(page.getByRole('heading', { name, exact: true })).toBeAttached();
   const sheet = name => page.getByRole('dialog', { name, exact: true });
   const openBadge = async name => { await page.getByRole('button', { name: new RegExp(`^${name}, `) }).click(); await expect(sheet(name)).toBeVisible(); };
   const closeSheet = async name => { await sheet(name).getByRole('button', { name: 'Close', exact: true }).click(); await expect(sheet(name)).toHaveCount(0); };
@@ -113,23 +114,23 @@ test('badge collection groups real progress and returns to quests', async ({ pag
   await expect(sheet('Number 1')).toContainText('Current all-time rank: #42');
   await expect(sheet('Number 1').getByRole('button', { name: 'Share' })).toHaveCount(0);
   await closeSheet('Number 1');
-  await expect(page.getByRole('button', { name: /^Spark, .*, earned$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^100 kcal burned, .*, earned$/ })).toBeVisible();
   await openBadge('Early bird');
   await expect(sheet('Early bird')).toContainText('Workout timing is unavailable.');
   await closeSheet('Early bird');
-  await openBadge('100 kg Dominator');
-  await expect(sheet('100 kg Dominator')).toContainText('Logged a 100 kg lift');
-  await sheet('100 kg Dominator').getByRole('button', { name: 'Share' }).click();
+  await openBadge('100 kg lift');
+  await expect(sheet('100 kg lift')).toContainText('Logged a 100 kg lift');
+  await sheet('100 kg lift').getByRole('button', { name: 'Share' }).click();
   // Sharing shows the finished image, in either size.
   const preview = page.getByRole('img', { name: 'Preview of the image to share' });
   for (const [size, height] of [['Story', 1920], ['Post', 1350]]) { await page.getByRole('button', { name: size, exact: true }).click(); await expect.poll(() => preview.evaluate(image => image.naturalHeight).catch(() => 0), { timeout: 15_000 }).toBe(height); }
-  await sheet('100 kg Dominator').getByRole('button', { name: 'Close', exact: true }).click();
+  await sheet('100 kg lift').getByRole('button', { name: 'Close', exact: true }).click();
   // An earned badge can be shared without a connection.
   await page.evaluate(() => window.dispatchEvent(new Event('offline')));
-  await openBadge('100 kg Dominator');
-  await sheet('100 kg Dominator').getByRole('button', { name: 'Share' }).click();
+  await openBadge('100 kg lift');
+  await sheet('100 kg lift').getByRole('button', { name: 'Share' }).click();
   await expect.poll(() => preview.evaluate(image => image.naturalHeight).catch(() => 0), { timeout: 15_000 }).toBe(1920);
-  await sheet('100 kg Dominator').getByRole('button', { name: 'Close', exact: true }).click();
+  await sheet('100 kg lift').getByRole('button', { name: 'Close', exact: true }).click();
   for (const width of [320, 390, 844]) {
     await page.setViewportSize({ width, height: width === 844 ? 390 : 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -154,7 +155,11 @@ test('newly earned badges celebrate once and create a branded image', async ({ p
   await expect.poll(() => page.evaluate(() => Object.keys(localStorage).some(key => key.startsWith('pq-badge-celebrations:')))).toBe(true);
   await expect(page.getByRole('dialog', { name: 'Personal record' })).toHaveCount(0);
   earned = true;
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent('physiquequest:data-change', { detail: { resources: ['activity'] } })));
+  // A save that earns a badge marks activity out of date; another tab's save arrives the same way.
+  await page.evaluate(() => {
+    const scope = Object.keys(localStorage).find(key => key.startsWith('pq-badge-celebrations:')).slice('pq-badge-celebrations:'.length);
+    window.dispatchEvent(new StorageEvent('storage', { key: 'physiquequest-data-change-v1', newValue: JSON.stringify({ scope, resources: ['activity'] }) }));
+  });
   const dialog = page.getByRole('dialog', { name: 'Personal record' });
   await expect(dialog).toBeVisible();
   await dialog.screenshot({ path: info.outputPath('badge-celebration.png') });
@@ -173,10 +178,39 @@ test('newly earned badges celebrate once and create a branded image', async ({ p
   expect(downloaded.suggestedFilename()).toBe('PhysiqueQuest-personal-record-story.png');
   await downloaded.saveAs(info.outputPath('achievement-card.png'));
   await share.getByRole('button', { name: 'Close', exact: true }).click();
-  await dialog.getByRole('button', { name: 'Done' }).click();
+  await dialog.getByRole('button', { name: 'Close badge' }).click();
   await expect(dialog).toHaveCount(0);
   await page.reload();
   await expect(dialog).toHaveCount(0);
+});
+
+test('each opening of Quests asks the server once, and its folded rows open on tap', async ({ page }) => {
+  await fixtures(page);
+  await page.route('**/api/leaderboard**', route => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { entries: [], self: { rank: 1, points: 0 }, context: null } }));
+  let reads = 0;
+  page.on('request', request => { if (request.method() === 'GET' && /\/api\/activity\/state/.test(request.url())) reads++; });
+  await page.goto('/home');
+  await expect(page.getByRole('button', { name: /Streak$/ })).toBeVisible();
+  const atHome = reads;
+  const tabs = page.getByRole('navigation', { name: 'Main navigation' });
+  await tabs.getByRole('button', { name: 'Quests' }).click();
+  await expect.poll(() => reads).toBe(atHome + 1);
+  await page.getByRole('button', { name: /^Personal quests/ }).click();
+  await page.getByRole('button', { name: 'Back to quests' }).click();
+  await page.getByRole('button', { name: /^(Leaderboard|Rank \d+ this week)$/ }).click();
+  await page.getByRole('button', { name: 'Back to quests' }).click();
+  await expect(page.getByRole('button', { name: 'Previous week' })).toBeHidden();
+  await page.locator('summary').filter({ hasText: 'Activity history' }).click();
+  await expect(page.getByRole('button', { name: 'Previous week' })).toBeVisible();
+  await expect(page.getByText('No weekly challenges are available.')).toBeHidden();
+  await page.locator('summary').filter({ hasText: 'Weekly challenges' }).click();
+  await expect(page.getByText('No weekly challenges are available.')).toBeVisible();
+  expect(reads).toBe(atHome + 1);
+  await tabs.getByRole('button', { name: 'Home' }).click();
+  await expect(page).toHaveURL(/\/home$/); // Quests has its own "Today" heading
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
+  await tabs.getByRole('button', { name: 'Quests' }).click();
+  await expect.poll(() => reads).toBe(atHome + 2);
 });
 
 test('profile photo can be selected, saved, and removed', async ({ page }) => {
@@ -189,17 +223,16 @@ test('profile photo can be selected, saved, and removed', async ({ page }) => {
   await expect(dialog.getByAltText('Profile photo preview')).toBeVisible();
   await dialog.getByRole('button', { name: 'Save photo' }).click();
   await expect(dialog).not.toBeVisible();
-  await expect(page.locator('.pf-avatar img')).toBeVisible();
+  await expect(page.locator('.me-avatar img')).toBeVisible();
   await page.goto('/home');
-  const homePhoto = page.locator('.td-avatar img.user-photo');
-  await expect(homePhoto).toBeVisible();
-  await expect(homePhoto).toHaveCSS('object-fit', 'cover');
-  expect(await homePhoto.evaluate(image => image.getBoundingClientRect().width)).toBe(40);
-  await page.goto('/me');
+  // Home has no second profile button; the Profile tab is the way there.
+  await expect(page.getByRole('button', { name: 'Open profile' })).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Profile' }).click();
+  await expect(page.locator('.me-avatar img')).toHaveCSS('object-fit', 'cover');
   await page.getByRole('button', { name: 'Change photo' }).click();
   await dialog.getByRole('button', { name: 'Remove photo' }).click();
   await dialog.getByRole('button', { name: 'Save photo' }).click();
-  await expect(page.locator('.pf-avatar img')).toHaveCount(0);
+  await expect(page.locator('.me-avatar img')).toHaveCount(0);
 });
 
 async function capture(page, info, name) {
@@ -215,8 +248,9 @@ test('account dark references preserve all editor navigation and save controls',
   await expect(page.locator('.account-dark-theme')).toHaveCSS('color-scheme', 'light');
   await expect(page.locator('.k-row strong').first()).toHaveCSS('color', await token(page, '--ink'));
   await capture(page, info, 'account-dark');
-  for (const title of ['Personal data', 'Goals', 'Training preference', 'Health profile', 'Emergency contact']) {
-    await page.locator('.k-row').filter({ has: page.locator('strong', { hasText: title }) }).click();
+  for (const [row, title] of [['Edit profile', 'Personal data'], ['My goal', 'Goals'], ['Training', 'Training preference'], ['Health', 'Health profile'], ['Emergency contact', 'Emergency contact']]) {
+    if (row === 'Edit profile') await page.getByRole('button', { name: row, exact: true }).click();
+    else await page.locator('.k-row').filter({ has: page.locator('strong', { hasText: row }) }).click();
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
     await expect(page.getByRole('region', { name: `Edit ${title}` })).toHaveCSS('background-color', await token(page, '--bg', 'backgroundColor'));
     await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled();
@@ -225,20 +259,20 @@ test('account dark references preserve all editor navigation and save controls',
     await capture(page, info, `edit-${title.replaceAll(' ', '-')}`);
     await page.getByRole('button', { name: 'Go back' }).click();
   }
-  await page.getByRole('button', { name: 'Personal data', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit profile', exact: true }).click();
   await page.getByRole('textbox', { name: 'Full name' }).fill('Updated name');
   await expect(page.getByRole('button', { name: 'Save changes' })).toBeEnabled();
   await page.getByRole('button', { name: 'Discard' }).click();
-  await expect(page.locator('.pf-person b')).toHaveText('Toji');
+  await expect(page.locator('.me-name')).toHaveText('Toji');
   let saved;
   await page.route('**/api/profile', async route => {
     saved = route.request().postDataJSON();
     await route.fulfill({ json: saved, headers: { 'access-control-allow-origin': '*' } });
   });
-  await page.getByRole('button', { name: 'Personal data', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit profile', exact: true }).click();
   await page.getByRole('textbox', { name: 'Full name' }).fill('Saved name');
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.locator('.pf-person b')).toHaveText('Saved name');
+  await expect(page.locator('.me-name')).toHaveText('Saved name');
   expect(saved.name).toBe('Saved name');
   await page.setViewportSize({ width: 320, height: 700 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -260,11 +294,14 @@ test('ranker quest card names the live rival and the Fallen tag marks a penalise
   await expect(card).toContainText(/\d+ days? left/); // the fixtures run on a fixed page clock
   await expect(card).toContainText('Levi M. (#1) is 60 pts ahead of you');
   await expect(card).toContainText('Behind');
-  await expect(card).toContainText('3 completed');
+  await expect(card.getByText('3 completed')).toBeHidden();
+  await card.getByText('Quest rules and record').click();
+  await expect(card.getByText('3 completed')).toBeVisible();
+  await expect(card.getByText(/^Miss it and/)).toBeVisible();
   // The page has older off-palette icons, so check the card's own colours against the dark palette.
   await expect(card.locator('.qx-status.is-behind')).toHaveCSS('color', await token(page, '--red-text'));
   await card.screenshot({ path: info.outputPath('ranker-quest-dark.png'), animations: 'disabled' });
-  await page.getByRole('button', { name: 'Leaderboard', exact: true }).click();
+  await page.getByRole('button', { name: /^(Leaderboard|Rank \d+ this week)$/ }).click();
   const fallen = page.getByRole('listitem').filter({ hasText: 'Angel P.' }).getByText('Fallen');
   await expect(fallen).toBeVisible();
   await expect(fallen).toHaveCSS('color', await token(page, '--red-text'));
@@ -280,12 +317,12 @@ test('dark quests retain leaderboard period selection and return navigation', as
   }, headers: { 'access-control-allow-origin': '*' } }));
   await page.goto('/quests');
   await expect(page.getByRole('heading', { name: 'Quests', exact: true })).toBeVisible();
-  await expect(page.locator('.qx-level')).toHaveCSS('background-color', await token(page, '--ink', 'backgroundColor'));
+  await expect(page.locator('.k-band')).toHaveCSS('background-color', await token(page, '--green', 'backgroundColor'));
   await capture(page, info, 'quests-dark');
-  await page.getByRole('button', { name: 'Leaderboard', exact: true }).click();
+  await page.getByRole('button', { name: /^(Leaderboard|Rank \d+ this week)$/ }).click();
   await expect(page.locator('.qx-place')).toHaveCount(3);
-  await page.getByRole('tab', { name: 'This month' }).click();
-  await expect(page.getByRole('tab', { name: 'This month' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: 'Month' }).click();
+  await expect(page.getByRole('tab', { name: 'Month' })).toHaveAttribute('aria-selected', 'true');
   await capture(page, info, 'leaderboard-dark');
   await page.getByRole('group', { name: 'Leaderboard category' }).getByRole('button', { name: 'Strength', exact: true }).click();
   await expect(page.getByRole('list', { name: 'Strength rankings' })).toContainText('Levi M.');
@@ -293,7 +330,7 @@ test('dark quests retain leaderboard period selection and return navigation', as
   await page.getByRole('dialog', { name: 'Choose an exercise' }).getByRole('button', { name: /Deadlift/ }).click();
   await page.getByRole('button', { name: /Pound for pound/ }).click();
   await expect(page.getByRole('button', { name: /Submit.*video/i })).toHaveCount(0);
-  await page.getByRole('group', { name: 'Leaderboard category' }).getByRole('button', { name: 'Quests', exact: true }).click();
+  await page.getByRole('group', { name: 'Leaderboard category' }).getByRole('button', { name: 'Points', exact: true }).click();
   await expect(page.locator('.qx-place')).toHaveCount(3);
   await page.getByRole('button', { name: 'Back to quests' }).click();
   await expect(page.getByRole('heading', { name: 'Quests', exact: true })).toBeVisible();
@@ -303,24 +340,25 @@ test('dark dashboard, goals and progress match reference layouts and preserve me
   const state = await fixtures(page);
   await page.goto('/home');
   await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
-  await expect(page.getByText('1,840 points today', { exact: true })).toBeVisible();
-  await expect(page.getByText('12-day streak')).toBeVisible();
+  await expect(page.getByRole('button', { name: '12 days Streak' })).toBeVisible();
+  // No ranking quest in this account: Home points to the ranking and never shows a made-up place.
+  await expect(page.getByRole('button', { name: 'Ranking See your place' })).toBeVisible();
   await expect(page.locator('.home-section')).toHaveCSS('background-color', await token(page, '--bg', 'backgroundColor'));
-  await expectReferenceLayout(page, ['.home-section', '.home-content', '.td', '.td-top', '.td-next', '.home-bottom-nav']);
+  await expectReferenceLayout(page, ['.home-section', '.home-content', '.hm', '.k-top', '.hm-hero', '.k-stats', '.home-bottom-nav']);
   await capture(page, info, '01-dashboard');
   await page.locator('.k-scroll, .home-content').first().evaluate(el => { el.scrollTop = el.scrollHeight; });
   await capture(page, info, '02-dashboard-scrolled');
-  await page.getByRole('button', { name: /Build muscle Target 74/ }).click();
+  await page.getByRole('button', { name: 'Goals Build muscle' }).click();
   await expect(page.getByRole('heading', { name: 'Goals', exact: true })).toBeVisible();
   await expectHomeBack(page);
   await expectReferenceLayout(page, ['.k-screen', '.k-bar', '.jn-goal-name', '.jn-goal-figures']);
   await expect(page.locator('.jn-goal-target')).toContainText('74');
   await capture(page, info, '03-goals');
   await page.getByRole('button', { name: 'Back to Home', exact: true }).click();
-  await page.getByRole('button', { name: /Open progress/ }).click();
+  await page.getByRole('button', { name: /^Progress/ }).click();
   await expect(page.locator('.jn-measure')).toContainText('68.5 kg');
   await expectHomeBack(page);
-  await expect(page.getByRole('region', { name: 'Body measurements' }).getByRole('button', { name: 'Add', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add weight', exact: true })).toBeVisible();
   await expectReferenceLayout(page, ['.k-screen', '.k-bar', '.jn-views', '.jn-measure', '.jn-history']);
   await capture(page, info, '04-progress');
   await page.locator('.k-scroll, .home-content').first().evaluate(el => { el.scrollTop = el.scrollHeight; });
@@ -331,8 +369,8 @@ test('dark dashboard, goals and progress match reference layouts and preserve me
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('region', { name: 'Body measurements' }).getByRole('button', { name: 'Add', exact: true }).click();
-  await page.getByLabel('Current weight (kg)').fill('69');
+  await page.getByRole('button', { name: 'Add weight', exact: true }).click();
+  await page.getByLabel('Current weight', { exact: true }).fill('69');
   await page.getByRole('button', { name: 'Save weight', exact: true }).click();
   await expect.poll(() => state.saved?.value).toBe(69);
   await page.getByRole('dialog', { name: /Measurement updated|Update details/ }).getByRole('button', { name: 'Done' }).click();
@@ -373,23 +411,22 @@ test('Scan nutrition, estimate, and log use the dark reference palette', async (
   }));
 
   await page.goto('/scan');
-  await expect(page.getByRole('heading', { name: 'Nutrition' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Food', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'View sample nutrition' }).click();
   await expect(page.locator('.scan-dark-theme')).toHaveCSS('color-scheme', 'light');
   await expect(page.locator('.k-screen')).toHaveCSS('background-color', await token(page, '--bg', 'backgroundColor'));
   await expect(page.locator('.home-bottom-nav')).toHaveCSS('background-color', await token(page, '--raised', 'backgroundColor'));
-  await expect(page.locator('.sn-photo-tile')).toHaveCSS('color', await token(page, '--on-green'));
-  await expect(page.getByRole('heading', { name: 'Nutrition', exact: true })).toHaveCSS('font-size', await token(page, '--t-title', 'fontSize'));
+  await expect(page.locator('.sn-photo-tile > i')).toHaveCSS('color', await token(page, '--on-green'));
+  await expect(page.getByRole('heading', { name: 'Food', exact: true })).toHaveCSS('font-size', await token(page, '--t-title', 'fontSize'));
   await expect(page.locator('.k-screen')).toHaveCSS('font-family', /Inter/);
   const calories = page.getByRole('region', { name: "Today's nutrition" }).locator('.k-figure');
-  await expect(calories).toContainText('1,420');
   await expect(calories).toHaveCSS('color', await token(page, '--ink'));
+  await expect(page.locator('.sn-remaining')).toContainText('1,420');
   await expect(page.locator('.sn-remaining')).toHaveCSS('font-size', await token(page, '--t-body', 'fontSize'));
   await expect(page.getByRole('heading', { name: 'Water intake' })).toBeVisible();
   await capture(page, info, 'scan-dark-dashboard');
 
-  await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
-  await page.getByRole('button', { name: 'View sample estimate' }).click();
+  await page.getByRole('button', { name: 'Sample estimate' }).click();
   await expect(page.getByRole('heading', { name: 'Review your meal' })).toBeVisible();
   await expect(page.locator('.k-notice').filter({ hasText: 'estimates' })).toHaveCSS('background-color', await token(page, '--soft', 'backgroundColor'));
   await expect(page.locator('.sn-items > li').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -407,7 +444,7 @@ test('Scan nutrition, estimate, and log use the dark reference palette', async (
 test('Scan add, edit, and history views use readable dark type and semantic colors', async ({ page }, info) => {
   await fixtures(page);
   await page.route('**/api/nutrition/foods/search**', route => route.fulfill({
-    json: { request_id: 'scan-ui', candidates: [{ fdc_id: 123, description: 'Chicken breast', data_type: 'Foundation' }] },
+    json: { request_id: 'scan-ui', candidates: [{ fdc_id: 123, description: 'Zzyzx test food', data_type: 'Foundation' }] },
     headers: { 'access-control-allow-origin': '*' },
   }));
   await page.route('**/api/nutrition', route => route.fulfill({
@@ -423,14 +460,14 @@ test('Scan add, edit, and history views use readable dark type and semantic colo
   }));
 
   await page.goto('/scan');
-  await expect(page.getByRole('heading', { name: 'Nutrition' })).toBeVisible();
-  await page.getByRole('button', { name: 'Search food', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Food', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Add food' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Search food' })).toHaveCSS('color', await token(page, '--ink'));
-  await expect(page.getByRole('region', { name: 'Recent and frequent foods' }).getByRole('button').first()).toHaveCSS('font-size', await token(page, '--t-sub', 'fontSize'));
+  await expect(page.getByRole('region', { name: 'Recent and frequent foods' }).getByRole('button').first()).toHaveCSS('font-size', await token(page, '--t-body', 'fontSize'));
   await expect(page.getByRole('heading', { name: 'Calculated nutrition' })).toHaveCount(0); // nothing to calculate until a food is picked
-  await page.getByRole('textbox', { name: 'Search food' }).fill('Chicken');
-  await expect(page.getByRole('button', { name: /Chicken breast/i })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Search food' }).fill('Zzyzx');
+  await expect(page.getByRole('button', { name: /Zzyzx test food/i })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Search results' }).locator('strong')).toHaveCSS('font-size', await token(page, '--t-body', 'fontSize'));
   await capture(page, info, 'scan-dark-add-food');
 

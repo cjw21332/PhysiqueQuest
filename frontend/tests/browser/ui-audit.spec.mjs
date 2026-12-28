@@ -15,7 +15,7 @@ const ROUTES = [
   '/coach', '/coach/programs', '/coach/library', '/coach/review', '/coach/session', '/coach/report',
   '/scan', '/scan/plan', '/scan/supplements', '/scan/history', '/scan/add-food',
   '/quests', '/quests/badges', '/quests/leaderboard', '/quests/personal',
-  '/me', '/me/personal-data', '/me/goals', '/me/training', '/me/health', '/me/emergency-contact', '/me/personal-exercises', '/me/feedback',
+  '/me', '/me/personal-data', '/me/goals', '/me/training', '/me/health', '/me/emergency-contact', '/me/personal-exercises', '/me/feedback', '/me/settings', '/me/terms',
 ];
 // PQ_AUDIT_ROUTES=^/coach narrows the crawl (run shards in parallel); PQ_AUDIT_HEIGHT=2400 shows whole pages, which scroll inside the app shell.
 const ONLY = new RegExp(process.env.PQ_AUDIT_ROUTES || '');

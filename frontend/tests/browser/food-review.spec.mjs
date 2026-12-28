@@ -20,15 +20,18 @@ test('reviews a scan, replaces a food, adds another and saves only included item
     await route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
   });
   await page.goto('/scan');
-  await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
+  await page.getByRole('button', { name: 'Gallery' }).click();
   await page.getByLabel('Upload a meal photo').setInputFiles({ name: 'meal.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aP8AAAAASUVORK5CYII=', 'base64') });
   await expect(page.getByRole('heading', { name: 'Ready to scan?' })).toBeVisible();
-  await page.getByRole('button', { name: 'Confirm and analyse' }).click();
-  await expect(page.getByRole('heading', { name: 'Describe your food' })).toBeVisible();
+  // One step: the photo, where it goes, an optional description and Analyse. Nothing is sent before that.
+  await expect(page.getByRole('img', { name: 'Selected meal photo' })).toBeVisible();
+  await expect(page.getByText('Your photo is sent to our AI service to identify the food.')).toBeInViewport();
+  await expect(page.getByLabel('Food description (optional)')).toBeVisible();
+  expect(scans).toBe(0);
   await expect(page.getByPlaceholder('e.g. 1 cup rice, fried egg')).toBeVisible();
   for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
     await page.setViewportSize(viewport);
-    const bounds = await page.locator('.sn-describe').boundingBox();
+    const bounds = await page.locator('.sn-dialog').boundingBox();
     expect(bounds).not.toBeNull();
     expect(Math.abs(bounds.x + bounds.width / 2 - viewport.width / 2)).toBeLessThan(6); // the page reserves a scrollbar gutter on desktop
     expect(Math.abs(bounds.y + bounds.height - viewport.height)).toBeLessThan(2); // bottom sheet
@@ -36,32 +39,25 @@ test('reviews a scan, replaces a food, adds another and saves only included item
     await page.screenshot({ path: testInfo.outputPath(`description-${viewport.width}.png`) });
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Skip & Analyse' }).click();
+  await page.getByRole('button', { name: 'Analyse', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Review your meal' })).toBeVisible();
 
+  // The photo runs edge to edge above the results.
   for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 680 }]) {
     await page.setViewportSize(viewport);
-    const dimensions = await page.evaluate(() => {
-      const overlay = document.createElement('div');
-      overlay.className = 'sn-cam-overlay';
-      overlay.innerHTML = '<div class="sn-cam"><header class="sn-cam-head"><button>Close</button><h2>Food Scanner</h2><span></span></header><div class="sn-cam-view"><div class="sn-cam-frame"></div></div><div class="sn-cam-controls"><button>Choose</button><button class="sn-cam-shutter"></button><button>Switch</button></div></div>';
-      document.body.append(overlay);
-      const camera = overlay.querySelector('.sn-cam-frame').getBoundingClientRect();
-      const review = document.querySelector('.sn-photo').getBoundingClientRect();
-      overlay.remove();
-      return { camera: { width: camera.width, height: camera.height }, review: { width: review.width, height: review.height } };
-    });
-    expect(Math.abs(dimensions.camera.width - dimensions.review.width)).toBeLessThan(9); // 80% of the desktop scrollbar; phones have none
-    expect(Math.abs(dimensions.camera.height - dimensions.review.height)).toBeLessThan(2);
+    const { photo, shown } = await page.evaluate(() => ({ photo: document.querySelector('.sn-photo').getBoundingClientRect().toJSON(), shown: document.querySelector('.scan-content').clientWidth }));
+    expect(Math.abs(photo.width - shown)).toBeLessThan(2);
+    expect(photo.height).toBeGreaterThanOrEqual(180);
+    expect(photo.height).toBeLessThan(viewport.height / 2);
   }
   await page.setViewportSize({ width: 390, height: 844 });
 
-  await page.getByText('Nutrition details').click();
-  await expect(page.getByText(/Web nutrition estimate|example\.test\/food/)).toHaveCount(0);
-  await page.getByText('Nutrition details').click();
   const itemName = page.locator('.sn-item-name b').first();
   await itemName.scrollIntoViewIfNeeded();
   await itemName.click();
+  await page.getByText('Nutrition details').click();
+  await expect(page.getByText(/Web nutrition estimate|example\.test\/food/)).toHaveCount(0);
+  await page.getByText('Nutrition details').click();
   await expect(page.getByRole('heading', { name: 'Review your meal' })).toBeVisible();
   expect(await page.evaluate(() => document.body.scrollTop)).toBe(0);
   await page.getByRole('button', { name: 'Change food' }).click();
@@ -71,7 +67,7 @@ test('reviews a scan, replaces a food, adds another and saves only included item
   await page.getByRole('button', { name: 'Use food' }).click();
   await page.getByLabel('Estimated weight for Roasted chicken breast in grams').fill('120');
   await page.locator('.sn-items li').first().getByText('Nutrition details').click();
-  await expect(page.locator('.sn-items li').first().getByText(/198 kcal/)).toBeVisible();
+  await expect(page.locator('.sn-items li').first().locator('p').getByText(/198 kcal/)).toBeVisible();
   await page.getByRole('button', { name: 'Add missing food' }).click();
   await page.getByRole('searchbox', { name: 'Food name' }).fill('egg');
   await page.getByRole('button', { name: /Fried Egg/ }).click();
@@ -79,6 +75,7 @@ test('reviews a scan, replaces a food, adds another and saves only included item
   await page.getByLabel('Quantity', { exact: true }).fill('50');
   await page.getByRole('button', { name: 'Use food' }).click();
   const egg = page.locator('.sn-items li').filter({ hasText: 'Fried Egg' });
+  await egg.locator('.sn-food-row').click();
   await egg.getByRole('button', { name: 'Exclude' }).click();
   await expect(egg.getByRole('button', { name: 'Restore' })).toBeVisible();
   await expect(page.locator('.sn-totals').getByText('198 kcal', { exact: true })).toBeVisible();
@@ -86,7 +83,7 @@ test('reviews a scan, replaces a food, adds another and saves only included item
   await expect(page.locator('.sn-totals').getByText('296 kcal', { exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('review.png'), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('button', { name: 'Save meal' }).click();
+  await page.getByRole('button', { name: /^Save to (breakfast|lunch|dinner|snack)$/ }).click();
   await expect.poll(() => saved).toBeTruthy();
   expect(saved.items).toHaveLength(2);
   expect(saved.idempotency_key).toMatch(/^[a-f0-9]{32}$/);
@@ -116,10 +113,10 @@ test('fixes a portion and answers the one question in a tap each', async ({ page
   });
   await page.setViewportSize({ width: 360, height: 804 });
   await page.goto('/scan');
-  await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
+  await page.getByRole('button', { name: 'Gallery' }).click();
   await page.getByLabel('Upload a meal photo').setInputFiles({ name: 'meal.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aP8AAAAASUVORK5CYII=', 'base64') });
-  await page.getByRole('button', { name: 'Confirm and analyse' }).click();
-  await page.getByRole('button', { name: 'Skip & Analyse' }).click();
+  await page.getByRole('button', { name: 'Analyse', exact: true }).click();
+  await page.locator('.sn-food-row').first().click();
   await expect(page.getByText('Likely 110 to 210 g.')).toBeVisible();
   const totals = page.locator('.sn-totals [data-macro=kcal]');
   await expect(totals).toContainText('408 kcal');
@@ -135,14 +132,14 @@ test('fixes a portion and answers the one question in a tap each', async ({ page
   for (const width of [360, 320]) {
     await page.setViewportSize({ width, height: 804 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    expect(await page.locator('.sn-servings .k-chip').evaluateAll(chips => Math.min(...chips.map(chip => chip.getBoundingClientRect().height)))).toBeGreaterThanOrEqual(44);
+    expect(await page.locator('.sn-servings .k-chip:visible').evaluateAll(chips => Math.min(...chips.map(chip => chip.getBoundingClientRect().height)))).toBeGreaterThanOrEqual(44);
   }
   await page.setViewportSize({ width: 360, height: 804 });
   await page.locator('.sn-question').scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath('breakdown.png') });
   await page.locator('.sn-items').evaluate(list => list.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path: testInfo.outputPath('servings.png') });
-  await page.getByRole('button', { name: 'Save meal' }).click();
+  await page.getByRole('button', { name: /^Save to (breakfast|lunch|dinner|snack)$/ }).click();
   await expect.poll(() => saved?.items?.map(item => [item.fdc_id, item.est_weight_g, item.weight_corrected ?? false])).toEqual([[169757, 237, true], [900000036, 100, false]]);
 });
 
@@ -165,12 +162,12 @@ test('shows food names before their numbers, keeps corrections, and searches foo
     await route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
   });
   await page.goto('/scan');
-  await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
+  await page.getByRole('button', { name: 'Gallery' }).click();
   await page.getByLabel('Upload a meal photo').setInputFiles({ name: 'meal.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aP8AAAAASUVORK5CYII=', 'base64') });
-  await page.getByRole('button', { name: 'Confirm and analyse' }).click();
-  await page.getByRole('button', { name: 'Skip & Analyse' }).click();
+  await page.getByRole('button', { name: 'Analyse', exact: true }).click();
   await expect(page.getByText('Looking up nutrition…')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Adding numbers…' })).toBeDisabled();
+  await page.locator('.sn-food-row').click();
   await page.getByLabel('Estimated weight for dragon fruit in grams').fill('100');
   release();
   await expect(page.locator('.sn-totals [data-macro=kcal]')).toContainText('60 kcal');
@@ -181,7 +178,7 @@ test('shows food names before their numbers, keeps corrections, and searches foo
   await page.getByRole('button', { name: /Chicken Tinola/ }).click();
   await expect(page.getByText('Selected: Chicken tinola')).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
-  await page.getByRole('button', { name: 'Save meal' }).click();
+  await page.getByRole('button', { name: /^Save to (breakfast|lunch|dinner|snack)$/ }).click();
   await expect.poll(() => saved?.items?.map(item => [item.fdc_id, item.est_weight_g])).toEqual([[5, 100]]);
 });
 
@@ -230,17 +227,128 @@ test('Add food shows every match, searches the web only when asked, and keeps le
   expect(web).toBe(0);
   await page.screenshot({ path: info.outputPath('web-search.png') });
   await page.getByRole('button', { name: /Search the web for/ }).click();
-  await expect(rows.first()).toContainText('Dinuguan');
-  await expect(rows.first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.sn-values')).toContainText('240 kcal');
+  // A found food opens its own step, with Save ready.
+  await expect(page.getByRole('heading', { name: 'Dinuguan' })).toBeVisible();
+  await expect(page.locator('.sn-picked')).toContainText('240 kcal');
+  await expect(page.getByRole('button', { name: /^Save to / })).toBeEnabled();
   await expect(page.getByRole('button', { name: /Search the web for/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Wrong numbers?' }).click();
   await expect(page.getByText('Thank you. We will check this food.')).toBeVisible();
   expect(reports).toHaveLength(1);
   expect(web).toBe(1);
   online = false;
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(rows.first()).toContainText('Dinuguan');
   await input.fill('kare');
   await rows.first().click();
-  await expect(page.locator('.sn-values')).toContainText('240 kcal');
+  await expect(page.locator('.sn-picked')).toContainText('240 kcal');
   for (const width of [390, 320]) { await page.setViewportSize({ width, height: 844 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); }
+});
+
+test('the camera shows where the photo goes before sending it, with the description on the same step', async ({ page }) => {
+  const sent = [];
+  await page.addInitScript(() => {
+    localStorage.setItem('physiquequest-auth', JSON.stringify({ id: 'review', token: 'test' }));
+    navigator.mediaDevices.getUserMedia = async () => { const canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 480; const draw = () => { canvas.getContext('2d').fillRect(0, 0, 640, 480); requestAnimationFrame(draw); }; draw(); return canvas.captureStream(15); };
+  });
+  await page.route('**/api/**', async route => {
+    const request = route.request(), path = new URL(request.url()).pathname;
+    let json = {};
+    if (path.includes('/auth/session/')) json = { access_token: 'test', expires_in: 3600, user: { id: 'review', name: 'Test', email: 'test@example.test', emailVerified: true } };
+    else if (path.endsWith('/profile')) json = { name: 'Test', goal: 'General fitness', equipment: [], days: [] };
+    else if (path.endsWith('/nutrition')) json = { meals: [], water: [] };
+    else if (path.includes('/nutrition/scan')) { sent.push(request.postData()); json = { request_id: '1', degraded: false, unmatched: [], totals: { kcal: null }, items: [] }; }
+    await route.fulfill({ json, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+  });
+  await page.goto('/scan');
+  await page.getByRole('button', { name: 'Photo', exact: true }).click();
+  const camera = page.getByRole('dialog', { name: 'Food scanner' });
+  await camera.getByRole('button', { name: 'Capture photo' }).click();
+  await expect(camera.getByText('Your photo will be sent to our AI service to identify the food.')).toBeInViewport();
+  await camera.getByLabel('Food description (optional)').fill('1 cup rice');
+  expect(sent).toHaveLength(0);
+  await camera.getByRole('button', { name: 'Analyse meal' }).click();
+  await expect(page.getByRole('heading', { name: 'Review your meal' })).toBeVisible();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toContain('1 cup rice');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  // Retake goes straight back to the camera.
+  await page.getByRole('button', { name: 'Retake' }).click();
+  await expect(camera).toBeVisible();
+});
+
+/** A scan on its review page, with a badge that the server can start reporting as earned. */
+async function reviewWithBadge(page) {
+  const state = { earned: false, saves: [], failures: 0 };
+  await page.addInitScript(() => localStorage.setItem('physiquequest-auth', JSON.stringify({ id: 'review', token: 'test' })));
+  await page.route('**/api/**', async route => {
+    const request = route.request(), path = new URL(request.url()).pathname;
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    let json = {};
+    if (path.includes('/auth/session/')) json = { access_token: 'test', expires_in: 3600, user: { id: 'review', name: 'Test', email: 'test@example.test', emailVerified: true } };
+    else if (path.endsWith('/profile')) json = { name: 'Test', goal: 'General fitness', equipment: [], days: [] };
+    else if (path.endsWith('/nutrition')) json = { meals: [], water: [] };
+    else if (path.endsWith('/activity/state')) json = { state: { timezone: 'UTC', activityDates: [] }, dailyMissions: [], badges: [{ id: 'first-pr', title: 'First PR', icon: 'trophy', earned: state.earned, description: 'Record a personal best.' }] };
+    else if (path.endsWith('/workouts/summary')) json = { trainingDates: [], personalRecords: [] };
+    else if (path.endsWith('/workouts')) json = [];
+    else if (path.endsWith('/nutrition/scan/names')) return route.fulfill({ status: 404, headers, json: { message: 'Not found' } });
+    else if (path.endsWith('/nutrition/scan')) json = { request_id: '1', degraded: false, unmatched: [], totals: { kcal: 100 }, items: [{ food_name: 'rice', est_weight_g: 100, confidence: .9, found: true, fdc_id: 1, description: 'Rice', kcal: 100, protein_g: 2, carbs_g: 20, fat_g: 0, per_100g: { kcal: 100, protein_g: 2, carbs_g: 20, fat_g: 0 } }] };
+    else if (path.endsWith('/nutrition/meals/from-scan') && request.method() === 'POST') {
+      state.saves.push(request.postDataJSON().idempotency_key);
+      if (state.failures-- > 0) return route.fulfill({ status: 500, headers, json: { message: 'Internal server error' } });
+      state.earned = true; json = { meals: [], water: [] };
+    }
+    await route.fulfill({ json, headers });
+  });
+  await page.goto('/scan');
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage).some(key => key.startsWith('pq-badge-celebrations:')))).toBe(true);
+  await page.getByRole('button', { name: 'Gallery' }).click();
+  await page.getByLabel('Upload a meal photo').setInputFiles({ name: 'meal.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aP8AAAAASUVORK5CYII=', 'base64') });
+  await page.getByRole('button', { name: 'Analyse', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Save to (breakfast|lunch|dinner|snack)$/ })).toBeEnabled();
+  return state;
+}
+
+test('a failed scan save says so once, Try again reuses its key, and the meal that earns a badge shows it', async ({ page }) => {
+  const state = await reviewWithBadge(page);
+  state.failures = 1;
+  const badge = page.getByRole('dialog', { name: 'Personal record' });
+  await page.getByRole('button', { name: /^Save to (breakfast|lunch|dinner|snack)$/ }).click();
+  await expect(page.locator('.k-dock [role=alert]')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Meal save recovery' })).toHaveCount(0);
+  await expect(badge).toHaveCount(0);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('status').filter({ hasText: /^Saved to / })).toHaveCount(1);
+  await expect(badge).toBeVisible();
+  expect(state.saves).toHaveLength(2);
+  expect(state.saves[1]).toBe(state.saves[0]);
+  await expect(page.getByRole('region', { name: 'Meal save recovery' })).toHaveCount(0);
+});
+
+test('a badge that arrives during a review waits for the review to close', async ({ page }) => {
+  const state = await reviewWithBadge(page);
+  state.earned = true;
+  await page.evaluate(() => {
+    const scope = Object.keys(localStorage).find(key => key.startsWith('pq-badge-celebrations:')).slice('pq-badge-celebrations:'.length);
+    window.dispatchEvent(new StorageEvent('storage', { key: 'physiquequest-data-change-v1', newValue: JSON.stringify({ scope, resources: ['activity'] }) }));
+  });
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('pq-badge-celebrations:')).some(key => JSON.parse(localStorage.getItem(key)).pending.includes('personal-record')))).toBe(true);
+  const badge = page.getByRole('dialog', { name: 'Personal record' });
+  await expect(badge).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back to Nutrition' }).click();
+  await expect(badge).toBeVisible();
+});
+
+test('losing the connection keeps the review and its corrections', async ({ page, context }) => {
+  const state = await reviewWithBadge(page);
+  await page.locator('.sn-food-row').click();
+  const weight = page.getByLabel('Estimated weight for rice in grams');
+  await weight.fill('150');
+  await context.setOffline(true);
+  await page.waitForTimeout(1500);
+  await expect(weight).toHaveValue('150');
+  await context.setOffline(false);
+  await expect(weight).toHaveValue('150');
+  await page.getByRole('button', { name: /^Save to / }).click();
+  await expect.poll(() => state.saves.length).toBe(1);
 });

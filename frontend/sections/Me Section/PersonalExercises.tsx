@@ -8,6 +8,8 @@ import { muscleGroups, primaryEquipment, readPersonalExercises, savePersonalExer
 import { Icon } from '../Home/icons';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
 import { titleCase } from '../../lib/titleCase';
+import { IconTile } from '../../components/Tone';
+import './me.css';
 
 export default function PersonalExercises({ onBack, readOnly = false }: { onBack: () => void; readOnly?: boolean }) {
   const [items, setItems] = useState<PersonalExercise[]>([]);
@@ -63,10 +65,14 @@ export default function PersonalExercises({ onBack, readOnly = false }: { onBack
   }
   return <section className="k-screen" aria-label="Personal exercises">
     <div className="k-scroll"><div className="k-page">
-      <PageBar title="My exercises" backLabel="Back to account settings" onBack={onBack}>{items.length > 0 && <button type="button" className="k-text" disabled={readOnly} onClick={() => openForm()}><Icon name="plus" size={18}/>New</button>}</PageBar>
+      <PageBar title="My exercises" backLabel="Back to profile" onBack={onBack}/>
       {error && !showForm && <p className="k-error" role="alert">{error}</p>}
-      {items.length ? <div className="k-group k-enter">{items.map(item => <article key={item._id} className="k-entry"><h3>{titleCase(item.name)}</h3><p>{titleCase(item.targetMuscle)} · {titleCase(equipmentLabel(item.equipment))}</p><div className="k-actions is-flush"><button type="button" className="k-text" disabled={readOnly} aria-label={`Edit ${titleCase(item.name)}`} onClick={() => openForm(item)}>Edit</button><button type="button" className="k-text is-danger" disabled={readOnly} aria-label={`Delete ${titleCase(item.name)}`} onClick={() => setDeleting(item)}>Delete</button></div></article>)}</div>
-        : <div className="k-empty"><h3>No exercises yet</h3><button type="button" className="pq-button is-primary" disabled={readOnly} onClick={() => openForm()}>Add exercise</button></div>}
+      {items.length ? <ul className="k-group k-enter">{items.map(item => <li key={item._id} className="me-exercise">
+        <button type="button" className="k-row" disabled={readOnly} aria-label={`Edit ${titleCase(item.name)}`} onClick={() => openForm(item)}><IconTile name="library-dumbbells" tone="green"/><span className="k-grow"><strong>{titleCase(item.name)}</strong><small>{titleCase(item.targetMuscle)} · {titleCase(equipmentLabel(item.equipment))}</small></span></button>
+        <button type="button" className="k-icon is-danger" disabled={readOnly} aria-label={`Delete ${titleCase(item.name)}`} onClick={() => setDeleting(item)}><Icon name="trash" size={20}/></button>
+      </li>)}</ul>
+        : <div className="k-empty"><IconTile name="library-dumbbells" tone="green"/><h3>No exercises yet</h3><p>Add one the library does not have.</p></div>}
+      <footer className="k-dock"><button type="button" className="pq-button is-primary" disabled={readOnly} onClick={() => openForm()}>Add exercise</button></footer>
     </div></div>
     {showForm && <Sheet title={editing ? 'Edit exercise' : 'New exercise'} onClose={() => { setShowForm(false); setError(''); }} footer={<div className="k-pair"><button type="button" className="pq-button" onClick={() => { setShowForm(false); setError(''); }}>Cancel</button><button className="pq-button is-primary" type="submit" form="personal-exercise-form">{editing ? 'Save changes' : 'Save exercise'}</button></div>}>
       <form id="personal-exercise-form" className="f-form" onSubmit={save}>

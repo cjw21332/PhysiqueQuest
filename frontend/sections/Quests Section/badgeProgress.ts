@@ -71,12 +71,12 @@ export function buildBadgeCollection({ activity, saved, ranking, workouts, summa
   result.push(previous('early-bird') ?? { id: 'early-bird', title: 'Early bird', icon: 'sun', earned: false, available: false, description: 'Workout timing is unavailable.' });
   const pr = previous('personal-record') ?? previous('first-pr');
   result.push(pr ? { ...pr, id: 'personal-record', title: 'Personal record' } : { id: 'personal-record', title: 'Personal record', icon: 'trophy', earned: false, available: false, description: 'Personal record progress is unavailable.' });
-  for (const n of [50, 100, 150]) result.push(milestone(`lift-${n}`, `${n} kg Dominator`, 'dumbbell', maxLift, n, 'kg', `Log a set with at least ${n} kg.`));
+  for (const n of [50, 100, 150]) result.push(milestone(`lift-${n}`, `${n} kg lift`, 'dumbbell', maxLift, n, 'kg', `Log a set with at least ${n} kg.`));
   for (const n of [1, 3, 7, 14, 30]) result.push(milestone(`goal-${n}`, `${n}-day mission streak`, 'calendar-check', goalStreak, n, 'consecutive days', `Complete all daily missions on ${n} consecutive ${n === 1 ? 'day' : 'days'}.`));
   for (const n of [1, 3, 7, 20, 50, 100]) result.push(milestone(`hydration-${n}`, n === 1 ? 'First hydration goal' : `${n} hydration goals`, 'water', days, n, 'days', `Reach 8 glasses of water on ${n} separate ${n === 1 ? 'day' : 'days'}.`));
   result.push(previous('macro-master') ?? { id: 'macro-master', title: 'Macro master', icon: 'macros', earned: false, available: false, description: 'Nutrition progress is temporarily unavailable.' });
-  for (const [n, title] of [[100, 'Spark'], [1000, 'Bolt'], [10000, 'Comet'], [100000, 'Supernova']] as const) result.push(milestone(`calories-${n}`, title, 'fire', calories, n, 'estimated kcal', `Burn an estimated ${n.toLocaleString('en-US')} kcal in workouts. The estimate uses their length and your saved weight.`));
-  for (const [id, title, target] of [['level-beginner', 'Beginner', 1], ['level-amateur', 'Amateur', 5], ['level-pro', 'Pro', 15], ['level-veteran', 'Veteran', 30]] as const) result.push(milestone(id, title, 'medal', activity.level, target, 'levels', `Reach level ${target}.`));
+  for (const n of [100, 1000, 10000, 100000]) result.push(milestone(`calories-${n}`, `${n.toLocaleString('en-US')} kcal burned`, 'fire', calories, n, 'estimated kcal', `Burn an estimated ${n.toLocaleString('en-US')} kcal in workouts. The estimate uses their length and your saved weight.`));
+  for (const [id, title, target] of [['level-beginner', 'Level 1', 1], ['level-amateur', 'Level 5', 5], ['level-pro', 'Level 15', 15], ['level-veteran', 'Level 30', 30]] as const) result.push(milestone(id, title, 'medal', activity.level, target, 'levels', `Reach level ${target}.`));
   for (const n of [100, 50, 10, 1]) {
     const rank = ranking && ranking.self.points > 0 ? ranking.self.rank : null;
     result.push({ id: `top-${n}`, title: n === 1 ? 'Number 1' : `Top ${n}`, icon: 'crown', earned: rank !== null && rank <= n, available: ranking !== null, description: n === 1 ? 'Hold first place in all-time quest points.' : `Rank in the top ${n} for all-time quest points.`, progressText: rank === null ? 'Earn quest points to enter the rankings.' : `Current all-time rank: #${rank}` });
@@ -86,28 +86,28 @@ export function buildBadgeCollection({ activity, saved, ranking, workouts, summa
   const workoutDays = validWorkouts ? [...new Set(validWorkouts.map(w => localDate(w.endedAt!, w.timezone || tz)))].sort() : null;
   const dates = activity.activityDates ? new Set(activity.activityDates) : null;
   const fullWeek = dates ? [...dates].some(date => weekday(date) === 1 && Array.from({ length: 7 }, (_, i) => new Date(dayOf(date) + i * DAY_MS).toISOString().slice(0, 10)).every(day => dates.has(day))) : null;
-  result.push(flag('seven-suns', 'Seven Suns', 'sun', fullWeek, 'Record activity on all seven days of one week, Monday to Sunday.'));
+  result.push(flag('seven-suns', 'Full week', 'sun', fullWeek, 'Record activity on all seven days of one week, Monday to Sunday.'));
   const weekend = workoutDays ? workoutDays.some(day => weekday(day) === 6 && workoutDays.includes(new Date(dayOf(day) + DAY_MS).toISOString().slice(0, 10))) : null;
-  result.push(flag('weekend-vanguard', 'Weekend Vanguard', 'calendar', weekend, 'Train on both Saturday and Sunday of the same weekend.'));
+  result.push(flag('weekend-vanguard', 'Full weekend', 'calendar', weekend, 'Train on both Saturday and Sunday of the same weekend.'));
   const night = validWorkouts ? validWorkouts.some(w => { const hour = localHour(w.endedAt!, w.timezone || tz); return hour >= 20 && hour <= 23; }) : null;
-  result.push(flag('night-owl', 'Moonlit Iron', 'star', night, 'Finish a workout between 8 PM and midnight.'));
+  result.push(flag('night-owl', 'Night owl', 'star', night, 'Finish a workout between 8 PM and midnight.'));
   const comeback = workoutDays ? workoutDays.some((day, i) => i > 0 && dayOf(day) - dayOf(workoutDays[i - 1]) >= 14 * DAY_MS) : null;
-  result.push(flag('phoenix', 'Phoenix Return', 'trend', comeback, 'Train again after a break of two weeks or more.'));
+  result.push(flag('phoenix', 'Comeback', 'trend', comeback, 'Train again after a break of two weeks or more.'));
   const sets = validWorkouts?.flatMap(w => (w.sets ?? []).filter(set => set.status === 'completed')) ?? null;
   const exercises = sets ? new Set(sets.map(set => set.exerciseId).filter(Boolean)).size : null;
-  result.push(milestone('variety-10', 'Movement Cartographer', 'exercise-books', exercises, 10, 'exercises', 'Complete sets of 10 different exercises.'));
-  result.push(milestone('variety-25', 'Atlas of Motion', 'exercise-books', exercises, 25, 'exercises', 'Complete sets of 25 different exercises.'));
+  result.push(milestone('variety-10', '10 exercises', 'exercise-books', exercises, 10, 'exercises', 'Complete sets of 10 different exercises.'));
+  result.push(milestone('variety-25', '25 exercises', 'exercise-books', exercises, 25, 'exercises', 'Complete sets of 25 different exercises.'));
   const volume = sets ? Math.round(sets.reduce((sum, set) => sum + (Number.isFinite(set.loadKg) && (set.loadKg ?? 0) > 0 && set.reps > 0 ? set.loadKg! * set.reps : 0), 0)) : null;
-  for (const n of [10000, 50000, 250000]) result.push(milestone(`volume-${n}`, `Iron Ledger ${n / 1000}K`, 'chart-bars', volume, n, 'kg moved', `Move ${n.toLocaleString('en-US')} kg in total, counting weight × reps of every completed set.`));
+  for (const n of [10000, 50000, 250000]) result.push(milestone(`volume-${n}`, `${n.toLocaleString('en-US')} kg moved`, 'chart-bars', volume, n, 'kg moved', `Move ${n.toLocaleString('en-US')} kg in total, counting weight × reps of every completed set.`));
   const weeks = activity.questWeeks;
-  for (const [n, title] of [[1, 'Gauntlet Runner'], [4, 'Gauntlet Marshal'], [12, 'Gauntlet Legend']] as const) result.push(milestone(`gauntlet-${n}`, title, 'shield', weeks?.challenges ?? null, n, n === 1 ? 'week' : 'weeks', `Finish every weekly challenge in ${n} ${n === 1 ? 'week' : 'separate weeks'}.`));
-  for (const [n, title] of [[1, 'Oath Sworn'], [4, 'Oathkeeper'], [12, 'Unbroken Oath']] as const) result.push(milestone(`oath-${n}`, title, 'calendar', weeks?.plan ?? null, n, n === 1 ? 'week' : 'weeks', `Train on every day you planned, for ${n} ${n === 1 ? 'week' : 'weeks'}.`));
-  for (const [n, title] of [[3, 'Self-Made'], [10, 'Architect of Self'], [25, 'Legend of One']] as const) result.push(milestone(`self-made-${n}`, title, 'user', activity.personalQuestsCompleted ?? null, n, 'quests', `Complete ${n} personal quests.`));
+  for (const n of [1, 4, 12]) result.push(milestone(`gauntlet-${n}`, n === 1 ? 'Weekly challenges' : `${n} challenge weeks`, 'shield', weeks?.challenges ?? null, n, n === 1 ? 'week' : 'weeks', `Finish every weekly challenge in ${n} ${n === 1 ? 'week' : 'separate weeks'}.`));
+  for (const n of [1, 4, 12]) result.push(milestone(`oath-${n}`, n === 1 ? 'Week on plan' : `${n} weeks on plan`, 'calendar', weeks?.plan ?? null, n, n === 1 ? 'week' : 'weeks', `Train on every day you planned, for ${n} ${n === 1 ? 'week' : 'weeks'}.`));
+  for (const n of [3, 10, 25]) result.push(milestone(`self-made-${n}`, `${n} personal quests`, 'user', activity.personalQuestsCompleted ?? null, n, 'quests', `Complete ${n} personal quests.`));
   const target = Number.parseFloat(profile.targetWeight ?? ''), current = Number.parseFloat(profile.weight);
   const losing = /weight loss/i.test(profile.goal ?? ''), gaining = /muscle/i.test(profile.goal ?? '');
   const summitKnown = Number.isFinite(target) && Number.isFinite(current) && (losing || gaining);
-  result.push({ id: 'summit', title: 'Summit of You', icon: 'scale', earned: summitKnown && (losing ? current <= target : current >= target), available: summitKnown,
-    description: summitKnown ? `Reach your own target weight of ${target} ${profile.weightUnit || 'kg'}.` : 'Set a weight-loss or muscle goal with a target weight to unlock this summit.',
+  result.push({ id: 'summit', title: 'Target weight', icon: 'scale', earned: summitKnown && (losing ? current <= target : current >= target), available: summitKnown,
+    description: summitKnown ? `Reach your own target weight of ${target} ${profile.weightUnit || 'kg'}.` : 'Set a weight-loss or muscle goal with a target weight to unlock this badge.',
     ...(summitKnown ? { progressText: `Now ${current} ${profile.weightUnit || 'kg'} · target ${target}` } : {}) });
   return result;
 }

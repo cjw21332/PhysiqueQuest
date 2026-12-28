@@ -14,7 +14,8 @@ export class AuthThrottleGuard implements CanActivate {
     const refresh = path.endsWith('/refresh');
     const expensive = /\/(?:pose\/analyze|jobs\/nutrition|storage\/uploads)$/.test(path);
     // Admin sign-in is excluded: it has its own failure-based lockout (EmailVerificationService.assertAdminLoginAllowed).
-    const keys: Array<[string, number]> = [[`ip:${req.ip}`, refresh ? 120 : expensive ? 10 : 30]];
+    // 150: a class signing up on one Wi-Fi shares an address and needs about 4 requests each. The limit per email stops guessing.
+    const keys: Array<[string, number]> = [[`ip:${req.ip}`, refresh ? 120 : expensive ? 10 : 150]];
     if (typeof req.body?.email === 'string') keys.push([`email:${req.body.email.trim().toLowerCase()}`, 10]);
     for (const [identity, maximum] of keys) {
       const bucket = Math.floor(Date.now() / 60_000);

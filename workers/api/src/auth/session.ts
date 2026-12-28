@@ -24,7 +24,9 @@ export const emailStatus = (user: Doc) => ({ emailVerified: user.emailVerified =
 
 /** AccountLifecycleFence.generation(): the account's generation, or 403 when the account isn't active. */
 export async function lifecycleGeneration(db: Db, userId: string): Promise<number> {
-  const record = await db.collection('account_lifecycle').findOne({ _id: new ObjectId(userId), status: 'active' }, { projection: { generation: 1 } });
+  return activeGeneration(await db.collection('account_lifecycle').findOne({ _id: new ObjectId(userId), status: 'active' }, { projection: { generation: 1 } }));
+}
+function activeGeneration(record: Doc | null | undefined): number {
   const g = record?.generation as number | undefined;
   if (!record || (g !== undefined && (!Number.isSafeInteger(g) || g < 0))) throw unavailable();
   return g ?? 0;
@@ -88,13 +90,18 @@ export async function refreshSession(env: Env, db: Db, token: string): Promise<S
   if (!/^[a-f0-9]{64}\.[a-f0-9]{64}$/.test(token)) throw invalid();
   const id = token.slice(0, 64);
   const sessions = db.collection('auth_sessions');
-  const session = await sessions.findOne({ _id: id });
+  // One operation for the session, its account and its user: every app open pays for this.
+  const [session] = await sessions.aggregate([
+    { $match: { _id: id } },
+    { $lookup: { from: 'account_lifecycle', localField: 'userId', foreignField: '_id', pipeline: [{ $match: { status: 'active' } }, { $project: { generation: 1 } }], as: 'lifecycle' } },
+    { $lookup: { from: 'users', localField: 'userId', foreignField: '_id', pipeline: [], as: 'user' } },
+  ]);
   const now = new Date();
   if (!session || session.revokedAt || !(new Date(session.expiresAt as Date) > now)) throw invalid();
   const userId = String(session.userId);
-  const generation = await lifecycleGeneration(db, userId);
+  const generation = activeGeneration((session.lifecycle as Doc[])[0]);
   if (((session.usedHashes as string[] | undefined) ?? []).length >= 10_000) { await revokeSession(db, id, userId, generation); throw invalid(); }
-  const user = await db.collection('users').findOne({ _id: new ObjectId(userId) });
+  const [user] = session.user as Doc[];
   if (!user || !user.isActive || ((user.sessionVersion as number) ?? 0) !== session.sessionVersion) throw invalid();
   const digest = await sha256Hex(token);
   const next = await nextRefreshToken(token, env.JWT_SECRET);

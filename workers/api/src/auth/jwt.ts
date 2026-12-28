@@ -2,7 +2,7 @@ import type { MiddlewareHandler } from 'hono';
 import { jwtVerify } from 'jose';
 import { ObjectId } from 'bson';
 import type { Env } from '../env';
-import { getDb, type Db } from '../db';
+import { getDb, type Db, type Doc } from '../db';
 import { HttpError, errorEnvelope, httpError, httpErrorBody } from './http';
 import { emailStatus } from './session';
 
@@ -28,11 +28,15 @@ export async function verifyAccess(token: string, env: Env, db: Db = getDb(env))
   const v2 = tokenVersion === 2;
   if (v2 && (typeof sid !== 'string' || !/^[a-f0-9]{64}$/.test(sid) || !Number.isInteger(sessionVersion))) return null;
   const userId = new ObjectId(sub);
-  const [lifecycle, user, session] = await Promise.all([
-    db.collection('account_lifecycle').findOne({ _id: userId, status: 'active' }, { projection: { generation: 1 } }),
-    db.collection('users').findOne({ _id: userId }, { projection: { email: 1, isActive: 1, sessionVersion: 1, emailVerified: 1, legacyEmailAccess: 1, authPolicyVersion: 1, role: 1, mustChangePassword: 1 } }),
-    v2 ? db.collection('auth_sessions').findOne({ _id: sid as string }) : Promise.resolve(null),
+  // One operation for all three checks: every signed-in request pays for this.
+  const pick = (...fields: string[]) => ({ $project: Object.fromEntries(fields.map(field => [field, 1])) });
+  const [user] = await db.collection('users').aggregate([
+    { $match: { _id: userId } },
+    pick('email', 'isActive', 'sessionVersion', 'emailVerified', 'legacyEmailAccess', 'authPolicyVersion', 'role', 'mustChangePassword'),
+    { $lookup: { from: 'account_lifecycle', pipeline: [{ $match: { _id: userId, status: 'active' } }, pick('generation')], as: 'lifecycle' } },
+    ...(v2 ? [{ $lookup: { from: 'auth_sessions', pipeline: [{ $match: { _id: sid } }, pick('userId', 'sessionVersion', 'revokedAt', 'expiresAt')], as: 'session' } }] : []),
   ]);
+  const [lifecycle] = (user?.lifecycle ?? []) as Doc[], [session] = (user?.session ?? []) as Doc[];
   if (!lifecycle || (lifecycle.generation !== undefined && (!Number.isSafeInteger(lifecycle.generation) || (lifecycle.generation as number) < 0))) return null;
   if (!user || !user.isActive || ((user.sessionVersion as number) ?? 0) !== ((sessionVersion as number) ?? 0)) return null;
   if (v2 && (!session || String(session.userId) !== sub || session.sessionVersion !== sessionVersion || session.revokedAt || !(new Date(session.expiresAt as Date) > new Date()))) return null;

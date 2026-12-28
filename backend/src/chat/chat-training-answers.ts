@@ -6,7 +6,7 @@ const rows = (value: unknown): Row[] => (Array.isArray(value) ? value.map(object
 const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0);
 
 /** Same words as frontend/lib/formHistory.ts. */
-const LABELS: Record<string, string> = {
+export const LABELS: Record<string, string> = {
   depth: 'cut short', knee_valgus: 'knees in', knee_over_toe: 'knee far forward', body_line: 'hips out of line',
   spine_neutral: 'head or back out of line', torso_swing: 'body swinging', uneven_bar: 'bar tilting', tempo: 'rushed',
 };
@@ -15,12 +15,12 @@ const FORM = /\b(?:form|technique|clean reps?|cut short|half reps?|mistakes?|doi
 const ASKS = /\b(?:how (?:was|were|is|are|did|good|clean|many)|what (?:was|were|is|did|went)|did i|was my|were my|is my|are my|should i|can i|am i|any)\b/;
 const WEIGHT = /\b(?:should|can|ready)\b.*\b(?:add|increase|more|heavier|go up|raise the)\b.*\b(?:weight|load|kg|kilos?|lbs?|pounds?|heavier)\b|\b(?:go|lift|train) heavier\b/;
 /** Teaching and app questions keep their own answers: "how do I improve my squat form", "how does the form check work". */
-const NOT_RECORDS = /\bhow (?:do|does|can|should|to)\b|\bwhat is (?:a|an|good|proper|correct)\b|\b(?:tips?|teach|explain|learn|page|screen|button|camera|record|personal best|best lift|max|measure\w*)\b/;
+const NOT_RECORDS = /\bhow (?:do|does|can|should|to)\b|\bwhat is (?:a|an|good|proper|correct)\b|\b(?:tips?|teach|explain|learn|page|screen|button|camera|record|personal best|best lift|max|measure\w*|when|last time|ever|times|heaviest|most|weeks?|months?|years?|progress\w*|improv\w*|stronger|stuck|plateau\w*|stall\w*|deload\w*)\b/;
 
 const plain = (value: string) => value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const stem = (word: string) => word.replace(/(press|crunch)es$/, '$1').replace(/^fl(?:yes|ies)$/, 'fly').replace(/([^s])s$/, '$1');
 /** "Pull-ups", "pull ups" and "pullup" are one word here. */
-const words = (value: string) => plain(value).replace(/\b(pull|push|chin|sit) (ups?|downs?)\b/g, '$1$2').split(' ').map(stem).filter(Boolean);
+export const words = (value: string) => plain(value).replace(/\b(pull|push|chin|sit) (ups?|downs?)\b/g, '$1$2').split(' ').map(stem).filter(Boolean);
 
 function subject(question: string) {
   const normalized = plain(normalizeChatQuestion(question));
@@ -36,9 +36,9 @@ export function asksAboutTraining(question: string) {
   return /\b(?:my|i)\b/.test(text) && ASKS.test(text) && (nouns.length > 0 || FORM.test(text));
 }
 
-type Seen = { reps: number; clean: number; issues: Record<string, number> };
+export type Seen = { reps: number; clean: number; issues: Record<string, number> };
 /** What the camera saw. Sets whose count the user corrected by more than one rep are left out: the reps they name are unreliable. */
-function formOf(sets: Row[]): Seen {
+export function formOf(sets: Row[]): Seen {
   const seen: Seen = { reps: 0, clean: 0, issues: {} };
   for (const set of sets) {
     if (!set.form || Math.abs((typeof set.detectedReps === 'number' ? set.detectedReps : count(set.reps)) - count(set.reps)) > 1) continue;
@@ -50,7 +50,7 @@ function formOf(sets: Row[]): Seen {
   return seen;
 }
 const reps = (n: number) => `${n} ${n === 1 ? 'rep' : 'reps'}`;
-const describeForm = ({ reps: total, clean, issues }: Seen) => {
+export const describeForm = ({ reps: total, clean, issues }: Seen) => {
   const top = Object.entries(issues).sort(([, a], [, b]) => b - a).slice(0, 3).map(([id, n]) => `${LABELS[id]} (${reps(n)})`);
   return `${clean} of ${total} reps clean.${top.length ? ` To work on: ${top.join(', ')}.` : ' The camera saw nothing to fix.'}`;
 };

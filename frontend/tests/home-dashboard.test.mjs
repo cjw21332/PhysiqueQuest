@@ -11,5 +11,7 @@ test('home cards reflect saved activity and route actions to real screens', asyn
   assert.match(home, /navigate\('\/goals'\)/);
   assert.match(home, /navigate\('\/progress'\)/);
   assert.match(home, /navigate\('\/quests'\)/);
+  assert.match(home, /navigate\('\/quests\/leaderboard'\)/);
+  assert.doesNotMatch(home, /getLeaderboard|useLeaderboard/); // the rank comes from data Home already has
   assert.doesNotMatch(home, /1,840|1\.4k|12\s*<|Week 3|68%/);
 });

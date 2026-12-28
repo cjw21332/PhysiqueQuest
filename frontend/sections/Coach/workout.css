@@ -1,141 +1,203 @@
-/* Active workout: sticky header, the set in front of you, then the queue. Sheets and keypad live in manual-session.css. See DESIGN.md. */
+/* Active workout: header, one set at a time, then the rest screen. The keypad lives in manual-session.css. */
 .coach-section .routine-session { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
-.routine-session .manual-session { flex: 1 1 0; min-height: 0; padding: 0 max(var(--gutter), calc((100% - 640px) / 2)) 24px; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-top: 128px; }
+.routine-session .manual-session { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 0 max(var(--gutter), calc((100% - 640px) / 2)); overflow-y: auto; overscroll-behavior-y: contain; scroll-padding: 72px 0 220px; }
 .manual-session :is(h2, h3, p, ol, dl, dd) { margin: 0; }
 .manual-session ol { padding: 0; list-style: none; }
 .routine-session button { cursor: pointer; }
 .routine-session button:disabled { cursor: not-allowed; }
 .routine-session :is(button, input, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-.wo-head { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 8px; margin: 0 calc(var(--gutter) * -1); padding: 8px var(--gutter) 12px; border-bottom: var(--hairline); background: var(--bg); }
-.wo-head h1 { margin: 0; color: var(--muted); font-size: var(--t-sub); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.manual-session.manual-session .wo-head .session-time { display: block; margin-top: 2px; color: var(--ink); font-size: 1.75rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.wo-pause { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px; min-height: 48px; padding: 0 16px; border: 0; border-radius: var(--r); background: var(--soft); color: var(--ink); font: 650 var(--t-body) Inter, system-ui, sans-serif; }
-.wo-pause.is-paused { background: var(--green); color: var(--on-green); }
-.wo-icon { display: grid; flex: none; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); }
-.wo-progress { display: grid; grid-column: 1 / -1; gap: 6px; }
-.wo-progress strong { font-size: var(--t-sub); font-weight: 500; font-variant-numeric: tabular-nums; }
-.wo-progress > span { height: 6px; overflow: hidden; border-radius: 3px; background: var(--bg-tertiary); }
-.wo-progress i { display: block; height: 100%; border-radius: 3px; background: var(--green); transition: width .2s ease-out; }
-.wo-paused { grid-column: 1 / -1; margin: 0; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.ch-session { flex: 1; min-width: 0; }
+/* Close, one segment per set, Pause and the menu; time and sets under the segments. LiveSession.tsx renders time, Pause and menu. */
+.wo-head { position: sticky; top: 0; z-index: 6; display: grid; flex: none; grid-template: "close bar bar pause menu" 28px "close time count pause menu" auto / 48px 1fr auto auto 48px; align-items: center; margin: 0 calc(var(--gutter) * -1); padding: 4px calc(var(--gutter) - 12px) 6px; background: var(--bg); }
+.wo-close { grid-area: close; }
+.wo-head > .wo-icon:not(.wo-close) { grid-area: menu; }
+.wo-icon { display: grid; flex: none; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; }
+.wo-segments { display: flex; grid-area: bar; gap: 3px; margin: 0 6px; }
+.wo-segments > i { flex: 1; height: 6px; overflow: hidden; border-radius: 3px; background: var(--bg-tertiary); }
+.wo-segments > .is-now { background: #7fb39a; }
+.wo-segments > .is-skipped { background: var(--gray-mid); }
+.wo-segments b { display: block; height: 100%; background: var(--green); transition: width .2s ease-out; }
+.wo-head .routine-progress { grid-area: count; margin-right: 6px; color: var(--muted); font-size: var(--t-cap); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.manual-session.manual-session .wo-head .session-time { grid-area: time; margin-left: 6px; color: var(--muted); font-size: var(--t-cap); font-weight: 500; letter-spacing: 0; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.wo-pause { display: grid; grid-area: pause; grid-auto-flow: column; place-items: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0; border: 0; border-radius: 24px; background: none; color: inherit; font: 650 var(--t-sub) Inter, system-ui, sans-serif; }
+.wo-pause:not(.is-paused) > span { display: none; }
+.wo-pause.is-paused { min-height: 44px; padding: 0 16px; background: var(--green); color: var(--on-green); }
+.wo-paused, .wo-head > .wo-alert { grid-column: 1 / -1; padding: 6px 12px 0; font-size: var(--t-sub); font-weight: 600; }
 
-.wo-warmup { display: grid; gap: 12px; padding: 24px 0 0; }
-.wo-warmup h2, .wo-current h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; overflow-wrap: anywhere; }
-.wo-warmup > p { color: var(--muted); font-size: var(--t-body); line-height: 1.5; }
-.wo-warmup li button { display: flex; align-items: flex-start; gap: 14px; width: 100%; min-height: 64px; padding: 14px 0; border: 0; border-bottom: var(--hairline); background: none; color: var(--ink); font: 400 var(--t-body)/1.4 Inter, system-ui, sans-serif; text-align: left; }
-.wo-warmup em { color: var(--muted); font-size: var(--t-sub); font-style: normal; }
-.wo-warmup small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--t-sub); }
-.wo-check { display: grid; flex: none; place-items: center; width: 1.75rem; height: 1.75rem; border: 1.5px solid var(--gray-mid); border-radius: 50%; font-size: var(--t-cap); font-weight: 650; font-variant-numeric: tabular-nums; }
-.wo-check.is-done, .is-done > .wo-check { border-color: var(--green); background: var(--green); color: var(--on-green); }
+/* Warm-up list. */
+.wo-warmup { display: flex; flex: 1 0 auto; flex-direction: column; }
+.wo-warmup .k-big { margin: 14px 0 0; }
+.wo-warmup .k-lead { margin: 8px 0 14px; }
+.wo-warmup li button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 64px; padding: 10px 0; border: 0; background: none; color: var(--ink); font: 400 var(--t-body)/1.35 Inter, system-ui, sans-serif; text-align: left; }
+.wo-warmup li strong { font-weight: 600; }
+.wo-warmup em { color: var(--green); font-style: normal; font-weight: 600; }
+.wo-warmup small { display: block; margin-top: 3px; color: var(--muted); font-size: var(--t-sub); }
 
-.wo-current { padding: 20px 0 8px; }
-.wo-current-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.wo-current-head > div { min-width: 0; }
-.wo-current-head p { margin-top: 4px; color: var(--muted); font-size: var(--t-sub); line-height: 1.4; }
-.wo-current-head .wo-icon { margin: -8px -8px 0 0; }
-.wo-guide-open { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--green); font: 650 var(--t-body) Inter, system-ui, sans-serif; }
-.wo-links { display: flex; flex-wrap: wrap; column-gap: 24px; }
-.wo-guide-open.is-hurt { color: var(--red-text); }
+/* One set at a time. */
+.wo-page { display: flex; flex: 1 0 auto; flex-direction: column; }
+.wo-page[hidden] { display: none; }
+.wo-current { padding-top: 14px; }
+.wo-current h2 { font-size: var(--t-big); font-weight: 750; letter-spacing: -.022em; line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+.wo-current h2:focus, .wo-rest:focus { outline: none; }
+.wo-lead { margin-top: 6px !important; color: var(--muted); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.wo-current:has(.wo-track) div:not([hidden]) > .wo-track { margin-top: 4px; }
+.wo-links { display: flex; flex-wrap: wrap; column-gap: 24px; margin-bottom: 4px; }
+.wo-links .k-text { padding: 0; }
 .wo-sore { display: grid; gap: 10px; margin-bottom: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--soft); }
 .wo-sore > p { margin: 0; color: var(--ink); font-size: var(--t-sub); line-height: 1.45; }
 .wo-areas { margin-bottom: 12px; }
 .wo-sore > div, .wo-areas { display: flex; flex-wrap: wrap; gap: 8px; }
-.wo-last, .wo-tip { padding-bottom: 8px; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; font-variant-numeric: tabular-nums; }
-.wo-last b, .wo-tip b { color: var(--ink); font-weight: 600; }
-.wo-current h3 { font-size: var(--t-body); font-weight: 650; }
-.wo-ramp { margin: 8px 0; padding: 16px 0; border-block: var(--hairline); }
-.wo-ramp p { margin: 2px 0 10px; color: var(--muted); font-size: var(--t-cap); line-height: 1.45; }
-.wo-ramp > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr)); gap: 8px; }
-.wo-ramp button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 0; border: 0; background: none; color: var(--ink); font: 400 var(--t-sub)/1.3 Inter, system-ui, sans-serif; text-align: left; }
-.wo-ramp b, .wo-ramp small { display: block; font-variant-numeric: tabular-nums; }
-.wo-ramp small { color: var(--muted); font-size: var(--t-cap); }
+.wo-tip { padding-bottom: 8px; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.wo-ramp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 0 6px; }
+.wo-current .wo-ramp h3 { flex-basis: 100%; color: var(--muted); font-size: var(--t-sub); font-weight: 500; }
+.wo-ramp .k-chip { gap: 4px; padding: 0 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.wo-ramp b { font-weight: 650; }
 
-.wo-sets-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; }
-.wo-unit { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: var(--r); background: var(--soft); }
-.wo-unit button { min-width: 52px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 11px; background: none; color: var(--muted); font: 600 var(--t-sub) Inter, system-ui, sans-serif; }
-.wo-unit button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
-.wo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0 4px; font-size: var(--t-sub); }
-.wo-bar input { width: 88px; min-height: 48px; border: 1px solid var(--gray-mid); border-radius: var(--r-sm); background: var(--raised); color: var(--ink); font: 600 var(--t-body) Inter, system-ui, sans-serif; text-align: center; }
-.wo-cols, .wo-set { display: grid; grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, 1fr) 44px 56px; align-items: center; gap: 6px; }
-.wo-cols { padding: 12px 0 4px; color: var(--muted); font-size: var(--t-cap); text-align: center; }
-.wo-set { margin: 0 calc(var(--gutter) * -1); padding: 6px var(--gutter); }
-.wo-set input, .wo-static { width: 100%; min-width: 0; min-height: 52px; margin: 0; padding: 0 2px; border: 1px solid var(--gray-mid); border-radius: var(--r-sm); background: var(--raised); color: var(--ink); font: 700 1.375rem Inter, system-ui, sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
-.wo-set input.is-suggested { border-style: dashed; background: none; color: var(--muted); font-weight: 500; }
-.wo-static { display: grid; place-items: center; border-color: transparent; background: none; font-size: var(--t-body); font-weight: 600; }
-/* Outranks the global 16px floor for inputs. */
-.manual-session.manual-session.manual-session.manual-session.manual-session .wo-set input { font-size: 1.375rem; }
-.wo-set-type, .wo-effort { display: grid; place-items: center; min-width: 0; min-height: 52px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); font: 650 var(--t-body) Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-.wo-set-type { text-decoration: underline; text-decoration-color: var(--gray-mid); text-underline-offset: 5px; }
-.wo-effort { color: var(--muted); }
-.wo-effort.is-set { color: var(--ink); font-size: var(--t-sub); }
-.wo-done { display: grid; place-items: center; width: 56px; min-height: 52px; padding: 0; border: 1.5px solid var(--green); border-radius: var(--r); background: none; color: var(--green); transition: transform .1s ease-out; }
-.wo-done:active:not(:disabled) { transform: scale(.94); }
-.wo-set.is-done { background: var(--green-light); }
-.wo-set.is-done .wo-done { background: var(--green); color: var(--on-green); }
-.wo-set.is-done input { border-color: transparent; background: none; }
-.wo-set.is-skipped :is(input, .wo-set-type) { color: var(--muted); }
-.wo-set-note { grid-column: 2 / -1; color: var(--muted); font-size: var(--t-cap); line-height: 1.4; }
-.routine-session button:disabled, .wo-set input:disabled { opacity: .5; }
-.wo-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0; border: 0; background: none; color: var(--green); font: 650 var(--t-body) Inter, system-ui, sans-serif; }
+/* The digits shrink with their number, so 102.5 and 22.0462 stay whole. --room is the width left between the two buttons. */
+.wo-numbers { --round: 68px; --room: calc(min(100vw, 640px) - 2 * var(--gutter) - 2 * var(--round) - 16px); display: grid; gap: 14px; margin-top: 14px; }
+.wo-number { display: grid; grid-template-columns: var(--round) minmax(0, 1fr) var(--round); align-items: center; gap: 2px 8px; }
+.wo-number > span { grid-column: 1 / -1; color: var(--muted); font-size: var(--t-sub); text-align: center; }
+.wo-number button { display: grid; place-items: center; width: var(--round); height: var(--round); padding: 0; border: 0; border-radius: 50%; background: var(--raised); box-shadow: var(--shadow); color: var(--green); transition: scale .1s ease-out; }
+.wo-number button:active:not(:disabled) { scale: .94; }
+.wo-number input { width: 100%; min-width: 0; height: min(5.25rem, 96px); margin: 0; padding: 0; border: 0; border-radius: var(--r); background: none; color: var(--ink); font-family: Inter, system-ui, sans-serif; font-weight: 750; letter-spacing: -.045em; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; cursor: pointer; }
+.wo-number input::placeholder { color: var(--gray-mid); opacity: 1; }
+/* Outranks the global size for inputs. */
+.manual-session.manual-session.manual-session.manual-session.manual-session .wo-number input { font-size: min(5.75rem, 104px, calc(var(--room) / (.62 * var(--chars)))); }
+.wo-fixed { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 10px 0; font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; }
+.wo-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; margin-top: 6px; }
+.wo-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: 600 var(--t-sub) Inter, system-ui, sans-serif; }
+.wo-pill[data-set-type]:not([data-set-type=normal]) { color: var(--green); }
+.wo-settled { display: grid; justify-items: center; gap: 6px; padding: 40px 0; text-align: center; }
+.wo-settled .k-mark { width: 64px; height: 64px; margin-bottom: 8px; border-radius: 50%; }
+.wo-settled h3 { font-size: var(--t-section); font-weight: 650; }
+.wo-settled p { color: var(--muted); }
+.routine-session button:disabled, .wo-number input:disabled { opacity: .5; }
+/* The short pause after a set guards against a double tap; it should not look like a dead button. */
+.wo-dock > .pq-button.is-primary:disabled, .wo-rest .pq-button:disabled { opacity: .8; }
+
+/* Sets, Log set and This hurts stay under the thumb. */
+.manual-session .wo-dock { flex-direction: column; gap: 6px; margin-top: auto; padding-bottom: max(8px, var(--sab, 0px)); }
+.wo-dock > .pq-button { flex: none; min-height: 64px; font-size: 1.1875rem; }
+.wo-dock > .k-text { align-self: center; padding: 0 20px; }
+.wo-chips { display: flex; gap: 8px; margin: 0 calc(var(--gutter) * -1) 6px; padding: 2px var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.wo-chips::-webkit-scrollbar { display: none; }
+.wo-chip { display: grid; flex: 1 0 auto; align-content: center; justify-items: center; min-width: 76px; min-height: 48px; padding: 2px 12px; border: 2px solid transparent; border-radius: var(--r); background: var(--soft); color: var(--muted); font: 600 var(--t-sub)/1.2 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.wo-chip > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.wo-chip small { font-size: var(--t-cap); font-weight: 500; }
+.wo-chip.is-done { background: var(--green-light); color: var(--green); }
+.wo-chip[aria-current] { border-color: var(--green); color: var(--green); }
+.wo-chip[aria-current]:not(.is-done) { background: var(--bg); }
+.wo-chip.is-add { flex: none; min-width: 48px; padding: 0; background: none; color: var(--green); }
 
 .wo-alert { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 0; color: var(--ink); font-size: var(--t-sub); line-height: 1.45; }
 .wo-alert > svg { flex: none; margin-top: 1px; color: var(--green); }
 .wo-alert.is-error, .wo-alert.is-error > svg { color: var(--red-text); }
+.wo-dock > .wo-alert { padding: 0 0 6px; }
 
-.wo-queue { padding: 20px 0; border-top: var(--hairline); }
-.wo-queue h2 { font-size: var(--t-section); font-weight: 650; letter-spacing: -.015em; }
-.wo-queue li { display: flex; align-items: center; gap: 4px; border-bottom: var(--hairline); }
-.wo-queue-open { display: flex; flex: 1; align-items: center; gap: 14px; min-width: 0; min-height: 68px; padding: 10px 0; border: 0; background: none; color: var(--ink); font: 400 var(--t-body)/1.35 Inter, system-ui, sans-serif; text-align: left; }
-.wo-queue-open strong { display: block; font-weight: 550; overflow-wrap: anywhere; }
-.wo-queue .is-current strong { font-weight: 700; }
-.wo-queue small { color: var(--muted); font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
+/* Rest: the whole screen is emerald, read from the floor. Safety screens replace it. */
+.app-shell.app-shell.app-shell:has(.routine-session.is-resting) { background: var(--green); }
+.coach-section .routine-session.is-resting { background: var(--green); color: var(--on-green); }
+.is-resting .wo-head { background: var(--green); color: inherit; }
+.is-resting .manual-session.manual-session .wo-head :is(.session-time, .routine-progress) { color: var(--green-light); }
+.is-resting .wo-segments > i { background: rgb(255 255 255 / .2); }
+.is-resting .wo-segments b { background: var(--lime); }
+.is-resting .wo-pause.is-paused { background: var(--raised); color: var(--green); }
+.wo-rest { display: flex; flex: 1 0 auto; flex-direction: column; align-items: center; justify-content: space-between; gap: 20px; padding: 5dvh 0 max(16px, var(--sab, 0px)); text-align: center; }
+.wo-rest-clock > p { color: var(--green-light); font-size: var(--t-section); }
+.wo-rest strong[role="timer"] { display: block; margin: 4px 0 18px; font-size: min(8rem, 34vw, 24dvh); font-weight: 750; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+.wo-rest strong.is-long { font-size: min(6.5rem, 26vw, 24dvh); }
+.wo-rest-clock > div, .wo-rest-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.wo-rest-clock button { min-width: 88px; min-height: 52px; padding: 0 20px; border: 0; border-radius: 26px; background: rgb(255 255 255 / .14); color: inherit; font: 650 1.0625rem Inter, system-ui, sans-serif; }
+.wo-rest-next p { color: var(--green-light); font-variant-numeric: tabular-nums; }
+.wo-rest-next h2 { margin: 4px 0; font-size: 1.625rem; font-weight: 750; letter-spacing: -.022em; line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; }
+.wo-rest-links { gap: 0 28px; }
+.wo-rest-links button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t-sub) Inter, system-ui, sans-serif; }
+.wo-rest-foot { display: grid; gap: 12px; width: 100%; }
+.wo-rest-foot .pq-button { min-height: 64px; font-size: 1.1875rem; }
+.wo-rest-foot p { color: var(--green-light); font-size: var(--t-sub); line-height: 1.45; }
+.is-resting .manual-session :is(button, .wo-icon):focus-visible { outline-color: var(--lime); }
+.wo-rest-chip { display: inline-flex; align-items: center; align-self: center; gap: 8px; min-height: 48px; margin-top: 4px; padding: 0 20px; border: 0; border-radius: 24px; background: var(--green); color: var(--on-green); font: 650 var(--t-body) Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 
-/* Docked, not modal: the next set stays readable and safety screens always win. */
-.wo-rest { flex: none; max-height: 55%; padding: 12px max(var(--gutter), calc((100% - 640px) / 2)) max(12px, var(--sab, 0px)); overflow-y: auto; background: var(--green); color: var(--on-green); }
-.routine-session:has(.inactivity-view) .wo-rest { display: none; }
-.wo-rest-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.wo-rest-row > div { flex: 1; min-width: 84px; }
-.wo-rest h2 { margin: 0; font-size: var(--t-cap); font-weight: 500; }
-.wo-rest strong[role="timer"] { display: block; color: var(--lime); font-size: 1.75rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.wo-rest-row button { min-height: 52px; padding: 0 16px; border: 1px solid rgb(255 255 255 / .5); border-radius: var(--r); background: none; color: var(--on-green); font: 650 var(--t-body) Inter, system-ui, sans-serif; }
-.wo-rest-row .is-end { border-color: transparent; background: var(--raised); color: var(--green); }
-.wo-rest :is(button, summary):focus-visible { outline-color: var(--lime); }
-.wo-rest > p { margin: 10px 0 0; font-size: var(--t-sub); line-height: 1.45; }
-.wo-rest .workout-feedback { margin: 8px 0 0; padding: 4px 16px; border: 0; border-radius: var(--r); background: var(--raised); color: var(--ink); }
-
-.wo-stepper { display: flex; align-items: center; gap: 4px; min-height: 60px; border-bottom: var(--hairline); font-size: var(--t-body); }
+/* Sheets of the workout. */
+.wo-list { margin: 0 -12px 4px; padding: 0; list-style: none; }
+.wo-list .k-row[aria-current] { background: var(--green-light); }
+.wo-rename { display: grid; gap: 16px; }
+.wo-stepper { display: flex; align-items: center; gap: 4px; min-height: 60px; font-size: var(--t-body); }
 .wo-stepper > span { flex: 1; }
-.wo-stepper b { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
-.wo-stepper button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--soft); color: var(--ink); }
+.wo-stepper b { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+.wo-stepper > button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--soft); color: var(--ink); }
+.wo-stepper > .k-seg { min-width: 128px; }
+.wo-stepper input { width: 88px; min-height: 48px; border: 1px solid var(--gray-mid); border-radius: var(--r); background: var(--raised); color: var(--ink); font: 600 var(--t-body) Inter, system-ui, sans-serif; text-align: center; }
 .wo-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: 12px; margin: 8px 0 16px; }
 .wo-summary dt { color: var(--muted); font-size: var(--t-sub); }
 .wo-summary dd { margin: 0; font-size: 2rem; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .wo-summary small { color: var(--muted); font-size: var(--t-body); font-weight: 500; letter-spacing: 0; }
 .wo-summary ~ p { margin: 0 0 8px; font-size: var(--t-body); line-height: 1.5; }
 
-.wo-guide-media { display: grid; place-items: center; aspect-ratio: 4 / 3; max-height: 46dvh; width: 100%; overflow: hidden; border-radius: var(--r); background: var(--soft); color: var(--muted); }
-.wo-guide-media :is(img, video) { width: 100%; height: 100%; object-fit: contain; background: #fff; }
-.wo-guide-media .pq-button { width: auto; background: var(--raised); }
-.wo-guide-note { margin: 8px 0; color: var(--muted); font-size: var(--t-cap); }
-.wo-guide h3 { margin: 20px 0 8px; font-size: var(--t-body); font-weight: 650; }
-.routine-session .wo-guide ol { list-style: decimal; }
-.wo-guide-media p { padding: 0 24px; text-align: center; }
-.wo-guide :is(ol, ul) { display: grid; gap: 8px; margin: 0; padding-left: 22px; line-height: 1.5; }
-.wo-guide a { color: var(--green); }
+@media (max-height: 740px) and (min-height: 521px) {
+  .wo-current { padding-top: 6px; }
+  .wo-numbers { --round: 60px; gap: 6px; margin-top: 4px; }
+  .wo-number input { height: 4rem; }
+  .manual-session.manual-session.manual-session.manual-session.manual-session .wo-number input { font-size: min(4.25rem, calc(var(--room) / (.62 * var(--chars)))); }
+  .wo-ramp { flex-wrap: nowrap; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
+  .wo-current .wo-ramp h3 { flex: none; }
+  .wo-current h2 { font-size: min(1.625rem, 10.5vw); }
+  .wo-rest { gap: 8px; padding-top: 0; }
+  .wo-rest strong[role="timer"] { margin-bottom: 10px; font-size: min(8rem, 32vw, 18dvh); }
+  .wo-rest strong.is-long { font-size: min(6.5rem, 26vw, 18dvh); }
+  .wo-rest-foot { gap: 8px; }
+  .wo-rest-foot .pq-button { min-height: 56px; }
+}
+/* Short screens and large text: This hurts moves beside Log set, so the numbers being logged stay in view. */
+@media (max-height: 740px) {
+  .wo-page > .wo-dock { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .wo-page > .wo-dock > * { grid-column: 1 / -1; }
+  .wo-page > .wo-dock > .pq-button { grid-column: 2; min-height: 56px; }
+  .wo-page > .wo-dock > .k-text { grid-area: auto / 1; order: -1; padding: 0 10px 0 0; }
+  .wo-page > .wo-dock > .wo-chips { order: -2; }
+  .wo-page > .wo-dock > .wo-alert { order: -3; }
+}
+:root[data-large-text=true] .wo-page > .wo-dock { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+:root[data-large-text=true] .wo-page > .wo-dock > * { grid-column: 1 / -1; }
+:root[data-large-text=true] .wo-page > .wo-dock > .pq-button { grid-column: 2; min-height: 56px; }
+:root[data-large-text=true] .wo-page > .wo-dock > .k-text { grid-area: auto / 1; order: -1; padding: 0 10px 0 0; }
+:root[data-large-text=true] .wo-page > .wo-dock > .wo-chips { order: -2; }
+:root[data-large-text=true] .wo-page > .wo-dock > .wo-alert { order: -3; }
+/* A phone on its side: everything in rows, so the numbers and Log set share the screen. */
+@media (max-height: 520px) and (min-width: 560px) {
+  .wo-current { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; padding-top: 0; }
+  .wo-current > * { grid-column: 1 / -1; }
+  .wo-current > :is(h2, .wo-lead) { grid-column: 1; font-size: 1.25rem; }
+  .wo-current > .wo-lead { margin-top: 0 !important; font-size: var(--t-sub); }
+  .wo-current > .wo-links { grid-area: 1 / 2 / span 2; align-content: center; }
+  .wo-ramp { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .wo-current .wo-ramp h3 { flex: none; }
+  .wo-numbers { --round: 52px; --room: 120px; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px; margin-top: 0; }
+  .wo-number { gap: 0 8px; }
+  .wo-number input { height: 3.25rem; }
+  .manual-session.manual-session.manual-session.manual-session.manual-session .wo-number input { font-size: min(3.25rem, 60px, calc(var(--room) / (.62 * var(--chars)))); }
+  .wo-settled { padding: 8px 0; }
+  .manual-session .wo-page > .wo-dock { grid-template-columns: auto minmax(0, 1fr) minmax(200px, 34%); padding-top: 16px; }
+  .manual-session .wo-page > .wo-dock > .wo-chips { grid-area: auto / 2; order: 0; margin: 0; padding: 2px 0; }
+  .manual-session .wo-page > .wo-dock > .pq-button { grid-column: 3; }
+  .wo-rest { flex-flow: row wrap; gap: 8px; padding-top: 0; }
+  .wo-rest > :not(.wo-rest-foot) { flex: 1 1 30%; }
+  .wo-rest-foot { grid-template-columns: 1fr 1fr; align-items: center; }
+  .wo-rest strong[role="timer"] { margin: 0 0 8px; font-size: 5rem; }
+}
+/* The line under the header says what the button does. */
+@media (max-width: 359px) { .wo-pause.is-paused { width: 48px; padding: 0; } .wo-pause.is-paused > span { display: none; } }
+:root[data-large-text=true] .wo-pause.is-paused { width: 48px; padding: 0; }
+:root[data-large-text=true] .wo-pause.is-paused > span { display: none; }
+:root[data-large-text=true] .wo-numbers { --round: 60px; }
+@media (max-width: 379px) { :root[data-large-text=true] .wo-head .routine-progress { margin-left: 6px; } :root[data-large-text=true] .wo-head { grid-template: "close bar bar pause menu" 28px "close time time pause menu" auto "close count count pause menu" auto / 48px 1fr auto auto 48px; } }
+:root[data-large-text=true] .wo-stepper { flex-wrap: wrap; }
+:root[data-large-text=true] .wo-stepper > span { flex-basis: 100%; }
+@media (prefers-reduced-motion: reduce) { .wo-segments b, .wo-number button { transition: none; } }
 
-/* Large text: weight and reps get the full row width, controls wrap under them. */
-:root[data-large-text=true] .wo-set { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr); }
-:root[data-large-text=true] .wo-cols { display: none; }
-:root[data-large-text=true] .wo-effort { grid-column: 1; }
-:root[data-large-text=true] .wo-done { grid-column: 2 / -1; width: 100%; }
-@media (max-height: 480px) { .wo-head { padding-block: 4px 6px; } .wo-head h1 { display: none; } .wo-progress { grid-row: 1; grid-column: 2; min-width: 180px; } .wo-head { grid-template-columns: minmax(0, 1fr) auto auto auto; } .routine-session .manual-session { scroll-padding-top: 72px; } }
-@media (prefers-reduced-motion: reduce) { .wo-progress i, .wo-done { transition: none; } }
-/* Connection messages sit below the header so Pause and the session menu stay tappable, except during the safety check, where they stay at the top. */
-body:has(.wo-head):not(:has(.inactivity-view)) .pq-toast { top: calc(var(--sat, 0px) + 7.75rem); }
-@media (max-height: 480px) { body:has(.wo-head):not(:has(.inactivity-view)) .pq-toast { top: calc(var(--sat, 0px) + 4.25rem); } }
-:root[data-large-text=true] .manual-session.manual-session .wo-head .session-time { font-size: 32px; }
 /* Camera-counted sets. */
-.wo-track { display: grid; gap: 14px; margin: 8px 0; padding: 20px 0; border-block: var(--hairline); }
+.wo-track { display: grid; gap: 14px; margin: 8px 0 20px; padding: 20px; border-radius: var(--r-card); background: var(--raised); box-shadow: var(--shadow); }
 .wo-current .wo-track h3 { font-size: var(--t-section); }
 .wo-track-plan { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .wo-track-plan > * { display: grid; align-content: center; gap: 2px; min-height: 64px; padding: 0; border: 0; background: none; color: var(--ink); font-family: inherit; text-align: left; }
@@ -153,10 +215,11 @@ body:has(.wo-head):not(:has(.inactivity-view)) .pq-toast { top: calc(var(--sat, 
 .wo-track-result p b { color: var(--ink); font-weight: 600; }
 .wo-form { display: grid; gap: 4px; }
 .wo-form ul { display: grid; margin: 0; padding: 0; list-style: none; }
-.wo-form li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 8px; padding: 8px 0; border-top: var(--hairline); font-size: var(--t-sub); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.wo-form li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 8px; padding: 6px 0; font-size: var(--t-sub); line-height: 1.45; font-variant-numeric: tabular-nums; }
 .wo-form li b { font-weight: 600; }
 .wo-track-equipment > summary { display: flex; align-items: center; min-height: 48px; color: var(--green); font-size: var(--t-body); font-weight: 650; }
 .wo-track-consent { display: flex; align-items: flex-start; gap: 12px; color: var(--ink); font-size: var(--t-sub); line-height: 1.5; }
 .wo-track-consent input { flex: none; width: 24px; height: 24px; accent-color: var(--green); }
 .wo-track .wo-tip { padding: 0; }
-.wo-ramp + .wo-track { margin-top: 0; border-top: 0; }
+/* The camera panel has the filled button; logging by hand is the quieter way beside it. */
+.wo-page:has(div:not([hidden]) > .wo-track) .wo-log { background: var(--soft); color: var(--ink); }

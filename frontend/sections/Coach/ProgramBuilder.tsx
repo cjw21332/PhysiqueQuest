@@ -9,12 +9,13 @@ import { titleCase } from '../../lib/titleCase';
 import DeleteConfirmation from '../../components/DeleteConfirmation';
 import PageBar from '../../components/PageBar';
 import Sheet from '../../components/Sheet';
-import { blankExercise, newId, weekdayShort } from './programModel';
+import { blankExercise, muscleLabel, newId, weekdayShort } from './programModel';
+import './library.css';
 
 type PickedExercise = { exerciseId: string; name: string; targetMuscle: string; equipment: string; source: string };
 
 function Stepper({ label, value, min, max, step, format = String, onChange }: { label: string; value: number; min: number; max: number; step: number; format?: (value: number) => string; onChange: (value: number) => void }) {
-  return <div className="k-field"><span className="k-label">{label}</span><div className="ch-stepper">
+  return <div className="k-field"><span className="k-label">{label}</span><div className="lx-stepper">
     <button type="button" aria-label={`Decrease ${label.toLowerCase()}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}><Icon name="minus" size={16}/></button>
     <output aria-live="polite">{format(value)}</output>
     <button type="button" aria-label={`Increase ${label.toLowerCase()}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}><Icon name="plus" size={16}/></button>
@@ -87,26 +88,26 @@ export default function ProgramBuilder({ ctx, initial, isNew, initialDay = 0, on
   };
   const allOpen = day.exercises.length > 0 && day.exercises.every(row => open.has(row.exerciseId));
 
-  return <form className="ch-builder" onSubmit={event => { event.preventDefault(); void save(); }} aria-label={isNew ? 'Create program' : 'Edit program'}>
+  return <form className="lx-builder" onSubmit={event => { event.preventDefault(); void save(); }} aria-label={isNew ? 'Create program' : 'Edit program'}>
     <PageBar title={title} onBack={leave} disabled={busy} backLabel={dirty ? 'Back (asks before discarding changes)' : 'Back'}>{null}</PageBar>
 
-    <button type="button" className="ch-name" aria-expanded={detailsOpen} aria-controls="ch-program-details" onClick={() => setDetailsOpen(value => !value)}>
-      <strong className="ch-title">{draft.name.trim() || 'Untitled program'}</strong><span className="k-text">{detailsOpen ? 'Done' : 'Rename · notes'}</span>
+    <button type="button" className="lx-name-button" aria-expanded={detailsOpen} aria-controls="ch-program-details" onClick={() => setDetailsOpen(value => !value)}>
+      <strong className="k-big">{draft.name.trim() || 'Untitled program'}</strong><span className="k-text">{detailsOpen ? 'Done' : 'Rename · notes'}</span>
     </button>
-    {detailsOpen && <div id="ch-program-details" className="ch-stack k-enter">
+    {detailsOpen && <div id="ch-program-details" className="lx-stack k-enter">
       <label className="k-field"><span className="k-label">Program name</span><input className="k-input" value={draft.name} maxLength={60} onChange={event => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Summer Push / Pull / Legs" disabled={busy}/></label>
       <label className="k-field"><span className="k-label">Notes <em>optional</em></span><textarea className="k-input" value={draft.notes ?? ''} maxLength={500} rows={2} onChange={event => setDraft({ ...draft, notes: event.target.value })} placeholder="Goal, cues or how to progress" disabled={busy}/></label>
     </div>}
 
     <div className="k-head k-block"><h3 id="ch-days-label">Training days</h3><span>{draft.days.length} of 7</span></div>
     <div className="k-chips is-scroll" role="tablist" aria-labelledby="ch-days-label" ref={tabs} onKeyDown={onTabKey}>
-      {draft.days.map((item, index) => <button type="button" role="tab" id={`ch-tab-${item.id}`} aria-controls="ch-day-panel" tabIndex={index === dayIndex ? 0 : -1} key={item.id} aria-selected={index === dayIndex} className={`k-chip ch-tab ${index === dayIndex ? 'is-on' : ''}`} onClick={() => selectDay(index)}>{item.weekday !== undefined && <small>{weekdayShort[item.weekday]}</small>}{item.title || 'Untitled'}<em aria-label={`${item.exercises.length} exercises`}>{item.exercises.length}</em></button>)}
+      {draft.days.map((item, index) => <button type="button" role="tab" id={`ch-tab-${item.id}`} aria-controls="ch-day-panel" tabIndex={index === dayIndex ? 0 : -1} key={item.id} aria-selected={index === dayIndex} className={`k-chip lx-tab ${index === dayIndex ? 'is-on' : ''}`} onClick={() => selectDay(index)}>{item.weekday !== undefined && <small>{weekdayShort[item.weekday]}</small>}{item.title || 'Untitled'}<em aria-label={`${item.exercises.length} exercises`}>{item.exercises.length}</em></button>)}
       {draft.days.length < 7 && <button type="button" className="k-text" onClick={addDay} disabled={busy}><Icon name="plus" size={18}/>Add day</button>}
     </div>
 
-    <div id="ch-day-panel" role="tabpanel" aria-labelledby={`ch-tab-${day.id}`} className="ch-stack ch-after">
+    <div id="ch-day-panel" role="tabpanel" aria-labelledby={`ch-tab-${day.id}`} className="lx-stack lx-gap">
       <section aria-label={`${day.title || 'Day'} settings`}>
-        <div className="ch-day-fields">
+        <div className="lx-fields">
           <label className="k-field"><span className="k-label">Day name</span><input className="k-input" value={day.title} maxLength={60} onChange={event => setDay(current => ({ ...current, title: event.target.value }))} placeholder="e.g. Push" disabled={busy}/></label>
           <label className="k-field"><span className="k-label">Weekday</span><select className="k-input" value={day.weekday ?? ''} onChange={event => setDay(current => ({ ...current, weekday: event.target.value === '' ? undefined : Number(event.target.value) }))} disabled={busy}>
             <option value="">Any day</option>
@@ -127,15 +128,15 @@ export default function ProgramBuilder({ ctx, initial, isNew, initialDay = 0, on
           const expanded = open.has(row.exerciseId);
           const summary = `${row.sets} × ${row.reps?.trim() || hint.reps}${row.weight !== undefined ? ` · ${row.loadBase ? `${row.loadBase} + ` : ''}${row.weight} ${row.unit}` : ''} · rest ${formatRest(row.restSets)}`;
           return <li key={row.exerciseId} className={expanded ? 'is-open' : ''}>
-            <button type="button" className="k-row ch-fold" aria-expanded={expanded} aria-controls={`ch-ex-${row.exerciseId}`} onClick={() => toggleOpen(row.exerciseId)}>
-              <span className="k-grow"><strong>{label}</strong><small>{expanded ? [row.targetMuscle, row.equipment].filter(Boolean).map(value => titleCase(value.toLocaleLowerCase())).join(' · ') || 'Tap to collapse' : summary}</small></span>
+            <button type="button" className="k-row lx-fold" aria-expanded={expanded} aria-controls={`ch-ex-${row.exerciseId}`} onClick={() => toggleOpen(row.exerciseId)}>
+              <span className="k-grow"><strong>{label}</strong><small>{expanded ? [muscleLabel(row.targetMuscle), row.equipment && titleCase(row.equipment.toLocaleLowerCase())].filter(Boolean).join(' · ') || 'Tap to collapse' : summary}</small></span>
               <Icon name="chevron-down" size={20}/>
             </button>
-            {expanded && <div id={`ch-ex-${row.exerciseId}`} className="ch-fold-body">
-              <div className="ch-grid">
+            {expanded && <div id={`ch-ex-${row.exerciseId}`} className="lx-fold-body">
+              <div className="lx-grid">
                 <Stepper label="Sets" value={row.sets} min={1} max={10} step={1} onChange={sets => setExercise(index, { sets })}/>
                 <label className="k-field"><span className="k-label">Reps <em>optional</em></span><input className="k-input" inputMode="text" value={row.reps ?? ''} maxLength={20} placeholder={hint.reps} aria-label={`Reps for ${label}`} onChange={event => setExercise(index, { reps: event.target.value })}/></label>
-                <div className="k-field ch-wide"><span className="k-label">Weight <em>optional</em></span><div className="ch-weight">
+                <div className="k-field lx-wide"><span className="k-label">Weight <em>optional</em></span><div className="lx-weight">
                   <div role="group" aria-label={`Bar for ${label}`}><button type="button" className="k-chip" aria-pressed={Boolean(row.loadBase)} title="Tap to switch: plates on a bar, plates on an EZ bar, or a total weight" onClick={() => setExercise(index, { loadBase: !row.loadBase ? (/ez/i.test(row.name) ? 'EZ bar' : 'Bar') : row.loadBase === 'Bar' ? 'EZ bar' : undefined })}>{row.loadBase === 'EZ bar' ? 'EZ bar +' : 'Bar +'}</button></div>
                   <input className="k-input" inputMode="decimal" value={row.weight ?? ''} maxLength={7} placeholder={hint.weight === undefined ? 'BW' : String(hint.unit === row.unit ? hint.weight : '')} aria-label={`Weight for ${label} in ${row.unit}`} onChange={event => { const value = event.target.value; if (!/^\d{0,4}(\.\d{0,2})?$/.test(value)) return; setExercise(index, { weight: value === '' ? undefined : Math.min(1000, Number(value)) }); }}/>
                   <div className="k-seg" role="group" aria-label={`Weight unit for ${label}`}>{(['kg', 'lbs'] as const).map(unit => <button type="button" key={unit} aria-pressed={row.unit === unit} onClick={() => setExercise(index, { unit })}>{unit}</button>)}</div>
@@ -143,8 +144,8 @@ export default function ProgramBuilder({ ctx, initial, isNew, initialDay = 0, on
                 <Stepper label="Rest between sets" value={row.restSets} min={0} max={600} step={15} format={formatRest} onChange={restSets => setExercise(index, { restSets })}/>
                 <Stepper label="Rest after exercise" value={row.restNext} min={0} max={600} step={15} format={formatRest} onChange={restNext => setExercise(index, { restNext })}/>
               </div>
-              <button type="button" className="k-text ch-flush" onClick={() => setExercise(index, { sets: hint.sets, reps: hint.reps, unit: hint.unit, weight: hint.weight, restSets: hint.restSets, restNext: hint.restNext })}>Use suggestion · {hint.sets} × {hint.reps}{hint.weight !== undefined ? ` @ ${hint.weight} ${hint.unit}${hint.perHand ? ' each' : ''}` : ''}</button>
-              <div className="ch-arrange" role="group" aria-label={`Arrange ${label}`}>
+              <button type="button" className="k-text " onClick={() => setExercise(index, { sets: hint.sets, reps: hint.reps, unit: hint.unit, weight: hint.weight, restSets: hint.restSets, restNext: hint.restNext })}>Use suggestion · {hint.sets} × {hint.reps}{hint.weight !== undefined ? ` @ ${hint.weight} ${hint.unit}${hint.perHand ? ' each' : ''}` : ''}</button>
+              <div className="lx-arrange" role="group" aria-label={`Arrange ${label}`}>
                 <button type="button" className="k-icon" aria-label={`Move ${label} up`} disabled={index === 0 || busy} onClick={() => move(index, -1)}><Icon name="arrow-up" size={20}/></button>
                 <button type="button" className="k-icon" aria-label={`Move ${label} down`} disabled={index === day.exercises.length - 1 || busy} onClick={() => move(index, 1)}><Icon name="arrow-down" size={20}/></button>
                 <button type="button" className="k-text is-danger" aria-label={`Remove ${label}`} disabled={busy} onClick={() => removeExercise(index)}>Remove</button>
@@ -153,13 +154,13 @@ export default function ProgramBuilder({ ctx, initial, isNew, initialDay = 0, on
           </li>;
         })}</ol>
       </section>}
-      {removed && removed.dayId === day.id && <p className="k-notice ch-undo" role="status"><span>Removed {titleCase(removed.row.name.toLocaleLowerCase())}</span><button type="button" className="k-text" onClick={undoRemove}>Undo</button></p>}
+      {removed && removed.dayId === day.id && <p className="k-notice lx-undo" role="status"><span>Removed {titleCase(removed.row.name.toLocaleLowerCase())}</span><button type="button" className="k-text" onClick={undoRemove}>Undo</button></p>}
       {!day.exercises.length && <p className="k-note">No exercises on {day.title || 'this day'} yet.</p>}
       <button type="button" className="pq-button" onClick={() => setPicking(true)} disabled={busy}><Icon name="plus" size={18}/>Add exercise</button>
     </div>
 
-    {error && <p className="k-error ch-after" role="alert">{error}</p>}
-    <div className="k-dock ch-save"><span className="k-note" role="status">{busy ? 'Saving…' : dirty ? 'Unsaved changes' : isNew ? '' : 'All changes saved'}</span><button type="submit" className="pq-button is-primary" disabled={busy}>{busy ? 'Saving…' : isNew ? 'Save program' : 'Save changes'}</button></div>
+    {error && <p className="k-error lx-gap" role="alert">{error}</p>}
+    <div className="k-dock lx-save"><span className="k-note" role="status">{busy ? 'Saving…' : dirty ? 'Unsaved changes' : isNew ? '' : 'All changes saved'}</span><button type="submit" className="pq-button is-primary" disabled={busy}>{busy ? 'Saving…' : isNew ? 'Save program' : 'Save changes'}</button></div>
 
     {picking && <ExercisePicker taken={new Set(day.exercises.map(item => item.exerciseId))} onClose={() => setPicking(false)} onPick={item => { setDay(current => ({ ...current, exercises: [...current.exercises, blankExercise(item, ctx)] })); setOpen(current => new Set(current).add(item.exerciseId)); setPicking(false); }}/>}
     {removingDay && <DeleteConfirmation title="Remove this day?" description={`${day.title || 'This day'} and its ${day.exercises.length} exercises will be removed when you save.`} confirmLabel="Remove day" onCancel={() => setRemovingDay(false)} onConfirm={() => { setDraft(current => ({ ...current, days: current.days.filter((_, index) => index !== dayIndex) })); setDayIndex(0); setRemovingDay(false); }}/>}
@@ -193,11 +194,11 @@ function ExercisePicker({ taken, onClose, onPick }: { taken: Set<string>; onClos
   }, [remote, term]);
   const custom = query.trim();
   return <Sheet title="Add exercise" onClose={onClose}>
-    <label className="ch-search"><Icon name="search" size={20}/><input className="k-input" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search exercises or muscles" aria-label="Search exercises" autoFocus/></label>
+    <label className="lx-search"><Icon name="search" size={20}/><input className="k-input" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search exercises or muscles" aria-label="Search exercises" autoFocus/></label>
     {loading && <p className="k-note" role="status">Searching the library…</p>}
     {remoteError && <p className="k-note">{remoteError}</p>}
-    <ul className="ch-pick-list">{results.map(item => <li key={item.exerciseId}><button type="button" className="pq-action" disabled={taken.has(item.exerciseId)} onClick={() => onPick(item)}>
-      <span className="k-grow">{item.name}<small>{[item.targetMuscle, item.equipment].filter(Boolean).join(' · ')}</small></span>
+    <ul className="lx-pick-list">{results.map(item => <li key={item.exerciseId}><button type="button" className="k-row" disabled={taken.has(item.exerciseId)} onClick={() => onPick(item)}>
+      <span className="k-grow">{item.name}<small>{[muscleLabel(item.targetMuscle), item.equipment && titleCase(item.equipment)].filter(Boolean).join(' · ')}</small></span>
       <span className="k-end">{taken.has(item.exerciseId) ? 'Added' : item.source}</span>
     </button></li>)}</ul>
     {custom.length >= 2 && <button type="button" className="pq-button" onClick={() => onPick({ exerciseId: newId('custom').slice(0, 80), name: custom.slice(0, 120), targetMuscle: '', equipment: '', source: 'Custom' })}><Icon name="plus" size={18}/>Add “{custom.slice(0, 40)}” as a custom exercise</button>}

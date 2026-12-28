@@ -159,3 +159,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+==== 3D muscle body (models/muscles.glb) ====
+Adapted by Kalib Ismail (https://github.com/kalibismail/hoik-muscle-model) from Z-Anatomy, the libre 3D atlas of anatomy, by
+Gauthier Kervyn (https://github.com/Z-Anatomy/Models-of-human-anatomy), based on BodyParts3D, The Database Center for Life
+Science, by Kousaku Okubo (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html). Z-Anatomy also credits Marcin Zielinski.
+License of the model: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). BodyParts3D: CC BY-SA 2.1 Japan.
+The file is unchanged. When it is shown, PhysiqueQuest makes the muscles larger and changes the body's proportions, recolours the
+muscles, draws fibre lines, uses the head's left half for both sides, leaves out the hidden bones and adds a plain core inside the
+trunk. The adapted shape is available under the same license, CC BY-SA 4.0. It is a simplified picture, not a medical reference.
+
+==== three.js ====
+MIT License, Copyright 2010-2026 three.js authors (https://github.com/mrdoob/three.js/blob/dev/LICENSE)

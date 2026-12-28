@@ -11,12 +11,12 @@ export type TourStep = {
 /** Only the main features, one short idea each. */
 export const TOUR: readonly TourStep[] = [
   { id: 'welcome', path: '/home', target: ['.tabbar'], title: 'Welcome to PhysiqueQuest', text: 'Here is a quick look at the main features. Use these tabs to move around.' },
-  { id: 'train', path: '/coach', target: ['.ch-hero', '.ch-today', '.ch-week'], title: 'Train', text: 'Your workout for the day. Track it with the camera, log it yourself, or review a video.' },
+  { id: 'train', path: '/coach', target: ['.ch-today', '.ch-hero', '.ch-week'], title: 'Train', text: 'Your workout for the day. Track it with the camera, log it yourself, or review a video.' },
   { id: 'eat', path: '/scan', target: ['.sn-log'], title: 'Log your food', text: 'Take a photo, scan a label or search. Your calories for the day add up here.' },
-  { id: 'quests', path: '/quests', target: ['.qx-level'], title: 'Earn rewards', text: 'Workouts, meals and water earn you points, levels and badges.' },
+  { id: 'quests', path: '/quests', target: ['.qx-level'], title: 'Earn rewards', text: 'Workouts, meals and water earn you XP, levels and badges.' },
   { id: 'progress', path: '/home', target: ['.td-weight'], title: 'See your progress', text: 'Tap here for your weight, strength and personal records.' },
   { id: 'phiq', path: '/home', target: ['.td-ask'], title: 'Ask Phiq', text: 'Your assistant for questions about training and food.' },
-  { id: 'profile', path: '/me', target: ['.pf-cols > section:nth-child(1)'], title: 'Make it yours', text: 'Your plan and targets come from these details. You can open this tour again on this page.' },
+  { id: 'profile', path: '/me', target: ['.pf-cols > section:nth-child(1)'], title: 'Make it yours', text: 'Your plan and targets come from these details. Open this tour again from Settings.' },
 ];
 
 /** Opens the tour from anywhere; AppTour listens. */

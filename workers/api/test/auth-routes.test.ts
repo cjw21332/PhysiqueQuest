@@ -108,6 +108,16 @@ describe('POST /api/auth/session/login', () => {
     expect((await app.request('/api/auth/session/login', { method: 'POST', body: '{}', headers: { 'content-type': 'text/plain' } }, env)).status).toBe(415);
   });
 
+  it('lets a class on one Wi-Fi sign in together, and still stops the 151st request in a minute', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-10T02:00:05Z') });
+    try {
+      const db = seed(), app = authRoutes({ db: () => db }), statuses: number[] = [];
+      for (let i = 0; i < 151; i++) statuses.push((await app.request('/api/auth/session/login', json({ email: `nobody${i}@example.com`, password: 'nope' }, { 'cf-connecting-ip': '198.51.100.7' }), env)).status);
+      expect(statuses.slice(0, 150)).not.toContain(429);
+      expect(statuses[150]).toBe(429);
+    } finally { vi.useRealTimers(); }
+  }, 30_000);
+
   it('the 11th attempt for one email within a minute → 429 Too many attempts', async () => {
     const db = seed();
     const app = authRoutes({ db: () => db });
@@ -163,6 +173,21 @@ describe('device sessions (native app shell)', () => {
     const replay = await app.request('/api/auth/session/device/refresh', device({ token: device_token }), env);
     expect(replay.status).toBe(401);
     expect(row.revokedAt).toBeInstanceOf(Date);
+  });
+
+  it('refuses to renew for an account being deleted (403), and for an inactive, missing or signed-out-everywhere user (401)', async () => {
+    const attempt = async (change: (db: ReturnType<typeof seed>) => void) => {
+      const db = seed(), app = authRoutes({ db: () => db }), access = await signedIn(db);
+      const { device_token } = await (await app.request('/api/auth/session/device', device({}, { authorization: `Bearer ${access}` }), env)).json<{ device_token: string }>();
+      change(db);
+      return (await app.request('/api/auth/session/device/refresh', device({ token: device_token }), env)).status;
+    };
+    expect(await attempt(() => {})).toBe(200);
+    expect(await attempt(db => { db.data.account_lifecycle[0].status = 'deleting'; })).toBe(403);
+    expect(await attempt(db => { db.data.account_lifecycle.shift(); })).toBe(403);
+    expect(await attempt(db => { db.data.users[0].isActive = false; })).toBe(401);
+    expect(await attempt(db => { db.data.users.shift(); })).toBe(401);
+    expect(await attempt(db => { db.data.users[0].sessionVersion = 1; })).toBe(401);
   });
 
   it('refuses device routes from a browser (Origin present)', async () => {

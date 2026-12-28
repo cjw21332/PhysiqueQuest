@@ -22,8 +22,13 @@ test('meal diary expands individually saved foods and opens one for editing', as
     await route.fulfill({ json });
   });
   await page.goto('/home');
-  await expect(page.getByRole('img', { name: '180 of 2000 calories logged' })).toBeVisible();
-  await expect(page.getByText('10 / 150 g')).toBeVisible();
+  await expect(page.getByText('180 of 2,000 kcal').first()).toBeVisible();
+  // Home's water card lands on the tracker, once, without moving the app shell.
+  await page.getByRole('button', { name: /Glasses/ }).click();
+  await expect(page.getByRole('heading', { name: 'Water intake' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Water intake' })).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => location.pathname + location.hash)).toBe('/scan');
+  expect(await page.evaluate(() => document.querySelector('.app-shell').scrollTop)).toBe(0);
   await page.goto('/scan');
   await expect(page.getByRole('img', { name: '180 of 2000 calories logged' })).toBeVisible();
   await page.getByRole('button', { name: 'Add one glass of water' }).click();

@@ -1,47 +1,70 @@
-.coach-chat-launcher { position: fixed; z-index: 20; right: max(16px, calc((100vw - 440px) / 2 + 16px)); bottom: calc(88px + var(--sab, 0px)); display: grid; place-items: center; box-sizing: border-box; width: 52px; height: 52px; padding: 8px; border: 2px solid var(--surface); border-radius: 50%; background: var(--green); box-shadow: 0 3px 12px rgb(0 0 0 / 35%); cursor: pointer; }
-.coach-chat-launcher img, .coach-chat-avatar img { display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(0); }
-.coach-chat-avatar { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: var(--green); }
-.coach-chat-launcher > span { position: absolute; top: 0; right: 0; width: 11px; height: 11px; border: 2px solid var(--surface); border-radius: 50%; background: var(--green-dark); }
-.coach-chat-launcher:hover { filter: brightness(1.08); }
-.coach-chat-dialog { position: fixed; inset: auto 0 0; box-sizing: border-box; width: min(100%, 440px); height: min(84dvh, calc(100dvh - var(--sat, 0px) - 16px)); max-height: none; margin: 0 auto; padding: 0; border: 1px solid var(--line); border-radius: 22px 22px 0 0; background: var(--surface); color: var(--ink); overflow: hidden; }
-.coach-chat-dialog::backdrop { background: rgb(0 0 0 / 65%); }
-.coach-chat-dialog[open] { display: flex; flex-direction: column; }
-.coach-chat-header { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.coach-chat-header .coach-chat-avatar { width: 40px; height: 40px; flex: 0 0 40px; padding: 6px; }
-.coach-chat-header div { flex: 1; min-width: 0; }
-.coach-chat-header h2 { margin: 0; font-size: 16px; line-height: 1.25; }
-.coach-chat-header p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-.coach-chat-header button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--muted); }
-.coach-chat-header .coach-chat-clear { padding: 0 8px; font-size: 12px; text-decoration: underline; cursor: pointer; }
-.coach-chat-messages { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 16px; }
-.coach-chat-message { display: flex; align-items: end; gap: 8px; }
-.coach-chat-message .coach-chat-avatar { width: 28px; height: 28px; flex: 0 0 28px; padding: 4px; }
-.coach-chat-message p { max-width: 80%; margin: 0; padding: 14px; border-radius: 16px 16px 16px 4px; background: var(--soft); font-size: 14px; line-height: 1.5; }
-.coach-chat-message + .coach-chat-message, .coach-chat-privacy + .coach-chat-message { margin-top: 12px; }
-.coach-chat-message.user { justify-content: flex-end; }
-.coach-chat-message.user p { background: var(--green); color: var(--surface); border-radius: 16px 16px 4px 16px; }
-.coach-chat-message p { white-space: pre-wrap; overflow-wrap: anywhere; }
-.coach-chat-content { min-width: 0; max-width: 80%; }
-.coach-chat-content p { max-width: none; }
-.coach-chat-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
-.coach-chat-prompts button, .coach-chat-pending button, .coach-chat-retry button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
-.coach-chat-prompts button:focus-visible, .coach-chat-pending button:focus-visible, .coach-chat-retry button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-.coach-chat-pending { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.coach-chat-retry { margin: 14px 0; }
-.coach-chat-retry .coach-chat-error { margin-bottom: 8px; }
-.coach-chat-consent { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 12px; cursor: pointer; }
-.coach-chat-consent input { width: 18px; height: 18px; flex: 0 0 18px; accent-color: var(--green); }
-.coach-chat-privacy.coach-chat-consent-note { margin-top: 0; }
-.coach-chat-privacy, .coach-chat-error { margin: 14px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.coach-chat-error { color: var(--red-dark); }
-.coach-chat-composer { display: flex; flex: 0 0 auto; gap: 10px; padding: 12px 16px calc(12px + var(--sab, 0px)); border-top: 1px solid var(--line); }
-.coach-chat-composer input { flex: 1; min-width: 0; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); color: var(--muted); }
-.coach-chat-composer button { width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 50%; background: var(--line); color: var(--muted); font-size: 22px; }
-.coach-chat-composer button:not(:disabled) { background: var(--green); color: var(--surface); }
-.coach-chat-launcher:focus-visible, .coach-chat-header button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+/* Phiq: an ordinary messaging screen. Full page on a phone, a centred card from 760px. */
+.phiq { position: fixed; inset: 0; box-sizing: border-box; width: 100vw; max-width: 100vw; height: 100dvh; max-height: none; margin: 0; padding: var(--sat, 0px) 0 0; overflow: hidden; border: 0; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; font-size: var(--t-body); line-height: 1.45; }
+.phiq[open] { display: flex; flex-direction: column; }
+.phiq::backdrop { background: rgb(31 36 33 / .48); }
+.phiq :is(h2, h3, p, ul) { margin: 0; }
+.phiq button { font-family: inherit; }
 
-.coach-chat-disclaimer { flex: 0 0 auto; margin: 0; padding: 6px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.4; }
-.coach-chat-sources { margin-top: 6px; color: var(--muted); font-size: 12px; }
-.coach-chat-sources summary { min-height: 32px; display: flex; align-items: center; cursor: pointer; }
-.coach-chat-sources ul { margin: 0 0 4px; padding-left: 18px; overflow-wrap: anywhere; }
-.coach-chat-sources summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.phiq-header { display: flex; flex: none; align-items: center; gap: 8px; min-height: 64px; padding: 6px 4px; border-bottom: var(--hairline); }
+.phiq-header > div { flex: 1; min-width: 0; }
+.phiq-header h2 { font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.phiq-header p { color: var(--muted); font-size: var(--t-cap); line-height: 1.35; }
+.phiq-avatar { display: grid; flex: none; place-items: center; box-sizing: border-box; width: 40px; height: 40px; padding: 7px; border-radius: 50%; background: var(--green); }
+.phiq-avatar img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0) invert(1); }
+
+.phiq-messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px var(--gutter); }
+.phiq-welcome { display: flex; flex-direction: column; align-items: center; min-height: 100%; justify-content: safe center; text-align: center; }
+.phiq-welcome > .phiq-avatar { width: 64px; height: 64px; padding: 12px; }
+.phiq-welcome h3 { margin: 14px 0 20px; font-size: 1.5rem; font-weight: 750; letter-spacing: -.022em; line-height: 1.2; }
+.phiq-prompts { display: grid; gap: 8px; width: 100%; max-width: 420px; }
+.phiq-prompts button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border: 0; border-radius: var(--r); background: var(--raised); box-shadow: var(--shadow); color: var(--ink); font-size: var(--t-body); text-align: left; cursor: pointer; }
+.phiq-prompts button > svg { flex: none; color: var(--green); }
+.phiq-prompts button > svg:last-child { color: var(--gray-mid); }
+.phiq-prompts button > span { flex: 1; }
+.phiq-prompts button:disabled { opacity: .5; cursor: not-allowed; }
+
+.phiq-message { display: flex; align-items: flex-end; gap: 8px; margin-top: 12px; }
+.phiq-message .phiq-avatar, .phiq-pending .phiq-avatar { width: 28px; height: 28px; padding: 5px; }
+.phiq-message.user { justify-content: flex-end; }
+.phiq-bubble { min-width: 0; max-width: min(82%, 480px); padding: 10px 14px; border-radius: 20px 20px 20px 6px; background: var(--soft); }
+.phiq-bubble > p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.phiq-message.user .phiq-bubble { border-radius: 20px 20px 6px 20px; background: var(--green); color: var(--on-green); }
+.phiq-message.is-safety .phiq-bubble { max-width: calc(100% - 36px); background: var(--red-light); }
+.phiq-number { white-space: nowrap; }
+.phiq-call { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; margin-top: 8px; padding: 8px 14px; border-radius: var(--r); background: var(--red-text); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+.phiq-call > svg { flex: none; }
+.phiq-safety-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--red-text); font-size: var(--t-sub); font-weight: 700; }
+.phiq-sources { margin-top: 4px; color: var(--muted); font-size: var(--t-cap); }
+.phiq-sources summary { display: flex; align-items: center; min-height: 40px; color: var(--green); font-weight: 600; cursor: pointer; }
+.phiq-sources ul { padding: 0 0 4px 18px; overflow-wrap: anywhere; }
+.phiq-pending { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.phiq-pending p { padding: 10px 14px; border-radius: 20px 20px 20px 6px; background: var(--soft); color: var(--muted); }
+.phiq-retry { display: grid; justify-items: start; gap: 8px; margin-top: 12px; padding: 14px 16px; border-radius: var(--r); background: var(--red-light); }
+.phiq-retry p { color: var(--red-text); font-size: var(--t-sub); }
+.phiq-retry button:disabled { opacity: .5; }
+.phiq-note { margin-top: 12px; color: var(--muted); font-size: var(--t-sub); text-align: center; }
+
+.phiq-dock { display: flex; flex: none; flex-direction: column; border-top: var(--hairline); background: var(--bg); }
+.phiq-access { max-height: 34dvh; overflow-y: auto; padding: 4px var(--gutter) 0; }
+.phiq-consent-row { display: flex; align-items: center; gap: 4px; }
+.phiq-consent-row .k-icon { margin-right: -12px; color: var(--green); }
+.phiq-consent { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-size: var(--t-sub); font-weight: 600; cursor: pointer; }
+.phiq-consent input { position: relative; flex: none; width: 46px; height: 28px; margin: 0; border-radius: 999px; appearance: none; background: var(--gray-mid); cursor: pointer; }
+.phiq-consent input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: translate .2s ease-out; }
+.phiq-consent input:checked { background: var(--green); }
+.phiq-consent input:checked::before { translate: 18px 0; }
+.phiq-consent-note { color: var(--muted); font-size: var(--t-cap); line-height: 1.4; }
+.phiq-access-details { color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
+.phiq-access-details summary { display: flex; align-items: center; width: fit-content; min-height: 44px; color: var(--green); font-weight: 600; cursor: pointer; }
+.phiq-access-details p { padding-bottom: 8px; }
+.phiq-offline { padding: 4px var(--gutter) 0; color: var(--red-text); font-size: var(--t-sub); font-weight: 600; }
+.phiq-composer { display: flex; align-items: center; gap: 8px; padding: 8px var(--gutter) max(12px, var(--sab, 0px)); }
+.phiq-composer input { flex: 1; min-width: 0; min-height: 48px; border-radius: 24px; }
+.phiq-composer button { display: grid; flex: none; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--green); color: var(--on-green); cursor: pointer; }
+.phiq-composer button:disabled { background: var(--bg-tertiary); color: var(--muted); cursor: not-allowed; }
+.phiq :is(a, button, summary, input):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+@media (min-width: 760px) { .phiq { inset: auto 0 max(16px, var(--sab, 0px)); margin: 0 auto; width: 440px; height: min(760px, calc(100dvh - 32px)); padding-top: 0; border-radius: var(--r-sheet); } }
+/* Short screens: keep the conversation in view. */
+@media (max-height: 480px) { .phiq-header { min-height: 52px; padding-block: 2px; } .phiq-access { max-height: 26dvh; } .phiq-welcome > .phiq-avatar { display: none; } }
+:root[data-large-text=true] .phiq-access { max-height: 24dvh; }

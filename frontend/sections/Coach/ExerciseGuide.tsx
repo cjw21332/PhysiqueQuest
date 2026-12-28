@@ -7,6 +7,8 @@ import videoFallbacks from '../../lib/exerciseVideoFallbacks.json';
 import gifFallbacks from '../../lib/exerciseGifFallbacks.json';
 import Sheet from '../../components/Sheet';
 import { Icon } from '../Home/icons';
+import './library.css';
+import { muscleLabel } from './programModel';
 
 type Fallback = { url: string; sourceName: string; relation: string };
 const videos = videoFallbacks as Record<string, Fallback>, gifs = gifFallbacks as Record<string, Fallback>;
@@ -35,20 +37,20 @@ export default function ExerciseGuide({ exerciseId, name, equipment, onClose }: 
   const muscles = detail?.targetMuscles?.length ? detail.targetMuscles : detail?.targetMuscle ? [detail.targetMuscle] : [];
   const fail = (url: string) => setFailed(current => [...current, url]);
 
-  return <Sheet title={titleCase(name)} onClose={onClose} description={[equipment, muscles.join(', ') && `Targets ${muscles.join(', ')}`].filter(Boolean).join(' · ') || undefined}>
-    <div className="wo-guide">
-      <div className="wo-guide-media">
+  return <Sheet title={titleCase(name)} onClose={onClose} description={[equipment && titleCase(equipment), muscles.join(', ') && `Targets ${[...new Set(muscles.map(muscleLabel))].join(', ')}`].filter(Boolean).join(' · ') || undefined}>
+    <div className="lx-detail">
+      <div className="lx-guide-media">
         {!detail && !error ? <p role="status">Loading demonstration…</p>
           : source?.kind === 'video' ? <video key={source.url} controls playsInline preload="metadata" aria-label={`Demonstration of ${titleCase(name)}`} src={source.url} onError={() => fail(source.url)}/>
           : source && play ? <img key={source.url} src={source.url} alt={`Demonstration of ${titleCase(name)}`} onError={() => fail(source.url)}/>
           : source ? <button type="button" className="pq-button" onClick={() => setPlay(true)}><Icon name="play" size={16}/>Play demonstration</button>
           : <p>{error || sources.length ? 'The demonstration could not load.' : 'No demonstration is available for this exercise.'}</p>}
       </div>
-      {source?.note && <p className="wo-guide-note">{source.note}</p>}
+      {source?.note && <p className="lx-note">{source.note}</p>}
       {(error || (sources.length > 0 && !source)) && <button type="button" className="pq-button" onClick={() => setRetry(value => value + 1)}>Try again</button>}
-      {detail && <><h3>How to do it</h3>{detail.instructions?.length ? <ol>{detail.instructions.map((step, index) => <li key={index}>{step.replace(/^Step\s*\d+\s*[:.\-]?\s*/i, '')}</li>)}</ol> : <p>No instructions are available for this exercise.</p>}</>}
-      {!!detail?.checks?.length && <><h3>Form cues</h3><ul>{detail.checks.map((cue, index) => <li key={index}>{cue}</li>)}</ul></>}
-      {detail && <p className="wo-guide-note">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a></p>}
+      {detail && <section className="lx-steps"><h3>How to do it</h3>{detail.instructions?.length ? <ol>{detail.instructions.map((step, index) => <li key={index}><span aria-hidden="true">{index + 1}</span><p>{step.replace(/^Step\s*\d+\s*[:.\-]?\s*/i, '')}</p></li>)}</ol> : <p>No instructions are available for this exercise.</p>}</section>}
+      {!!detail?.checks?.length && <section className="lx-cues"><h3>Form cues</h3><ul>{detail.checks.map((cue, index) => <li key={index}><Icon name="check" size={18}/>{cue}</li>)}</ul></section>}
+      {detail && <p className="lx-note">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a></p>}
     </div>
   </Sheet>;
 }

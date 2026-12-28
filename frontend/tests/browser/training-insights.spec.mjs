@@ -29,6 +29,7 @@ test('training insights load, switch range, chart one muscle and recover from an
   });
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/progress');
+  await page.getByRole('button', { name: 'Lifts', exact: true }).click();
   const volume = page.getByRole('region', { name: 'Training volume' });
   await expect(volume.getByRole('alert')).toContainText('Training volume could not load.');
   broken = false;
@@ -40,10 +41,12 @@ test('training insights load, switch range, chart one muscle and recover from an
   await expect.poll(() => asked.includes('7D')).toBe(true);
   await expect(volume.getByRole('img', { name: /Training volume per day: .*1,000 kg/ })).toBeVisible();
 
+  const models = []; page.on('request', request => { if (request.url().endsWith('.glb')) models.push(request.url()); });
   await page.getByRole('button', { name: 'Muscles', exact: true }).click();
   const muscles = page.getByRole('region', { name: 'Muscles trained' });
   await expect(muscles.getByRole('img', { name: 'Muscles by sets: Chest 4, Core 1.' })).toBeVisible();
-  await expect(muscles.locator('.ch-map path[fill="#0b5d42"]').first()).toBeAttached();
+  await expect(muscles.locator('canvas[data-ready]')).toBeVisible();
+  expect(models).toHaveLength(1);
   await muscles.getByRole('button', { name: /^Core/ }).click();
   await expect(muscles.getByRole('img', { name: /Core sets per day: .*1 of 5/ })).toBeVisible();
   const plot = muscles.locator('.ch-plot'), box = await plot.boundingBox();
@@ -59,4 +62,13 @@ test('training insights load, switch range, chart one muscle and recover from an
   await page.getByRole('region', { name: 'Estimated 1-rep max' }).getByRole('button', { name: '90 days' }).click();
   await expect(page.locator('.ch-marks circle').first()).toBeAttached();
   expect(await page.locator('.ch-marks animate, .ch-spark animate').count()).toBe(0);
+
+  // A phone with little memory gets the flat drawing with the same colours, and never downloads the model.
+  models.length = 0;
+  await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { value: 2 }));
+  await page.goto('/progress');
+  await page.getByRole('button', { name: 'Muscles', exact: true }).click();
+  await expect(muscles.locator('.ch-map path[fill="#0b5d42"]').first()).toBeAttached();
+  await expect(muscles.locator('canvas')).toHaveCount(0);
+  expect(models).toEqual([]);
 });

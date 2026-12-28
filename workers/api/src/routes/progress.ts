@@ -10,8 +10,24 @@ import type { Env } from '../env';
 
 const COLL = 'progress_entries';
 const Entry = defineModel({ defaults: {} });
-const METRICS = ['weight', 'chest', 'waist', 'arms', 'benchPress'];
+export const METRICS = ['weight', 'chest', 'waist', 'arms', 'benchPress'];
 type Dto = { metric: string; value: number; unit: string; measuredAt: string };
+
+/** GET /progress' body after its parameter checks (also part of GET /home). */
+export async function listProgress(db: Db, userId: string, metric: string, limit: number, skip: number) {
+  const filter: Doc = { userId: new ObjectId(userId), ...(metric ? { metric } : {}) };
+  const rows = await db.collection(COLL).find(filter, { sort: { measuredAt: -1, _id: -1 }, skip, limit: Math.min(Math.max(limit, 1), 365) });
+  return rows.map(row => Entry.toJSON(row, { hydrated: true }));
+}
+
+const NEWEST = { sort: { measuredAt: -1, _id: -1 } } as const;
+/** Every measurement, as GET /home reads them. */
+export const ALL_PROGRESS = { filter: { metric: { $in: METRICS } }, ...NEWEST };
+/** listProgress(metric, 365, 0) for every metric, from one read. */
+export async function listAllProgress(db: Db, userId: string) {
+  const rows = await db.collection(COLL).find({ userId: new ObjectId(userId), ...ALL_PROGRESS.filter }, NEWEST);
+  return Object.fromEntries(METRICS.map(metric => [metric, rows.filter(row => row.metric === metric).slice(0, 365).map(row => Entry.toJSON(row, { hydrated: true }))]));
+}
 
 export function progressRoutes(deps: { db?: (env: Env) => Db } = {}) {
   const dbOf = (env: Env) => (deps.db ?? getDb)(env);
@@ -34,10 +50,8 @@ export function progressRoutes(deps: { db?: (env: Env) => Db } = {}) {
       const limit = parseIntPipe(c.req.query('limit'), 90);
       const skip = parseIntPipe(c.req.query('skip'), 0);
       if (metric && !METRICS.includes(metric)) throw httpError(400, 'Invalid measurement metric');
-      const filter: Doc = { userId: new ObjectId(c.var.user.userId), ...(metric ? { metric } : {}) };
       if (!Number.isSafeInteger(skip) || skip < 0) throw httpError(400, 'Invalid measurement offset');
-      const rows = await dbOf(c.env).collection(COLL).find(filter, { sort: { measuredAt: -1, _id: -1 }, skip, limit: Math.min(Math.max(limit, 1), 365) });
-      return ok(c, rows.map(row => Entry.toJSON(row, { hydrated: true })));
+      return ok(c, await listProgress(dbOf(c.env), c.var.user.userId, metric, limit, skip));
     });
 
     r.delete('/progress/:id', async c => {

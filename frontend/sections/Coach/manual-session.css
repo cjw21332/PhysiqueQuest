@@ -1,28 +1,27 @@
-/* Sheets for the workout log: keypad, effort, set type, rename and exercise picker. The log itself is workout.css. */
+/* Sheets for the workout log: keypad, effort, set type and exercise picker. The log itself is workout.css. */
 .keypad-backdrop { position: fixed; inset: 0; z-index: 99; background: rgb(31 36 33 / .48); animation: keypad-fade .18s ease-out; }
 @keyframes keypad-rise { from { transform: translateY(24px); opacity: .4; } }
 @keyframes keypad-fade { from { opacity: 0; } }
-.routine-session.routine-session.routine-session :is(.workout-keypad, .workout-editor[open], .exercise-picker[open]) { position: fixed; inset: auto 0 0; z-index: 100; box-sizing: border-box; width: min(100%, 560px); max-width: 100%; max-height: calc(100dvh - 24px); margin: auto auto 0; padding: 20px var(--gutter) calc(20px + var(--sab, 0px)); overflow-y: auto; border: 0; border-top: var(--hairline); border-radius: var(--r-sheet) var(--r-sheet) 0 0; outline: none; background: var(--raised); box-shadow: none; color: var(--ink); text-align: left; animation: keypad-rise .22s cubic-bezier(.2, .8, .2, 1); }
-.routine-session.routine-session.routine-session :is(.workout-editor, .exercise-picker)::backdrop { background: rgb(31 36 33 / .48); }
-.routine-session.routine-session.routine-session :is(.keypad-grip, .xp-grip) { display: none; }
-.routine-session.routine-session.routine-session :is(.workout-keypad h2, .workout-editor h2, .xp-head h2) { margin: 0; color: var(--ink); font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; text-transform: none; }
-.routine-session.routine-session.routine-session :is(.workout-keypad header, .workout-editor header) { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0; }
+.routine-session.routine-session.routine-session :is(.workout-keypad, .exercise-picker[open]) { position: fixed; inset: auto 0 0; z-index: 100; box-sizing: border-box; width: min(100%, 560px); max-width: 100%; max-height: calc(100dvh - 24px); margin: auto auto 0; padding: 20px var(--gutter) calc(20px + var(--sab, 0px)); overflow-y: auto; border: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; outline: none; background: var(--raised); box-shadow: none; color: var(--ink); text-align: left; animation: keypad-rise .22s cubic-bezier(.2, .8, .2, 1); }
+.routine-session.routine-session.routine-session .exercise-picker::backdrop { background: rgb(31 36 33 / .48); }
+.routine-session.routine-session.routine-session :is(.keypad-grip) { display: none; }
+.routine-session.routine-session.routine-session :is(.workout-keypad h2) { margin: 0; color: var(--ink); font-size: 1.375rem; font-weight: 700; letter-spacing: -.022em; line-height: 1.25; text-transform: none; }
+.routine-session.routine-session.routine-session .workout-keypad header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0; }
 .routine-session.routine-session.routine-session .workout-keypad header { align-items: center; }
-.routine-session.routine-session.routine-session :is(.workout-editor header p, .xp-head p) { margin: 8px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
 .routine-session.routine-session.routine-session .workout-keypad button { min-width: 44px; min-height: 44px; border: 0; border-radius: var(--r); background: none; color: var(--ink); font-weight: 600; }
 .routine-session.routine-session.routine-session .workout-keypad :is(.keypad-cancel, .keypad-clear) { padding: 0; color: var(--muted); font-size: var(--t-body); }
 .routine-session.routine-session.routine-session .keypad-display { display: flex; align-items: flex-end; gap: 12px; margin: 4px 0 8px; }
-.routine-session.routine-session.routine-session .workout-keypad output { display: flex; flex: 1; align-items: baseline; gap: 8px; min-width: 0; overflow: hidden; color: var(--ink); font-size: 72px; font-weight: 800; letter-spacing: -.05em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .workout-keypad output { display: flex; flex: 1; align-items: baseline; gap: 8px; min-width: 0; overflow: hidden; color: var(--ink); font-size: min(4.5rem, 20vw); font-weight: 750; letter-spacing: -.05em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .routine-session.routine-session.routine-session .workout-keypad output.is-empty { color: var(--muted); }
 .routine-session.routine-session.routine-session .workout-keypad output small { color: var(--muted); font-size: var(--t-section); font-weight: 500; letter-spacing: 0; }
-.routine-session.routine-session.routine-session .is-effort output { font-size: 52px; }
-.routine-session.routine-session.routine-session .keypad-units { display: grid; grid-template-columns: 1fr 1fr; border-bottom: var(--hairline); }
-.routine-session.routine-session.routine-session .workout-keypad .keypad-units button { min-height: 48px; margin-bottom: -1px; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); font-size: var(--t-body); }
-.routine-session.routine-session.routine-session .workout-keypad .keypad-units button[aria-pressed="true"] { border-bottom-color: var(--green); color: var(--ink); }
+.routine-session.routine-session.routine-session .is-effort output { font-size: min(3.25rem, 15vw); }
+.routine-session.routine-session.routine-session .keypad-units { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 15px; background: var(--soft); }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-units button { min-height: 44px; border-radius: 11px; color: var(--muted); font-size: var(--t-body); }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-units button[aria-pressed="true"] { background: var(--raised); box-shadow: 0 2px 6px rgb(31 36 33 / .1); color: var(--ink); }
 .routine-session.routine-session.routine-session .keypad-nudges { display: flex; gap: 8px; margin: 12px 0 4px; }
-.routine-session.routine-session.routine-session .workout-keypad .keypad-nudges button { flex: 1; min-height: 48px; border: var(--hairline); font-size: var(--t-body); font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-nudges button { flex: 1; min-height: 48px; background: var(--soft); font-size: var(--t-body); font-variant-numeric: tabular-nums; }
 .routine-session.routine-session.routine-session .keypad-digits { display: grid; grid-template-columns: repeat(3, 1fr); }
-.routine-session.routine-session.routine-session .workout-keypad .keypad-digits button { min-height: 58px; font-size: 28px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-digits button { min-height: 58px; font-size: min(1.75rem, 42px); font-weight: 500; font-variant-numeric: tabular-nums; }
 .routine-session.routine-session.routine-session .workout-keypad .keypad-digits button:active:not(:disabled) { background: var(--line); }
 .routine-session.routine-session.routine-session .keypad-digits button:disabled:not(.keypad-erase) { visibility: hidden; }
 .routine-session.routine-session.routine-session .workout-keypad .keypad-digits .keypad-erase { display: grid; place-items: center; }
@@ -30,85 +29,37 @@
 .routine-session.routine-session.routine-session .keypad-hint { margin: 12px 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
 .routine-session.routine-session.routine-session .keypad-picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .routine-session.routine-session.routine-session .keypad-picks.is-rir { grid-template-columns: repeat(3, 1fr); }
-.routine-session.routine-session.routine-session .workout-keypad .keypad-picks button { min-height: 56px; border: var(--hairline); font-size: var(--t-section); font-variant-numeric: tabular-nums; }
-.routine-session.routine-session.routine-session .workout-keypad .keypad-picks button[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
-.routine-session.routine-session.routine-session .workout-keypad .keypad-done { position: sticky; bottom: 0; width: 100%; min-height: 52px; margin-top: 12px; background: var(--green); color: var(--surface); font-size: var(--t-body); font-weight: 700; }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-picks button { min-height: 56px; border: 2px solid transparent; background: var(--soft); font-size: var(--t-section); font-variant-numeric: tabular-nums; }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-picks button[aria-pressed="true"] { border-color: var(--green); background: var(--green-light); color: var(--green); }
+.routine-session.routine-session.routine-session .workout-keypad .keypad-done { position: sticky; bottom: 0; width: 100%; min-height: 56px; margin-top: 12px; background: var(--green); color: var(--surface); font-size: var(--t-body); font-weight: 700; }
 .routine-session.routine-session.routine-session .set-type-options { display: grid; margin-top: 8px; }
-.routine-session.routine-session.routine-session .workout-keypad .set-type-option { --t: var(--ink); display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 0; border-bottom: var(--hairline); border-radius: 0; text-align: left; }
+.routine-session.routine-session.routine-session .workout-keypad .set-type-option { --t: var(--ink); display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; padding: 8px 0; text-align: left; }
 .routine-session.routine-session.routine-session .set-type-option.is-warmup { --t: var(--amber); }
 .routine-session.routine-session.routine-session .set-type-option.is-drop { --t: var(--violet); }
-.routine-session.routine-session.routine-session .set-type-option.is-failure { --t: var(--red-line); }
-.routine-session.routine-session.routine-session .set-type-badge { flex: 0 0 32px; color: var(--t); font-size: 24px; font-weight: 700; }
+.routine-session.routine-session.routine-session .set-type-option.is-failure { --t: var(--red-text); }
+.routine-session.routine-session.routine-session .set-type-badge { flex: 0 0 32px; color: var(--t); font-size: 1.5rem; font-weight: 700; }
 .routine-session.routine-session.routine-session .set-type-text { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .routine-session.routine-session.routine-session .set-type-text strong { font-size: var(--t-body); font-weight: 600; }
 .routine-session.routine-session.routine-session .set-type-text small { color: var(--muted); font-size: var(--t-sub); font-weight: 400; line-height: 1.45; }
 .routine-session.routine-session.routine-session .set-type-check { flex: none; width: 20px; color: var(--green); }
-.routine-session.routine-session.routine-session .workout-editor form { display: grid; gap: 8px; margin-top: 20px; }
-.routine-session.routine-session.routine-session .workout-editor label { color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
-.routine-session.routine-session.routine-session .workout-editor-field { position: relative; display: flex; align-items: center; }
-.routine-session.routine-session.routine-session .workout-editor-field input { box-sizing: border-box; width: 100%; min-height: 52px; padding: 12px 48px 12px 14px; border: var(--hairline); border-radius: var(--r); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--t-body); }
-.routine-session.routine-session.routine-session .workout-editor-field input:focus { border-color: var(--green); outline: none; }
-.routine-session.routine-session.routine-session .workout-editor :is(.workout-editor-close, .workout-editor-clear) { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); }
-.routine-session.routine-session.routine-session .workout-editor .workout-editor-close { margin: -7px -12px 0 0; }
-.routine-session.routine-session.routine-session .workout-editor .workout-editor-clear { position: absolute; right: 4px; color: var(--muted); }
-.routine-session.routine-session.routine-session .workout-editor-count { justify-self: end; color: var(--muted); font-size: var(--t-cap); }
-.routine-session.routine-session.routine-session .workout-editor-error { margin: 0; color: var(--red-line); font-size: var(--t-sub); }
-.routine-session.routine-session.routine-session .workout-editor-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 12px; }
-.routine-session.routine-session.routine-session .workout-editor-actions button { min-height: 52px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--ink); font-size: var(--t-body); font-weight: 600; }
-.routine-session.routine-session.routine-session .workout-editor-actions .workout-editor-save { border-color: var(--green); background: var(--green); color: var(--surface); font-weight: 700; }
 
 /* Exercise picker: search, chips and a list; the footer button confirms */
 .routine-session.routine-session.routine-session .exercise-picker[open] { height: 92dvh; max-height: none; padding: 0; overflow: hidden; }
-.routine-session.routine-session.routine-session .xp-sheet { display: flex; flex-direction: column; height: 100%; }
-.routine-session.routine-session.routine-session .xp-head { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 24px 10px 0 var(--gutter); }
-.routine-session.routine-session.routine-session .xp-head p b { color: var(--ink); font-weight: 600; }
-.routine-session.routine-session.routine-session .exercise-picker :is(.xp-close, .xp-clear) { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); }
-.routine-session.routine-session.routine-session .exercise-picker .xp-close { margin-top: -7px; }
-.routine-session.routine-session.routine-session .xp-search { display: flex; flex: none; align-items: center; gap: 10px; min-height: 52px; margin: 16px var(--gutter) 0; padding: 0 4px 0 14px; border: var(--hairline); border-radius: var(--r); background: var(--surface); color: var(--muted); }
-.routine-session.routine-session.routine-session .xp-search:focus-within { border-color: var(--green); }
-.routine-session.routine-session.routine-session .xp-search input { flex: 1; min-width: 0; height: 50px; padding: 0; border: 0; outline: none; background: none; color: var(--ink); font-size: var(--t-body); }
-.routine-session.routine-session.routine-session .xp-search input::-webkit-search-cancel-button { display: none; }
-.routine-session.routine-session.routine-session .xp-chips { display: flex; flex: none; gap: 8px; padding: 12px var(--gutter) 4px; overflow-x: auto; scrollbar-width: none; }
-.routine-session.routine-session.routine-session .xp-chips::-webkit-scrollbar { display: none; }
-.routine-session.routine-session.routine-session .xp-chips button { flex: none; min-height: 44px; padding: 0 14px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--muted); font-size: var(--t-sub); font-weight: 600; }
-.routine-session.routine-session.routine-session .xp-chips button[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); color: var(--ink); }
-.routine-session.routine-session.routine-session .xp-scroll { flex: 1; min-height: 0; padding: 0 var(--gutter) 16px; overflow-y: auto; overscroll-behavior: contain; }
-.routine-session.routine-session.routine-session .xp-group { position: sticky; top: 0; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; margin: 0; padding: 20px 0 8px; background: var(--raised); color: var(--ink); font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; }
-.routine-session.routine-session.routine-session .xp-group span { color: var(--muted); font-size: var(--t-sub); font-weight: 400; letter-spacing: 0; }
-.routine-session.routine-session.routine-session .xp-list { display: grid; margin: 0; padding: 0; list-style: none; }
-.routine-session.routine-session.routine-session .xp-list li { border-bottom: var(--hairline); }
-.routine-session.routine-session.routine-session .xp-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 0; border: 0; border-radius: 0; background: none; color: var(--ink); text-align: left; }
-.routine-session.routine-session.routine-session .xp-list button:focus-visible { outline-offset: -2px; }
-.routine-session.routine-session.routine-session .xp-text { display: grid; flex: 1; gap: 2px; min-width: 0; }
-.routine-session.routine-session.routine-session .xp-text strong { font-size: var(--t-body); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
-.routine-session.routine-session.routine-session :is(.xp-text small, .xp-tag) { color: var(--muted); font-size: var(--t-cap); font-weight: 400; line-height: 1.45; }
-.routine-session.routine-session.routine-session .xp-tags { display: flex; flex-wrap: wrap; gap: 0 12px; }
-.routine-session.routine-session.routine-session .xp-tag.is-match { color: var(--ink); font-weight: 600; }
-.routine-session.routine-session.routine-session .xp-check { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border: 1px solid var(--muted); border-radius: 50%; color: var(--surface); }
-.routine-session.routine-session.routine-session .is-selected .xp-check { border-color: var(--green); background: var(--green); }
-.routine-session.routine-session.routine-session .xp-list.is-loading span { display: block; width: 55%; height: 10px; margin: 26px 0; background: var(--line); }
-.routine-session.routine-session.routine-session .xp-note { margin: 0; padding: 12px 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; }
-.routine-session.routine-session.routine-session .xp-note.is-error { color: var(--red-line); }
-.routine-session.routine-session.routine-session .exercise-picker .xp-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font-weight: 600; }
-.routine-session.routine-session.routine-session .xp-foot { display: grid; flex: none; padding: 12px var(--gutter) calc(12px + var(--sab, 0px)); border-top: var(--hairline); }
-.routine-session.routine-session.routine-session .exercise-picker .xp-confirm { min-height: 52px; padding: 0 16px; overflow: hidden; border: 0; border-radius: var(--r); background: var(--green); color: var(--surface); font-size: var(--t-body); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.routine-session.routine-session.routine-session .exercise-picker .xp-confirm:disabled { opacity: 1; background: var(--line); color: var(--muted); }
 
 /* Tablets: the picker is a centred dialog, not a sheet */
 @media (min-width: 768px) and (min-height: 521px) {
   .routine-session.routine-session.routine-session .exercise-picker[open] { --w: min(600px, 92vw); inset: 0 auto 0 calc(50vw - var(--w) / 2); width: var(--w); height: min(82dvh, 760px); margin: auto 0; border: var(--hairline); border-radius: var(--r-sheet); }
 }
 @media (max-height: 640px) {
-  .routine-session.routine-session.routine-session .workout-keypad .keypad-digits button { min-height: 46px; font-size: 24px; }
-  .routine-session.routine-session.routine-session .workout-keypad output { font-size: 48px; }
+  .routine-session.routine-session.routine-session .workout-keypad .keypad-digits button { min-height: 46px; font-size: 1.5rem; }
+  .routine-session.routine-session.routine-session .workout-keypad output { font-size: min(3rem, 14vw); }
   .routine-session.routine-session.routine-session .keypad-nudges { display: none; }
 }
 @media (max-height: 520px) {
   .routine-session.routine-session.routine-session .exercise-picker[open] { height: 100dvh; border-radius: 0; }
-  .routine-session.routine-session.routine-session .xp-head p { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .keypad-backdrop, .routine-session.routine-session.routine-session :is(.workout-keypad, .workout-editor[open], .exercise-picker[open]) { animation: none; }
+  .keypad-backdrop, .routine-session.routine-session.routine-session :is(.workout-keypad, .exercise-picker[open]) { animation: none; }
 }
 /* Phone on its side: value and Done on the left, digits on the right, nothing to scroll. */
 @media (max-height: 480px) and (min-width: 560px) {

@@ -50,7 +50,7 @@ export default function AuthOutcomeModal({ kind, email, locked = false, onPrimar
     : kind === 'email-registered'
     ? `${email || 'This email'} already has a PhysiqueQuest account. Log in instead, or use a different email address you can access.`
     : kind === 'registration-verified'
-      ? `Registration is not complete until you finish your profile. It takes four quick steps, about two minutes.`
+      ? `Registration is not complete until you finish your profile. It takes about two minutes.`
       : item.description;
 
   return <dialog ref={dialogRef} className="pq-sheet" aria-modal="true" aria-labelledby="auth-outcome-title" aria-describedby="auth-outcome-description" onCancel={event => { event.preventDefault(); onClose?.(); }}>

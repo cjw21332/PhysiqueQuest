@@ -12,7 +12,7 @@ describe('shared auth throttling', () => {
     }) };
     const guard = new AuthThrottleGuard(model as any);
     const context = (url: string): any => ({ switchToHttp: () => ({ getRequest: () => ({ method: 'POST', url, ip: '192.0.2.1', body: {} }), getResponse: () => ({ setHeader: vi.fn() }) }) });
-    for (let i = 0; i < 30; i++) await guard.canActivate(context('/api/auth/session/login'));
+    for (let i = 0; i < 150; i++) await guard.canActivate(context('/api/auth/session/login'));
     await expect(guard.canActivate(context('/api/auth/session/login'))).rejects.toThrow('Too many attempts');
     await expect(guard.canActivate(context('/api/auth/session/admin-login'))).resolves.toBe(true);
     await expect(guard.canActivate(context('/api/auth/session/admin-login/verify'))).resolves.toBe(true);

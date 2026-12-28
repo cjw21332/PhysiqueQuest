@@ -194,6 +194,7 @@ export default function RegisterPage() {
             email={email}
             onComplete={finishCalibration}
             submitError={calibrationError}
+            onBack={pendingEmail || googleDraft ? () => { setCalibrating(false); setPendingEmail(null); } : undefined}
             pendingDraftKey={pendingEmail || googleDraft ? pendingCalibrationDraftKey(email) : undefined}
           />
         </div>
@@ -238,6 +239,7 @@ export default function RegisterPage() {
             consent={consent}
             onConsentChange={setConsent}
             onForgotPassword={() => {}}
+            onBack={() => { if (window.history.length > 1) window.history.back(); else navigate('/launch'); }}
             busy={creatingAccount}
             emailInputRef={emailInputRef}
           />

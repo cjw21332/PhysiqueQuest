@@ -30,6 +30,9 @@ test('home shows a 7-day summary built from logged data', async ({ page }, info)
   await expect(week).toBeVisible();
   // 3 logged days in the window: (1200 + 1000 + 800) / 3 = 1000 kcal, (60 + 50 + 40) / 3 = 50 g protein.
   const values = week.locator('dd');
+  await expect(values.first()).toBeHidden();
+  await week.locator('summary').click();
+  await expect(values.first()).toBeVisible();
   await expect(values.nth(0)).toHaveText('1,000 of 2,000 kcal');
   await expect(values.nth(1)).toHaveText('50 of 150 g');
   await expect(values.nth(2)).toHaveText('2 of 7'); // today and 2 days ago; 9 days ago is outside the window
@@ -52,10 +55,8 @@ test('add food suggests foods from the account diary, most frequent first', asyn
 test('photo source offers a nutrition label scan', async ({ page }) => {
   await mockApi(page);
   await page.goto('/scan');
-  await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'Add food' });
-  await dialog.getByRole('button', { name: /Scan a nutrition label/ }).click();
-  const camera = page.getByRole('dialog', { name: 'Label Scanner' });
+  await page.getByRole('button', { name: 'Label', exact: true }).click();
+  const camera = page.getByRole('dialog', { name: 'Label scanner' });
   await expect(camera).toBeVisible();
   await expect(camera.getByText('Fit the Nutrition Facts panel inside the frame.')).toBeVisible();
   await expect(camera.getByText(/your meal/i)).toHaveCount(0);

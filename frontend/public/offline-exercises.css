@@ -1,1 +1,29 @@
-:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b0f15;color:#f3f6f3}body{margin:0}main{max-width:720px;margin:auto;padding:24px 18px 48px}header p{color:#adbab2}header p:first-child{color:#a3ec72;font-size:12px;letter-spacing:.1em}h1{font-size:28px}label{display:grid;gap:6px;color:#bac5be;font-size:13px}input,select,button{font:inherit;color:inherit;background:#18211d;border:1px solid #415349;border-radius:8px;padding:10px;min-height:44px}input,select{width:100%;box-sizing:border-box}.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}button{cursor:pointer}#items button{display:block;width:100%;text-align:left;margin:6px 0}#items small{display:block;color:#b2c0b7;margin-top:4px}nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}a{color:#a3ec72}dialog{width:min(90%,560px);max-height:80vh;border:1px solid #415349;border-radius:16px;background:#111a15;color:inherit}dialog::backdrop{background:#000a}dialog img{max-width:100%;max-height:250px}li{padding:4px}
+/* Standalone offline page: it loads without the app, so the daylight colours are written out here. */
+:root{color-scheme:light;font-family:Inter,system-ui,sans-serif;background:#faf7f1;color:#1f2421;line-height:1.45}
+body{margin:0;text-transform:none}
+main{max-width:720px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 22px calc(48px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+h1{margin:0;font-size:1.875rem;letter-spacing:-.022em;line-height:1.15}
+header p{margin:8px 0 20px;color:#5f665f}
+label{display:grid;gap:6px;font-size:.9375rem;font-weight:600}
+input,select,button{box-sizing:border-box;min-height:48px;padding:10px 16px;border:1px solid #ddd6c8;border-radius:16px;background:#fff;color:inherit;font:inherit;font-weight:400}
+input,select{width:100%;min-width:0;font-size:max(16px,1rem)}
+button{cursor:pointer;border:0;background:#f1ede4;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid #0b5d42;outline-offset:2px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:12px;margin:16px 0}
+#count{margin:20px 0 4px;color:#5f665f;font-size:.9375rem}
+#items{margin:0 -12px;text-transform:capitalize}
+#items button{display:block;width:100%;min-height:62px;padding:9px 12px;background:none;text-align:left}
+#items button:active{background:#f1ede4}
+#items small{display:block;color:#5f665f;font-size:.8125rem;font-weight:400}
+nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+a{display:inline-block;padding:12px 0;color:#0b5d42;font-weight:600}
+.credit{color:#5f665f;font-size:.8125rem}
+dialog{box-sizing:border-box;width:min(100% - 24px,560px);max-height:88dvh;padding:20px;border:0;border-radius:28px;background:#faf7f1;color:inherit}
+dialog::backdrop{background:rgb(31 36 33/.48)}
+dialog h2,#metadata{text-transform:capitalize}
+dialog h2{margin:16px 0 4px;font-size:1.5rem;line-height:1.15}
+#metadata{margin:0 0 16px;color:#5f665f}
+#media{border-radius:16px;background:#fff;padding:8px;text-align:center}
+dialog img{max-width:100%;max-height:250px}
+li{padding:4px 0}

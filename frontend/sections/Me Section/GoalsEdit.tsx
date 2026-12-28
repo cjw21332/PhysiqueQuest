@@ -3,6 +3,8 @@ import { useState } from 'react';
 import type { Profile } from '../Home/types';
 import MeEditLayout from './MeEditLayout';
 import { GoalPicker } from '../Auth/SetupPickers';
+import RulerField from './RulerField';
+import './me.css';
 import { goalCalorieEstimate, goalPace } from '../../lib/goalProjection';
 import { formatLocalDate } from '../../lib/localDate.mjs';
 
@@ -49,21 +51,15 @@ export default function GoalsEdit({ profile, onBack, onSave, error }: Props) {
       <GoalPicker value={data.goal} onChange={goal => setField('goal', goal)} />
       {calories !== null && <p className="k-note" role="status">Estimated daily target: about <b>{calories.toLocaleString()} kcal</b>.</p>}
 
-      <div className="f-grid">
-        <label className="k-field">
-          <span className="k-label">Target weight</span>
-          <div className="f-box">
-            <input type="number" inputMode="decimal" value={data.targetWeight} min={25} max={350} step="0.1" onChange={e => setField('targetWeight', e.target.value)} />
-            <small>{profile.weightUnit || 'kg'}</small>
-          </div>
-        </label>
-        <label className="k-field">
-          <span className="k-label">Target date</span>
-          <div className="f-box">
-            <input type="date" value={data.targetDate} onChange={e => setField('targetDate', e.target.value)} aria-label="Target date" />
-          </div>
-        </label>
+      <div className="k-group">
+        <RulerField label="Target weight" unit={unit} value={data.targetWeight} {...(/lb/.test(unit) ? { min: 55.2, max: 771.6, step: 0.2 } : { min: 25, max: 350, step: 0.1 })} start={current || (/lb/.test(unit) ? 154 : 70)} onChange={value => setField('targetWeight', value)}/>
       </div>
+      <label className="k-field">
+        <span className="k-label">Target date</span>
+        <div className="f-box">
+          <input type="date" value={data.targetDate} onChange={e => setField('targetDate', e.target.value)} aria-label="Target date" />
+        </div>
+      </label>
 
       {current > 0 && Number(data.targetWeight) > 0 && <div className="f-pace" role="status">
         <div><span>Current</span><b>{current} {unit}</b></div>

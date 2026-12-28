@@ -10,6 +10,7 @@ import { SessionService } from '../src/auth/session.service.js';
 import { PasswordRecoveryService } from '../src/auth/password-recovery.service.js';
 import { sessionCookieOptions } from '../src/auth/session-cookie.js';
 import { GoogleAuthService } from '../src/auth/google-auth.service.js';
+import { EarlyAccessService } from '../src/auth/early-access.service.js';
 import { JwtAuthGuard } from '../src/auth/jwt-auth.guard.js';
 
 describe('httpOnly session cookie boundary', () => {
@@ -22,7 +23,7 @@ describe('httpOnly session cookie boundary', () => {
       { provide: EmailVerificationService, useValue: { request: async () => ({ accepted: true }) } },
       { provide: AuthService, useValue: { login: async () => ({ user: { id: 'owner' } }), validateUser: async () => result.user } },
       { provide: PasswordRecoveryService, useValue: {} }, { provide: SessionService, useValue: sessions },
-      { provide: GoogleAuthService, useValue: {} },
+      { provide: GoogleAuthService, useValue: {} }, { provide: EarlyAccessService, useValue: {} },
     ] }).overrideGuard(JwtAuthGuard).useValue({ canActivate: (context: { switchToHttp: () => { getRequest: () => Record<string, unknown> } }) => { context.switchToHttp().getRequest().user = { userId: 'owner', sessionId: 'd'.repeat(64) }; return true; } }).compile();
     app = module.createNestApplication(); app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));

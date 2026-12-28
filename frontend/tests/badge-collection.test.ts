@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { existsSync } from 'node:fs';
 import { buildBadgeCollection } from '../sections/Quests Section/badgeProgress.ts';
-import { BADGE_CATEGORIES, badgeMeta } from '../sections/Quests Section/badgeCatalog.ts';
+import { BADGE_CATEGORIES, TIER_ART, badgeArt, badgeMeta } from '../sections/Quests Section/badgeCatalog.ts';
 
 const workout = (endedAt: string, sets: { exerciseId: string; loadKg: number; reps: number }[] = []) => ({
   _id: endedAt, status: 'completed', startedAt: endedAt, endedAt, timezone: 'UTC', durationSeconds: 1800,
@@ -24,9 +23,14 @@ test('every badge belongs to a real category and Best Form is gone', () => {
   assert.equal(badges.filter(b => badgeMeta(b.id).category === 'personal').length, 7);
 });
 
-test('every badge has its medal in both sizes and its blank, and says what earning it means', () => {
-  for (const badge of buildBadgeCollection({ ...base, workouts: [], profile: { weight: '80', weightUnit: 'kg' } })) {
-    for (const kind of ['', '-s', '-locked']) assert.ok(existsSync(new URL(`../public/badges/${badge.id}${kind}.webp`, import.meta.url)), `${badge.id}${kind}`);
+test('every badge has its own symbol and frame, and says what earning it means', () => {
+  const badges = buildBadgeCollection({ ...base, workouts: [], profile: { weight: '80', weightUnit: 'kg' } });
+  const looks = badges.map(badge => { const { category, tier } = badgeMeta(badge.id), { symbol, num } = badgeArt(badge.id); return `${category} ${tier} ${symbol} ${num}`; });
+  assert.equal(new Set(looks).size, badges.length, 'no two badges look the same');
+  assert.deepEqual([badgeArt('calories-100000'), badgeArt('first-workout'), badgeArt('level-pro'), badgeArt('top-1')], [{ symbol: 'Zap', num: '100K' }, { symbol: 'Dumbbell', num: '' }, { symbol: 'ChevronsUp', num: '15' }, { symbol: 'Crown', num: '' }]);
+  for (const badge of badges) {
+    assert.notEqual(badgeArt(badge.id).symbol, 'Award', badge.id);
+    assert.ok(TIER_ART[badgeMeta(badge.id).tier].d, badge.id);
     assert.notEqual(badgeMeta(badge.id).feat, 'Earned in PhysiqueQuest', badge.id);
   }
 });

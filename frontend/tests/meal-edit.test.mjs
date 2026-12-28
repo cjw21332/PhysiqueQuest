@@ -19,34 +19,20 @@ const load = async (file, imports = require) => {
 const components = async (file, react = React) => {
   const icons = await load('sections/Home/icons.tsx');
   const types = await load('sections/Scan/types.ts');
-  const calorieProgress = await load('sections/Home/CalorieProgress.tsx');
   const nutrientTotal = await load('sections/Scan/nutrientTotal.ts');
   const additionalNutrition = await load('sections/Scan/AdditionalNutrition.tsx', name => name === './nutrientTotal' ? nutrientTotal : require(name));
   const foodNameSearch = await load('sections/Scan/FoodNameSearch.tsx', name => name === '../../lib/api' ? { api: {} } : name.endsWith('/useFoodSearch') ? { useFoodSearch: () => ({ results: [], web: 'idle' }) } : name === './FoodSearchMore' ? { default: () => null } : name.endsWith('/titleCase') ? { titleCase } : require(name));
-  const mealDiary = await load('sections/Scan/MealDiary.tsx', name => name === '../Home/icons' ? icons : name === './types' ? types : name === './nutrientTotal' ? nutrientTotal : name.endsWith('/titleCase') ? { titleCase } : require(name));
-  const waterTracker = await load('sections/Scan/WaterTracker.tsx', name => name === '../Home/icons' ? icons : require(name));
+  const tone = await load('components/Tone.tsx', name => name === '../sections/Home/icons' ? icons : require(name));
+  const mealDiary = await load('sections/Scan/MealDiary.tsx', name => name === '../../components/Tone' ? tone : name === '../Home/icons' ? icons : name === './types' ? types : name === './nutrientTotal' ? nutrientTotal : name.endsWith('/titleCase') ? { titleCase } : require(name));
+  const waterTracker = await load('sections/Scan/WaterTracker.tsx', name => name === '../../components/Tone' ? tone : name === '../Home/icons' ? icons : require(name));
   const sheet = await load('components/Sheet.tsx', name => name === '../sections/Home/icons' ? icons : name === './sheet.css' ? {} : require(name));
   const deleteConfirmation = await load('components/DeleteConfirmation.tsx', name => name === './Sheet' ? sheet : require(name));
   const pageBar = await load('components/PageBar.tsx', name => name === '../sections/Home/icons' ? icons : require(name));
-  return load(`sections/Scan/${file}.tsx`, name => name === 'react' ? react : name === '../../components/PageBar' ? pageBar : name === '../Home/icons' ? icons : name === './types' ? types : name === '../Home/CalorieProgress' ? calorieProgress : name === './FoodNameSearch' ? foodNameSearch : name === './MealDiary' ? mealDiary : name === './WaterTracker' ? waterTracker : name === '../../components/DeleteConfirmation' ? deleteConfirmation : name === '../Scan/AdditionalNutrition' ? additionalNutrition : name === '../Scan/nutrientTotal' || name === './nutrientTotal' ? nutrientTotal : name.endsWith('/titleCase') ? { titleCase } : require(name));
+  return load(`sections/Scan/${file}.tsx`, name => name === 'react' ? react : name === '../../components/PageBar' ? pageBar : name === '../Home/icons' ? icons : name === './types' ? types : name === './FoodNameSearch' ? foodNameSearch : name === './MealDiary' ? mealDiary : name === './WaterTracker' ? waterTracker : name === '../../components/DeleteConfirmation' ? deleteConfirmation : name === '../../components/Tone' ? tone : name === '../Scan/AdditionalNutrition' ? additionalNutrition : name === '../Scan/nutrientTotal' || name === './nutrientTotal' ? nutrientTotal : name.endsWith('/titleCase') ? { titleCase } : require(name));
 };
 
-test('shared Home calorie progress handles empty, partial, and exceeded targets', async () => {
-  const { default: Progress } = await load('sections/Home/CalorieProgress.tsx');
-  for (const calories of [0, 1150, 3000]) {
-    const tree = Progress({ calories, target: 2300 });
-    const svg = tree.props.children[0];
-    const circle = svg.props.children[1];
-    assert.ok(circle.props.strokeDashoffset >= 0);
-    assert.ok(circle.props.strokeDashoffset <= 2 * Math.PI * 45);
-    if (calories === 0) assert.equal(circle.props.strokeDashoffset, 2 * Math.PI * 45);
-    if (calories === 1150) assert.equal(circle.props.strokeDashoffset, Math.PI * 45);
-    if (calories > 2300) assert.equal(circle.props.strokeDashoffset, 0);
-    assert.match(renderToStaticMarkup(tree), /home-calorie-progress/);
-  }
-  for (const file of ['sections/Home/HomeDashboard.tsx', 'sections/Scan/NutritionDashboard.tsx']) {
-    assert.match(await readFile(new URL(`../${file}`, import.meta.url), 'utf8'), /<CalorieProgress/);
-  }
+test('the calorie ring names partial and exceeded totals', async () => {
+  assert.match(await readFile(new URL('../sections/Scan/NutritionDashboard.tsx', import.meta.url), 'utf8'), /calories === null \? <><small>At least<\/small>[\s\S]*?over > 0 \? 'kcal over' : 'kcal left'/);
 });
 
 test('meal cards display source, edited flag and original time, with an edit action and empty meal state', async () => {

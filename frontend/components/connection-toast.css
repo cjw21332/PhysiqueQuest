@@ -1,0 +1,18 @@
+/* The connection notice takes its own row above the page instead of floating over the headings. */
+body:has(> .pq-toast) { display: flex; flex-direction: column; height: 100dvh; }
+body:has(> .pq-toast) > :is(.signed-in-layout, .scene) { flex: 1; height: auto; min-height: 0; --sat: 0px; }
+body > .pq-toast.pq-toast { position: relative; top: auto; left: auto; order: -1; flex: none; align-self: center; margin: calc(var(--sat, env(safe-area-inset-top, 0px)) + 8px) 0 8px; box-shadow: none; }
+/* Offline and connecting last, so each is one slim full-width row with its retry at the end of the line. */
+body > .pq-toast:is(.pq-toast-offline, .pq-toast-connecting) { align-self: stretch; align-items: center; width: auto; margin: 0; padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 6px) 4px 6px 12px; border-width: 0 0 1px; border-radius: 0; }
+:is(.pq-toast-offline, .pq-toast-connecting) .pq-toast-copy { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 0; }
+:is(.pq-toast-offline, .pq-toast-connecting) .pq-toast-copy :is(strong, small) { grid-column: 1; font-size: var(--t-cap); line-height: 1.35; }
+:is(.pq-toast-offline, .pq-toast-connecting) .pq-toast-action { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0 10px; font-size: var(--t-sub); }
+:is(.pq-toast-offline, .pq-toast-connecting) .pq-toast-close { margin: 0; }
+:root[data-large-text=true] :is(.pq-toast-offline, .pq-toast-connecting) .pq-toast-copy { grid-template-columns: minmax(0, 1fr); }
+:root[data-large-text=true] :is(.pq-toast-offline, .pq-toast-connecting) .pq-toast-action { grid-column: 1; grid-row: auto; justify-self: start; }
+@media (max-width: 360px) { :is(.pq-toast-offline, .pq-toast-connecting) .pq-toast-icon { display: none; } :is(.pq-toast-offline, .pq-toast-connecting) .pq-toast-action { padding: 0 8px; } }
+/* Over an emerald page the clock above is white, so the row is emerald too. */
+body:has(.k-band):not(:has(.k-bar)) > .pq-toast:is(.pq-toast-offline, .pq-toast-connecting) { border-color: transparent; background: var(--green); color: var(--on-green); --toast-accent: var(--lime); }
+body:has(.k-band):not(:has(.k-bar)) > .pq-toast:is(.pq-toast-offline, .pq-toast-connecting) :is(small, .pq-toast-close) { color: var(--green-light); }
+/* Signed-in page, no saved account and no answer yet: one line, not a full screen. */
+.pq-unknown { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding-top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 8px); }

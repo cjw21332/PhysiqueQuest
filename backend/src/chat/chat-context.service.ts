@@ -13,7 +13,7 @@ import { ProgressEntry } from '../progress/schemas/progress-entry.schema.js';
 import { Settings } from '../settings/schemas/settings.schema.js';
 import { Notifications } from '../notifications/schemas/notification.schema.js';
 import { AlertEvent } from '../safety/schemas/alert-event.schema.js';
-import { asksAboutTraining } from './chat-training-answers.js';
+import { asksAboutTraining, words } from './chat-training-answers.js';
 import { activityDate, earnsWorkoutCredit } from '../workouts/workout-contract.js';
 import { decryptProfile } from '../privacy/health-encryption.js';
 import { selectChatKnowledge } from './chat-knowledge.js';
@@ -22,7 +22,7 @@ import { classifyChatQuestion, normalizeChatQuestion } from './chat-intent.js';
 import { nutritionPeriod, nutritionSelectedDate } from './chat-nutrition-period.js';
 
 export type ChatSource = { id: string; label: string };
-type ContextSource = ChatSource & { data: unknown };
+export type ContextSource = ChatSource & { data: unknown };
 type Row = Record<string, any>;
 const object = (value: unknown): Row => value && typeof value === 'object' && !Array.isArray(value) ? value as Row : {};
 const rows = (value: unknown, maximum: number): Row[] => Array.isArray(value) ? value.slice(0, maximum).map(object) : [];
@@ -50,11 +50,16 @@ const calendarDate = (value: unknown): string | null => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   return date(value)?.slice(0, 10) === value ? value : null;
 };
-const safeTimezone = (value: unknown, fallback = 'UTC'): string => {
-  const candidate = text(value, 80);
-  if (!candidate) return fallback;
-  try { new Intl.DateTimeFormat('en', { timeZone: candidate }); return candidate; } catch { return fallback; }
+/** Most users are in the Philippines, so an unknown zone must not move their evening or morning to another day. */
+const HOME_TIMEZONE = 'Asia/Manila';
+const knownTimezone = (value: unknown): string | undefined => {
+  if (typeof value !== 'string' || !/^[A-Za-z][A-Za-z0-9_+/-]{0,63}$/.test(value)) return undefined;
+  try { new Intl.DateTimeFormat('en', { timeZone: value }); return value; } catch { return undefined; }
 };
+const safeTimezone = (value: unknown, fallback = HOME_TIMEZONE): string => knownTimezone(value) ?? fallback;
+export type Calendar = { today: string; timezone: string };
+/** The person's day without reading any record. */
+export const calendarFor = (sent?: string): Calendar => { const timezone = safeTimezone(sent); return { timezone, today: activityDate(new Date(), timezone) }; };
 
 /** Database-computed daily totals inspect all owned rows, never a recent excerpt. */
 function nutritionDayProjection(day: string, end?: string) {
@@ -86,6 +91,14 @@ function nutritionDayProjection(day: string, end?: string) {
   } };
 }
 
+export const FOOD_NUTRIENTS = ['calories', 'protein', 'carbs', 'fat', 'fiber', 'sugars', 'sodium', 'cholesterol', 'saturatedFat'] as const;
+export type FoodNutrient = typeof FOOD_NUTRIENTS[number];
+export type LoggedFood = { name: string | null; otherName: string | null; date: string; meal: string | null } & Record<FoodNutrient, number | null>;
+export type LoggedSet = { exercise: string; reps: number; loadKg: number; load: string; seconds: number; warmup: boolean; form?: unknown; detectedReps?: unknown };
+export type LoggedWorkout = { date: string; seconds: number; counts: boolean; sets: LoggedSet[] };
+export type CheckIn = { value: number; unit: string; date: string };
+const MAX_MEALS = 20000, MAX_WORKOUTS = 2000, MAX_CHECK_INS = 1000;
+
 /** No model-generated queries, unscoped collection reads, writes, or shared user context. */
 @Injectable()
 export class ChatContextService {
@@ -103,7 +116,7 @@ export class ChatContextService {
     @Optional() private readonly workoutSummary?: WorkoutsService,
   ) {}
 
-  async build(userId: string, question: string, includePersonalData: boolean, page?: string): Promise<{ sources: ContextSource[]; personalDataIncluded: boolean }> {
+  async build(userId: string, question: string, includePersonalData: boolean, page?: string, sentTimezone?: string): Promise<{ sources: ContextSource[]; personalDataIncluded: boolean }> {
     // Validate identity even in guidance mode, but guidance mode performs no personal reads.
     if (!Types.ObjectId.isValid(userId)) throw new UnauthorizedException();
     const intent = classifyChatQuestion(question, page);
@@ -148,16 +161,15 @@ export class ChatContextService {
     const safetyEventsRequested = safety && /\b(?:(?:safety|emergency|inactivity)? alert|inactivity event|alert status|delivery status|event|incident|delivered|cancelled|canceled)\b/i.test(topic);
     const needNutrition = scan || quests || overview;
     const training = asksAboutTraining(normalized);
-    const needWorkouts = coach || quests || overview || training;
+    const needWorkouts = coach || quests || overview || training || recordsRequested;
     const needProfile = profile || coach || overview;
     const needSettings = scan || coach || preferences || overview || safetyEventsRequested || settingsRequested;
     const namedMetrics = [ /\bweight\b/i.test(topic) ? 'weight' : '', /\bwaist\b/i.test(topic) ? 'waist' : '', /\bchest\b/i.test(topic) ? 'chest' : '', /\barms?\b/i.test(topic) ? 'arms' : '', /\bbench(?:.?press)?\b/i.test(topic) ? 'benchPress' : '' ].filter(Boolean);
     const requestedMetrics = namedMetrics.length ? namedMetrics : ['weight', 'waist', 'chest', 'arms', 'benchPress'];
 
     try {
-      const needsActivityDate = needNutrition || quests || overview || training;
-      const activityRecord = needsActivityDate ? await this.activity.collection.findOne(owner, { projection: { _id: 0, 'state.timezone': 1 }, maxTimeMS: 3000 }) : null;
-      const timezone = safeTimezone(object(object(activityRecord).state).timezone);
+      const needsActivityDate = needNutrition || quests || overview || training || recordsRequested;
+      const timezone = needsActivityDate ? await this.zone(owner, sentTimezone) : safeTimezone(sentTimezone);
       const today = activityDate(now, timezone);
       const selectedDate = nutritionSelectedDate(normalized, today);
       const period = scan ? nutritionPeriod(normalized, today) : undefined;
@@ -179,7 +191,7 @@ export class ChatContextService {
         needWorkouts ? this.workouts.collection.find({ ...owner, $or: [{ status: 'active' }, { status: 'completed', endedAt: { $gte: cutoff, $lte: now } }] }, { projection: { _id: 0, startedAt: 1, endedAt: 1, pausedAt: 1, pausedSeconds: 1, durationSeconds: 1, status: 1, origin: 1, activityDate: 1, scheduledDate: 1, dayIndex: 1, timezone: 1, exercises: { $slice: 12 }, sets: { $slice: 80 }, exerciseResults: { $slice: 12 } } }).sort({ startedAt: -1 }).limit(12).toArray() : [],
         progressRequested ? Promise.all(requestedMetrics.map(metric => this.progress.collection.find({ ...owner, metric, measuredAt: { $lte: now } }, { projection: { _id: 0, metric: 1, value: 1, unit: 1, measuredAt: 1 } }).sort({ measuredAt: -1 }).limit(9).toArray())).then(groups => groups.flat().sort((a, b) => new Date(b.measuredAt).getTime() - new Date(a.measuredAt).getTime())) : [],
         needSettings ? this.settings.collection.findOne(owner, { projection: { _id: 0, 'values.nutritionTargets': 1, 'values.showLeaderboard': 1, 'values.inactivity': 1, 'values.alarmVolume': 1, 'values.threshold': 1, 'values.notifications': 1, 'values.equipment': 1, 'values.duration': 1 } }) : null,
-        quests || overview ? this.activitySummary.getForAssistant(userId) : null,
+        quests || overview ? this.activitySummary.getForAssistant(userId, timezone) : null,
         notices && this.notifications ? this.notifications.collection.findOne(owner, { projection: { _id: 0, items: { $slice: -12 }, reminder: 1, unreadCount: { $size: { $filter: { input: { $ifNull: ['$items', []] }, as: 'item', cond: { $eq: ['$$item.unread', true] } } } } } }) : null,
         safetyEventsRequested && this.safetyEvents ? this.safetyEvents.collection.find(owner, { projection: { _id: 0, eventType: 1, status: 1, occurredAt: 1, resolvedAt: 1 } }).sort({ occurredAt: -1 }).limit(6).toArray() : [],
       ]);
@@ -187,7 +199,9 @@ export class ChatContextService {
       const programRecord = programHash ? await this.programs.collection.findOne({ ...owner, contextHash: programHash }, { projection: { _id: 0, plan: 1, createdAt: 1 }, maxTimeMS: 3000 }) : null;
       if (recordsRequested && this.workoutSummary) {
         const summary = await this.workoutSummary.summary(userId, timezone);
-        const records = rows(summary.personalRecords, 30).map(record => ({
+        // The list is unordered, so the exercises named in the question come first and cannot be cut off.
+        const asked = new Set(words(normalized)), named = (record: Row) => words(String(record.name ?? '')).filter(word => asked.has(word)).length;
+        const records = rows([...summary.personalRecords].sort((a, b) => named(b) - named(a)), 30).map(record => ({
           name: text(record.name, 120), loadKg: number(record.loadKg, 1000),
           loadValue: number(record.loadValue, 2205), loadUnit: choice(record.loadUnit, ['kg', 'lbs']),
           volumeKg: number(record.volumeKg, Number.MAX_SAFE_INTEGER), date: calendarDate(record.date),
@@ -296,8 +310,6 @@ export class ChatContextService {
       } });
 
       if (quests || overview) {
-        const timezone = safeTimezone(object(object(activityRecord).state).timezone);
-        const today = activityDate(now, timezone);
         const todayMeals = meals.filter(meal => meal.date === today).length;
         const todayWater = water.find(w => w.date === today);
         const completedToday = workouts.filter(w => earnsWorkoutCredit(w) && (calendarDate(w.activityDate) ?? activityDate(w.endedAt, safeTimezone(w.timezone, timezone))) === today).length;
@@ -308,7 +320,7 @@ export class ChatContextService {
         sources.push({ id: 'user-activity', label: 'Your Quests summary', data: {
           date: today, timezone, note: 'State, daily missions and badges use the application rules and all saved own activity. currentExp is XP already earned within this level, not XP remaining. experienceToNextLevel is XP still needed. totalExperience is all-time quest XP. The app caps current streaks at 365 days. observed-prefixed counts use only the bounded excerpts above and are lower bounds. Leaderboard standings and the Top 10 badge are unavailable to chat.',
           state: {
-            timezone: safeTimezone(state.timezone), level, currentExp, nextLevelExp, totalExperience,
+            timezone, level, currentExp, nextLevelExp, totalExperience,
             experienceToNextLevel: nextLevelExp !== null && currentExp !== null ? Math.max(0, nextLevelExp - currentExp) : null,
             dayStreak: number(state.dayStreak, 365), earnedPoints: number(state.earnedPoints, 1000),
             questProgress: { workout: number(progress.workout, 1), meals: number(progress.meals, 3), water: number(progress.water, 8) },
@@ -384,5 +396,86 @@ export class ChatContextService {
       // Never let an unavailable database masquerade as an empty account, or leak driver details.
       throw new ServiceUnavailableException('Your saved data could not be loaded. Try again or turn off personal data.');
     }
+  }
+
+  /** Whole-history reads for chat-personal-answers: one owner, named fields only, limited in rows and time. */
+  private async owned<T>(userId: string, read: (owner: { userId: Types.ObjectId }) => Promise<T>): Promise<T> {
+    if (!Types.ObjectId.isValid(userId)) throw new UnauthorizedException();
+    try { return await read({ userId: new Types.ObjectId(userId) }); }
+    catch { throw new ServiceUnavailableException('Your saved data could not be loaded. Try again or turn off personal data.'); }
+  }
+
+  /** The zone the app sent, else the saved one. A saved 'UTC' is only the default of a new activity record, so it says nothing. */
+  private async zone(owner: { userId: Types.ObjectId }, sent?: string): Promise<string> {
+    const given = knownTimezone(sent);
+    if (given) return given;
+    const options = { maxTimeMS: 3000 };
+    const saved = knownTimezone(object(object(await this.activity.collection.findOne(owner, { projection: { _id: 0, 'state.timezone': 1 }, ...options })).state).timezone);
+    if (saved && saved !== 'UTC') return saved;
+    return safeTimezone(object(await this.workouts.collection.findOne({ ...owner, timezone: { $type: 'string' } }, { projection: { _id: 0, timezone: 1 }, sort: { startedAt: -1 }, ...options })).timezone);
+  }
+
+  async calendar(userId: string, sent?: string): Promise<Calendar> {
+    return this.owned(userId, async owner => calendarFor(await this.zone(owner, sent)));
+  }
+
+  /** Newest first. Meals dated after today are plans, not something eaten. */
+  async foodLog(userId: string, today: string): Promise<{ meals: LoggedFood[]; water: { date: string; glasses: number }[]; partial: boolean }> {
+    return this.owned(userId, async owner => {
+      const fields = ['name', 'nutritionDescription', 'date', 'meal', ...FOOD_NUTRIENTS];
+      const record = object(await this.nutrition.collection.findOne(owner, { projection: { _id: 0, ...Object.fromEntries(fields.map(field => ['meals.' + field, 1])), 'water.date': 1, 'water.glasses': 1 }, maxTimeMS: 5000 }));
+      const past = (row: Row) => { const day = calendarDate(row.date); return day !== null && day <= today; };
+      const meals = (Array.isArray(record.meals) ? record.meals : []).map(object).filter(past).reverse().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const water = new Map<string, number>();
+      for (const row of rows(record.water, 5000).filter(past)) { const glasses = number(row.glasses, 100); if (glasses === null) water.delete(row.date); else water.set(row.date, glasses); }
+      return {
+        partial: meals.length > MAX_MEALS,
+        meals: meals.slice(0, MAX_MEALS).map(meal => ({ name: text(meal.name, 90), otherName: text(meal.nutritionDescription, 120), date: String(meal.date), meal: text(meal.meal, 24), ...Object.fromEntries(FOOD_NUTRIENTS.map(nutrient => [nutrient, number(meal[nutrient], 100000)])) as Record<FoodNutrient, number | null> })),
+        water: [...water].map(([date, glasses]) => ({ date, glasses })).sort((a, b) => b.date.localeCompare(a.date)),
+      };
+    });
+  }
+
+  /** Completed workouts, newest first. */
+  async trainingLog(userId: string, today: string, timezone: string): Promise<{ workouts: LoggedWorkout[]; partial: boolean }> {
+    return this.owned(userId, async owner => {
+      const setFields = ['exerciseId', 'status', 'reps', 'loadKg', 'loadValue', 'loadUnit', 'setType', 'durationSeconds', 'detectedReps', 'form'];
+      const records = await this.workouts.collection.find({ ...owner, status: 'completed' }, { projection: {
+        _id: 0, status: 1, origin: 1, startedAt: 1, endedAt: 1, activityDate: 1, timezone: 1, durationSeconds: 1, 'exercises.exerciseId': 1, 'exercises.name': 1, exerciseResults: 1,
+        ...Object.fromEntries(setFields.map(field => ['sets.' + field, 1])),
+      }, maxTimeMS: 5000 }).sort({ startedAt: -1 }).limit(MAX_WORKOUTS).toArray();
+      const workouts = records.map(object).filter(workout => workout.status === 'completed').map((workout): LoggedWorkout => {
+        const names = new Map(rows(workout.exercises, 100).map(exercise => [exercise.exerciseId, text(exercise.name, 90)]));
+        const sets = rows(workout.sets, 400), logged = sets.length ? sets.filter(set => set.status === 'completed') : rows(workout.exerciseResults, 100);
+        return {
+          date: calendarDate(workout.activityDate) ?? activityDate(workout.endedAt ?? workout.startedAt, safeTimezone(workout.timezone, timezone)),
+          seconds: number(workout.durationSeconds, 86400) ?? 0, counts: earnsWorkoutCredit(workout),
+          sets: logged.flatMap(set => {
+            const exercise = names.get(set.exerciseId), loadKg = number(set.loadKg, 1000) ?? 0, shown = number(set.loadValue, 2205), unit = choice(set.loadUnit, ['kg', 'lbs']);
+            return exercise ? [{ exercise, reps: number(set.reps, 1000) ?? 0, loadKg, load: shown && unit ? `${Number(shown.toFixed(2))} ${unit}` : loadKg ? `${Number(loadKg.toFixed(2))} kg` : '', seconds: number(set.durationSeconds, 86400) ?? 0, warmup: set.setType === 'warmup', form: set.form, detectedReps: set.detectedReps }] : [];
+          }),
+        };
+      }).filter(workout => workout.date && workout.date <= today);
+      return { workouts: workouts.sort((a, b) => b.date.localeCompare(a.date)), partial: records.length === MAX_WORKOUTS };
+    });
+  }
+
+  /** Newest first. */
+  async checkIns(userId: string, metric: string, timezone: string): Promise<CheckIn[]> {
+    return this.owned(userId, async owner => (await this.progress.collection.find({ ...owner, metric, measuredAt: { $lte: new Date() } }, { projection: { _id: 0, metric: 1, value: 1, unit: 1, measuredAt: 1 }, maxTimeMS: 3000 }).sort({ measuredAt: -1 }).limit(MAX_CHECK_INS).toArray())
+      .map(object).flatMap(row => { const value = number(row.value, 1000), unit = choice(row.unit, ['kg', 'lb', 'cm', 'in']); return value && unit ? [{ value, unit, date: activityDate(row.measuredAt, timezone) }] : []; }));
+  }
+
+  /** Age and sex are used for the server's own BMI and energy sums; neither is shown to a model. */
+  async body(userId: string) {
+    return this.owned(userId, async owner => {
+      const p = object(await this.profiles.collection.findOne(owner, { projection: { _id: 0, goal: 1, targetWeight: 1, weight: 1, weightUnit: 1, height: 1, heightInches: 1, heightUnit: 1, age: 1, gender: 1, activity: 1, waist: 1, waistUnit: 1, chest: 1, chestUnit: 1, arms: 1, armsUnit: 1, measurementUnit: 1 }, maxTimeMS: 3000 }));
+      const length = (metric: string) => ({ value: numericText(p[metric], 1000, 0.1), unit: choice(p[metric + 'Unit'] ?? p.measurementUnit, ['cm', 'inch']) });
+      return {
+        goal: text(p.goal), targetWeight: numericText(p.targetWeight, 1000, 0.1), weight: numericText(p.weight, 1000, 0.1), weightUnit: choice(p.weightUnit, ['kg', 'lbs']) ?? 'kg',
+        height: numericText(p.height, 300, 0.1), heightInches: numericText(p.heightInches, 12), heightUnit: choice(p.heightUnit, ['cm', 'ft & in.']) ?? 'cm',
+        age: numericText(p.age, 120, 1), gender: text(p.gender, 40), activity: text(p.activity, 60), waist: length('waist'), chest: length('chest'), arms: length('arms'),
+      };
+    });
   }
 }

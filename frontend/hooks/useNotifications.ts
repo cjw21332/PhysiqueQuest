@@ -10,9 +10,8 @@ export function useNotifications() {
   const [actionError, setActionError] = useState('');
   useEffect(() => {
     const update = () => { if (document.visibilityState === 'visible') void refresh(); };
-    const timer = window.setInterval(update, 60_000);
     window.addEventListener('physiquequest-notification-received', update);
-    return () => { window.clearInterval(timer); window.removeEventListener('physiquequest-notification-received', update); };
+    return () => { window.removeEventListener('physiquequest-notification-received', update); };
   }, [refresh]);
   const markRead = useCallback(async (id: string) => { setActionError(''); try { await api.markNotification(id, false); } catch (err) { setActionError(err instanceof Error ? err.message : 'Could not update notification.'); } }, []);
   const markAllRead = useCallback(async () => { setActionError(''); try { await api.markAllNotifications(); } catch (err) { setActionError(err instanceof Error ? err.message : 'Could not update notifications.'); } }, []);

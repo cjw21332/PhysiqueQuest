@@ -57,7 +57,7 @@ test('registration requires reviewing the agreement before the checkbox can be c
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Agree and continue' })).toBeDisabled();
   await expect(consent).not.toBeChecked();
-  await dialog.getByRole('button', { name: 'Not now' }).click();
+  await dialog.getByRole('button', { name: 'Close agreement' }).click();
   await expect(consent).not.toBeChecked();
   await consent.click();
   await dialog.getByRole('region', { name: 'Terms and privacy notices' }).evaluate(el => { el.scrollTop = el.scrollHeight; el.dispatchEvent(new Event('scroll')); });
@@ -80,14 +80,14 @@ test('Google registration shows the agreement after choosing an account', async 
   });
   await page.route('**/api/auth/google/check', route => route.fulfill({ headers, json: { email: 'student@example.test', name: 'Student', registered: false } }));
   await page.goto('/register');
-  await page.getByRole('button', { name: 'Register with Google' }).click();
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
   const dialog = page.getByRole('dialog', { name: 'Review your agreement' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Agree and continue' })).toBeDisabled();
   await dialog.getByRole('region', { name: 'Terms and privacy notices' }).evaluate(el => { el.scrollTop = el.scrollHeight; el.dispatchEvent(new Event('scroll')); });
   await dialog.getByRole('button', { name: 'Agree and continue' }).click();
   await expect(page.getByRole('checkbox', { name: /Agree to the Terms/ })).toBeChecked();
-  await page.getByRole('button', { name: 'Cancel Google registration' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByLabel('Full name')).toHaveValue('');
   await expect(page.getByLabel('Email address')).toHaveValue('');
   await page.getByLabel('Email address').fill('other@example.test');
@@ -134,13 +134,14 @@ test('empty account saves its first real manual meal and restores it after reloa
   const state = await emptyAccount(page);
   await page.clock.setFixedTime(new Date().setHours(19, 0, 0, 0)); // Search food suggests the meal for the time of day
   await page.goto('/scan');
-  await expect(page.getByRole('heading', { name: 'Nutrition', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Food', exact: true })).toBeVisible();
   await expect(page.getByText('Sample preview · not your saved nutrition data')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Search food' }).click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
   await page.getByRole('textbox', { name: 'Search food' }).fill('banana');
   await page.getByRole('button', { name: /Test banana/i }).click();
   await page.getByRole('button', { name: 'Save to Dinner' }).click();
-  await page.getByRole('dialog', { name: 'Meal saved' }).getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Saved to Dinner.' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Edit Test banana in Dinner/i })).toBeVisible();
   expect(state.writes).toBe(1);
   await page.reload();
@@ -208,10 +209,10 @@ test('recovery preserves request errors and advances OTP stages with focus', asy
   await expect(dialog.getByRole('alert')).toContainText('Something went wrong on our end');
   await expect(dialog.getByRole('textbox', { name: 'Email address' })).toHaveValue('student@example.test');
   await dialog.getByRole('button', { name: 'Send code' }).click();
-  dialog = page.getByRole('dialog', { name: 'Check your email', exact: true });
+  dialog = page.getByRole('dialog', { name: 'Enter the code', exact: true });
   await expect(dialog.getByRole('textbox', { name: 'Digit 1 of 6' })).toBeFocused();
   await dialog.getByRole('textbox', { name: 'Digit 1 of 6' }).fill('123456');
-  dialog = page.getByRole('dialog', { name: 'Set new password' });
+  dialog = page.getByRole('dialog', { name: 'Create a new password' });
   await expect(dialog.getByLabel('New password', { exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
@@ -221,7 +222,7 @@ test('failed first meal keeps selected food and portion for retry', async ({ pag
   await emptyAccount(page, { failMeal: true });
   await page.clock.setFixedTime(new Date().setHours(19, 0, 0, 0));
   await page.goto('/scan');
-  await page.getByRole('button', { name: 'Search food' }).click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
   await page.getByRole('textbox', { name: 'Search food' }).fill('banana');
   await page.getByRole('button', { name: /Test banana/i }).click();
   await page.getByRole('spinbutton', { name: 'Quantity' }).fill('200');
@@ -229,7 +230,8 @@ test('failed first meal keeps selected food and portion for retry', async ({ pag
   await expect(page.getByRole('heading', { name: 'Add food', exact: true })).toBeVisible();
   await expect(page.getByRole('alert').filter({ hasText: 'Something went wrong on our end' }).first()).toBeVisible();
   await expect(page.getByRole('spinbutton', { name: 'Quantity' })).toHaveValue('200');
-  await expect(page.getByRole('button', { name: 'Save to Dinner' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeEnabled();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('auth and recovery fit narrow, short, tablet and desktop viewports', async ({ page }, info) => {
@@ -265,14 +267,13 @@ test('Expo photo result opens confirmation and retake requests a new native came
     Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true });
   });
   await page.goto('/scan');
-  await expect(page.getByRole('heading', { name: 'Nutrition', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Food', exact: true })).toBeVisible();
   // Added after load: the host also owns sign-in, which this test does not simulate.
   await page.evaluate(() => {
     window.foodMessages = [];
     window.ReactNativeWebView = { postMessage: value => window.foodMessages.push(JSON.parse(value)) };
   });
-  await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
-  await page.getByRole('button', { name: /Take.*photo|Open camera/i }).click();
+  await page.getByRole('button', { name: 'Photo', exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.foodMessages.filter(m => m.type === 'food-camera-start').length)).toBeGreaterThan(0);
   const lights = () => page.evaluate(() => window.foodMessages.filter(m => m.type === 'food-camera-torch').map(m => m.torch));
   const flash = page.getByRole('button', { name: 'Flash' });
@@ -304,5 +305,5 @@ test('Expo photo result opens confirmation and retake requests a new native came
     const requestId = window.foodMessages.filter(m => m.type === 'food-camera-start').at(-1).requestId;
     window.dispatchEvent(new CustomEvent('physiquequest-food-camera', {detail:{type:'cancel',requestId}}));
   });
-  await expect(page.getByRole('heading', {name:'Food Scanner'})).toHaveCount(0);
+  await expect(page.getByRole('heading', {name:'Food scanner'})).toHaveCount(0);
 });

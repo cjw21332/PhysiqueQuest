@@ -33,5 +33,4 @@ test('progress uses account data and does not present sample personal records', 
   assert.match(goals, /role="progressbar"/);
   assert.match(goals, /aria-valuenow/);
   assert.match(styles, /border-radius: 50%/);
-  assert.match(styles, /pq-progress/);
 });

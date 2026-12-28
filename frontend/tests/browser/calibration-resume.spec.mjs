@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { answerSetup } from './theme-layout-helpers.mjs';
 // Signed-in pages show What's New once per release; mark it seen so it never covers the controls under test.
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { sessionStorage.setItem('pq-whats-new-shown', '1'); } catch {} }); });
 const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
@@ -30,66 +31,56 @@ async function account(page, { failSave = false, lostReply = false, failRecovery
   });
   return {get profile(){return profile;},get writes(){return writes;}};
 }
-async function basics(page) {
-  await page.getByLabel('Age',{exact:true}).fill('24');
-  await page.getByLabel('Height',{exact:true}).fill('180');
-  await page.getByLabel('Weight',{exact:true}).fill('75');
-  await page.getByRole('button',{name:'Male',exact:true}).click();
-  await page.getByRole('button',{name:'Moderate',exact:true}).click();
-}
 async function toLastStep(page, open = true) {
   if(open)await page.goto('/register');
-  await basics(page);
-  await page.getByRole('button',{name:'Skip body measurements',exact:true}).click();
-  await page.getByRole('button',{name:'Next: Goals',exact:true}).click();
-  await page.getByRole('button',{name:/^Build muscle/}).click();
-  await page.getByRole('button',{name:'Skip weight target & date',exact:true}).click();
-  await page.getByRole('button',{name:'Next: Training',exact:true}).click();
-  await page.getByRole('button',{name:/^Bodyweight/}).click();
-  await page.getByRole('button',{name:'Monday',exact:true}).click();
-  await page.getByRole('button',{name:'30 min',exact:true}).click();
-  await page.getByRole('button',{name:'Next: Health info',exact:true}).click();
-  await page.getByRole('button',{name:'Skip health notes',exact:true}).click();
+  await answerSetup(page,'Emergency contact',{equipment:/^Bodyweight/,skip:true});
   await page.getByLabel('Name',{exact:true}).fill('Maria');
   await page.getByLabel('Mobile number').fill('09123456789');
 }
-test('close/reopen restores step and values; optional skips survive and final save retries',async({page},info)=>{
+test('close/reopen restores the question and values; skipped answers stay empty and final save retries',async({page},info)=>{
   const state=await account(page,{failSave:true});
   await toLastStep(page);
   const context=page.context();await page.close();page=await context.newPage();
   await page.goto('/register');
-  await expect(page.getByRole('heading',{name:'Health & safety'})).toBeFocused();
+  await expect(page.getByRole('heading',{name:'Emergency contact'})).toBeFocused();
   await expect(page.getByLabel('Name',{exact:true})).toHaveValue('Maria');
-  await expect(page.getByRole('button',{name:'Add health notes',exact:true})).toBeVisible();
   for(const [width,height] of [[320,480],[390,844],[768,1024],[1440,900]]){
     await page.setViewportSize({width,height});
-    await expect(page.getByRole('button',{name:'Save profile & continue',exact:true})).toBeInViewport();
-    const box=await page.getByRole('button',{name:'Add health notes',exact:true}).boundingBox();expect(box.height).toBeGreaterThanOrEqual(44);
+    await expect(page.getByRole('button',{name:'Save profile',exact:true})).toBeInViewport();
+    const box=await page.getByRole('button',{name:'Back',exact:true}).boundingBox();expect(box.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.screenshot({path:info.outputPath(`calibration-resume-${width}.png`),animations:'disabled'});
   }
-  await page.getByRole('button',{name:'Save profile & continue',exact:true}).click();
-  await expect(page.getByRole('region', { name: /Calibration step/ }).getByRole('alert')).toContainText('Something went wrong on our end');
+  await page.getByRole('button',{name:'Save profile',exact:true}).click();
+  await expect(page.getByRole('region', { name: /^Setup, question/ }).getByRole('alert')).toContainText('Something went wrong on our end');
   expect(await page.evaluate(()=>Object.keys(localStorage).some(key=>key.startsWith('physiquequest-calibration:')))).toBe(true);
-  await page.getByRole('button',{name:'Save profile & continue',exact:true}).dblclick();
+  await page.getByRole('button',{name:'Save profile',exact:true}).dblclick();
   await expect(page).toHaveURL(/\/home$/);
   expect(state.writes).toBe(2);
   expect(state.profile).toMatchObject({name:'Student',age:'24',contactName:'Maria',conditions:[],days:['Monday'],equipment:['Bodyweight only']});
   expect(state.profile.targetWeight).toBeUndefined();
   expect(await page.evaluate(()=>Object.keys(localStorage).some(key=>key.startsWith('physiquequest-calibration:')))).toBe(false);
 });
-test('skipped details can be added again and required fields remain required',async({page})=>{
+test('Skip empties an optional question, and required ones stay required',async({page})=>{
   await account(page);await page.goto('/register');
+  await answerSetup(page,'Add your measurements?');
   await page.getByLabel('Chest',{exact:true}).fill('100');
-  await page.getByRole('button',{name:'Skip body measurements',exact:true}).click();
-  await expect(page.getByLabel('Chest',{exact:true})).toHaveCount(0);
-  await page.getByRole('button',{name:'Add body measurements',exact:true}).click();
+  await page.getByRole('button',{name:'Skip',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'What’s your main goal?'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Skip',exact:true})).toHaveCount(0);
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await expect(page.getByRole('region', { name: /^Setup, question/ }).getByRole('alert')).toContainText('Choose a primary training goal');
+  await page.getByRole('button',{name:'Back',exact:true}).click();
   await expect(page.getByLabel('Chest',{exact:true})).toHaveValue('');
-  await page.getByRole('button',{name:'Next: Goals',exact:true}).click();
-  await expect(page.getByRole('region', { name: /Calibration step/ }).getByRole('alert')).toContainText('Enter an age');
+});
+test('a draft from the four-step version opens at the first question of its step',async({page})=>{
+  await account(page);await page.goto('/register');await answerSetup(page,'How tall are you?');
+  await page.evaluate(()=>{const key=Object.keys(localStorage).find(key=>key.startsWith('physiquequest-calibration:')),draft=JSON.parse(localStorage.getItem(key));delete draft.data.question;localStorage.setItem(key,JSON.stringify({...draft,step:3,skipped:['measurements']}));});
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'What equipment can you use?'})).toBeVisible();
 });
 test('malformed and other-account drafts never restore personal details',async({page})=>{
-  await account(page);await page.goto('/register');await basics(page);
+  await account(page);await page.goto('/register');await answerSetup(page,'What is your gender?');
   await page.evaluate(()=>{
     const key=Object.keys(localStorage).find(key=>key.startsWith('physiquequest-calibration:'));
     localStorage.setItem(key.replace(':calibration-user',':other-user'),localStorage.getItem(key));
@@ -102,35 +93,34 @@ test('storage failure is visible and does not block backend completion',async({p
   await page.addInitScript(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key.startsWith('physiquequest-calibration:'))throw new DOMException('Full','QuotaExceededError');return original.call(this,key,value);};});
   await toLastStep(page);
   await expect(page.getByRole('status')).toContainText('Progress could not be saved on this device');
-  await page.getByRole('button',{name:'Save profile & continue',exact:true}).click();
+  await page.getByRole('button',{name:'Save profile',exact:true}).click();
   await expect(page).toHaveURL(/\/home$/);
 });
 test('failed recovery offers retry without showing duplicate registration',async({page})=>{
   await account(page,{failRecovery:2});await page.goto('/register'); // the app retries once by itself
   await expect(page.getByRole('alert').filter({hasText:'Could not check your profile'})).toBeVisible();
   await page.getByRole('button',{name:'Try again',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Personal data'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'How old are you?'})).toBeVisible();
 });
 test('lost final response recovers a server-created profile',async({page})=>{
   const state=await account(page,{lostReply:true});await toLastStep(page);
-  await page.getByRole('button',{name:'Save profile & continue',exact:true}).click();
+  await page.getByRole('button',{name:'Save profile',exact:true}).click();
   await expect(page).toHaveURL(/\/home$/);expect(state.writes).toBe(1);
 });
 test('signing in again resumes the same-account draft',async({page})=>{
-  await account(page);await page.goto('/register');await basics(page);
-  await page.getByRole('button',{name:'Next: Goals',exact:true}).click();
+  await account(page);await page.goto('/register');await answerSetup(page,'What’s your main goal?');
   await page.evaluate(()=>localStorage.removeItem('physiquequest-auth'));
   await page.goto('/login');
   await page.getByLabel('Email address',{exact:true}).fill('student@example.test');
   await page.getByLabel('Password',{exact:true}).fill('Testing123!');
   await page.locator('button[type="submit"]').click();
-  await expect(page.getByRole('heading',{name:'What are you training for?'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'What’s your main goal?'})).toBeVisible();
 });
 test('an account switch during the final save submits nothing and leaves the new account’s draft alone',async({page})=>{
   const state=await account(page,{switchOnSave:true});await toLastStep(page);
   await page.evaluate(()=>{const key=Object.keys(localStorage).find(key=>key.startsWith('physiquequest-calibration:'));localStorage.setItem(key.replace(':calibration-user',':other-user'),'other-account-draft');});
-  await page.getByRole('button',{name:'Save profile & continue',exact:true}).click();
-  await expect(page.getByRole('region', { name: /Calibration step/ }).getByRole('alert')).toContainText('account or connection changed');
+  await page.getByRole('button',{name:'Save profile',exact:true}).click();
+  await expect(page.getByRole('region', { name: /^Setup, question/ }).getByRole('alert')).toContainText('account or connection changed');
   expect(state.writes).toBe(0);
   expect(await page.evaluate(()=>Object.entries(localStorage).find(([key])=>key.endsWith(':other-user'))?.[1])).toBe('other-account-draft');
 });
@@ -139,7 +129,7 @@ test('an incomplete account without a device draft returns to calibration after 
   await page.getByLabel('Email address',{exact:true}).fill('student@example.test');
   await page.getByLabel('Password',{exact:true}).fill('Testing123!');
   await page.locator('button[type="submit"]').click();
-  await expect(page.getByRole('heading',{name:'Personal data'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'How old are you?'})).toBeVisible();
 });
 // The code is now asked for after setup, not before; onboarding-dark.spec.mjs covers that order.
 test.skip('email verification does not complete registration before profile setup',async({page})=>{
@@ -160,19 +150,18 @@ test.skip('email verification does not complete registration before profile setu
   await page.getByLabel('Full name').fill('First');
   await page.getByLabel('Email address',{exact:true}).fill('first@example.test');
   await page.getByLabel('Password',{exact:true}).fill('Testing123!');
-  await page.getByLabel('Confirm password',{exact:true}).fill('Testing123!');
   await page.getByRole('checkbox', { name: /Agree to the Terms/ }).click();
   const agreement = page.getByRole('dialog', { name: 'Review your agreement' });
   await agreement.getByRole('region', { name: 'Terms and privacy notices' }).evaluate(el => { el.scrollTop = el.scrollHeight; el.dispatchEvent(new Event('scroll')); });
   await agreement.getByRole('button', { name: 'Agree and continue' }).click();
   await page.getByRole('button',{name:'Create account',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Check your email'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Enter the code'})).toBeVisible();
   await page.getByLabel('Digit 1 of 6').fill('123456');
   await expect(page.getByText(/Registration is not complete until you finish your profile/)).toBeVisible();
   await expect(page.getByRole('button',{name:'Continue setup',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Continue setup',exact:true}).click();
   await toLastStep(page,false);
-  await page.getByRole('button',{name:'Save profile & continue',exact:true}).click();
+  await page.getByRole('button',{name:'Save profile',exact:true}).click();
   await expect(page).toHaveURL(/\/home$/);
   expect(saved?.name).toBe('First');
 });

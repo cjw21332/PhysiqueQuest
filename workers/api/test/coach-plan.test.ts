@@ -1,11 +1,13 @@
-// /api/coach/plan at the edge: saved-plan hits answered here (with Render's AI quota), misses passed to Render untouched.
+// /api/coach/plan at the edge: saved-plan hits answered here (no AI, no quota), misses passed to Render untouched.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ObjectId } from 'bson';
 import { SignJWT } from 'jose';
-import { coachPlanRoutes } from '../src/routes/coach-plan';
+import { coachPlanRoutes, consumeAiQuota } from '../src/routes/coach-plan';
 import { coachProgramContext } from '../src/coach/context';
 import { CoachPlanner } from '../src/coach/coach-planner';
 import fixtures from './fixtures/coach-context.json';
+import { Hono } from 'hono';
+import type { DataEnv } from '../src/http/edge';
 import type { Env } from '../src/env';
 import { memoryDb } from './memory-db';
 
@@ -69,16 +71,13 @@ describe('GET /api/coach/plan', () => {
     expect(adjusted).not.toEqual(first);
   });
 
-  it('hit consumes one hit on each bucket, fenced with the token generation', async () => {
-    const { db } = await seed();
-    await call(db, 'GET', '/api/coach/plan');
-    const now = Date.now(), hour = Math.floor(now / 3600000), day = Math.floor(now / 86400000);
-    const rows = db.data.auth_rate_limits;
-    expect(rows).toHaveLength(2);
-    const userKey = await sha(`ai:user:${userId}:${hour}`), globalKey = await sha(`ai:global:${day}`);
-    expect(rows.find(r => r._id === userKey)).toEqual({ _id: userKey, hits: 1, expiresAt: new Date((hour + 2) * 3600000), userId, generation: 3 });
-    expect(rows.find(r => r._id === globalKey)).toEqual({ _id: globalKey, hits: 1, expiresAt: new Date((day + 2) * 86400000) });
-    expect(db.data.account_lifecycle[0].writeVersion).toBe(1);
+  it('hit writes nothing: a saved plan uses no AI, so it is neither counted nor stopped by the AI limit', async () => {
+    const hour = Math.floor(Date.now() / 3600000), day = Math.floor(Date.now() / 86400000);
+    const full = [{ _id: await sha(`ai:user:${userId}:${hour}`), hits: 30, expiresAt: new Date() }, { _id: await sha(`ai:global:${day}`), hits: 500, expiresAt: new Date() }];
+    const { db } = await seed({ rateLimits: full });
+    expect((await call(db, 'GET', '/api/coach/plan')).status).toBe(200);
+    expect(db.data.auth_rate_limits.map(row => row.hits)).toEqual([30, 500]);
+    expect(db.data.account_lifecycle[0].writeVersion).toBe(0);
   });
 
   it('miss proxies to Render without consuming quota', async () => {
@@ -99,10 +98,35 @@ describe('GET /api/coach/plan', () => {
     expect(db.data.auth_rate_limits).toHaveLength(0);
   });
 
-  it('user bucket over limit returns 429 with the next-hour Retry-After', async () => {
+  it('passes through when the key is off', async () => {
+    const { db } = await seed();
+    const seen = captureOrigin();
+    await call(db, 'GET', '/api/coach/plan', undefined, env(''));
+    expect(seen).toHaveLength(1);
+  });
+});
+
+describe('consumeAiQuota (food scans)', () => {
+  const quota = async (db: TestDb, extra: Partial<Env> = {}) => {
+    const app = new Hono<DataEnv>().get('/', async c => { c.set('user', { userId: String(userId), generation: 3 } as never); c.set('requestId', 'r'); return await consumeAiQuota(c, db) ?? c.text('go'); });
+    return app.request('/', {}, env('', extra));
+  };
+  it('counts one hit on each bucket, fenced with the token generation', async () => {
+    const { db } = await seed();
+    expect(await (await quota(db)).text()).toBe('go');
+    const now = Date.now(), hour = Math.floor(now / 3600000), day = Math.floor(now / 86400000);
+    const rows = db.data.auth_rate_limits;
+    expect(rows).toHaveLength(2);
+    const userKey = await sha(`ai:user:${userId}:${hour}`), globalKey = await sha(`ai:global:${day}`);
+    expect(rows.find(r => r._id === userKey)).toEqual({ _id: userKey, hits: 1, expiresAt: new Date((hour + 2) * 3600000), userId, generation: 3 });
+    expect(rows.find(r => r._id === globalKey)).toEqual({ _id: globalKey, hits: 1, expiresAt: new Date((day + 2) * 86400000) });
+    expect(db.data.account_lifecycle[0].writeVersion).toBe(1);
+  });
+
+  it('a full user bucket is a 429 until the next hour', async () => {
     const hour = Math.floor(Date.now() / 3600000);
     const { db } = await seed({ rateLimits: [{ _id: await sha(`ai:user:${userId}:${hour}`), hits: 30, expiresAt: new Date() }] });
-    const res = await call(db, 'GET', '/api/coach/plan');
+    const res = await quota(db);
     expect(res.status).toBe(429);
     expect(await res.json()).toMatchObject({ statusCode: 429, code: 'HTTP_429', message: expect.stringMatching(/^AI request limit reached\. Try again in \d+ minutes?\.$/) });
     const retry = Number(res.headers.get('retry-after'));
@@ -110,19 +134,12 @@ describe('GET /api/coach/plan', () => {
     expect(retry).toBeLessThanOrEqual(3600);
   });
 
-  it('global bucket over limit returns the next-day Retry-After; limits come from env', async () => {
+  it('a full global bucket is a 429 until the next day; limits come from env', async () => {
     const day = Math.floor(Date.now() / 86400000);
     const { db } = await seed({ rateLimits: [{ _id: await sha(`ai:global:${day}`), hits: 5, expiresAt: new Date() }] });
-    const res = await call(db, 'GET', '/api/coach/plan', undefined, env('coach-plan', { AI_RATE_LIMIT_GLOBAL_DAY: '5' } as Partial<Env>));
+    const res = await quota(db, { AI_RATE_LIMIT_GLOBAL_DAY: '5' } as Partial<Env>);
     expect(res.status).toBe(429);
     expect(Math.abs(Number(res.headers.get('retry-after')) - Math.ceil(((day + 1) * 86400000 - Date.now()) / 1000))).toBeLessThanOrEqual(2);
-  });
-
-  it('passes through when the key is off', async () => {
-    const { db } = await seed();
-    const seen = captureOrigin();
-    await call(db, 'GET', '/api/coach/plan', undefined, env(''));
-    expect(seen).toHaveLength(1);
   });
 });
 

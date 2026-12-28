@@ -47,7 +47,7 @@ test('notifications pin real safety alerts and preserve truthful actions', async
 
 test('Me keeps persistence and root navigation', async () => {
   const file = await source('sections/Me Section/MeSection.tsx');
-  assert.match(file, /useSettings/);
+  assert.match(await source('sections/Me Section/Settings.tsx'), /useSettings/);
   assert.doesNotMatch(file, /localStorage\.getItem\('physiquequest-me-settings'\)/);
   assert.doesNotMatch(file, /localStorage\.setItem\('physiquequest-me-settings'/);
   assert.match(file, /<BottomNav \/>/);
@@ -65,7 +65,7 @@ test('nutrition and settings screens use server-backed state', async () => {
   const me = await source('sections/Me Section/MeSection.tsx');
   assert.match(scan, /useNutrition/);
   assert.doesNotMatch(scan, /useState<FoodEntry\[\]>\(sampleMeals\)/);
-  assert.match(me, /useSettings/);
+  assert.match(await source('sections/Me Section/Settings.tsx'), /useSettings/);
   assert.doesNotMatch(me, /localStorage\.getItem\('physiquequest-me-settings'\)/);
 });
 
@@ -127,9 +127,9 @@ test('a scan waits visibly, then offers a retry once it hits the limit', async (
 test('coach plan renders a library-backed workout dashboard', async () => {
   const file = await source('sections/Coach/CoachPlan.tsx');
   assert.match(file, /useCoachPlan/);
-  assert.match(file, /AI tracked/);
+  assert.match(await source('sections/Coach/WorkoutRoute.tsx'), /AI tracked/);
   assert.match(file, /plan\.libraryReady/);
-  assert.match(file, /Start session/);
+  assert.match(file, /Start workout/);
 });
 
 test('native wrapper reports backend connectivity and can retry it', async () => {

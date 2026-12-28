@@ -10,7 +10,7 @@ import { buildScannerApp, server } from './foodscan.harness.js';
 import { JSON_HEADERS, TINY_PNG_BASE64 } from './foodscan.fixtures.js';
 
 // These cover the online lookup, so the built-in food library stays out of the way.
-vi.mock('../src/foodscan/services/food-library.js', async original => ({ ...await original<object>(), libraryFoodByName: () => undefined }));
+vi.mock('../src/foodscan/services/food-library.js', async original => ({ ...await original<object>(), libraryFoodByName: () => undefined, libraryFoodByKey: () => undefined }));
 
 /**
  * The scan pipeline end to end, with both providers mocked. These assert the

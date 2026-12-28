@@ -14,7 +14,7 @@ export function useAppResource<T>(key: CachedResource, load: (force?: boolean) =
       if (!active) return;
       const next = deviceCache.get<T>(key);
       setState(next);
-      if (next.data === undefined && !next.refreshing && !next.error) void load().catch(() => undefined);
+      if (next.data === undefined && !next.refreshing && !next.error && document.visibilityState === 'visible') void load().catch(() => undefined);
     };
     const reload = () => { if (document.visibilityState === 'visible') void load().catch(() => undefined); };
     const unsubscribe = deviceCache.subscribe(update);

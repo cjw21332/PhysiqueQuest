@@ -1,6 +1,7 @@
 import { handleOfflineAccount } from './offlineAccount';
 import { forgetDeviceSession, linkDeviceSession, refreshDeviceSession } from './deviceSession';
 import BrandIntro from './BrandIntro';
+import ConnectionProblem from './ConnectionProblem';
 import Constants from 'expo-constants';
 import { googleSignInError } from './googleSignInError';
 import FoodScannerCamera, { type FoodCameraRequest } from './FoodScannerCamera';
@@ -573,6 +574,8 @@ function AppContent() {
     Keyboard.dismiss();
   };
 
+  const reload = () => { if (!loadedAddress) return; setError(false); setBackendStatus('checking'); setKey(c => c + 1); };
+
   const pad = Math.max(16, Math.min(40, Math.round(width * 0.05)));
   const cardMax = Math.min(width - pad * 2, 560);
   const cardPad = Math.max(22, Math.min(38, Math.round(width * 0.07)));
@@ -583,7 +586,7 @@ function AppContent() {
   return (
     <View style={styles.root}>
       {/* The web screens are light; the camera, tracker and connection screens are dark. */}
-      <StatusBar barStyle={error || cameraPreview || providerSession || foodCamera || darkPage ? 'light-content' : 'dark-content'} />
+      <StatusBar barStyle={(error && __DEV__) || cameraPreview || providerSession || foodCamera || darkPage ? 'light-content' : 'dark-content'} />
       {loadedAddress ? <WebView<object>
         ref={webRef}
         onNavigationStateChange={state => { webHistory.current = { canGoBack: state.canGoBack, url: state.url }; }}
@@ -960,7 +963,8 @@ function AppContent() {
           </View>
         </View>
       )}
-      {error && (
+      {error && !__DEV__ && <ConnectionProblem onRetry={reload} paused={Boolean(cameraPreview || providerSession)}/>}
+      {error && __DEV__ && (
         <ScrollView
           contentContainerStyle={styles.errorScroll}
           style={[

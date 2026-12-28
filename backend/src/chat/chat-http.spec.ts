@@ -42,7 +42,7 @@ describe('chat HTTP authentication and input contract', () => {
   });
   it('passes only guard identity and explicit consent to service', async () => {
     await request(app.getHttpServer()).post('/chat').auth('synthetic-session', { type: 'bearer' }).send({ messages: [{ role: 'user', text: 'Home' }], includePersonalData: true }).expect(201);
-    expect(reply).toHaveBeenLastCalledWith('aaaaaaaaaaaaaaaaaaaaaaaa', [{ role: 'user', text: 'Home' }], true, undefined, expect.any(AbortSignal));
+    expect(reply).toHaveBeenLastCalledWith('aaaaaaaaaaaaaaaaaaaaaaaa', [{ role: 'user', text: 'Home' }], true, undefined, expect.any(AbortSignal), undefined);
   });
   it('allows a normal conversation but enforces the hourly per-account chat quota', async () => {
     for (let index = 0; index < 12; index++) {
@@ -56,8 +56,8 @@ describe('chat HTTP authentication and input contract', () => {
     await request(app.getHttpServer()).post('/chat').send({ messages: [{ role: 'user', text: 'Home' }] }).expect(401);
   });
   it('accepts an application-page hint and keeps model readiness authenticated', async () => {
-    await request(app.getHttpServer()).post('/chat').auth('synthetic-session', { type: 'bearer' }).send({ messages: [{ role: 'user', text: 'What can I do here?' }], page: '/scan/plan' }).expect(201);
-    expect(reply).toHaveBeenLastCalledWith('aaaaaaaaaaaaaaaaaaaaaaaa', [{ role: 'user', text: 'What can I do here?' }], false, '/scan/plan', expect.any(AbortSignal));
+    await request(app.getHttpServer()).post('/chat').auth('synthetic-session', { type: 'bearer' }).send({ messages: [{ role: 'user', text: 'What can I do here?' }], page: '/scan/plan', timezone: 'Asia/Manila' }).expect(201);
+    expect(reply).toHaveBeenLastCalledWith('aaaaaaaaaaaaaaaaaaaaaaaa', [{ role: 'user', text: 'What can I do here?' }], false, '/scan/plan', expect.any(AbortSignal), 'Asia/Manila');
     const response = await request(app.getHttpServer()).get('/chat/status').auth('synthetic-session', { type: 'bearer' }).expect(200);
     expect(response.body).toEqual({ ready: true });
   });

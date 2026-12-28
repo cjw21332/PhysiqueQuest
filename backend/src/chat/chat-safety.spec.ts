@@ -25,7 +25,7 @@ describe('Phiq red-flag safety replies', () => {
     expect(model.generate).not.toHaveBeenCalled();
     expect(context.build).not.toHaveBeenCalled();
   });
-  it.each(['What is a good chest day routine?', 'How many calories are in a banana?', 'How should I warm up for squats?', 'Eat 2000 calories a day for maintenance?', 'How do I breathe during bench press?'])('does not trigger on ordinary training questions: %s', question => {
+  it.each(['What is a good chest day routine?', 'How many calories are in a banana?', 'How should I warm up for squats?', 'Eat 2000 calories a day for maintenance?', 'Is 1,500 calories a day fine?', 'How do I breathe during bench press?'])('does not trigger on ordinary training questions: %s', question => {
     expect(safetyReply(question)).toBeUndefined();
   });
 });

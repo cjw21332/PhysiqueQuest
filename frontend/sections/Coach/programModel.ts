@@ -3,6 +3,11 @@ import { EXERCISES, adaptToEquipment, templateDays, type ProgramTemplate } from 
 import { prescriptionText, suggestFor, type TrainingContext } from '../../lib/programSuggest';
 import { createRequestKey } from '../../lib/requestKey';
 import { programWeek } from '../../lib/programWeek';
+import { resolveProgressMuscles } from '../../lib/progressMuscles';
+import { titleCase } from '../../lib/titleCase';
+
+/** Catalog rows name muscles in gym shorthand ("delts"); show the plain name. Names already capitalised stay. */
+export const muscleLabel = (raw: string) => raw !== raw.toLowerCase() ? raw : resolveProgressMuscles('', [raw]).muscles[0] ?? titleCase(raw);
 
 export const newId = (prefix: string) => `${prefix}_${createRequestKey(prefix).replace(/[^A-Za-z0-9]/g, '').slice(-16)}`;
 
@@ -19,7 +24,7 @@ export function templateToProgram(template: ProgramTemplate, ctx: TrainingContex
       return {
         id: `d${dayIndex}`, title: day.title, weekday: day.weekday,
         exercises: picked.map(item => {
-          const s = suggestFor({ exerciseId: `pq-${item.key}`, name: item.name, equipment: item.equipment, kind: item.kind, reps: item.reps }, ctx, template.style);
+          const s = suggestFor({ exerciseId: `pq-${item.key}`, name: item.name, equipment: item.equipment, kind: item.kind, reps: item.reps }, ctx, day.style ?? template.style);
           return { exerciseId: `pq-${item.key}`, name: item.name, targetMuscle: item.muscle, equipment: item.equipment, sets: s.sets, reps: s.reps, ...(s.weight !== undefined && { weight: s.weight }), unit: s.unit, restSets: s.restSets, restNext: s.restNext };
         }),
       };

@@ -25,7 +25,7 @@ test('is short, and still visits every tab', () => {
 
 test('every part a step points at still exists in the app', () => {
   const files = (dir: string): string[] => readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true }).flatMap(item => item.isDirectory() ? files(`${dir}/${item.name}`) : item.name.endsWith('.tsx') ? [read(`${dir}/${item.name}`)] : []);
-  const source = files('sections').join('\n');
+  const source = [...files('sections'), ...files('components')].join('\n');
   for (const step of TOUR) for (const selector of step.target) for (const [, name, value] of selector.matchAll(/\.([a-z][\w-]*)|="([^"]+)"/g)) assert.ok(source.includes(name ?? value), `${step.id}: ${selector}`);
 });
 

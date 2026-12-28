@@ -14,7 +14,7 @@ import {
 } from '../src/foodscan/foodscan.schemas.js';
 
 // These cover the online lookup, so the built-in food library stays out of the way.
-vi.mock('../src/foodscan/services/food-library.js', async original => ({ ...await original<object>(), libraryFoodByName: () => undefined }));
+vi.mock('../src/foodscan/services/food-library.js', async original => ({ ...await original<object>(), libraryFoodByName: () => undefined, libraryFoodByKey: () => undefined }));
 import { AI_VISION_PROVIDER } from '../src/foodscan/services/vision-provider.js';
 import type { VisionProvider } from '../src/foodscan/services/vision-provider.js';
 import { UsdaService } from '../src/foodscan/services/usda.service.js';
@@ -52,9 +52,9 @@ describe('response contract', () => {
     vi.spyOn(app.get(UsdaService), 'lookupFood').mockImplementation(async (name: string) =>
       name === 'chicken breast' ? NUTRIENTS : undefined
     );
-    vi.spyOn(app.get(UsdaService), 'searchCandidates').mockResolvedValue([
+    vi.spyOn(app.get(UsdaService), 'searchCandidates').mockResolvedValue({ more: false, foods: [
       { fdc_id: 171477, description: 'Chicken breast, raw', data_type: 'Foundation' },
-    ]);
+    ] });
     vi.spyOn(app.get(UsdaService), 'getNutrients').mockResolvedValue(NUTRIENTS);
   });
 

@@ -7,6 +7,8 @@ import { isIP } from 'node:net';
 import { Readable } from 'node:stream';
 import { CHAT_CONFIG_KEYS, chatConfig, isPrivateChatAddress } from './chat-config.js';
 import { SEMANTIC_ROUTING_INSTRUCTIONS, SEMANTIC_ROUTING_PRECISION, SEMANTIC_SCHEMA, completeSemanticPlan, parseSemanticPlan, semanticCandidates, semanticHints, type SemanticPlan } from './chat-semantic-router.js';
+import { calendarFor } from './chat-context.service.js';
+import { TRANSLATION_INSTRUCTIONS, UNDERSTANDING_SCHEMA, parseUnderstanding, understandingInstructions, type Understanding } from './chat-understanding.js';
 import { openAIResponse, OPENAI_MODEL } from '../common/openai.js';
 
 export type LocalChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
@@ -209,6 +211,37 @@ export class LocalChatProvider implements OnApplicationBootstrap, OnModuleDestro
       this.verified = undefined;
       throw new ServiceUnavailableException('Phiq could not interpret that question right now. Please rephrase it.');
     } finally { this.active--; }
+  }
+
+  /** One JSON reply within a time limit. Shares the concurrency slots with the other calls. */
+  private async json(format: unknown, system: string, user: unknown, maxTokens: number, timeoutMs: number, requestSignal?: AbortSignal): Promise<unknown> {
+    const settings = this.settings();
+    if (this.active >= settings.maxConcurrency) throw new ServiceUnavailableException('Phiq is busy. Please try again shortly.');
+    this.active++;
+    try {
+      const signal = this.signal(Math.min(settings.timeoutMs, timeoutMs), requestSignal);
+      signal.throwIfAborted();
+      await this.checkModel(settings, signal);
+      const result = await this.cloudChat({ messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify(user) }], format, options: { num_predict: maxTokens } }, signal);
+      return JSON.parse(result.message.content);
+    } catch {
+      throw new ServiceUnavailableException('Phiq is unavailable right now. Please try again later.');
+    } finally { this.active--; }
+  }
+
+  /** Meaning only: gets the question and earlier questions, never a record. */
+  async understand(question: string, previousUserQuestions: readonly string[] = [], page?: string, requestSignal?: AbortSignal, today = calendarFor().today): Promise<Understanding> {
+    const plan = parseUnderstanding(await this.json(UNDERSTANDING_SCHEMA, understandingInstructions(today),
+      { question: question.slice(0, 2000), previousUserQuestions: previousUserQuestions.slice(-3).map(value => value.slice(0, 600)), page }, 1500, 15000, requestSignal));
+    if (!plan) throw new ServiceUnavailableException('Phiq could not interpret that question right now. Please rephrase it.');
+    return plan;
+  }
+
+  /** The message arrives with every saved value already replaced by a mark. */
+  async translate(message: string, language: string, requestSignal?: AbortSignal): Promise<string> {
+    const result = await this.json({ type: 'object', additionalProperties: false, required: ['text'], properties: { text: { type: 'string' } } }, TRANSLATION_INSTRUCTIONS, { language, message }, 1500, 12000, requestSignal) as { text?: unknown } | null;
+    if (typeof result?.text !== 'string' || !result.text.trim() || result.text.length > 8000) throw new ServiceUnavailableException('Phiq is unavailable right now. Please try again later.');
+    return result.text;
   }
 
   async generate(messages: LocalChatMessage[], sourceIds: string[], requestSignal?: AbortSignal): Promise<GroundedReply> {

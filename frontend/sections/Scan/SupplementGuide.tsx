@@ -4,6 +4,9 @@ import { Icon } from '../Home/icons';
 import type { Profile } from '../Home/types';
 import { CERTIFICATIONS, US_FDA_NOTE, supplementAudience, type Supplement, type SupplementCategory } from '../../lib/supplements';
 import PageBar from '../../components/PageBar';
+import { IconTile, type Tone } from '../../components/Tone';
+
+const LOOK: Record<SupplementCategory, [string, Tone]> = { Performance: ['dumbbell', 'green'], Protein: ['meal', 'amber'], 'Vitamins & minerals': ['dose', 'sky'], 'Health & recovery': ['health', 'red'] };
 
 type Filter = 'For you' | 'All' | SupplementCategory;
 const CATEGORIES: SupplementCategory[] = ['Performance', 'Protein', 'Vitamins & minerals', 'Health & recovery'];
@@ -48,11 +51,11 @@ export default function SupplementGuide({ profile, onBack }: { profile: Profile;
 
     <ul className="k-group sn-supp" aria-label="Supplements">{shown.map(item => <li key={item.id}>
       <button type="button" className="k-row" onClick={() => setSelected(item)}>
+        <IconTile name={LOOK[item.category][0]} tone={LOOK[item.category][1]}/>
         <span className="k-grow">
           <strong>{item.name}</strong>
           <span>{item.summary}</span>
           <span className="sn-tags"><span>{item.category} · {item.evidence.toLowerCase()} evidence</span>{filter !== 'For you' && audience.fits(item) && <span className="fit">Fits your profile</span>}{audience.minor && item.adultsOnly && <span className="warn">Not for under 18</span>}</span>
-          <small>{item.dose.split('. ')[0].replace(/\.$/, '')}</small>
         </span>
         <Icon name="chevron-right" size={18}/>
       </button>
@@ -65,24 +68,25 @@ export default function SupplementGuide({ profile, onBack }: { profile: Profile;
 
 function SupplementDetail({ item, minor, fits }: { item: Supplement; minor: boolean; fits: boolean }) {
   const rows = (items: string[]) => <ul className="sn-list">{items.map(row => <li key={row}>{row}</li>)}</ul>;
-  // Benefits stay open; the rest fold so the page reads as a summary first.
+  // Use, amount and every safety note stay open; only the shopping detail folds.
   const fold = (title: string, icon: string, count: number | null, body: React.ReactNode) =>
     <details className="k-group"><summary><Icon name={icon} size={18}/><strong className="k-grow">{title}</strong>{count !== null && <span className="k-note">{count}</span>}<Icon name="chevron-down" size={18}/></summary><div>{body}</div></details>;
   return <>
     <section className="sn-stack">
       <div className="sn-tags"><span>{item.category} · {item.evidence.toLowerCase()} evidence</span>{fits && <span className="fit">Fits your profile</span>}</div>
-      <p>{item.summary}</p>
       {minor && item.adultsOnly && <p className="k-notice sn-note warn" role="note"><Icon name="warning" size={18}/><span>Not suggested for anyone under 18 without a doctor.</span></p>}
+    </section>
+    <section className="k-block"><div className="k-head"><h2>What it is for</h2></div><p>{item.summary}</p>{rows(item.benefits)}</section>
+    <section className="k-block"><div className="k-head"><h2>Usual amount</h2></div>
       <dl className="sn-dose">
         <div><dt><Icon name="dose" size={14}/>How much</dt><dd>{item.dose}</dd></div>
         <div><dt><Icon name="clock" size={14}/>When</dt><dd>{item.timing}</dd></div>
       </dl>
     </section>
-    <section className="k-block"><div className="k-head"><h2>Benefits</h2></div>{rows(item.benefits)}</section>
+    <section className="k-block"><div className="k-head"><h2>Who should be careful</h2></div>{rows(item.cautions)}</section>
+    <section className="k-block"><div className="k-head"><h2>Medicine interactions</h2></div>{rows(item.interactions)}</section>
+    <section className="k-block"><div className="k-head"><h2>Possible side effects</h2></div>{rows(item.sideEffects)}</section>
     <div className="k-block">
-      {fold('Possible side effects', 'warning', item.sideEffects.length, rows(item.sideEffects))}
-      {fold('Who should be careful', 'health', item.cautions.length, rows(item.cautions))}
-      {fold('Medicine interactions', 'clipboard', item.interactions.length, rows(item.interactions))}
       {fold('Quality marks to look for', 'shield', item.certifications.length, <>
         <div className="sn-tags">{item.certifications.map(mark => <span key={mark}><Icon name="check" size={14}/> {mark}</span>)}</div>
         <p className="sn-small">Check the mark on the label, then confirm it on the certifier&apos;s website. No supplement is &quot;FDA approved&quot;; avoid products that claim to be.</p>

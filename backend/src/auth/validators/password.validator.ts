@@ -3,7 +3,13 @@ import {
   ValidationOptions,
   ValidatorConstraint,
   ValidatorConstraintInterface,
+  ValidationArguments,
 } from 'class-validator';
+
+export const PASSWORD_MAX_CHARACTERS = 64;
+/** bcrypt ignores everything after 72 bytes, so a longer password would match on its start alone. */
+const BCRYPT_MAX_BYTES = 72;
+const tooManyBytes = (password: unknown) => typeof password === 'string' && Buffer.byteLength(password, 'utf8') > BCRYPT_MAX_BYTES;
 
 @ValidatorConstraint({ name: 'isStrongPassword', async: false })
 export class IsStrongPasswordConstraint implements ValidatorConstraintInterface {
@@ -12,8 +18,7 @@ export class IsStrongPasswordConstraint implements ValidatorConstraintInterface 
       return false;
     }
 
-    // Check length (8-15 characters)
-    if (password.length < 8 || password.length > 15) {
+    if (password.length < 8 || password.length > PASSWORD_MAX_CHARACTERS || tooManyBytes(password)) {
       return false;
     }
 
@@ -35,8 +40,9 @@ export class IsStrongPasswordConstraint implements ValidatorConstraintInterface 
     return true;
   }
 
-  defaultMessage() {
-    return 'Password must contain at least one lowercase letter, one uppercase letter, one number, and be between 8-15 characters';
+  defaultMessage(args?: ValidationArguments) {
+    if (typeof args?.value === 'string' && args.value.length <= PASSWORD_MAX_CHARACTERS && tooManyBytes(args.value)) return 'Password is too long. Accented letters, symbols and emoji take more room.';
+    return `Password must be 8 to ${PASSWORD_MAX_CHARACTERS} characters with a lowercase letter, an uppercase letter and a number`;
   }
 }
 

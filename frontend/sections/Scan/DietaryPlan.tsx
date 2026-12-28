@@ -8,6 +8,7 @@ import type { DietaryPlan as Plan } from '../../hooks/useNutrition';
 import type { Profile } from '../Home/types';
 import type { FoodEntry } from './types';
 import PageBar from '../../components/PageBar';
+import { IconTile } from '../../components/Tone';
 
 const initial: Plan = { goal: 'Maintenance', calories: 2300, protein: 30, carbs: 45, fat: 25 };
 const goals = ['Clean Bulk', 'Weight Loss', 'Maintenance', 'Hypertrophy'];
@@ -56,11 +57,11 @@ export default function DietaryPlan({ saved, profile, meals: loggedMeals, onBack
     catch (error) { setMessage(error instanceof Error ? error.message : 'Could not save your plan.'); }
     finally { setBusy(false); }
   };
-  const macros = [['protein', 'Protein', targets.protein], ['carbs', 'Carbs', targets.carbs], ['fat', 'Fats', targets.fats]] as const;
+  const macros = [['protein', 'Protein', targets.protein], ['carbs', 'Carbs', targets.carbs], ['fat', 'Fat', targets.fats]] as const;
   const suggest = <><button className="pq-button" type="button" disabled={readOnly || busy} onClick={() => void recommend()}>{busy ? 'Working…' : 'Suggest with AI'}</button><p className="sn-small">{AI_NOTE}</p></>;
   return <div className={`k-page k-enter${tab === 'Custom goals' ? ' sn-has-dock' : ''}`}>
     <PageBar title="Dietary plan" onBack={onBack} backLabel="Back to Nutrition"/>
-    <div><div className="k-seg" role="group" aria-label="Dietary plan sections">{(['Active plan', 'Custom goals', 'Meals'] as const).map(item => <button type="button" aria-pressed={tab === item} key={item} disabled={readOnly && item === 'Custom goals'} onClick={() => setTab(item)}>{item}</button>)}</div></div>
+    <div><div className="k-tabs" role="group" aria-label="Dietary plan sections">{(['Active plan', 'Custom goals', 'Meals'] as const).map(item => <button type="button" aria-pressed={tab === item} key={item} disabled={readOnly && item === 'Custom goals'} onClick={() => setTab(item)}>{item}</button>)}</div></div>
     {message && <p role="status" className="k-notice k-block">{message}</p>}
     {tab === 'Active plan' && <>
       <section className="k-block sn-stack">
@@ -74,12 +75,12 @@ export default function DietaryPlan({ saved, profile, meals: loggedMeals, onBack
       </section>
       <section className="k-block" aria-labelledby="diet-local-heading"><div className="k-head"><h2 id="diet-local-heading">Local food ideas</h2></div>
         <ul className="k-group">{LOCAL_FOODS.map(([label, foods]) => <li key={label} data-group={label.toLowerCase()} className="k-row"><span className="k-grow"><strong>{label}</strong><small>{draft.goal === 'Weight Loss' ? foods.lean : foods.base}</small></span></li>)}</ul>
-        <p className="sn-small">Food first. If you still miss your protein target, see the Supplement guide in Nutrition. Ask a doctor first if you have a health condition.</p>
+        <p className="sn-small">Food first. If you still miss your protein target, see the Supplement guide on the Food page. Ask a doctor first if you have a health condition.</p>
       </section>
     </>}
     {tab === 'Custom goals' && <>
       <section className="k-block sn-stack"><div className="k-head"><h2>Goal</h2></div>
-        <div className="k-group" role="group" aria-label="Nutrition goal">{goals.map(goal => <button type="button" key={goal} className="k-row f-pick" aria-pressed={draft.goal === goal} onClick={() => setDraft({ ...draft, goal, calories: baseline ? Math.max(1000, Math.min(6000, baseline + offsets[goal])) : draft.calories })}><span className="k-grow"><strong>{goalLabel(goal)}</strong><small>{offsets[goal] === 0 ? 'Same as maintenance' : `${offsets[goal] > 0 ? '+' : '−'}${Math.abs(offsets[goal])} kcal a day`}</small></span><span className="f-mark" aria-hidden="true"><Icon name="check" size={14}/></span></button>)}</div>
+        <div className="k-options" role="group" aria-label="Nutrition goal">{goals.map(goal => <button type="button" key={goal} className="k-option" aria-pressed={draft.goal === goal} onClick={() => setDraft({ ...draft, goal, calories: baseline ? Math.max(1000, Math.min(6000, baseline + offsets[goal])) : draft.calories })}><span className="k-grow"><strong>{goalLabel(goal)}</strong><small>{offsets[goal] === 0 ? 'Same as maintenance' : `${offsets[goal] > 0 ? '+' : '−'}${Math.abs(offsets[goal])} kcal a day`}</small></span><span className="k-tick" aria-hidden="true"><Icon name="check" size={14}/></span></button>)}</div>
         <label className="k-field"><span className="k-label">Activity level</span><select className="k-input" value={activity} onChange={event => setDraft({ ...draft, activity: event.target.value })}>{Object.keys(activities).map(item => <option key={item}>{item}</option>)}</select></label>
       </section>
       <section className="k-block sn-stack"><div className="k-head"><h2>Daily calories</h2></div>
@@ -98,7 +99,7 @@ export default function DietaryPlan({ saved, profile, meals: loggedMeals, onBack
     {tab === 'Meals' && <section className="k-block" aria-labelledby="diet-schedule-title">
       <div className="k-head"><h2 id="diet-schedule-title">Suggested meals</h2></div>
       <div className="k-group">{meals.map(meal => <article className="k-row sn-meal-time" key={meal.name}>
-        <Icon name={`meal-${meal.key.toLowerCase()}`} size={20}/><div className="k-grow"><h3>{meal.name}</h3><small>{meal.time}</small><small>{Math.round(targets.protein * meal.share)} g protein · {Math.round(targets.carbs * meal.share)} g carbs · {Math.round(targets.fats * meal.share)} g fat</small>
+        <IconTile name={`meal-${meal.key.toLowerCase()}`} tone="amber"/><div className="k-grow"><h3>{meal.name}</h3><small>{meal.time}</small><small>{Math.round(targets.protein * meal.share)} g protein · {Math.round(targets.carbs * meal.share)} g carbs · {Math.round(targets.fats * meal.share)} g fat</small>
         {loggedMeals.some(item => item.meal === meal.key) && <small>{nutrientLabel(nutrientTotal(loggedMeals.filter(item => item.meal === meal.key), item => item.calories), 'kcal')} logged today</small>}</div><span className="k-end"><strong>{Math.round(draft.calories * meal.share)} kcal</strong></span>
       </article>)}</div>
       <p className="k-note">Portions split your daily target. Eat at the times that suit you.</p>
@@ -107,5 +108,5 @@ export default function DietaryPlan({ saved, profile, meals: loggedMeals, onBack
 }
 
 function MacroTrack({ plan }: { plan: Plan }) {
-  return <div className="sn-split" role="img" aria-label={`Protein ${plan.protein}%, carbs ${plan.carbs}%, fats ${plan.fat}%`}><i style={{ flex: plan.protein }}/><i style={{ flex: plan.carbs }}/><i style={{ flex: plan.fat }}/></div>;
+  return <div className="sn-split" role="img" aria-label={`Protein ${plan.protein}%, carbs ${plan.carbs}%, fat ${plan.fat}%`}><i style={{ flex: plan.protein }}/><i style={{ flex: plan.carbs }}/><i style={{ flex: plan.fat }}/></div>;
 }

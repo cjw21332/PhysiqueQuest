@@ -16,9 +16,9 @@ async function signedIn(page) {
   });
 }
 
-test('logout, photo chooser, public library and profile errors share the dark palette', async ({ page }, info) => {
+test('logout, food camera, public library and profile errors share the dark palette', async ({ page }, info) => {
   await signedIn(page);
-  await page.goto('/me');
+  await page.goto('/me/settings');
   await page.getByRole('button', { name: 'Log out', exact: true }).click();
   await expect(page.getByRole('dialog', { name: /Log out/ })).toBeVisible();
   await expectPalette(page);
@@ -26,13 +26,12 @@ test('logout, photo chooser, public library and profile errors share the dark pa
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByRole('dialog', { name: /Log out/ })).toHaveCount(0);
   await page.goto('/scan');
-  await page.getByRole('button', { name: /Snap your plate, scan a label/ }).click();
+  // Photo opens the camera at once; the old chooser sheet is gone.
+  await page.getByRole('button', { name: 'Photo', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('dialog').getByRole('button', { name: /barcode/i })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Take a photo/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Upload a photo/ })).toBeVisible();
-  await expectPalette(page);
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto('/exercises');
   await expect(page.getByText('No exercises match those filters.')).toBeVisible();
   await expectPalette(page);
@@ -46,6 +45,7 @@ test('logout, photo chooser, public library and profile errors share the dark pa
 
 test('password recovery keeps every stage and feedback on palette', async ({ page }, info) => {
   test.slow();
+  await page.route('**/api/auth/session/refresh', route => route.fulfill({ status: 401, json: { message: 'No active session' } }));
   await page.route('**/api/auth/password-reset/**', route => route.fulfill({
     json: route.request().url().endsWith('/request') ? { requestId: 'visual-request', delivery: 'sent' }
       : route.request().url().endsWith('/verify') ? { verified: true, resetToken: 'visual-reset' } : { updated: true },
@@ -56,13 +56,12 @@ test('password recovery keeps every stage and feedback on palette', async ({ pag
   await page.getByLabel('Email address').last().fill('visual@example.test');
   await expectPalette(page);
   await page.getByRole('button', { name: 'Send code', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Enter the code' })).toBeVisible();
   await expectPalette(page);
   await page.getByLabel('Digit 1 of 6', { exact: true }).fill('123456');
-  await expect(page.getByRole('heading', { name: 'Create new password' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create a new password' })).toBeVisible();
   await expectPalette(page);
   await page.getByLabel('New password', { exact: true }).fill('Example123');
-  await page.getByLabel('Confirm new password', { exact: true }).fill('Example123');
   await page.getByRole('button', { name: 'Update password', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Password updated' })).toBeVisible();
   await expectPalette(page);

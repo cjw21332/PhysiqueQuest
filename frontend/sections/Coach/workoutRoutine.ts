@@ -12,6 +12,11 @@ export function prescribedWork(prescription?: string): { reps: number; durationS
   const count = Number(match?.[1] ?? 0);
   return match?.[2] ? { reps: 0, durationSeconds: count * (match[2].toLowerCase() === 'min' ? 60 : 1) } : { reps: count };
 }
+/** Weight of the bar this exercise is loaded on, or undefined when the logged weight is the whole load (a T-bar row, a machine, dumbbells). */
+export function defaultBarWeight(description: string): number | undefined {
+  if (/\bt[\s-]?bar\b/i.test(description)) return undefined;
+  return /smith/i.test(description) ? 20 : /\bez[\s-]?bar/i.test(description) ? 10 : /barbell/i.test(description) ? 20 : undefined;
+}
 export function exerciseProgress(exercise: Pick<WorkoutExerciseSnapshot, 'exerciseId' | 'sets'>, sets: Pick<WorkoutSetResult, 'exerciseId' | 'setIndex' | 'status'>[]) {
   const rows = sets.filter(set => set.exerciseId === exercise.exerciseId && set.setIndex >= 0 && set.setIndex < exercise.sets);
   if (rows.filter(set => set.status === 'completed').length === exercise.sets) return 'completed';

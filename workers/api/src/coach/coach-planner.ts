@@ -62,7 +62,8 @@ export function scheduledWeekdays(days: string[] | undefined): Set<number> {
   return new Set(SLOT_ORDER.slice(0, sessionCount));
 }
 
-type Focus = [title: string, keywords: string[]];
+/** A 'heavy' day uses low reps on the big lifts, for experienced lifters without health limits only (see build). */
+type Focus = [title: string, keywords: string[], load?: 'heavy'];
 
 const FOCUS_BY_GOAL: Record<string, Focus[]> = {
   'Build muscle': [['Upper Body — Push', ['chest', 'shoulder', 'triceps']], ['Lower Body', ['leg', 'glute', 'quad', 'hamstring']], ['Upper Body — Pull', ['back', 'biceps', 'lat']], ['Full Body', ['*']]],
@@ -74,6 +75,8 @@ const FOCUS_BY_GOAL: Record<string, Focus[]> = {
 
 const UPPER: Focus = ['Upper Body', ['chest', 'back', 'shoulder', 'biceps', 'triceps']];
 const LOWER: Focus = ['Lower Body', ['leg', 'glute', 'quad', 'hamstring', 'core']];
+const UPPER_HEAVY: Focus = ['Upper Heavy', UPPER[1], 'heavy'];
+const LOWER_HEAVY: Focus = ['Lower Heavy', LOWER[1], 'heavy'];
 const PUSH: Focus = ['Push', ['chest', 'shoulder', 'triceps']];
 const PULL: Focus = ['Pull', ['back', 'biceps', 'lat']];
 const LEGS: Focus = ['Legs', ['leg', 'glute', 'quad', 'hamstring']];
@@ -95,8 +98,12 @@ export const TRAINING_SPLITS: Record<string, { days: number[]; rotation: Focus[]
   'fb-u-l-3': { days: [3], rotation: [FULL, UPPER, LOWER] },
   'u-l-fb-3': { days: [3], rotation: [UPPER, LOWER, FULL] },
   'ul-4': { days: [4], rotation: [UPPER, LOWER] },
-  'ant-post-4': { days: [4], rotation: [['Anterior', ['chest', 'shoulder', 'quad', 'core']], ['Posterior', ['back', 'hamstring', 'glute']]] },
+  'ant-post-4': { days: [4], rotation: [['Front of Body', ['chest', 'shoulder', 'quad', 'core']], ['Rear of Body', ['back', 'hamstring', 'glute']]] },
+  'phul-4': { days: [4], rotation: [UPPER_HEAVY, LOWER_HEAVY, UPPER, LOWER] },
+  'push-pull-4': { days: [4], rotation: [['Push + Quads', ['chest', 'shoulder', 'triceps', 'quad']], ['Pull + Hamstrings', ['back', 'biceps', 'lat', 'hamstring', 'glute']]] },
+  'torso-limbs-4': { days: [4], rotation: [['Torso', ['chest', 'back', 'shoulder', 'core']], ['Limbs', ['leg', 'glute', 'quad', 'hamstring', 'biceps', 'triceps']]] },
   'ppl-ul-5': { days: [5], rotation: [PUSH, PULL, LEGS, UPPER, LOWER] },
+  'phat-5': { days: [5], rotation: [UPPER_HEAVY, LOWER_HEAVY, ['Back + Shoulders', ['back', 'lat', 'shoulder']], LOWER, ['Chest + Arms', ['chest', 'biceps', 'triceps']]] },
   'bro-5': { days: [5], rotation: [['Chest', ['chest']], ['Back', ['back', 'lat']], ['Shoulders', ['shoulder']], LEGS, ['Arms', ['biceps', 'triceps']]] },
   'ppl-6': { days: [6], rotation: [PUSH, PULL, LEGS] },
   'arnold-6': { days: [6], rotation: [['Chest & Back', ['chest', 'back']], ['Shoulders & Arms', ['shoulder', 'biceps', 'triceps']], ['Legs', ['leg', 'glute', 'quad', 'hamstring', 'core']]] },
@@ -239,6 +246,15 @@ export function feedbackSignals(feedback: CoachFeedback[]) {
 
 export interface PlanProfile extends BodyIndexProfile { goal: string; age?: string; injuries?: string[]; healthRisks?: string[]; days?: string[]; duration?: string; equipment?: string[]; conditions?: string[]; split?: string; createdAt?: string | Date; }
 
+/** A focus on only the front (quads) or only the back (hamstrings, glutes) of the legs keeps to that side; calves fit both. */
+function matchesLegSide(exercise: LibraryExercise, keywords: string[]) {
+  const front = keywords.includes('quad'), rear = keywords.includes('hamstring') || keywords.includes('glute');
+  if (keywords.includes('*') || keywords.includes('leg') || front === rear) return true;
+  if (/calf|calves/i.test(exercise.name)) return true;
+  if (/squat|lunge|leg press|leg extension|step[ -]?up|wall sit/i.test(exercise.name)) return front;
+  return /deadlift|good morning|curl|thrust|bridge|kickback|hamstring|glute/i.test(`${exercise.name} ${exercise.targetMuscle}`) ? rear : front;
+}
+
 export class CoachPlanner {
   build(profile: PlanProfile, library: LibraryExercise[], feedback: CoachFeedback[] = []) {
     const equipment = profile.equipment ?? [];
@@ -259,6 +275,8 @@ export class CoachPlanner {
     // Body index: starters skip jumps and do fewer sets; advanced users get one more set (age caps still apply).
     const tier = fitnessTier(profile);
     if (tier === 'starter') excluded.push(...HIGH_IMPACT_TERMS);
+    // Heavy low-rep days need a known adult age under 35, some training experience and no reported health limit.
+    const heavyAllowed = Number(profile.age) >= 18 && band === 'under35' && tier !== 'starter' && ![...(profile.conditions ?? []), ...restrictions].some(label => label !== 'None of these');
     const latest = latestFeedback(feedback);
     let workoutIndex = 0;
 
@@ -266,8 +284,10 @@ export class CoachPlanner {
       if (!scheduled.has(weekday.index)) {
         return { ...weekday, isWorkoutDay: false, title: weekday.index === 6 ? 'Rest day' : 'Recovery day', focus: null, exercises: [] };
       }
-      const [title, keywords] = focusRotation[workoutIndex % focusRotation.length];
-      const picked = unknownRestriction ? [] : this.pickExercises(available, keywords, excluded, perWorkout, profile.goal, latest, band);
+      const [focusTitle, keywords, load] = focusRotation[workoutIndex % focusRotation.length];
+      const heavy = load === 'heavy' && heavyAllowed;
+      const title = load === 'heavy' && !heavy ? focusTitle.replace('Heavy', 'Body') : focusTitle;
+      const picked = unknownRestriction ? [] : this.pickExercises(available, keywords, excluded, perWorkout, profile.goal, latest, band, heavy);
       workoutIndex += 1;
       const tip = picked.find(exercise => /press|squat|row|deadlift/i.test(exercise.name) && exercise.formTip) ?? picked.find(exercise => exercise.formTip);
       return { ...weekday, isWorkoutDay: true, title, focus: title, exercises: picked,
@@ -309,13 +329,13 @@ export class CoachPlanner {
     });
   }
 
-  private pickExercises(library: LibraryExercise[], keywords: string[], excluded: string[], count: number, goal: string, feedback: Map<string, CoachFeedback>, band: AgeBand = 'under35') {
+  private pickExercises(library: LibraryExercise[], keywords: string[], excluded: string[], count: number, goal: string, feedback: Map<string, CoachFeedback>, band: AgeBand = 'under35', heavy = false) {
     // Feedback never changes which exercises are picked; applyFeedback adjusts their sets, reps and tips instead.
     const safe = library.filter(exercise => {
       const haystack = normalized(`${exercise.name} ${exercise.group} ${exercise.targetMuscle}`);
       const category = primaryCategory(exercise.targetMuscle, exercise.group);
       const eligible = category === 'Cardio' ? goal === 'Endurance' : suitableStrengthMovement(exercise.name);
-      return !excluded.some(term => haystack.includes(normalized(term))) && eligible && matchesFocus(category, exercise.name, keywords);
+      return !excluded.some(term => haystack.includes(normalized(term))) && eligible && matchesFocus(category, exercise.name, keywords) && (category !== 'Legs' || matchesLegSide(exercise, keywords));
     });
     const priority = (exercise: LibraryExercise) => ['bodyweight push', 'horizontal push', 'vertical push', 'squat', 'hinge', 'row', 'vertical pull'].includes(movementFamily(exercise.name)) ? 0 : primaryCategory(exercise.targetMuscle, exercise.group) === 'Core' ? 2 : 1;
     const scored = safe
@@ -346,6 +366,8 @@ export class CoachPlanner {
       feedbackTip: null as string | null,
     }));
     function prescription(exercise: LibraryExercise) {
+      const bigLift = heavy && !/bodyweight/i.test(exercise.equipment) && /press|squat|row|deadlift|pulldown/i.test(exercise.name);
+      if (bigLift) return '4 × 5';
       const timed = primaryCategory(exercise.targetMuscle, exercise.group) === 'Cardio' || /plank|wall sit|hold/i.test(exercise.name);
       const base = timed ? '3 × 45 s' : goal === 'Build muscle' ? (/bench|incline|floor press|squat|row|deadlift/i.test(exercise.name) ? '4 × 10' : /lateral raise/i.test(exercise.name) ? '3 × 15' : /overhead|shoulder press/i.test(exercise.name) ? '3 × 10' : '3 × 12') : SETS_BY_GOAL[goal] ?? SETS_BY_GOAL['General fitness'];
       return base;

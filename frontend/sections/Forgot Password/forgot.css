@@ -1,0 +1,4 @@
+/* Short pages: the button sits right under the field, not at the far end of the screen. */
+.fp.is-short .pq-sheet-scroll { flex: 0 1 auto; }
+.fp.is-short .pq-sheet-foot { display: grid; gap: 14px; }
+.fp.is-short .pq-sheet-foot .k-lead { margin: 0; }

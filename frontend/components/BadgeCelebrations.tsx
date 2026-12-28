@@ -7,19 +7,20 @@ import { DATA_CHANGE_EVENT } from '../lib/dataChanges.mjs';
 import type { ActivityBadge } from '../hooks/useActivity';
 import { buildBadgeCollection } from '../sections/Quests Section/badgeProgress';
 import BadgeCrest from '../sections/Quests Section/BadgeCrest';
-import { TIER_LABEL, badgeMeta } from '../sections/Quests Section/badgeCatalog';
+import { badgeMeta } from '../sections/Quests Section/badgeCatalog';
 import { badgeCard, familyOf } from '../lib/shareCard';
 import { Icon } from '../sections/Home/icons';
 import ShareSheet from './ShareSheet';
-import { tellPhone } from '../lib/notices';
+import { useDarkTop } from './useDarkTop';
 import './badgeCelebrations.css';
 
 type Snapshot = { known: Record<string, boolean>; announced: string[]; pending: string[] };
 const emptySnapshot = (): Snapshot => ({ known: {}, announced: [], pending: [] });
 
-/** `offline` stops the checks for new badges; sharing one that is already earned still works. */
-export default function BadgeCelebrations({ offline = false }: { offline?: boolean }) {
+/** `hold` keeps a new badge waiting while a scan or workout is on screen. `offline` stops the checks for new badges; sharing one that is already earned still works. */
+export default function BadgeCelebrations({ offline = false, hold = false }: { offline?: boolean; hold?: boolean }) {
   const [queue, setQueue] = useState<ActivityBadge[]>([]);
+  const [next, setNext] = useState<Record<string, string>>({});
   const [replay, setReplay] = useState<ActivityBadge | null>(null);
   const [sharing, setSharing] = useState(false);
   const dialogRef = useRef<HTMLElement>(null);
@@ -33,7 +34,7 @@ export default function BadgeCelebrations({ offline = false }: { offline?: boole
     const scope = `${getApiBaseUrl()}:${owner.id}`;
     const key = `pq-badge-celebrations:${scope}`;
     const generation = ++sequence.current;
-    const [activity, profile, ranking, workouts, summary, nutrition] = await Promise.allSettled([api.getActivity(true), api.getProfile(), api.getLeaderboard('all'), api.getAllWorkouts(), api.getWorkoutSummary(), api.getNutrition()]);
+    const [activity, profile, ranking, workouts, summary, nutrition] = await Promise.allSettled([api.getActivity(), api.getProfile(), api.getLeaderboard('all'), api.getAllWorkouts(), api.getWorkoutSummary(), api.getNutrition()]);
     if (generation !== sequence.current || session.current(getApiBaseUrl())?.id !== owner.id || activity.status !== 'fulfilled' || profile.status !== 'fulfilled') return;
     const record = activity.value;
     const rankingValue = ranking.status === 'fulfilled' && ranking.value?.self && Number.isFinite(ranking.value.self.rank) && Number.isFinite(ranking.value.self.points) ? ranking.value : null;
@@ -55,6 +56,9 @@ export default function BadgeCelebrations({ offline = false }: { offline?: boole
     snapshot!.pending = [...pending];
     snapshotRef.current = snapshot;
     try { localStorage.setItem(key, JSON.stringify(snapshot)); } catch { /* Keep this session's queue in memory. */ }
+    // The next unearned milestone of each badge's own series; the collection lists a series in order.
+    const series = (id: string) => id.startsWith('level-') ? 'level' : id === 'first-workout' ? 'workouts' : id.replace(/-\d+$/, '');
+    setNext(Object.fromEntries(badges.flatMap((badge, i) => { const after = badges.slice(i + 1).find(item => series(item.id) === series(badge.id) && !item.earned && item.available !== false); return after ? [[badge.id, after.title]] : []; })));
     setQueue(snapshot!.pending.map(id => badges.find(badge => badge.id === id && badge.earned && badge.available !== false)).filter((badge): badge is ActivityBadge => Boolean(badge)));
   }, []);
 
@@ -90,12 +94,9 @@ export default function BadgeCelebrations({ offline = false }: { offline?: boole
     try { localStorage.setItem(`pq-badge-celebrations:${ownerRef.current}`, JSON.stringify(snapshot)); } catch {}
     setQueue(current => current.filter(item => !seen.includes(item.id)));
   };
-  const open = Boolean(badge) && !replay;
-  useEffect(() => {
-    if (!open) return;
-    tellPhone({ type: 'dark-page', on: true });
-    return () => tellPhone({ type: 'dark-page', on: false });
-  }, [open]);
+  const open = Boolean(badge) && !replay && !hold;
+  // Light clock over the badge colour; closing hands the status bar back to the page underneath (its band, if it has one).
+  useDarkTop(open ? true : undefined);
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -118,21 +119,20 @@ export default function BadgeCelebrations({ offline = false }: { offline?: boole
   const share = (item: ActivityBadge, onClose: () => void) => <ShareSheet title={item.title} fileName={`PhysiqueQuest-${item.id}`} draw={format => badgeCard(item.id, item.title, format)} onClose={onClose}/>;
   // Asked for from the vault: the badge is already known, so go straight to the image.
   if (replay) return share(replay, () => setReplay(null));
-  if (!badge) return null;
-  const { tier, feat } = badgeMeta(badge.id), family = familyOf(badge.id), more = queue.length - 1;
+  if (!badge || hold) return null;
+  const { feat } = badgeMeta(badge.id), family = familyOf(badge.id), more = queue.length - 1;
   return <>
-    <section ref={dialogRef} className="badge-celebration" style={{ background: family.ground }} role="dialog" aria-modal="true" aria-labelledby="badge-celebration-title" aria-describedby="badge-celebration-description">
-      <svg className="badge-celebration-ripples" viewBox="0 0 400 400" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <path key={i} d={family.shape} style={{ transform: `scale(${.96 + i * .17})`, opacity: .22 * (1 - i / 13) }}/>)}</svg>
+    <section ref={dialogRef} className="badge-celebration" style={{ background: `radial-gradient(circle at 50% 34%, ${family.glow}, ${family.ground} 46%, ${family.deep})`, '--ground': family.ground } as React.CSSProperties} role="dialog" aria-modal="true" aria-labelledby="badge-celebration-title" aria-describedby="badge-celebration-description">
       <button className="badge-celebration-close" type="button" aria-label={more ? 'Close all new badges' : 'Close badge'} onClick={() => dismiss(true)}><Icon name="close" size={24}/></button>
       <div className="badge-celebration-body" key={badge.id}>
-        <div className="badge-celebration-medal" style={{ '--medal': `url(/badges/${badge.id}.webp)` } as React.CSSProperties}><BadgeCrest id={badge.id} earned size={300}/></div>
+        <div className="badge-celebration-medal"><BadgeCrest id={badge.id} earned size={300}/></div>
         <h2 id="badge-celebration-title">{badge.title}</h2>
-        <p id="badge-celebration-description">{feat}</p>
-        <p className="badge-celebration-tier">{TIER_LABEL[tier]} badge</p>
+        <p id="badge-celebration-description">{feat}.</p>
       </div>
       <div className="badge-celebration-actions">
         <button type="button" className="pq-button is-primary" onClick={() => setSharing(true)}><Icon name="share" size={19}/> Share</button>
-        <button type="button" className="pq-button" onClick={() => dismiss()}>{more > 0 ? `Next badge (${more} more)` : 'Done'}</button>
+        {more > 0 && <button type="button" className="pq-button" onClick={() => dismiss()}>Next badge ({more} more)</button>}
+        {next[badge.id] && <p className="badge-celebration-next">Next: {next[badge.id]}</p>}
       </div>
     </section>
     {sharing && share(badge, () => setSharing(false))}

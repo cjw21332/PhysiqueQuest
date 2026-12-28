@@ -25,6 +25,10 @@ export function assertLoggableDate(date?: string) {
   if (!Number.isFinite(day) || day > now + 86400000 || day < now - 31 * 86400000) throw httpError(400, 'Meals and water can be logged for today or up to 30 days back.');
 }
 
+const readDoc = async (db: Db, userId: string) => (await db.collection(COLL).findOne({ userId: new ObjectId(userId) })) ?? { meals: [], water: [] };
+/** GET /nutrition's body (also part of GET /home). */
+export const readNutrition = async (db: Db, userId: string) => Nutrition.toJSON(await readDoc(db, userId), { hydrated: false });
+
 export function nutritionRoutes(deps: { db?: (env: Env) => Db } = {}) {
   const dbOf = (env: Env) => (deps.db ?? getDb)(env);
   const owner = (id: string) => new ObjectId(id);
@@ -35,13 +39,12 @@ export function nutritionRoutes(deps: { db?: (env: Env) => Db } = {}) {
     }, extra.missing) as Doc;
     return ok(c, Nutrition.toJSON(updated, { hydrated: true }));
   };
-  const read = async (env: Env, userId: string) => (await dbOf(env).collection(COLL).findOne({ userId: owner(userId) })) ?? { meals: [], water: [] };
 
   return dataRoutes('nutrition', r => {
-    r.get('/nutrition', async c => ok(c, Nutrition.toJSON(await read(c.env, c.var.user.userId), { hydrated: false })));
+    r.get('/nutrition', async c => ok(c, await readNutrition(dbOf(c.env), c.var.user.userId)));
 
     r.get('/nutrition/water', async c => {
-      const water = (await read(c.env, c.var.user.userId)).water;
+      const water = (await readDoc(dbOf(c.env), c.var.user.userId)).water;
       return water === undefined ? c.body(null, 200) : ok(c, Nutrition.toJSON({ water }, { hydrated: false }).water);
     });
 

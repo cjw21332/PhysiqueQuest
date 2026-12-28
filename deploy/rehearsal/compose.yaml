@@ -1,0 +1,11 @@
+# Throwaway database for the survey rehearsal. Memory only; nothing here reaches the live system.
+#   docker compose -f deploy/rehearsal/compose.yaml up -d --wait
+#   docker compose -f deploy/rehearsal/compose.yaml down
+name: pq-rehearsal
+services:
+  db:
+    image: mongo:8
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    tmpfs: [/data/db, /data/configdb]
+    ports: ["127.0.0.1:27218:27017"]
+    healthcheck: { test: ["CMD", "mongosh", "--quiet", "--eval", "try{rs.status().ok}catch(e){rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]});quit(1)}; if(!db.hello().isWritablePrimary) quit(1)"], interval: 3s, timeout: 10s, retries: 20 }

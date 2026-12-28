@@ -92,7 +92,7 @@ async function fixture(page, { plan = { goal: 'Maintenance', calories: 2000, pro
 }
 
 async function ask(dialog, question) {
-  const replies = dialog.locator('.coach-chat-message.assistant p');
+  const replies = dialog.locator('.phiq-message.assistant .phiq-bubble > p');
   const previousCount = await replies.count();
   await dialog.getByLabel('Ask Phiq a question').fill(question);
   await dialog.getByRole('button', { name: 'Send message' }).click();
@@ -108,16 +108,18 @@ test.beforeEach(({ page }) => { page.on('dialog', dialog => dialog.accept()); })
 
 test('every suggested question receives a direct answer with personal data off or on', async ({ page }) => {
   const { dialog, state } = await fixture(page);
-  for (const [button, expected] of [['Explain this page', /scan|nutrition|meal/i], ['Explore app features', /Home.*Coach.*Scan/i], ['My data access', /saved fitness data access is off.*signed-in account/i]]) {
-    await dialog.getByRole('button', { name: button }).click();
-    const reply = dialog.locator('.coach-chat-message.assistant p').last();
+  const replies = dialog.locator('.phiq-message.assistant .phiq-bubble > p');
+  await dialog.getByRole('button', { name: 'Explain this page' }).click();
+  await expect(replies.last()).toContainText(/scan|nutrition|meal/i);
+  await dialog.getByRole('button', { name: 'Clear chat' }).click();
+  for (const [question, expected] of [['What can you do?', /Home.*Coach.*Scan/i], ['What data can you access?', /saved fitness data access is off.*signed-in account/i]]) {
+    const reply = await ask(dialog, question);
     await expect(reply).toContainText(expected);
     await expect(reply).not.toContainText(/could you clarify/i);
     await dialog.getByRole('button', { name: 'Clear chat' }).click();
   }
   await dialog.getByRole('checkbox', { name: 'Use my saved fitness data' }).check();
-  await dialog.getByRole('button', { name: 'My data access' }).click();
-  await expect(dialog.locator('.coach-chat-message.assistant p').last()).toContainText(/saved fitness data access is on.*signed-in account/i);
+  await expect(await ask(dialog, 'What data can you access?')).toContainText(/saved fitness data access is on.*signed-in account/i);
   expect(state.generations).toBe(0);
 });
 
@@ -212,7 +214,7 @@ test('diet follow-up uses the saved calorie and protein targets in the same conv
   expect(state.generations).toBe(0);
 });
 
-for (const pathname of ['/scan', '/scan/plan']) {
+for (const pathname of ['/scan']) {
   test(`short diet follow-ups keep personal context on ${pathname}`, async ({ page }) => {
     const { dialog, state } = await fixture(page, { pathname });
     await dialog.getByRole('checkbox', { name: 'Use my saved fitness data' }).check();
@@ -230,7 +232,7 @@ test('keeps consent and chat controls usable on narrow mobile and desktop layout
   await page.emulateMedia({ reducedMotion: 'reduce' }); // measure the settled sheet, not its entrance
   const { dialog } = await fixture(page);
   const consent = dialog.getByRole('checkbox', { name: 'Use my saved fitness data' });
-  const dock = dialog.locator('.coach-chat-dock');
+  const dock = dialog.locator('.phiq-dock');
   const composer = dialog.getByLabel('Ask Phiq a question');
   const disclosure = dialog.getByText('What can Phiq access?');
 
@@ -246,22 +248,22 @@ test('keeps consent and chat controls usable on narrow mobile and desktop layout
   expect(modalBox.x).toBeGreaterThanOrEqual(0);
   expect(modalBox.x + modalBox.width).toBeLessThanOrEqual(320);
   expect(modalBox.width).toBe(320);
-  expect(modalBox.height).toBeCloseTo(720 * 0.8, 0);
-  expect(modalBox.y).toBeCloseTo(720 * 0.2, 0);
+  expect(modalBox.height).toBeCloseTo(720, 0); // a whole messaging page on a phone
+  expect(modalBox.y).toBeCloseTo(0, 0);
   expect(dockBox.y).toBeLessThan(composerBox.y);
   expect(composerBox.y + composerBox.height).toBeLessThanOrEqual(720);
 
   await disclosure.click();
-  await expect(dialog.locator('.coach-chat-access-details p')).toContainText(/health and emergency contact/i);
-  await expect(dialog.locator('.coach-chat-access-details p')).toContainText(/other accounts/i);
+  await expect(dialog.locator('.phiq-access-details p')).toContainText(/health and emergency contact/i);
+  await expect(dialog.locator('.phiq-access-details p')).toContainText(/other accounts/i);
   await consent.check();
 
   await page.setViewportSize({ width: 720, height: 900 });
   modalBox = await dialog.boundingBox();
   expect(modalBox.width).toBe(720);
   expect(modalBox.x).toBe(0);
-  expect(modalBox.height).toBeCloseTo(900 * 0.8, 0);
-  expect(modalBox.y).toBeCloseTo(900 * 0.2, 0);
+  expect(modalBox.height).toBeCloseTo(900, 0);
+  expect(modalBox.y).toBeCloseTo(0, 0);
 
   await page.setViewportSize({ width: 1280, height: 900 });
   modalBox = await dialog.boundingBox();

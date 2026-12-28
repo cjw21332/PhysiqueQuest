@@ -33,3 +33,11 @@ test('progress distinguishes skipped from done and revisiting uses the same set 
   assert.equal(exerciseProgress(exercise, [{ exerciseId: 'squat', setIndex: 0, status: 'skipped' }, { exerciseId: 'squat', setIndex: 1, status: 'skipped' }]), 'skipped');
   assert.equal(exerciseProgress(exercise, [{ exerciseId: 'squat', setIndex: 0, status: 'completed' }, { exerciseId: 'squat', setIndex: 1, status: 'completed' }]), 'completed');
 });
+
+test('only exercises loaded on a bar get a bar weight', async () => {
+  const { defaultBarWeight } = await load();
+  for (const name of ['Barbell squat Barbell', 'barbell bent over row', 'Front squat Barbell']) assert.equal(defaultBarWeight(name), 20, name);
+  assert.equal(defaultBarWeight('Smith machine squat Smith machine'), 20);
+  for (const name of ['EZ bar curl', 'ez-bar skullcrusher EZ Barbell', 'EZbar curl']) assert.equal(defaultBarWeight(name), 10, name);
+  for (const name of ['T-bar row Barbell', 'lever t bar row Leverage machine', 'Tbar row', 'Trap bar deadlift Trap bar', 'Goblet squat Dumbbell', 'Leg press Machine']) assert.equal(defaultBarWeight(name), undefined, name);
+});

@@ -56,19 +56,20 @@ test('Today shows personalised loads and rest, and the Programs tab lists splits
   await expect(page.getByRole('heading', { name: 'Coach', exact: true })).toBeVisible();
   await expect(page.locator('.ch-exercise')).toHaveCount(3);
   await expect(page.locator('.ch-exercise').first()).toContainText(/kg each/);
-  await expect(page.locator('.ch-exercise').first()).toContainText(/Rest \d:\d\d/);
+  await page.locator('.ch-exercise .wr-row').first().click();
+  await expect(page.locator('.ch-exercise').first()).toContainText(/sets of .*, rest \d:\d\d/);
   expect(await noOverflow(page)).toBe(true);
   await shot(page, info, '01-today');
   await page.getByRole('navigation', { name: 'Coach sections' }).getByRole('button', { name: 'Programs' }).click();
   await expect(page).toHaveURL(/\/coach\/programs$/);
   await expect(page.getByRole('heading', { name: 'Training splits' })).toBeVisible();
-  const splitCards = page.getByRole('region', { name: 'Training splits' }).locator('.ch-program');
-  await expect(splitCards).toHaveCount(16);
-  await expect(page.getByRole('region', { name: 'For injuries & conditions' }).locator('.ch-program')).toHaveCount(5);
-  await expect(page.locator('.ch-athlete')).toHaveCount(8);
+  const splitCards = page.getByRole('region', { name: 'Training splits' }).locator('.lx-program');
+  await expect(splitCards).toHaveCount(20);
+  await expect(page.getByRole('region', { name: 'Easier on your body' }).locator('.lx-program')).toHaveCount(5);
+  await expect(page.locator('.lx-athlete')).toHaveCount(8);
   await expect(page.getByText('Matched to your equipment:')).toContainText('Dumbbell');
   await page.getByRole('button', { name: '4 days', exact: true }).click();
-  await expect(splitCards).toHaveCount(4);
+  await expect(splitCards).toHaveCount(6);
   for (const width of [320, 390]) { await page.setViewportSize({ width, height: 800 }); expect(await noOverflow(page)).toBe(true); }
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await shot(page, info, '02-programs');
@@ -77,31 +78,31 @@ test('Today shows personalised loads and rest, and the Programs tab lists splits
 test('splits adapt live to equipment changes, athlete programs do not, and saved copies stay canonical', async ({ page }, info) => {
   const state = await fixture(page);
   await page.goto('/coach/programs');
-  await page.locator('.ch-program', { hasText: 'Push / Pull / Legs' }).first().click();
+  await page.locator('.lx-program', { hasText: 'Push / Pull / Legs' }).first().click();
   // The program page explains the swaps; its day page lists the exercises.
   const openPush = () => page.getByRole('button', { name: /Push.*Open day/ }).first().click();
   const back = () => page.getByRole('button', { name: /^Back to Push/ }).click();
   await expect(page.getByText(/Adapted to your equipment · \d+ swap/)).toBeVisible();
   await openPush();
-  await expect(page.locator('.ch-exercise', { hasText: 'Dumbbell Bench Press' })).toBeVisible();
+  await expect(page.locator('.lx-exercise', { hasText: 'Dumbbell Bench Press' })).toBeVisible();
   await shot(page, info, '03-split-adapted');
   // Equipment changes elsewhere in the app (Me › Training preferences) re-render the open program.
   state.profile = { ...state.profile, equipment: ['Full gym'] };
   await announceProfileChange(page);
-  await expect(page.locator('.ch-exercise', { hasText: 'Barbell Bench Press' }).first()).toBeVisible();
+  await expect(page.locator('.lx-exercise', { hasText: 'Barbell Bench Press' }).first()).toBeVisible();
   await back();
   await expect(page.getByText('Fits your equipment')).toBeVisible();
   await openPush();
   state.profile = { ...state.profile, equipment: ['Bodyweight only'] };
   await announceProfileChange(page);
-  await expect(page.locator('.ch-exercise', { hasText: 'Push-Up' }).first()).toBeVisible();
-  await expect(page.locator('.ch-exercise').filter({ hasText: /Barbell|Dumbbell|Cable|Machine|Resistance Band/i })).toHaveCount(0);
+  await expect(page.locator('.lx-exercise', { hasText: 'Push-Up' }).first()).toBeVisible();
+  await expect(page.locator('.lx-exercise').filter({ hasText: /Barbell|Dumbbell|Cable|Machine|Resistance Band/i })).toHaveCount(0);
   await back();
   await page.getByRole('button', { name: 'Save program', exact: true }).click();
   await expect(page.getByText(/saved to My programs/)).toBeVisible();
   expect(JSON.stringify(state.puts[0])).toContain('Barbell Bench Press');
   await page.getByRole('button', { name: 'Back to programs' }).click();
-  await expect(page.locator('.ch-saved')).toContainText('Adapted to your equipment');
+  await expect(page.locator('.lx-saved')).toContainText('Adapted to your equipment');
 
   await page.getByRole('button', { name: /Golden Era Double Split/ }).click();
   await expect(page.getByText(/Adapted to your equipment|Fits your equipment/)).toHaveCount(0);
@@ -137,14 +138,15 @@ test('a custom program keeps optional reps and weight blank, saves rests, and st
   await shot(page, info, '06-custom-detail');
   await page.getByRole('button', { name: /Heavy upper, 2 exercises\. Open day/ }).click();
   await page.getByRole('button', { name: /Start Heavy upper/ }).click();
-  await page.getByRole('dialog', { name: 'Choose how to train' }).getByRole('button', { name: /Log manually/ }).click();
   await expect(page).toHaveURL(/\/coach\/session$/);
   await page.getByRole('button', { name: 'Skip warm-up' }).click();
   // Workouts are journaled locally first, so check the session itself for the program's rest and load.
-  await page.getByRole('button', { name: 'Options for Incline Dumbbell Press' }).click();
+  await page.getByRole('button', { name: 'Workout menu' }).click();
+  await page.getByRole('button', { name: /^Options for Incline Dumbbell Press/ }).click();
   await expect(page.getByRole('button', { name: 'Decrease between sets rest for Incline Dumbbell Press' }).locator('xpath=..')).toContainText('2:15');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: /View Zercher Carry/ }).click();
+  await page.getByRole('button', { name: 'Exercise 1 of 2, show all' }).click();
+  await page.getByRole('dialog', { name: 'Exercises' }).getByRole('button', { name: 'View Zercher Carry' }).click();
   await expect(page.getByLabel('Weight (kg), set 1')).toHaveValue('60');
   await shot(page, info, '07-session');
 });

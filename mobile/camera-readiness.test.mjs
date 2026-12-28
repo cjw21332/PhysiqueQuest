@@ -314,7 +314,7 @@ test('native host executes bounded context/frame and fixed-vocabulary status val
     'expo-constants':{},'expo-camera':{},'expo-device':{},'expo-network':{},'expo-secure-store':{},'expo-notifications':{setNotificationHandler(){}},react:{},'./googleSignInError':{},
     'react-native':{StyleSheet:{create:s=>s},Platform:{OS:'android'}},'@react-native-community/netinfo':{},
     'react-native-safe-area-context':{},'react-native-webview':{},'./connection.mjs':{},'./inactivity/emergencyAlert.mjs':{},'./inactivity/nativeAlarm':{},'./inactivity/emergencyLocation':{},'./inactivity/nativeMonitor':{},
-    './BrandIntro':{},'./NativeTrackingCamera':{},'./PoseTrackerNative':{},'../shared/poseSessionSummary':{},'./FoodScannerCamera':{},'./performance-guard.mjs':{},'../shared/cameraReadiness':shared,
+    './ConnectionProblem':{default:()=>null},'./BrandIntro':{},'./NativeTrackingCamera':{},'./PoseTrackerNative':{},'../shared/poseSessionSummary':{},'./FoodScannerCamera':{},'./performance-guard.mjs':{},'../shared/cameraReadiness':shared,
     'react/jsx-runtime':{}, './offlineAccount':{}, './notices.mjs':{}, './phoneNotices':{}, 'expo-web-browser':{}, './deviceSession':{}, 'expo-haptics':{}, 'expo-keep-awake':{},
   });
   assert.equal(host.isNativeCameraContext({screen:'camera-check',readiness:context}),true);

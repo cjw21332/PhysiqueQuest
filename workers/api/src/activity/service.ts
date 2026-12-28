@@ -58,9 +58,10 @@ function creditPipeline(userId: ObjectId, timezone: string): Doc[] {
 
 /**
  * ActivityService.get(userId, timezone): summary(includeLeaderboard=true, persistChain=true). `generation` is the
- * caller's lifecycle generation, for the fenced chain save.
+ * caller's lifecycle generation, for the fenced chain save. `sessions` (all of the caller's) and `summary` (same timezone):
+ * what GET /home has already read.
  */
-export async function activityState(db: Db, userId: string, requestedTimezone: string | undefined, generation: number, deps: { leaderboard?: Leaderboard } = {}) {
+export async function activityState(db: Db, userId: string, requestedTimezone: string | undefined, generation: number, deps: { leaderboard?: Leaderboard; sessions?: Promise<Doc[]>; summary?: Promise<Doc> } = {}) {
   const leaderboard: Leaderboard = deps.leaderboard ?? leaderboardService(db);
   const owner = new ObjectId(userId);
   await leaderboard.ensureRankerWeek().catch(() => undefined);
@@ -68,17 +69,20 @@ export async function activityState(db: Db, userId: string, requestedTimezone: s
   const state = (record?.state ?? {}) as { timezone?: string; questChain?: ChainState; rankerQuest?: RankerState };
   const timezone = resolveTimezone(requestedTimezone ?? state.timezone);
   const workouts = db.collection('workout_sessions');
-  const [nutrition, credit, records, ranking, user, liftSummary] = await Promise.all([
+  // One read serves the personal records, today's training and the training log.
+  const sessions = deps.sessions ?? workouts.find({ userId: owner, status: { $in: ['active', 'completed'] } }, { projection: { userId: 1, status: 1, origin: 1, routineName: 1, startedAt: 1, endedAt: 1, timezone: 1, dayIndex: 1, scheduledDate: 1, activityDate: 1, 'exercises.exerciseId': 1, 'exercises.name': 1, sets: 1 } });
+  const [nutrition, credit, rows, ranking, user, liftSummary, profile] = await Promise.all([
     // NutritionService.read(userId, projection): a lean findOne, or { meals: [], water: [] } when there is none.
     db.collection('nutrition').findOne({ userId: owner }, { projection: { userId: 1, 'meals.id': 1, 'meals.date': 1, 'meals.scanSavedAt': 1, 'meals.scanGroupId': 1, 'meals.protein': 1, 'meals.carbs': 1, 'meals.fat': 1, 'scanSaveReceipts.key': 1, 'scanSaveReceipts.mealIds': 1, 'water.date': 1, 'water.glasses': 1 } })
       .then(doc => (doc ?? { meals: [], water: [] }) as { meals: { id?: string; date: string; scanSavedAt?: Date; scanGroupId?: string; protein?: number | null; carbs?: number | null; fat?: number | null }[]; water: { date: string; glasses: number }[]; scanSaveReceipts?: { key: string; mealIds: string[] }[] }),
     workouts.aggregate(creditPipeline(owner, timezone)),
-    workouts.find({ userId: owner, status: 'completed' }, { projection: { userId: 1, endedAt: 1, timezone: 1, status: 1, sets: 1 } })
-      .then(rows => [...(personalRecordDays(rows as never, timezone).get(userId) ?? [])]),
+    sessions,
     leaderboard.get(userId, 'all').catch(() => null),
     db.collection('users').findOne({ _id: owner }, { projection: { createdAt: 1 } }),
-    workoutSummary(db, owner, timezone).catch(() => null),
+    (deps.summary ?? workoutSummary(db, owner, timezone)).catch(() => null),
+    db.collection('profiles').findOne({ userId: owner }, { projection: { userId: 1, days: 1, height: 1, heightInches: 1, heightUnit: 1, weight: 1, weightUnit: 1, activity: 1 } }).catch(() => null) as Promise<QuestProfile | null>,
   ]);
+  const records = [...(personalRecordDays(rows as never, timezone).get(userId) ?? [])];
   const today = zoneDate(new Date(), timezone);
 
   const mealDates = nutrition.meals.map(meal => meal.date).filter((date): date is string => typeof date === 'string');
@@ -90,12 +94,11 @@ export async function activityState(db: Db, userId: string, requestedTimezone: s
   const allMeals = buildMealCountMap(savedMealDates);
   const mealGoal = mealMissionGoal(today, allMeals);
   const allWorkoutDates = new Set(completedWorkouts.map(workout => workout.activityDate || activityDate(workout.endedAt!, timezone)));
-  const profile = await db.collection('profiles').findOne({ userId: owner }, { projection: { userId: 1, days: 1, height: 1, heightInches: 1, heightUnit: 1, weight: 1, weightUnit: 1, activity: 1 } }).catch(() => null) as QuestProfile | null;
   const planned = profile?.days?.length ? scheduledWeekdays(profile.days) : new Set<number>();
   const restDay = (date: string) => planned.size > 0 && !planned.has(calendarWeekday(date));
   // WorkoutsService.trainingToday.
-  const training = await workouts.find({ userId: owner, status: { $in: ['active', 'completed'] } }, { projection: { status: 1, origin: 1, startedAt: 1, timezone: 1, dayIndex: 1, scheduledDate: 1, activityDate: 1, 'sets.exerciseId': 1, 'sets.status': 1, 'sets.loadKg': 1, 'sets.reps': 1, 'sets.setType': 1 } })
-    .then(rows => trainingToday(rows as never, timezone, today)).catch(() => null);
+  let training: ReturnType<typeof trainingToday> | null = null;
+  try { training = trainingToday(rows as never, timezone, today); } catch { /* a session without a start time: today's counts stand in */ }
   const dailyMissions = buildDailyMissions({ meals: todayStats.meals, water: todayStats.water, sets: training?.workingSets ?? todayStats.workouts, beatBest: training?.beatBest ?? records.includes(today), restDay: restDay(today) }, mealGoal);
   const activityDates = buildActivityDates(mealDates, nutrition.water, allWorkoutDates);
 
@@ -103,7 +106,7 @@ export async function activityState(db: Db, userId: string, requestedTimezone: s
     mealsDone: date => (allMeals.get(date) ?? 0) >= mealMissionGoal(date, allMeals) };
   const thisWeek = weekStart(today);
   // WorkoutsService.trainingLog.
-  const log = await workouts.find({ userId: owner, status: 'completed', endedAt: { $type: 'date' }, origin: { $ne: 'recorded-set' } }, { projection: { endedAt: 1, routineName: 1, 'exercises.exerciseId': 1, 'exercises.name': 1, 'sets.exerciseId': 1, 'sets.reps': 1, 'sets.loadKg': 1, 'sets.status': 1, 'sets.setType': 1 }, sort: { endedAt: 1 } }).catch(() => []);
+  const log = rows.filter(row => row.status === 'completed' && row.endedAt instanceof Date && row.origin !== 'recorded-set');
   const storedChain = state.questChain;
   const chain = advanceChain(storedChain, log as never, new Date().toISOString());
   if (chain.changed) await saveChain(db, userId, generation, storedChain?.version, chain.state, !record).catch(() => undefined);

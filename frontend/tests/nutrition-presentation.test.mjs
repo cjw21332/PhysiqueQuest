@@ -101,6 +101,6 @@ test('review marks unmatched food nutrition incomplete and keeps saving disabled
   assert.doesNotMatch(ready, /<b>1247<\/b>/);
   const failure = renderToStaticMarkup(React.createElement(Review, { ...props, status: 'error', analysis: null, error: 'Provider unavailable' }));
   assert.match(failure, /Provider unavailable/);
-  assert.match(failure, /<button[^>]*disabled=""[^>]*>Save meal<\/button>/);
+  assert.match(failure, /<button[^>]*disabled=""[^>]*>Save to breakfast<\/button>/);
   assert.doesNotMatch(failure, /Detected items|Estimated macros/);
 });

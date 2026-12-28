@@ -1,0 +1,19 @@
+/* Number over a ruler. The large number itself is .ob-number in forms.css. */
+.rp { display: grid; min-width: 0; }
+.rp .ob-number input::placeholder { color: var(--muted) !important; }
+/* Starts 32px from the screen edge, clear of Android's back swipe. */
+.rp-ruler { position: relative; min-width: 0; margin: 10px max(0px, 32px - var(--gutter)) 6px; }
+.rp-ruler::after { content: ""; position: absolute; top: 0; left: 50%; width: 4px; height: 46px; margin-left: -2px; border-radius: 2px; background: var(--green); pointer-events: none; }
+.rp-strip { overflow-x: scroll; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 12px; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.rp-strip::-webkit-scrollbar { display: none; }
+.rp-strip:active { cursor: grabbing; }
+.rp.is-disabled { opacity: .5; }
+.is-disabled .rp-strip { overflow-x: hidden; cursor: not-allowed; }
+.rp-strip:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; mask-image: none; }
+.rp-track { height: calc(54px + 1.6em); font-size: var(--t-sub); }
+.rp-ticks { position: relative; left: 0; height: 100%; margin-left: calc(var(--rp-half, 0px) - 1px); background-image: linear-gradient(90deg, var(--ink) 2px, transparent 2px), linear-gradient(90deg, var(--gray-mid) 2px, transparent 2px); background-repeat: repeat-x; }
+.rp-ticks > span { position: absolute; top: 50px; color: var(--muted); font-weight: 550; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; transform: translateX(-50%); }
+/* The strip is a container so half its width can be used as the space before the first tick. */
+.rp-ruler { container-type: inline-size; }
+.rp-ticks { --rp-half: 50cqw; }
+:root[data-large-text=true] .rp-ticks > span { font-size: 1rem; }

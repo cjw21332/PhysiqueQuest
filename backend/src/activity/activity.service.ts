@@ -74,8 +74,8 @@ export class ActivityService {
   }
 
   /** Own records only, with no leaderboard reads or snapshot writes. */
-  async getForAssistant(userId: string) {
-    return this.summary(userId, undefined, false);
+  async getForAssistant(userId: string, timezone?: string) {
+    return this.summary(userId, timezone, false);
   }
 
   /** Administrator view: compute the same badges without changing the user's quest chain. */

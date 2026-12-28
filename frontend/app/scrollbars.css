@@ -40,12 +40,6 @@
   :root :is(body, body *)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 }
 
-/* Opt in from any existing or future screen, including previously hidden areas. */
-:root .pq-scrollbar { scrollbar-width: thin !important; }
-:root .pq-scrollbar::-webkit-scrollbar { display: block; }
-:root .pq-scrollbar--hidden { scrollbar-width: none !important; }
-:root .pq-scrollbar--hidden::-webkit-scrollbar { display: none; }
-
 @media (forced-colors: active) {
   :root, :root :is(body, body *) { scrollbar-color: auto !important; }
 }

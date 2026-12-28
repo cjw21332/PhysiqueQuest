@@ -15,7 +15,7 @@ export function useSettings() {
     setLoading(true); setError('');
     const saved = deviceCache.get<{ values: Partial<UserSettings> }>('settings').data;
     if (saved) { setSettings({ ...defaults, ...saved.values }); setLoading(false); }
-    try { const result = await api.getSettings(); setSettings({ ...defaults, ...(result.values ?? {}) }); }
+    try { const read = await api.getSettings(); const result = deviceCache.get<{ values: Partial<UserSettings> }>('settings').data ?? read; setSettings({ ...defaults, ...(result.values ?? {}) }); }
     catch (err) { if (!saved) setError(err instanceof Error ? err.message : 'Could not load settings.'); }
     finally { setLoading(false); }
   }, []);
@@ -24,7 +24,7 @@ export function useSettings() {
     const changed = (event: Event) => { if ((event as CustomEvent<{ resources?: string[] }>).detail?.resources?.includes('settings')) void retry(); };
     window.addEventListener(DATA_CHANGE_EVENT, changed);
     let active = true;
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void api.getSettings().then(result => { if (active) setSettings({ ...defaults, ...(result.values ?? {}) }); }).catch(() => {}); }, 60_000);
+    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void api.getSettings().then(read => { const result = deviceCache.get<{ values: Partial<UserSettings> }>('settings').data ?? read; if (active) setSettings({ ...defaults, ...(result.values ?? {}) }); }).catch(() => {}); }, 60_000);
     return () => { active = false; window.removeEventListener(DATA_CHANGE_EVENT, changed); window.clearInterval(timer); };
   }, [retry]);
   const updateSettings = useCallback(async (patch: Partial<UserSettings>) => {

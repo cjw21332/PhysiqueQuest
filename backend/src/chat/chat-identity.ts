@@ -10,5 +10,6 @@ export function phiqCreatorAnswer(question: string): string {
 
 export function asksAboutPhiqCreators(question: string): boolean {
   const q = question.toLowerCase().trim().replace(/[?!.,]+$/g, '').replace(/\s+/g, ' ');
+  if (/^(?:sino|kinsa) (?:ba )?(?:ang )?(?:gumawa|lumikha|nag-?develop|naghimo|creator|developer)(?: ba)? (?:sa ?(?:iyo|yo|imo)|mo|nito|kay phiq|ng (?:phiq|app|app na ito)|sa (?:app|phiq)|(?:ng )?physique\s?quest)$/.test(q)) return true;
   return /^(?:(?:hey|hi|hello|please|phiq)[, ]+)*(?:who (?:created|made|built|developed|designed) (?:you|phiq|this (?:assistant|chatbot)|physique\s?quest|this app)|who (?:is|are) (?:your|phiq'?s|the (?:app|chatbot|assistant)'?s) (?:creator|creators|developer|developers)|who (?:is|are) (?:the )?(?:creator|creators|developer|developers) of (?:this app|the app|physique\s?quest|phiq|this (?:assistant|chatbot))|who (?:is|are) (?:behind|responsible for) (?:you|phiq|physique\s?quest|this app)|which (?:team|group) (?:created|made|built|developed) (?:you|phiq|physique\s?quest|this app)|who (?:are|were) (?:the )?(?:group|team|project) members|who (?:are|were) (?:the )?members of (?:group 2|the (?:project|team|group)))$/.test(q);
 }

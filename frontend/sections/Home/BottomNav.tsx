@@ -38,7 +38,7 @@ export default function BottomNav() {
           onClick={() => handleNavigation(tab.path)}
         >
           <span className="nav-icon" aria-hidden="true">
-            <Icon name={tab.icon} weight={active ? 'fill' : 'regular'}/>
+            <Icon name={tab.icon}/>
           </span>
           <small>{tab.label === 'Me' ? 'Profile' : tab.label}</small>
         </button>

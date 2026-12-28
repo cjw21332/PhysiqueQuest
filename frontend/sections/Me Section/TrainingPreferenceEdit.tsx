@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import type { Profile } from '../Home/types';
 import MeEditLayout from './MeEditLayout';
+import { Icon } from '../Home/icons';
+import './me.css';
 import { formatTrainingDays, normalizeTrainingDays, TRAINING_DAYS } from '../../lib/trainingDays';
 import { splitFits } from '../../lib/trainingSplits';
 import SplitPicker from '../Auth/SplitPicker';
@@ -68,10 +70,10 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
       isSaving={saving}
       error={validationError || error}
     >
-      <div className="f-set">
-        <div className="f-title"><b>Equipment available</b></div>
+      <details className="me-fold">
+        <summary className="k-row"><span className="k-grow"><strong>Equipment available</strong><small>{data.equipment.join(', ') || 'Bodyweight'}</small></span><Icon name="chevron-down" size={18}/></summary>
         <EquipmentPicker value={data.equipment} onChange={equipment => setData(curr => ({ ...curr, equipment }))} />
-      </div>
+      </details>
 
       <div className="f-set">
         <div className="f-title"><b>Training days</b><small>{data.days.length} selected<span className="visually-hidden">{formatTrainingDays(data.days) || 'None selected'}</span></small></div>
@@ -83,7 +85,7 @@ export default function TrainingPreferenceEdit({ profile, onBack, onSave, error 
         </div>
       </div>
 
-      <SplitPicker dayCount={data.days.length} days={data.days} value={data.split} onChange={split => setData(curr => ({ ...curr, split }))} />
+      <SplitPicker dayCount={data.days.length} days={data.days} goal={profile.goal} activity={profile.activity} conditions={profile.conditions} value={data.split} onChange={split => setData(curr => ({ ...curr, split }))} />
 
       <DurationPicker value={data.duration} onChange={setDuration} />
 

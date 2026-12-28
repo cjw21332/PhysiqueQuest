@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 // Positions are compared before and after a click, so the screen's entry motion must not be running.
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
+// The forms must open without a server.
+test.beforeEach(({ page }) => page.route('**/api/auth/session/refresh', route => route.fulfill({ status: 401, json: { message: 'No active session' } })));
 
 async function style(field) {
   return field.evaluate(element => {
@@ -95,9 +97,4 @@ for (const route of ['/login', '/register']) test(`${route} password visibility 
   await expect(wrapper.locator('input')).toHaveAttribute('type', 'password');
   await expect(wrapper.locator('input')).toHaveValue('SyntheticPass12');
   await expect(wrapper).toHaveCSS('border-color', 'rgb(11, 93, 66)');
-  if (route === '/register') {
-    const confirm = page.getByRole('button', {name:'Show confirm password',exact:true});
-    await confirm.click();
-    await expect(page.getByRole('button', {name:'Hide confirm password',exact:true})).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-  }
 });

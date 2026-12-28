@@ -15,7 +15,7 @@ export default function CoachPage() {
   if (current && current !== last) setLast(current);
   const profile = current ?? (loading ? last : null);
 
-  if (browseLibrary) return <main className="scene"><div className="app-shell"><section className="coach-section coach-view-library"><div className="coach-scroll"><ExerciseLibrary onBack={() => setBrowseLibrary(false)}/></div><BottomNav/></section></div></main>;
+  if (browseLibrary) return <main className="scene"><div className="app-shell"><section className="k-screen"><div className="k-scroll"><div className="k-page"><ExerciseLibrary onBack={() => setBrowseLibrary(false)}/></div></div><BottomNav/></section></div></main>;
   if (error || !profile) return <ProfileLoadState loading={loading} error={error} onRetry={retry}><button type="button" className="pq-button" onClick={() => setBrowseLibrary(true)}>Browse exercise library</button></ProfileLoadState>;
 
   return (

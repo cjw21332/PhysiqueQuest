@@ -1,53 +1,27 @@
-/* Exercise and session feedback: the Training log system, see DESIGN.md. */
-.workout-feedback { margin: 8px 0 0; padding: 0; border: 0; background: none; color: var(--ink); }
-.workout-feedback > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--green); font-size: var(--t-sub); font-weight: 600; list-style: none; cursor: pointer; }
+/* How an exercise felt, and the overall rating in the report. Fields and buttons come from app/kit.css. */
+.workout-feedback > summary { display: flex; align-items: center; min-height: 48px; color: var(--green); font-size: var(--t-sub); font-weight: 600; list-style: none; cursor: pointer; }
 .workout-feedback > summary::-webkit-details-marker { display: none; }
-.workout-feedback > summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: -4px 4px 0 auto; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform 150ms ease; }
-.workout-feedback[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
-.workout-feedback form { display: grid; gap: 16px; margin-top: 8px; }
-.workout-feedback label { display: grid; gap: 8px; min-width: 0; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
-.workout-feedback :is(input, select, textarea), .session-notes textarea { box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: var(--hairline); border-radius: var(--r); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--t-body); font-weight: 400; }
-.workout-feedback textarea, .session-notes textarea { min-height: 88px; padding: 12px 14px; line-height: 1.5; resize: vertical; }
-.workout-feedback :is(input, select, textarea):focus, .session-notes textarea:focus { border-color: var(--green); outline: none; }
-.workout-feedback button, .session-feedback .session-feedback-save { min-height: 52px; border: 0; border-radius: var(--r); background: var(--green); color: var(--surface); font: inherit; font-size: var(--t-body); font-weight: 700; cursor: pointer; }
-.workout-feedback button:disabled { opacity: .55; cursor: default; }
-:is(.workout-feedback, .session-feedback-dialog, .session-feedback) :is(button, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.workout-feedback-note { margin: 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; }
-.workout-feedback-error { margin: 0; color: var(--red-line); font-size: var(--t-sub); line-height: 1.5; }
+.workout-feedback form { display: grid; gap: 16px; padding: 8px 0 16px; }
+.workout-feedback label { display: grid; gap: 7px; min-width: 0; font-size: var(--t-sub); font-weight: 600; }
+.workout-feedback .k-input { font-weight: 400; }
+:is(.workout-feedback, .session-feedback) textarea { min-height: 96px; resize: vertical; }
+.workout-feedback > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* Already answered in the workout: the answer shows instead of the question. */
+.workout-feedback-answered { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; }
+.workout-feedback-answered > div { flex: 1; min-width: 0; }
+.workout-feedback-answered strong { font-size: var(--t-sub); font-weight: 600; }
+.workout-feedback-answered p { color: var(--muted); font-size: var(--t-sub); overflow-wrap: anywhere; }
 
-/* Answered in-session: show the answer instead of asking again. */
-.workout-feedback.workout-feedback-answered { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; }
-.workout-feedback-answered > div { display: grid; flex: 1; gap: 2px; min-width: 0; }
-.workout-feedback-answered strong { color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
-.workout-feedback-answered p { margin: 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; overflow-wrap: anywhere; }
-.workout-feedback .workout-feedback-edit { flex: none; min-width: 44px; min-height: 44px; margin-top: -10px; padding: 0; background: none; color: var(--green); font-size: var(--t-sub); font-weight: 600; }
-
-/* End-of-session rating in a bottom sheet */
-.session-feedback { display: grid; gap: 20px; color: var(--ink); }
+.session-feedback { display: grid; gap: 16px; }
+.session-feedback h3 { font-size: var(--t-section); font-weight: 650; letter-spacing: -.022em; }
 .session-feedback fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.session-feedback legend, .session-notes > span { margin-bottom: 8px; padding: 0; color: var(--ink); font-size: var(--t-sub); font-weight: 600; }
+.session-feedback legend { margin-bottom: 8px; padding: 0; font-size: var(--t-sub); font-weight: 600; }
 .session-feedback em { color: var(--muted); font-style: normal; font-weight: 400; }
 .session-stars { display: flex; flex-wrap: wrap; align-items: center; }
-.session-stars legend { width: 100%; }
-.session-stars label { position: relative; display: grid; place-items: center; width: 48px; height: 48px; color: var(--line); cursor: pointer; }
-.session-stars label:first-of-type { margin-left: -7px; }
+.session-stars label { position: relative; display: grid; place-items: center; width: 52px; height: 52px; color: var(--gray-mid); cursor: pointer; }
+.session-stars label:first-of-type { margin-left: -6px; }
 .session-stars label.is-on { color: var(--green); }
 .session-stars input { position: absolute; inset: 0; z-index: 1; margin: 0; opacity: 0; cursor: pointer; }
-.session-stars svg { width: 34px; height: 34px; pointer-events: none; }
+.session-stars svg { pointer-events: none; }
 .session-stars label:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 1px; border-radius: var(--r-sm); }
-.session-stars-word { flex-basis: 100%; color: var(--muted); font-size: var(--t-sub); }
-.session-tags > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.session-feedback .session-tags button { min-height: 44px; padding: 0 14px; border: var(--hairline); border-radius: var(--r); background: none; color: var(--muted); font: inherit; font-size: var(--t-sub); font-weight: 600; cursor: pointer; }
-.session-feedback .session-tags button[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); color: var(--ink); }
-.session-notes { display: grid; }
-.session-notes small { justify-self: end; margin-top: 4px; color: var(--muted); font-size: var(--t-cap); }
-.session-feedback .session-feedback-save:disabled { background: var(--line); color: var(--muted); cursor: default; }
-.session-feedback-dialog[open] { position: fixed; inset: auto 0 0; box-sizing: border-box; width: min(100%, 560px); max-width: 100%; max-height: 88dvh; margin: auto auto 0; padding: 24px var(--gutter) calc(12px + var(--sab, 0px)); overflow-y: auto; border: 0; border-top: var(--hairline); border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--bg-secondary); color: var(--ink); animation: session-sheet-in .22s cubic-bezier(.2, .8, .2, 1); }
-.session-feedback-dialog:focus { outline: none; }
-.session-feedback-dialog::backdrop { background: rgb(0 0 0 / 70%); }
-.session-sheet-handle { display: none; }
-.session-sheet-close { position: absolute; top: 16px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); cursor: pointer; }
-
-.session-feedback-dialog .session-feedback-skip { width: 100%; min-height: 48px; margin-top: 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--t-body); font-weight: 600; cursor: pointer; }
-@keyframes session-sheet-in { from { transform: translateY(24px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .session-feedback-dialog[open] { animation: none; } .workout-feedback > summary::after { transition: none; } }
+.session-stars-word { margin-left: 8px; color: var(--muted); font-size: var(--t-sub); }

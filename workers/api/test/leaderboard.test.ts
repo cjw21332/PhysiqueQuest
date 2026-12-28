@@ -14,7 +14,7 @@ import wMeal from '../src/activity/meal-mission.ts?raw';
 import wScan from '../src/nutrition/saved-scan-meals.ts?raw';
 import wPr from '../src/workouts/personal-records.ts?raw';
 import fixtures from './fixtures/leaderboard.json';
-import { leaderboardService, leaderboardWeek } from '../src/leaderboard/service';
+import { boardMemory, leaderboardService, leaderboardWeek, movesBoard } from '../src/leaderboard/service';
 import { memoryDb } from './memory-db';
 
 const body = (src: string) => src.replace(/\r\n/g, '\n').split('\n').filter(line => !line.startsWith('import ')).join('\n');
@@ -77,13 +77,14 @@ describe('leaderboard writes', () => {
   });
 
   it('a second visit writes only the ranks that changed', async () => {
-    const db = fixtureDb(), service = leaderboardService(db);
-    await service.get(ANA, 'week', true); await service.lastCapture;
+    const db = fixtureDb();
+    const visit = async () => { const service = leaderboardService(db); await service.get(ANA, 'week', true); await service.lastCapture; };
+    await visit();
     const fences = vi.spyOn(db, 'fenced');
-    await service.get(ANA, 'week', true); await service.lastCapture;
+    await visit();
     expect(fences).not.toHaveBeenCalled();
     for (const row of db.data.leaderboard_snapshots) if (String(row.subjectId) === ANA) row.rank = 5;
-    await service.get(ANA, 'week', true); await service.lastCapture;
+    await visit();
     expect(fences.mock.calls.map(call => call[0])).toEqual([ANA]);
   });
   it('capture=false writes nothing; the ranker pass is skipped when the week marker exists', async () => {
@@ -107,7 +108,7 @@ describe('leaderboard writes', () => {
     expect(processed.length).toBeGreaterThan(0);
     const after = JSON.stringify(db.data.activity);
     db.data.ranker_quest_weeks = []; // as if the marker insert lost a race
-    await service.ensureRankerWeek(nextWeek);
+    await leaderboardService(db).ensureRankerWeek(nextWeek);
     expect(JSON.stringify(db.data.activity)).toBe(after);
   });
 
@@ -117,5 +118,109 @@ describe('leaderboard writes', () => {
     db.collection = (name: string) => name === 'ranker_quest_weeks' ? { ...real(name), findOne: async () => { throw new Error('down'); } } : real(name);
     const board = await leaderboardService(db).get(ANA, 'all', true);
     expect(board.self.rank).toBe(1);
+  });
+});
+
+/** The holder's shared boards: every member asks for the same one. */
+describe('leaderboard shared by everyone on one holder', () => {
+  const USERS = fixtures.users.map(user => user._id);
+  function counted() {
+    const db = fixtureDb(), real = db.collection.bind(db), reads = { total: 0 };
+    db.collection = name => new Proxy(real(name), { get: (target, method: string) => (...args: unknown[]) => { reads.total++; return (target as never as Record<string, (...a: unknown[]) => unknown>)[method].apply(target, args); } });
+    return { db, reads, memory: boardMemory() };
+  }
+
+  it('gives every member exactly the board they get alone, whoever asked first', async () => {
+    atFixtureTime();
+    for (const period of ['all', 'week', 'month'] as const) {
+      const alone = await Promise.all(USERS.map(id => leaderboardService(fixtureDb()).get(id, period, false)));
+      for (const order of [USERS, [...USERS].reverse()]) {
+        const { db, memory } = counted();
+        for (const id of order) expect(await leaderboardService(db, memory).get(id, period, false), `${period} ${id}`).toEqual(alone[USERS.indexOf(id)]);
+        expect(await Promise.all(USERS.map(id => leaderboardService(db, memory).get(id, period, false)))).toEqual(alone);
+      }
+    }
+  });
+
+  it('keeps no hidden member in memory', async () => {
+    atFixtureTime();
+    const hidden = fixtures.settings.filter(row => (row.values as { showLeaderboard?: boolean }).showLeaderboard === false).map(row => row.userId);
+    expect(hidden.length).toBeGreaterThan(0);
+    const { db, memory } = counted();
+    for (const id of [...hidden, ANA]) await leaderboardService(db, memory).get(id, 'all', false);
+    const kept = JSON.stringify(await memory.boards.get('all')!.rows);
+    expect(kept).toContain(ANA);
+    for (const id of hidden) expect(kept).not.toContain(id);
+  });
+
+  it('reads nothing for the next member, reads again after a save, and again when the time is up', async () => {
+    atFixtureTime();
+    const { db, reads, memory } = counted();
+    await Promise.all([ANA, ANA, ANA].map(id => leaderboardService(db, memory).get(id, 'all', false)));
+    expect(reads.total).toBe(5);
+    reads.total = 0;
+    await leaderboardService(db, memory).get(ANA, 'all', false);
+    expect(reads.total).toBe(0);
+    const before = (await leaderboardService(db, memory).get(ANA, 'all', false)).self.points;
+    const row = db.data.nutrition.find(item => String(item.userId) === ANA) ?? (db.data.nutrition.push({ userId: new ObjectId(ANA), meals: [], water: [] }), db.data.nutrition.at(-1)!);
+    row.water = [...(row.water as unknown[] ?? []), { date: '2020-01-01', glasses: 8 }];
+    memory.drop();
+    expect((await leaderboardService(db, memory).get(ANA, 'all', false)).self.points).toBe(before + 40);
+    reads.total = 0;
+    vi.setSystemTime(new Date(Date.parse(fixtures.now) + 5_001));
+    await leaderboardService(db, memory).get(ANA, 'all', false);
+    expect(reads.total).toBe(5);
+  });
+
+  it('a save during a computation makes the next member compute again', async () => {
+    const { db, reads, memory } = counted();
+    const first = leaderboardService(db, memory).get(ANA, 'all', false);
+    memory.drop();
+    await first;
+    reads.total = 0;
+    await leaderboardService(db, memory).get(ANA, 'all', false);
+    expect(reads.total).toBe(5);
+  });
+
+  it('a failed computation is not kept', async () => {
+    const { db, memory } = counted();
+    const real = db.collection.bind(db);
+    db.collection = name => name === 'users' ? { ...real(name), find: async () => { throw new Error('down'); } } as never : real(name);
+    await expect(leaderboardService(db, memory).get(ANA, 'all', false)).rejects.toThrow('down');
+    db.collection = real;
+    expect((await leaderboardService(db, memory).get(ANA, 'all', false)).self.rank).toBe(1);
+  });
+
+  it('the all-time board writes no snapshots (none is ever read back); a week is captured at most every five minutes', async () => {
+    atFixtureTime();
+    const { db, memory } = counted();
+    const visit = async (period: 'all' | 'week') => { memory.drop(); const service = leaderboardService(db, memory); await service.get(ANA, period, true); await service.lastCapture; };
+    const fences = vi.spyOn(db, 'fenced');
+    await visit('all');
+    expect(fences).not.toHaveBeenCalled();
+    await visit('week');
+    expect(fences).toHaveBeenCalled();
+    fences.mockClear();
+    for (const row of db.data.leaderboard_snapshots) if (String(row.subjectId) === ANA) row.rank = 5;
+    await visit('week');
+    expect(fences).not.toHaveBeenCalled();
+    vi.setSystemTime(new Date(Date.parse(fixtures.now) + 300_000));
+    await visit('week');
+    expect(fences.mock.calls.map(call => call[0])).toEqual([ANA]);
+  });
+
+  it('knows which saves can move a board', () => {
+    const update = (coll: string, set: Record<string, unknown>, filter = {}) => [{ op: 'findOneAndUpdate' as const, coll, filter, update: { $set: set } }];
+    expect(movesBoard(update('nutrition', {}))).toBe(true);
+    expect(movesBoard([{ op: 'findOneAndUpdate', coll: 'nutrition', filter: {}, update: [{ $set: { water: [] } }] }])).toBe(true);
+    expect(movesBoard(update('settings', { 'values.showLeaderboard': false }))).toBe(true);
+    expect(movesBoard(update('workout_sessions', { sets: [] }, { status: 'active' }))).toBe(false);
+    expect(movesBoard(update('workout_sessions', { status: 'completed' }, { status: 'active' }))).toBe(true);
+    expect(movesBoard([{ op: 'insertOne', coll: 'workout_sessions', doc: { status: 'active' } }])).toBe(false);
+    expect(movesBoard([{ op: 'insertOne', coll: 'workout_sessions', doc: { status: 'completed' } }])).toBe(true);
+    expect(movesBoard([{ op: 'findOneAndUpdate', coll: 'workout_sessions', upsert: true, filter: {}, update: { $set: {}, $setOnInsert: { status: 'active' } } }])).toBe(false);
+    expect(movesBoard([{ op: 'findOneAndUpdate', coll: 'workout_sessions', upsert: true, filter: {}, update: { $set: {}, $setOnInsert: { status: 'completed' } } }])).toBe(true);
+    expect(movesBoard([{ op: 'deleteOne', coll: 'workout_sessions', filter: {} }])).toBe(true);
+    expect(movesBoard(update('auth_sessions', {}))).toBe(false);
   });
 });

@@ -1,0 +1,9 @@
+.mb-body { display: grid; justify-items: center; }
+/* Sideways swipes turn the body; up and down still scroll the page. */
+.mb-body canvas { display: block; width: 100%; height: clamp(17rem, 44vh, 24rem); touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity .25s ease-out; }
+.mb-body canvas[data-ready] { opacity: 1; }
+.mb-body canvas:active { cursor: grabbing; }
+.mb-name { min-height: 1.5rem; margin: 4px 0 8px; color: var(--muted); font-size: var(--t-sub); text-align: center; }
+.mb-name b { color: var(--ink); font-weight: 650; }
+.mb-sides { width: 12rem; margin-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) { .mb-body canvas { transition: none; } }

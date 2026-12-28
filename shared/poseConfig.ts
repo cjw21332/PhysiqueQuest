@@ -456,6 +456,19 @@ export const SPECS: Record<PatternId, PatternSpec> = {
 
 
 export const TRACKING_FRAME_RATES = { fast: 15, normal: 10, fastDegraded: 10, normalDegraded: 5, slowInferenceMs: 80, recoveredInferenceMs: 60, recoverAfterMs: 5000, paceFrames: 9, preview: 30, readiness: 5, readinessDegraded: 2.5 } as const;
+/** Pictures a second under which recorded sets were miscounted clearly more often (ml/reports/REP_COUNTER_V3.md). Quick moves are patterns that allow a rep in a quarter second; their limit comes from high knees and mountain climbers. */
+export const LEAST_FPS = { quick: 12, other: 8 } as const;
+/** Tells when the phone has been too slow for a while. The middle gap is used, so one stall or a camera restart does not count. */
+export function createPaceCheck(leastFps: number, pictures = 15) {
+  const gaps: number[] = [];
+  let last: number | null = null;
+  return (now: number) => {
+    if (last !== null && now > last) gaps.push(now - last);
+    if (gaps.length > pictures) gaps.shift();
+    last = now;
+    return gaps.length === pictures && [...gaps].sort((a, b) => a - b)[pictures >> 1] > 1000 / leastFps;
+  };
+}
 export const FRAME_GUIDANCE = { bodyVisibility: 0.5, bodyPoints: 6, visibility: 0.4, armSpan: 0.12, minHeight: 0.35, maxHeight: 0.95 } as const;
 export const POSE_HOLD_MS = 600;
 /** A bone appears once both ends are clearly seen and stays until one is really lost, so it cannot blink at the edge. */

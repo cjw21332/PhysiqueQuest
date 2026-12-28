@@ -1,6 +1,7 @@
 import { ObjectId } from 'bson';
 import { EJSON } from 'bson';
 import type { Collection, Db, Doc, FencedOp, FencedResult } from '../src/db';
+import { fenceInc } from '../src/db';
 
 // EJSON keeps ObjectId and Date types, which structuredClone would strip.
 const clone = <T>(v: T): T => EJSON.parse(EJSON.stringify(v, { relaxed: false }), { relaxed: true }) as T;
@@ -28,6 +29,8 @@ function matchValue(actual: unknown, expected: unknown): boolean {
   if (expected === null) return actual === null || actual === undefined; // Mongo: { f: null } matches missing fields
   return String(comparable(actual)) === String(comparable(expected));
 }
+
+const compare = (a: unknown, b: unknown) => { const x = comparable(a) as number, y = comparable(b) as number; return x < y ? -1 : x > y ? 1 : 0; };
 
 /** Values at a dotted path, stepping into arrays like MongoDB ('meals.id' → every meal's id). */
 function valuesAt(node: unknown, keys: string[]): unknown[] {
@@ -154,9 +157,8 @@ export function memoryDb(seed: Record<string, Doc[]> = {}, aggregates: Record<st
     return {
       async findOne(filter, options = {}) { const [r] = await this.find(filter, { ...(options as Doc), limit: 1 }); return r ?? null; },
       async find(filter, options = {}) {
-        const cmp = (a: unknown, b: unknown) => { const x = comparable(a) as number, y = comparable(b) as number; return x < y ? -1 : x > y ? 1 : 0; };
         const sorted = rows().filter(x => matches(x, filter)).sort((a, b) => {
-          for (const [k, dir] of Object.entries(options.sort ?? {})) { const c = cmp(getPath(a, k), getPath(b, k)) * dir; if (c) return c; }
+          for (const [k, dir] of Object.entries(options.sort ?? {})) { const c = compare(getPath(a, k), getPath(b, k)) * dir; if (c) return c; }
           return 0;
         });
         const from = options.skip ?? 0;
@@ -165,7 +167,7 @@ export function memoryDb(seed: Record<string, Doc[]> = {}, aggregates: Record<st
       async countDocuments(filter) { return rows().filter(x => matches(x, filter)).length; },
       async insertOne(doc) { if (doc._id !== undefined && rows().some(row => String(row._id) === String(doc._id))) throw new Error('E11000 duplicate key error'); rows().push(clone(doc)); return { insertedId: doc._id }; },
       // Aggregations run on Atlas; tests stub the result per collection via aggregates[name].
-      async aggregate(pipeline) { const stub = aggregates[name]; if (!stub) throw new Error('memoryDb: no aggregate stub for ' + name); return clone(stub(pipeline)); },
+      async aggregate(pipeline) { const stub = aggregates[name]; return clone(stub ? stub(pipeline) : stages(rows(), pipeline)); },
       async updateOne(filter, update) {
         const row = rows().find(r => matches(r, filter));
         if (!row) return { matchedCount: 0, modifiedCount: 0 };
@@ -187,6 +189,16 @@ export function memoryDb(seed: Record<string, Doc[]> = {}, aggregates: Record<st
       },
     };
   };
+  /** The stages the Worker's own joins use; anything heavier needs a stub. */
+  const stages = (rows: Doc[], pipeline: Doc[]): Doc[] => pipeline.reduce<Doc[]>((current, stage) => {
+    if (stage.$match) return current.filter(row => matches(row, stage.$match as Doc));
+    if (stage.$project) return current.map(row => project(row, stage.$project as Doc));
+    if (stage.$limit) return current.slice(0, stage.$limit as number);
+    if (stage.$sort) return [...current].sort((a, b) => { for (const [k, dir] of Object.entries(stage.$sort as Record<string, number>)) { const c = compare(getPath(a, k), getPath(b, k)) * dir; if (c) return c; } return 0; });
+    const join = stage.$lookup as { from: string; localField?: string; foreignField?: string; pipeline: Doc[]; as: string } | undefined;
+    if (!join) throw new Error('memoryDb: no aggregate stub for this pipeline');
+    return current.map(row => ({ ...row, [join.as]: stages((data[join.from] ?? []).filter(other => !join.localField || matchValue(getPath(other, join.foreignField!), getPath(row, join.localField))), join.pipeline) }));
+  }, rows);
   const deleteOne = (name: string, filter: Doc) => {
     const rows = (data[name] ??= []);
     const i = rows.findIndex(r => matches(r, filter));
@@ -199,7 +211,7 @@ export function memoryDb(seed: Record<string, Doc[]> = {}, aggregates: Record<st
     async fenced(userId: string, generation: number | undefined, ops: FencedOp[]): Promise<FencedResult> {
       const snapshot = clone(data);
       const genFilter = generation === undefined ? {} : generation === 0 ? { $or: [{ generation: 0 }, { generation: { $exists: false } }] } : { generation };
-      const fence = await coll('account_lifecycle').updateOne({ _id: userId, status: 'active', ...genFilter }, { $inc: { writeVersion: 1 } });
+      const fence = await coll('account_lifecycle').updateOne({ _id: userId, status: 'active', ...genFilter }, { $inc: fenceInc(ops) });
       if (!fence.matchedCount) { data = snapshot; return { ok: false, reason: 'fence' }; }
       const results: unknown[] = [];
       for (const [index, o] of ops.entries()) {

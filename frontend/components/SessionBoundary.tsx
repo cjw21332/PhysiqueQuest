@@ -1,13 +1,29 @@
 'use client';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import ForgotPasswordFlow from '../sections/Forgot Password/ForgotPasswordFlow';
 import { deviceCache, getApiBaseUrl } from '../lib/api';
-import { nativeOfflineAccount } from '../lib/nativeOfflineAccount';
+import { nativeOfflineAccount, type OfflineAccount } from '../lib/nativeOfflineAccount';
 import { tellPhone } from '../lib/notices';
 import ConnectionToast from './ConnectionToast';
 import { clearAuthSession, session, signedOutByUser } from '../lib/session';
 import { DATA_CHANGE_EVENT, DATA_CHANGE_KEY, parseDataChange } from '../lib/dataChanges.mjs';
+
+/** Which account this browser is signed in to: an id, never a credential. The app shell keeps its own copy in secure storage. */
+const SAVED_ACCOUNT_KEY = 'physiquequest-saved-account';
+const SAVED_ACCOUNT_DAYS = 30; // As long as the server keeps an unused sign-in.
+function savedAccount(base: string): OfflineAccount | null {
+  try { const saved = JSON.parse(localStorage.getItem(SAVED_ACCOUNT_KEY) ?? 'null'); return saved?.base === base && typeof saved.id === 'string' ? saved : null; } catch { return null; }
+}
+function saveAccount(id: string | null, base = '') {
+  try { if (id) localStorage.setItem(SAVED_ACCOUNT_KEY, JSON.stringify({ base, id, expiresAt: Date.now() + SAVED_ACCOUNT_DAYS * 86_400_000 })); else localStorage.removeItem(SAVED_ACCOUNT_KEY); } catch { /* Without storage there is no saved data to open either. */ }
+}
+/** Pages that belong to an account (app/(app)). Every other page opens even when the server cannot say who this is. */
+const ACCOUNT_PAGE = /^\/(home|goals|coach|scan|quests|progress|me)(\/|$)/;
+const WELCOME_PAGES = ['/', '/launch', '/login', '/register'];
+/** How long a page waits for a slow server before it opens with what the phone already has. */
+const ANSWER_WAIT_MS = 2500;
+const watchOnline = (listener: () => void) => { window.addEventListener('online', listener); window.addEventListener('offline', listener); return () => { window.removeEventListener('online', listener); window.removeEventListener('offline', listener); }; };
 
 export default function SessionBoundary({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -18,9 +34,15 @@ export default function SessionBoundary({ children }: { children: React.ReactNod
 function AppSessionBoundary({ children }: { children: React.ReactNode }) {
   const user = useSyncExternalStore(session.subscribe, session.current, () => null);
   const pathname = usePathname();
+  const router = useRouter();
+  const page = useRef(pathname);
+  page.current = pathname;
+  const openedAsGuest = useRef(false);
+  const deviceOnline = useSyncExternalStore(watchOnline, () => navigator.onLine, () => true);
   const [dismissedUser, setDismissedUser] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-  const [error, setError] = useState('');
+  // The server gave no answer and this device holds no account, so nobody knows who this is yet.
+  const [unreachable, setUnreachable] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [connectionLost, setConnectionLost] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
@@ -28,11 +50,8 @@ function AppSessionBoundary({ children }: { children: React.ReactNode }) {
   const [retrying, setRetrying] = useState(false);
   const [onlinePopup, setOnlinePopup] = useState(false);
   const [retryFailed, setRetryFailed] = useState(false);
-  const [connectedPopup, setConnectedPopup] = useState(false);
-  // Set while any "not connected" notice applies, so recovery can confirm itself with a "Connected" toast.
-  const wasDisconnected = useRef(false);
   // Dismissed connecting/sign-in toasts stay hidden until that state ends and returns.
-  const [hidden, setHidden] = useState<{ connecting?: boolean; sync?: boolean; slow?: boolean }>({});
+  const [hidden, setHidden] = useState<{ connecting?: boolean; sync?: boolean; slow?: boolean; welcome?: boolean }>({});
   // Number of API requests running past SLOW_REQUEST_MS (lib/api.ts); a dismissal lasts until they finish.
   const [slowNetwork, setSlowNetwork] = useState(false);
   useEffect(() => {
@@ -50,13 +69,6 @@ function AppSessionBoundary({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (!serviceReconnecting) setHidden(current => ({ ...current, connecting: false })); }, [serviceReconnecting]);
   useEffect(() => { if (!sessionExpired) setHidden(current => ({ ...current, sync: false })); }, [sessionExpired]);
   useEffect(() => {
-    if (serviceReconnecting || sessionExpired || connectionLost) { wasDisconnected.current = true; setConnectedPopup(false); return; }
-    if (!wasDisconnected.current || !user || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
-    wasDisconnected.current = false;
-    // The "back online" toast already confirms sync once the service answers.
-    if (!onlinePopup) setConnectedPopup(true);
-  }, [serviceReconnecting, sessionExpired, connectionLost, user, onlinePopup]);
-  useEffect(() => {
     if (!user) {
       setConnectionLost(false); setSessionExpired(false); setServiceReconnecting(false); setOnlinePopup(false);
       dismissedOffline.current = false; wasOffline.current = false;
@@ -72,11 +84,12 @@ function AppSessionBoundary({ children }: { children: React.ReactNode }) {
       try { sessionStorage.setItem('pq-was-offline', '1'); } catch {}
       if (!dismissedOffline.current) setConnectionLost(true);
     };
-    const internetRestored = () => {
-      if (wasOffline.current) setOnlinePopup(true);
+    /** Only after our server really answered: a connection that is merely reported can still be dead. */
+    const backOnline = () => {
+      if (!wasOffline.current || !navigator.onLine) return;
+      setOnlinePopup(true);
       wasOffline.current = false; dismissedOffline.current = false;
       try { sessionStorage.removeItem('pq-was-offline'); sessionStorage.removeItem('pq-offline-dismissed'); } catch {}
-      setConnectionLost(false); setRetryFailed(false); setServiceReconnecting(true);
     };
     const restored = () => { setServiceReconnecting(false); setConnectionLost(false); setRetryFailed(false); };
     const backendStatus = (event: Event) => {
@@ -95,24 +108,28 @@ function AppSessionBoundary({ children }: { children: React.ReactNode }) {
       retryTimer = setTimeout(() => online(true), delay);
     };
     const online = (fromNative = false) => {
-      if (!fromNative && !navigator.onLine) return;
+      // A check planned before the connection dropped must not run without one. The phone can report it just before the page does, so look again.
+      if (!navigator.onLine) { if (fromNative) scheduleCheck(); return; }
       if (onlineCheckInFlight.current) return;
       onlineCheckInFlight.current = true;
-      // The operating system has reported internet connectivity. Tell the user
-      // immediately; the hosted service may still need time to wake up.
-      if (wasOffline.current) internetRestored();
+      // The device reports internet; the hosted service may still need time to wake up.
+      if (wasOffline.current) { setConnectionLost(false); setRetryFailed(false); setServiceReconnecting(true); }
       void (async () => {
         try {
           const base = getApiBaseUrl();
           const readyUrl = base.replace(/\/api\/?$/i, '/ready');
           const response = await fetch(readyUrl, { credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(8_000) });
           if (!response.ok || (await response.json())?.status !== 'ready') throw new Error('Service is still waking up.');
+          backOnline();
           const active = session.current();
           // Only a server rejection marks the session expired (the session layer sets sessionExpired on 401).
           // A null result can also mean a newer session change superseded this request, which is not expiry.
           if (active) {
             await session.refresh(base);
-            setSessionExpired(Boolean(session.current()?.sessionExpired));
+            const now = session.current();
+            setSessionExpired(Boolean(now?.sessionExpired));
+            // An answer to an older request leaves the saved account offline; ask again instead of calling it connected.
+            if (now?.offlineOnly && !now.sessionExpired) throw new Error('Not signed in again yet.');
           }
           setServiceReconnecting(false);
           setConnectionLost(false);
@@ -161,17 +178,29 @@ function AppSessionBoundary({ children }: { children: React.ReactNode }) {
     finally { setRetrying(false); }
   };
   useEffect(() => { if (!user) setDismissedUser(null); }, [user]);
+  useEffect(() => { setHidden(current => ({ ...current, welcome: false })); }, [deviceOnline]);
   useEffect(() => {
     let active = true;
+    let retry: ReturnType<typeof setTimeout> | undefined;
     const base = getApiBaseUrl();
     const nativeApp = typeof window !== 'undefined' && Boolean(window.ReactNativeWebView);
     // Do not hold the mobile shell behind a network refresh, only behind the phone's own saved sign-in, which takes a
     // moment. Showing the page before it is read sent a tapped notification to Home instead of the page it names.
     const early = nativeApp ? setTimeout(() => setReady(true), 1500) : undefined;
+    const again = () => { if (active && !session.current(base)) setAttempt(value => value + 1); };
+    /** No answer from the server, which never means "signed out": open the saved account, or a page that needs none, and keep asking. */
+    const openWithoutAnswer = () => {
+      if (!active) return;
+      const saved = nativeApp ? null : savedAccount(base);
+      if (session.current(base) || (saved && session.restoreOffline(saved, base))) { setUnreachable(false); setServiceReconnecting(true); setReady(true); return; }
+      setUnreachable(true);
+      if (nativeApp || !ACCOUNT_PAGE.test(page.current ?? '')) { openedAsGuest.current = true; setReady(true); }
+    };
+    let waiting: ReturnType<typeof setTimeout> | undefined;
     void (async () => {
       // After an explicit logout nothing restores automatically: drop any credential the shell still
       // holds and show the signed-out screens until the user signs in again.
-      if (signedOutByUser()) { void nativeOfflineAccount('forget-offline-account'); setReady(true); return; }
+      if (signedOutByUser()) { void nativeOfflineAccount('forget-offline-account'); saveAccount(null); setReady(true); return; }
       // Open an existing, device-bound offline session before waiting for a
       // potentially sleeping server. A server rejection still ends it.
       const grant = await nativeOfflineAccount('restore-offline-account');
@@ -179,20 +208,28 @@ function AppSessionBoundary({ children }: { children: React.ReactNode }) {
       if (!active) return;
       const offline = grant && session.restoreOffline(grant, base);
       if (offline || nativeApp) setReady(true);
+      else waiting = setTimeout(openWithoutAnswer, ANSWER_WAIT_MS);
       try {
         const restored = await session.restore(base);
+        clearTimeout(waiting);
         if (!active) return;
+        const now = session.current(base);
         // Expired only when the server rejected the saved sign-in, not when the restore was superseded.
-        if (!restored && offline && session.current()?.sessionExpired) setSessionExpired(true);
-        if (!restored && !offline) void nativeOfflineAccount('forget-offline-account');
+        if (!restored && now?.sessionExpired) setSessionExpired(true);
+        // Also not when someone logged in while this was on its way.
+        if (!restored && !now) { void nativeOfflineAccount('forget-offline-account'); saveAccount(null); }
+        setUnreachable(false);
         setReady(true);
+        // The welcome or login page was already open; this person turned out to be signed in.
+        if (restored && openedAsGuest.current && WELCOME_PAGES.includes(page.current ?? '')) router.replace('/home');
       } catch {
+        clearTimeout(waiting);
         if (!active) return;
-        // Unreachable (often a sleeping server) is not "signed out": keep the saved account and keep retrying.
-        if (offline) setServiceReconnecting(true);
-        else setError('Check your connection, then try again.');
+        openWithoutAnswer();
+        if (!session.current(base)) retry = setTimeout(again, Math.min(15_000, 2000 * 1.6 ** attempt));
       }
     })();
+    window.addEventListener('online', again);
     const onStorage = (event: StorageEvent) => {
       if (event.key === 'physiquequest-logout' || event.key === 'physiquequest-runtime-api-url') { clearAuthSession(false); window.location.assign('/launch'); }
       if (event.key === DATA_CHANGE_KEY && event.newValue) {
@@ -204,42 +241,49 @@ function AppSessionBoundary({ children }: { children: React.ReactNode }) {
         }
       }
     };
+    const forget = () => saveAccount(null);
     window.addEventListener('storage', onStorage);
-    return () => { active = false; window.removeEventListener('storage', onStorage); };
+    window.addEventListener('physiquequest:session-ended', forget);
+    return () => { active = false; clearTimeout(early); clearTimeout(waiting); clearTimeout(retry); window.removeEventListener('online', again); window.removeEventListener('storage', onStorage); window.removeEventListener('physiquequest:session-ended', forget); };
   }, [attempt]);
   // The phone's intro leaves once the page this person will use can be seen. Signed in, that is not the welcome page they pass through.
-  const settled = Boolean(error) || (ready && !(user && (pathname === '/' || pathname?.startsWith('/launch'))));
+  const settled = (unreachable && !ready) || (ready && !(user && (pathname === '/' || pathname?.startsWith('/launch'))));
   useEffect(() => { if (settled) requestAnimationFrame(() => requestAnimationFrame(() => tellPhone({ type: 'page-ready' }))); }, [settled]);
   useEffect(() => {
     if (!user?.id || !user.token) return;
+    if (!window.ReactNativeWebView) saveAccount(user.id, getApiBaseUrl());
     void nativeOfflineAccount('remember-offline-account',user.token).then(grant => {
       if (grant && session.current(getApiBaseUrl())?.id === grant.id) navigator.serviceWorker?.ready.then(reg => reg.active?.postMessage({type:'PREPARE_OFFLINE_APP'})).catch(()=>{});
     });
   }, [user]);
-  if (!ready) return error ? <main className="scene"><div className="app-shell"><section className="k-screen"><div className="k-scroll"><div className="k-page"><div className="k-message" role="alert">
-    <h1>Can’t reach PhysiqueQuest</h1>
-    <p>{error}</p>
-    <button type="button" className="pq-button is-primary" onClick={() => { setError(''); setAttempt(value => value + 1); }}>Try again</button>
-  </div></div></div></section></div></main> : null;
+  // Only a signed-in page on a browser that holds no account: there is nothing to show until the server answers.
+  if (!ready) return unreachable ? <main className="scene"><div className="app-shell"><section className="k-screen"><div className="k-page"><div className="pq-unknown" role="status">
+    <p>{deviceOnline ? 'Connecting to PhysiqueQuest…' : 'You’re offline. Connect to open this page.'}</p>
+    <button type="button" className="k-text" onClick={() => setAttempt(value => value + 1)}>Try again</button>
+  </div></div></section></div></main> : null;
   const continueOffline = () => { dismissedOffline.current = true; try { sessionStorage.setItem('pq-offline-dismissed', '1'); } catch {} setConnectionLost(false); };
   const nativeApp = typeof window !== 'undefined' && Boolean(window.ReactNativeWebView);
   const inSession = Boolean(pathname?.startsWith('/coach/session'));
   // One toast at a time, in the same priority the separate notices used.
   const connectionToast = () => {
-    if (connectedPopup) return <ConnectionToast key="connected" tone="online" title="Connected" message="Everything is up to date." autoHideMs={3000} dismissLabel="Dismiss connected message" onDismiss={() => setConnectedPopup(false)}/>;
-    if (onlinePopup) return <ConnectionToast key="online" tone="online" title="You’re back online" autoHideMs={5500} dismissLabel="Dismiss online message" onDismiss={() => setOnlinePopup(false)}
-      message={sessionExpired ? 'Your session expired. Log in again to sync; saved data stays on this device.' : serviceReconnecting ? 'PhysiqueQuest is reconnecting. Your saved data stays available.' : 'Your saved workouts will sync.'}/>;
+    if (!user) {
+      if (hidden.welcome || !WELCOME_PAGES.includes(pathname ?? '') || (deviceOnline && !unreachable)) return null;
+      return <ConnectionToast key={deviceOnline ? 'welcome-connecting' : 'welcome-offline'} tone={deviceOnline ? 'connecting' : 'offline'} title={deviceOnline ? 'Connecting to PhysiqueQuest' : 'You’re offline'}
+        message={deviceOnline ? 'You can start typing.' : signedOutByUser() ? 'Connect to log in.' : 'Connect to log in for the first time.'} dismissLabel="Dismiss connection message" onDismiss={() => setHidden(current => ({ ...current, welcome: true }))}/>;
+    }
+    if (onlinePopup) return <ConnectionToast key="online" tone="online" title="Back online" autoHideMs={4000} dismissLabel="Dismiss online message" onDismiss={() => setOnlinePopup(false)}
+      message={sessionExpired ? 'Your session expired. Log in again to sync; saved data stays on this device.' : undefined}/>;
     // Without internet a session cannot be confirmed, so it can look expired; telling the user
     // to sign in would be wrong. The device's own connection state decides which notice applies.
     const deviceOffline = typeof navigator !== 'undefined' && !navigator.onLine;
     // Only shown after the server really rejected the login; on-device workouts stay and sync after signing back in.
-    if (sessionExpired && nativeApp && !hidden.sync && !deviceOffline) return <ConnectionToast key="sync" tone="sync" title="Sign in to sync" message="Your saved content and on-device workouts are available." action={{ label: 'Sign in', onClick: () => { clearAuthSession(); window.location.assign('/login'); } }} dismissLabel="Dismiss sign-in message" onDismiss={() => setHidden(current => ({ ...current, sync: true }))}/>;
+    if (sessionExpired && (nativeApp || user.offlineOnly) && !hidden.sync && !deviceOffline) return <ConnectionToast key="sync" tone="sync" title="Sign in to sync" message="Your saved content and on-device workouts are available." action={{ label: 'Sign in', onClick: () => { clearAuthSession(); window.location.assign('/login'); } }} dismissLabel="Dismiss sign-in message" onDismiss={() => setHidden(current => ({ ...current, sync: true }))}/>;
     if ((connectionLost || (deviceOffline && !dismissedOffline.current)) && (!sessionExpired || deviceOffline) && !inSession) return <ConnectionToast key="offline" tone="offline" title="You’re offline"
-      message={nativeApp ? 'Saved data may be out of date.' : `${retryFailed ? 'Still unable to connect. ' : ''}Workouts still save and sync later. Food logging needs a connection.`}
+      message={`${retryFailed ? 'Still unable to connect. ' : ''}Workouts save and sync later. Food logging needs a connection.`}
       action={{ label: 'Try again', onClick: () => { void retryConnection(); }, busy: retrying }} dismissLabel="Continue offline" onDismiss={continueOffline}/>;
     if (slowNetwork && !hidden.slow && !deviceOffline) return <ConnectionToast key="slow" tone="connecting" title="Slow connection" message="Keep the app open. Nothing you entered is lost." dismissLabel="Dismiss slow connection message" onDismiss={() => setHidden(current => ({ ...current, slow: true }))}/>;
-    if (serviceReconnecting && nativeApp && !sessionExpired && !hidden.connecting) return <ConnectionToast key="connecting" tone="connecting" title="Connecting to PhysiqueQuest" message="You can keep using your saved content." dismissLabel="Dismiss connecting message" onDismiss={() => setHidden(current => ({ ...current, connecting: true }))}/>;
+    if (serviceReconnecting && (nativeApp || user.offlineOnly) && !sessionExpired && !hidden.connecting) return <ConnectionToast key="connecting" tone="connecting" title="Connecting to PhysiqueQuest" message="You can keep using your saved content." dismissLabel="Dismiss connecting message" onDismiss={() => setHidden(current => ({ ...current, connecting: true }))}/>;
     return null;
   };
-  return <>{children}{user?.emailVerified === false && dismissedUser !== user.id && pathname !== '/verify-email' && <ForgotPasswordFlow mode="verify-email" accountEmail={user.email} onClose={() => { setDismissedUser(user.id); }} onSuccess={() => { setDismissedUser(user.id); void session.refresh(getApiBaseUrl()).catch(() => {}); }} />}{user && connectionToast()}</>;
+  return <>{children}{user?.emailVerified === false && dismissedUser !== user.id && pathname !== '/verify-email' && <ForgotPasswordFlow mode="verify-email" accountEmail={user.email} onClose={() => { setDismissedUser(user.id); }} onSuccess={() => { setDismissedUser(user.id); void session.refresh(getApiBaseUrl()).catch(() => {}); }} />}{connectionToast()}</>;
 }

@@ -3,7 +3,7 @@
 import { emptyToUndefined, r, trim, type Field, type Schema } from '../http/validate';
 
 /** Object.keys(TRAINING_SPLITS) in backend/src/coach/coach-planner.ts, in its order. */
-export const TRAINING_SPLIT_IDS = ['fb-1', 'fb-ab-2', 'ppl-3', 'fb-4', 'fb-hf', 'ul-6', 'ul-2', 'fbeod', 'fb-u-l-3', 'u-l-fb-3', 'ul-4', 'ant-post-4', 'ppl-ul-5', 'bro-5', 'ppl-6', 'arnold-6', 'arnold-golden-era', 'ronnie-heavy-mass', 'dorian-hit', 'mentzer-heavy-duty', 'reeves-classic', 'zane-symmetry', 'cbum-classic', 'sulek-volume', 'knee-friendly-3', 'back-care-3', 'shoulder-safe-3', 'heart-healthy-3', 'asthma-friendly-3'] as const;
+export const TRAINING_SPLIT_IDS = ['fb-1', 'fb-ab-2', 'ppl-3', 'fb-4', 'fb-hf', 'ul-6', 'ul-2', 'fbeod', 'fb-u-l-3', 'u-l-fb-3', 'ul-4', 'ant-post-4', 'phul-4', 'push-pull-4', 'torso-limbs-4', 'ppl-ul-5', 'phat-5', 'bro-5', 'ppl-6', 'arnold-6', 'arnold-golden-era', 'ronnie-heavy-mass', 'dorian-hit', 'mentzer-heavy-duty', 'reeves-classic', 'zane-symmetry', 'cbum-classic', 'sulek-volume', 'knee-friendly-3', 'back-care-3', 'shoulder-safe-3', 'heart-healthy-3', 'asthma-friendly-3'] as const;
 
 const opt = (field: Field): Field => ({ ...field, optional: true });
 const numberString = (transform?: Field['transform']): Field => ({ transform, rules: [r.isNumberString()] });

@@ -19,13 +19,13 @@ test('goals use saved data, update weight and fit mobile widths', async ({ page 
   await expect(page.getByRole('heading', { name: 'Build muscle' })).toBeVisible();
   await expect(page.getByText('5 kg below your target')).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Weekly training days completed' })).toHaveAttribute('aria-valuemax', '3');
-  await expect(page.getByLabel('Monday: planned')).toBeVisible();
-  await expect(page.getByLabel('Tuesday: not planned')).toBeVisible();
+  await expect(page.getByLabel(/^Monday( \(today\))?: planned/)).toBeVisible();
+  await expect(page.getByLabel(/^Tuesday( \(today\))?: not planned/)).toBeVisible();
   await page.getByRole('button', { name: 'Update weight' }).click();
-  await page.getByLabel('Current weight (kg)').fill('72');
+  await page.getByLabel('Current weight', { exact: true }).fill('72');
   await page.getByRole('button', { name: 'Save weight' }).click();
   await expect(page.getByText('3 kg below your target')).toBeVisible();
-  await expect(page.getByText('Latest check-in')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Weight check-ins Latest 72 kg/ })).toBeVisible();
   await page.screenshot({ path: 'test-results/goals-mobile.png', fullPage: true });
   for (const width of [320, 375, 430, 1280]) {
     await page.setViewportSize({ width, height: 760 });
@@ -47,7 +47,7 @@ test('shows empty and recoverable error states', async ({ page }) => {
   });
   await page.goto('/goals');
   await expect(page.getByRole('heading', { name: 'Choose your goal' })).toBeVisible();
-  await expect(page.getByText('No date set')).toBeVisible();
+  await expect(page.getByText('No target date')).toBeVisible();
   const checkinsError = page.getByRole('alert').filter({ hasText: 'check-ins couldn’t be loaded' });
   await expect(checkinsError).toBeVisible();
   failHistory = false;

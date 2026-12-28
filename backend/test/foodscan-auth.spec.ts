@@ -16,7 +16,8 @@ import { FoodScanModule, SCANNER_ROUTE_PATHS } from '../src/foodscan/foodscan.mo
 import { ScanRateLimitGuard } from '../src/common/foodscan/scan-rate-limit.guard.js';
 import { AiRateLimitGuard } from '../src/common/ai-rate-limit.guard.js';
 import { FoodScanUsageService } from '../src/foodscan/foodscan-usage.service.js';
-import { server } from './foodscan.harness.js';
+import { FOOD_DB } from '../src/foodscan/services/learned-foods.js';
+import { emptyFoodDb, server } from './foodscan.harness.js';
 import { JSON_HEADERS, TINY_PNG_BASE64 } from './foodscan.fixtures.js';
 
 /**
@@ -69,7 +70,8 @@ describe('JWT authentication', () => {
       ],
     }).overrideGuard(ScanRateLimitGuard).useValue({ canActivate: () => true })
       .overrideGuard(AiRateLimitGuard).useValue({ canActivate: () => true })
-      .overrideProvider(FoodScanUsageService).useValue({ begin: async () => 'test', finish: async () => {}, summary: async () => ({}) }).compile();
+      .overrideProvider(FoodScanUsageService).useValue({ begin: async () => 'test', finish: async () => {}, summary: async () => ({}) })
+      .overrideProvider(FOOD_DB).useValue(emptyFoodDb).compile();
 
     app = moduleRef.createNestApplication<NestExpressApplication>({ bodyParser: false });
     const config = app.get(FoodScanConfigService);

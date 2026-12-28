@@ -23,11 +23,19 @@ export default function AppLayout({
   const { push: navigate } = useRouter();
   const pathname = usePathname();
   const [isClient, setIsClient] = useState(false);
-  // Badge celebrations wait until the what's-new popup is closed so two dialogs never stack.
+  // The tour is decided after What's New, so one launch never introduces both.
   const [whatsNewDone, setWhatsNewDone] = useState(false);
   // The tour comes after What's New, and every other pop-up after the tour.
   const [tourSettled, setTourSettled] = useState(false);
+  // One quiet row at a time: the phone's offer waits while What's New is showing.
+  const [newsRow, setNewsRow] = useState(false);
 
+  const [scanning, setScanning] = useState(false);
+  useEffect(() => {
+    const busy = (event: Event) => setScanning((event as CustomEvent<boolean>).detail);
+    window.addEventListener('physiquequest:scan-busy', busy);
+    return () => window.removeEventListener('physiquequest:scan-busy', busy);
+  }, []);
   const [connected,setConnected] = useState(true);
   useEffect(() => {
     const lost = () => setConnected(false);
@@ -107,5 +115,5 @@ export default function AppLayout({
         ? 'journey-dark-theme'
         : 'system-dark-theme';
   const offlineLeaderboard = !connected && pathname === '/quests/leaderboard';
-  return <ConnectionContext.Provider value={connected}><div className={`${theme} signed-in-layout`}> {offlineLeaderboard ? <OfflineLeaderboard /> : children}{isClient && isAuthenticated() && <><WhatsNew onClose={() => setWhatsNewDone(true)} /><AppTour ready={whatsNewDone} onSettled={setTourSettled} /></>}{isClient && isAuthenticated() && <><CoachChat offline={!connected} />{tourSettled && <BadgeCelebrations offline={!connected} />}<PhoneNotices ready={tourSettled} /></>}</div></ConnectionContext.Provider>;
+  return <ConnectionContext.Provider value={connected}><div className={`${theme} signed-in-layout`}> {isClient && isAuthenticated() && <><WhatsNew onClose={() => setWhatsNewDone(true)} onRow={setNewsRow} /><PhoneNotices ready={tourSettled && !newsRow} /></>}{offlineLeaderboard ? <OfflineLeaderboard /> : children}{isClient && isAuthenticated() && <AppTour ready={whatsNewDone} onSettled={setTourSettled} />}{isClient && isAuthenticated() && <><CoachChat offline={!connected} />{tourSettled && <BadgeCelebrations offline={!connected} hold={scanning || inSection('/coach/session')} />}</>}</div></ConnectionContext.Provider>;
 }

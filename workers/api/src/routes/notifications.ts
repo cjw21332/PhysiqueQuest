@@ -13,6 +13,19 @@ import type { Env } from '../env';
 const COLL = 'notifications';
 const Notifications = defineModel({ defaults: { items: () => [], reminder: () => null }, subdocDefaults: { subtitle: '', unread: true }, subdocPath: 'items' });
 
+/** GET /notifications' body (also part of GET /home). Render upserts on every read; reading first gives the same answer
+ * without a transaction for everyone who has a document. */
+export async function readNotifications(db: Db, userId: string, generation: number) {
+  const filter = { userId: new ObjectId(userId) };
+  let doc = await db.collection(COLL).findOne(filter);
+  if (!doc) {
+    const result = await db.fenced(userId, generation, [{ op: 'findOneAndUpdate', coll: COLL, returnDocument: 'after', upsert: true, filter, update: Notifications.upsert({}, 'findOneAndUpdate') }]);
+    if (!result.ok) throw httpError(403, 'Account data is unavailable.');
+    doc = result.results[0] as Doc;
+  }
+  return Notifications.toJSON(doc, { hydrated: true });
+}
+
 export function notificationRoutes(deps: { db?: (env: Env) => Db } = {}) {
   type C = Context<DataEnv>;
   const dbOf = (env: Env) => (deps.db ?? getDb)(env);
@@ -26,11 +39,7 @@ export function notificationRoutes(deps: { db?: (env: Env) => Db } = {}) {
   };
 
   return dataRoutes('notifications', r => {
-    // Render upserts on every read. Reading first gives the same answer without a transaction for everyone who has a document.
-    r.get('/notifications', async c => {
-      const doc = await dbOf(c.env).collection(COLL).findOne({ userId: new ObjectId(c.var.user.userId) });
-      return doc ? ok(c, Notifications.toJSON(doc, { hydrated: true })) : write(c, Notifications.upsert({}, 'findOneAndUpdate'), { upsert: true });
-    });
+    r.get('/notifications', async c => ok(c, await readNotifications(dbOf(c.env), c.var.user.userId, c.var.user.generation)));
     r.put('/notifications/reminder', async c => {
       const reminder = validate<{ timezone: string }>(Reminder, await readBody(c));
       try { new Intl.DateTimeFormat('en', { timeZone: reminder.timezone }); } catch { throw httpError(400, 'Choose a valid timezone'); }

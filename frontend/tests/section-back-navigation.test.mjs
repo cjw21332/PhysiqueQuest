@@ -20,7 +20,7 @@ test('every nested section header places its back control before the page headin
     'Coach/ExerciseLibrary', 'Coach/CameraCheck', 'Coach/WorkoutReport', 'Coach/SquatFormPreview', 'Coach/PoseTrackerSession',
     'Scan/ReviewEstimate', 'Scan/AddFood', 'Scan/FoodHistory', 'Scan/EditMeal', 'Scan/DietaryPlan',
     'Quests Section/QuestSection', 'Me Section/MeEditLayout',
-    'Me Section/AdminExerciseLibrary', 'Me Section/EngagementAnalytics', 'Me Section/EmergencyAlertLog', 'Me Section/PersonalExercises',
+    'Me Section/EmergencyAlertLog', 'Me Section/PersonalExercises',
   ];
   for (const page of pages) {
     const content = await source(`sections/${page}.tsx`);
@@ -64,7 +64,7 @@ test('Me alert log and Coach workout report return to their section roots', asyn
   const report = await source('sections/Coach/WorkoutReport.tsx');
   const coach = await source('sections/Coach/CoachSection.tsx');
 
-  assert.match(alerts, /aria-label="Back to account settings"[^>]*><Icon name="arrow"/);
+  assert.match(alerts, /<PageBar[^>]*backLabel="Back to account settings"/);
   assert.match(report, /backLabel="Back to Coach"/);
   assert.match(coach, /<WorkoutReport[^>]*onBack=\{\(\) => setView\('plan'\)\}/);
 });
