@@ -111,12 +111,12 @@ export default function TrackedSetPanel({ exercise, workoutId, setNumber, warmup
       {fatigue !== 'fresh' && <p><b>{fatigue === 'high' ? 'High fatigue.' : 'Some fatigue.'}</b> Your reps slowed{result.slowdownPct ? ` by ${result.slowdownPct}%` : ' sharply'}. {fatigue === 'high' ? 'You get a minute more rest, and the next weight is 10% lighter.' : 'Take your full rest.'}</p>}
       {counted && result.form && <FormReport report={result.form}/>}
       {(result.form ? cues.slice(0, 1) : cues).map(id => <p key={id}><b>{POSE_ISSUES[id].title}.</b> {POSE_ISSUES[id].advice}</p>)}
-      {counted && <button type="button" className="pq-button is-primary" disabled={disabled} onClick={onSave}>Save {warmup ? 'warm-up set' : `set ${setNumber}`}</button>}
+      {counted && <button type="button" className="pq-button is-primary" disabled={disabled} onClick={onSave}>Save {warmup ? 'warm-up' : `set ${setNumber}`}</button>}
     </div>}
 
     <details className="wo-track-equipment" open={equipmentIssue || undefined}><summary>Check your equipment</summary><EquipmentCheck issue={equipmentIssue} onIssue={setEquipmentIssue}/></details>
     {!agreed && <label className="wo-track-consent"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)}/><span>I agree to camera tracking. Video stays on this phone and is not saved. If I stop moving, the app counts down, sounds an alarm and tries to notify my emergency contact. On Android, this phone texts them my location, which may use my load.</span></label>}
-    <button type="button" className={`pq-button${counted ? '' : ' is-primary'}`} disabled={disabled || Boolean(blocked)} aria-describedby="wo-track-help" onClick={() => void start()}><Icon name="camera" size={20}/>{result ? 'Track again' : warmup ? 'Track warm-up set' : `Track set ${setNumber}`}</button>
+    <button type="button" className={`pq-button${counted ? '' : ' is-primary'}`} disabled={disabled || Boolean(blocked)} aria-describedby="wo-track-help" onClick={() => void start()}><Icon name="camera" size={20}/>{result ? 'Track again' : warmup ? 'Track warm-up' : `Track set ${setNumber}`}</button>
     <p id="wo-track-help" className="wo-tip">{blocked || `Prop your phone up${side ? ', stand side-on' : ' facing you'} and keep your head and working joints in view.`}</p>
   </section>;
 }

@@ -7,7 +7,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { classifyExercise } from './lib/exercisePatterns.mjs';
+import { classifyExercise } from '../shared/exercisePatterns.mjs';
 import { buildMatchIndex, matchExercise } from '../frontend/lib/exerciseMatch.ts';
 
 const source = process.argv[2];

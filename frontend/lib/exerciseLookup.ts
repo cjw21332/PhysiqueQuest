@@ -27,11 +27,13 @@ export async function trackingRow({ exerciseId, name, equipment = '' }: Named, t
   const row = { exerciseId, name, equipment };
   if (catalogTrackingMap[exerciseId]) return row;
   const library = await openLibrary(), found = isOpenId(exerciseId) ? library.record(exerciseId) : null, match = found ? null : library.find(name, equipment);
-  let tracked: Tracked | undefined = (found ?? match?.record)?.tracked ?? (match ? catalogTrackingMap[match.id] as Tracked | undefined : undefined);
+  const closest = (found ?? match?.record)?.tracked ?? (match ? catalogTrackingMap[match.id] as Tracked | undefined : undefined);
+  let tracked = found || match?.exact ? closest : undefined;
+  // For a loose match the written name knows the movement better; the closest exercise only fills in when it does not.
   if (!tracked) {
-    const { classifyExercise } = await import('../../scripts/lib/exercisePatterns.mjs');
+    const { classifyExercise } = await import('../../shared/exercisePatterns.mjs');
     const { pattern, override } = classifyExercise({ exerciseId, name, equipments: equipment ? [equipment] : [] });
-    tracked = { pattern, support: 'NOT_YET_VALIDATED', ...(override ? { override: { ...override } } : {}) };
+    tracked = pattern === 'whole_body' && closest ? closest : { pattern, support: 'NOT_YET_VALIDATED', ...(override ? { override: { ...override } } : {}) };
   }
   // Prescribed in seconds: the camera times the hold whatever the closest movement is.
   if (timed && !/hold|timed|isometric/.test(tracked.pattern ?? '')) tracked = { pattern: 'timed_hold', support: 'NOT_YET_VALIDATED' };

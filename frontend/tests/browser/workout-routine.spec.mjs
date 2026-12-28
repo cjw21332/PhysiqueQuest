@@ -40,6 +40,7 @@ test('a fresh session warms up the day muscles first, then ramps only the first 
   await expect(page.getByLabel('Reps, warm-up set 1', { exact: true })).toHaveValue('8');
   await page.getByLabel('Weight (lbs), warm-up set 1').fill('20');
   await page.screenshot({ path: info.outputPath('warmup-sets.png'), animations: 'disabled' });
+  await warmupFits(page, info, 'manual');
   await page.getByRole('button', { name: 'Log warm-up set 1' }).click();
   const rest = page.getByRole('region', { name: 'Rest time' });
   await expect(rest.getByRole('timer')).toHaveText(/^(1:00|0:5\d)$/);
@@ -560,17 +561,28 @@ test('an exercise typed in a note has a demo, and the camera counts its warm-up 
   await page.keyboard.press('Escape');
   await page.evaluate(() => { window.sent = []; window.ReactNativeWebView = { postMessage: text => window.sent.push(JSON.parse(text)) }; });
   await page.getByLabel('Weight (lbs), warm-up set 1').fill('20');
-  await page.getByRole('button', { name: 'Track warm-up set' }).click();
+  await warmupFits(page, info, 'camera');
+  await page.getByRole('button', { name: 'Track warm-up' }).click();
   await expect.poll(() => page.evaluate(() => window.sent.find(row => row.type === 'posetracker-native-start'))).toMatchObject({ pattern: 'horizontal_pull', set: { label: 'Warm-up 1 of 2', targetReps: 8 } });
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('physiquequest-posetracker-closed', { detail: { completeReps: 8, partialReps: 0, durationSeconds: 20, holdMs: null, issues: [] } })));
   await page.screenshot({ path: info.outputPath('warmup-camera.png') });
-  await page.getByRole('button', { name: 'Save warm-up set' }).click();
+  await page.getByRole('button', { name: 'Save warm-up' }).click();
   await expect(page.getByRole('region', { name: 'Rest time' })).toContainText('Warm-up set 2');
   await page.getByRole('button', { name: 'Skip rest' }).click();
   await page.getByRole('button', { name: /^Set 1/ }).first().click();
   await expect(page.getByRole('button', { name: 'Track set 1' })).toBeVisible();
   expect(state.workout.sets).toHaveLength(0);
 });
+async function warmupFits(page, info, name) {
+  for (const [width, height, large] of [[320, 568, false], [360, 800, true]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(on => { document.documentElement.dataset.largeText = String(on); document.documentElement.style.fontSize = on ? '20.8px' : ''; }, large);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(page.getByRole('button', { name: /^Log warm-up set/ })).toBeInViewport();
+    await page.screenshot({ path: info.outputPath(`${name}-${width}.png`), animations: 'disabled' });
+  }
+  await page.evaluate(() => { document.documentElement.dataset.largeText = 'false'; document.documentElement.style.fontSize = ''; });
+}
 async function fixture(page, { fail = false, conflict = false, failComplete = false, delaySave = 0, loseCompletionReply = false, pauseConflict = false, stale = false, staleActive = false, autoEndRest = true, transientReads = false, smith = false, camera = false, refuseForm = false, warmupSets = false } = {}) {
   // Most tests are about working sets; the warm-up sets have their own.
   if (!warmupSets) await page.addLocatorHandler(page.locator('button:enabled', { hasText: 'Skip warm-up sets' }), skip => skip.click());

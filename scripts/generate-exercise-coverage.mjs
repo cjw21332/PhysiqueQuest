@@ -16,7 +16,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { PATTERNS, classifyExercise } from './lib/exercisePatterns.mjs';
+import { PATTERNS, classifyExercise } from '../shared/exercisePatterns.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = JSON.parse(readFileSync(join(root, 'ml/data/exercisedb_catalog.json'), 'utf8'));
