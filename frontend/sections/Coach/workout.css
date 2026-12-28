@@ -49,10 +49,6 @@
 .wo-areas { margin-bottom: 12px; }
 .wo-sore > div, .wo-areas { display: flex; flex-wrap: wrap; gap: 8px; }
 .wo-tip { padding-bottom: 8px; color: var(--muted); font-size: var(--t-sub); line-height: 1.5; font-variant-numeric: tabular-nums; }
-.wo-ramp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 0 6px; }
-.wo-current .wo-ramp h3 { flex-basis: 100%; color: var(--muted); font-size: var(--t-sub); font-weight: 500; }
-.wo-ramp .k-chip { gap: 4px; padding: 0 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.wo-ramp b { font-weight: 650; }
 
 /* The digits shrink with their number, so 102.5 and 22.0462 stay whole. --room is the width left between the two buttons. */
 .wo-numbers { --round: 68px; --room: calc(min(100vw, 640px) - 2 * var(--gutter) - 2 * var(--round) - 16px); display: grid; gap: 14px; margin-top: 14px; }
@@ -84,6 +80,8 @@
 .wo-chips::-webkit-scrollbar { display: none; }
 .wo-chip { display: grid; flex: 1 0 auto; align-content: center; justify-items: center; min-width: 76px; min-height: 48px; padding: 2px 12px; border: 2px solid transparent; border-radius: var(--r); background: var(--soft); color: var(--muted); font: 600 var(--t-sub)/1.2 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .wo-chip > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.wo-chip b { font-weight: 750; }
+.wo-chip.is-warmup { min-width: 52px; }
 .wo-chip small { font-size: var(--t-cap); font-weight: 500; }
 .wo-chip.is-done { background: var(--green-light); color: var(--green); }
 .wo-chip[aria-current] { border-color: var(--green); color: var(--green); }
@@ -140,8 +138,6 @@
   .wo-numbers { --round: 60px; gap: 6px; margin-top: 4px; }
   .wo-number input { height: 4rem; }
   .manual-session.manual-session.manual-session.manual-session.manual-session .wo-number input { font-size: min(4.25rem, calc(var(--room) / (.62 * var(--chars)))); }
-  .wo-ramp { flex-wrap: nowrap; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
-  .wo-current .wo-ramp h3 { flex: none; }
   .wo-current h2 { font-size: min(1.625rem, 10.5vw); }
   .wo-rest { gap: 8px; padding-top: 0; }
   .wo-rest strong[role="timer"] { margin-bottom: 10px; font-size: min(8rem, 32vw, 18dvh); }
@@ -171,8 +167,6 @@
   .wo-current > :is(h2, .wo-lead) { grid-column: 1; font-size: 1.25rem; }
   .wo-current > .wo-lead { margin-top: 0 !important; font-size: var(--t-sub); }
   .wo-current > .wo-links { grid-area: 1 / 2 / span 2; align-content: center; }
-  .wo-ramp { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .wo-current .wo-ramp h3 { flex: none; }
   .wo-numbers { --round: 52px; --room: 120px; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px; margin-top: 0; }
   .wo-number { gap: 0 8px; }
   .wo-number input { height: 3.25rem; }

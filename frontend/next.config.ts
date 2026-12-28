@@ -16,7 +16,7 @@ const nextConfig = (phase: string): NextConfig => ({
   experimental: { proxyClientMaxBodySize: '28mb', proxyTimeout: 120_000 },
   ...(mobileExport ? {} : { async headers() {
     const shared = securityHeaders(phase === PHASE_DEVELOPMENT_SERVER);
-    const worker = shared.map(header => header.key === 'Content-Security-Policy' ? { ...header, value: header.value.replace("connect-src 'self'", "connect-src 'self' https://static.exercisedb.dev") } : header);
+    const worker = shared.map(header => header.key === 'Content-Security-Policy' ? { ...header, value: header.value.replace("connect-src 'self'", "connect-src 'self' https://static.exercisedb.dev https://raw.githubusercontent.com") } : header);
     return [{ source: '/((?!api/|exercise-worker\\.js).*)', headers: shared }, { source: '/exercise-worker.js', headers: [...worker, { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }] }];
   },
   async rewrites() {

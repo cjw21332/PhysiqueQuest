@@ -24,10 +24,12 @@ import TrackedSetPanel from './TrackedSetPanel';
 import PainSheet, { fineLabel, soreText } from './PainSheet';
 import { soreReportFor } from '../../lib/soreAreas';
 import { useSoreReports } from '../../hooks/useSoreReports';
-import { rampWeight, warmupRoutine, warmupSetPlan } from '../../lib/warmup';
+import { rampWeight, warmupRest, warmupRoutine, warmupSetPlan } from '../../lib/warmup';
 
 type SetType = 'normal' | 'warmup' | 'drop' | 'failure';
 type SetValues = { reps: string; weight: string; rpe?: string; seconds?: string };
+/** One set on screen; `name` is how it is read out. */
+type SetRow = { setId: string; name: string; saved?: WorkoutSetResult; input?: SetValues; setType: SetType; done: boolean; values: SetValues };
 type Draft = { selected: number; values: Record<string, SetValues>; checkpoint?: string; unit?: 'kg' | 'lbs'; units?: Record<string, 'kg' | 'lbs'>; setTypes?: Record<string, SetType>; warmedUp?: boolean; warmups?: Record<string, boolean>; restUntil?: number; /** Reps come from the camera in this workout. */ camera?: boolean; energy?: Energy; results?: Record<string, TrackedResult> };
 export function workoutDraftKey(id: string) { return `physiquequest-workout-draft:${getApiBaseUrl()}:${getCurrentUser()?.id ?? 'signed-out'}:${id}`; }
 export function readWorkoutDraft(id: string): Draft {
@@ -41,7 +43,7 @@ export function readWorkoutDraft(id: string): Draft {
       }
       const units = Object.fromEntries(Object.entries(value.units ?? {}).filter(([, unit]) => unit === 'kg' || unit === 'lbs')) as Draft['units'];
       const setTypes = Object.fromEntries(Object.entries(value.setTypes ?? {}).filter(([, type]) => ['normal','warmup','drop','failure'].includes(String(type)))) as Draft['setTypes'];
-      // Ticked warm-up moves ("move:2") and warm-up sets ("<exerciseId>:w0"); booleans only.
+      // Ticked warm-up moves ("move:2"), done warm-up sets ("<exerciseId>:w0") and skipped ones ("<exerciseId>:skip"); booleans only.
       const warmups = Object.fromEntries(Object.entries(value.warmups ?? {}).slice(0, 200).filter(([key, done]) => key.length <= 140 && done === true)) as Draft['warmups'];
       return { ...(value.camera === true && { camera: true, results: readResults(value.results), energy: ENERGY_KEYS.find(key => key === value.energy) }), selected: value.selected, values, units, setTypes, warmups, warmedUp: value.warmedUp === true, ...(Number.isFinite(value.restUntil) && value.restUntil > Date.now() && value.restUntil < Date.now() + 3_600_000 && { restUntil: value.restUntil }), unit: value.unit === 'kg' ? 'kg' : 'lbs', checkpoint: typeof value.checkpoint === 'string' && Number.isFinite(Date.parse(value.checkpoint)) ? value.checkpoint : undefined };
     }
@@ -331,8 +333,27 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
   const settled = total > 0 && unlogged <= 0;
   // The set that comes next here: the next open one, or the first skipped one when revisiting.
   const nextSet = nextOpenSet ?? (settled ? undefined : exercise && Array.from({ length: exercise.sets }, (_, index) => index).find(index => sets.some(set => set.setId === `${exercise.exerciseId}:${index}` && set.status === 'skipped')));
-  const pickedIndex = exercise && picked?.startsWith(`${exercise.exerciseId}:`) ? Number(picked.slice(exercise.exerciseId.length + 1)) : undefined;
+  const pickedKey = exercise && picked?.startsWith(`${exercise.exerciseId}:`) ? picked.slice(exercise.exerciseId.length + 1) : '';
+  const pickedIndex = /^\d+$/.test(pickedKey) ? Number(pickedKey) : undefined;
   const activeSet = pickedIndex !== undefined && pickedIndex < exercise.sets ? pickedIndex : nextSet;
+  // Warm-up sets lead the set list and live on this phone: they never count as volume or records. The ones not done leave
+  // once a working set is saved or they are skipped.
+  const warmId = (index: number) => `${exercise.exerciseId}:w${index}`;
+  const warmDone = (index: number) => Boolean(draft.warmups?.[warmId(index)]);
+  const pastWarmup = !exercise || Boolean(draft.warmups?.[`${exercise.exerciseId}:skip`]) || sets.some(set => set.exerciseId === exercise.exerciseId && set.setType !== 'warmup');
+  const warmSets = (exercise && ramps[exercise.exerciseId] || []).map((_, index) => index).filter(index => warmDone(index) || !pastWarmup);
+  const nextWarm = warmSets.find(index => !warmDone(index));
+  const pickedWarm = warmSets.find(index => pickedKey === `w${index}`);
+  /** The warm-up set on screen; it goes before the working set in `activeSet`. */
+  const activeWarm = pickedWarm ?? (pickedIndex === undefined ? nextWarm : undefined);
+  /** A hoisted function: the rest screen's "next" line needs it before the set list is built. */
+  function readWarm(index: number): SetRow {
+    const ramp = ramps[exercise.exerciseId][index], setId = warmId(index), input = draft.values[setId];
+    const first = defaultSetValues(sets.find(set => set.setId === `${exercise.exerciseId}:0`), draft.values[`${exercise.exerciseId}:0`], 'normal', 0);
+    // With a bar, the field holds added plates: ramp from the total, then take the bar off again.
+    const bar = usesEstimatedBar ? (estimatedBarKg || 0) * (unit === 'lbs' ? 2.2046226218 : 1) : 0, weight = Number(first.weight) > 0 ? rampWeight(Number(first.weight) + bar, ramp.percent, unit) : undefined;
+    return { setId, name: `warm-up set ${index + 1}`, input, setType: 'warmup', done: warmDone(index), values: input ?? { reps: String(ramp.reps), weight: weight === undefined ? '' : String(Math.max(0, Math.round((weight - bar) * 10) / 10)) } };
+  }
   // "25 lbs: 10, 9 · 20 lbs: 8", on the same basis as the numbers (plates when the bar is counted apart).
   const lastSets = lastTime?.sets.reduce<{ load: string; reps: number[] }[]>((groups, set) => {
     const load = set.loadKg ? `${Number(displayedLoad(set).toFixed(1))} ${unit}${set.barWeightKg !== undefined ? ' + bar' : ''}` : '';
@@ -348,8 +369,9 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
   const following = [...exercises.slice(selected + 1), ...exercises.slice(0, selected)].find(row => ['upcoming', 'in progress'].includes(exerciseProgress(row, sets)));
   const lastSet = activeSet === undefined ? undefined : lastTime?.sets.find(set => set.setIndex === activeSet) ?? lastTime?.sets.at(-1);
   const lastLoad = lastSet?.loadKg ? `${Number(displayedLoad(lastSet).toFixed(1))} ${unit}${lastSet.barWeightKg !== undefined ? ' + bar' : ''} for ` : '';
-  const restingNext = nextSet !== undefined ? exercise : following;
+  const restingNext = nextWarm !== undefined || nextSet !== undefined ? exercise : following;
   const upNext = (() => {
+    if (nextWarm !== undefined) { const { values } = readWarm(nextWarm); return `Warm-up set ${nextWarm + 1}, ${values.weight ? `${values.weight} ${unit}${usesEstimatedBar ? ' + bar' : ''} for ` : ''}${values.reps} reps`; }
     if (nextSet === undefined) return following && `Set ${Array.from({ length: following.sets }, (_, index) => index).findIndex(index => !sets.some(set => set.setId === `${following.exerciseId}:${index}`)) + 1}`;
     const values = defaultSetValues(undefined, draft.values[`${exercise.exerciseId}:${nextSet}`], draft.setTypes?.[`${exercise.exerciseId}:${nextSet}`] ?? 'normal', nextSet);
     const load = values.weight && !bodyweight && `${values.weight} ${unit}${usesEstimatedBar ? ' + bar' : ''}`;
@@ -368,7 +390,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
   useEffect(() => {
     const chip = chipRef.current, row = chip?.parentElement;
     if (chip && row) row.scrollLeft += chip.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - chip.offsetWidth) / 2;
-  }, [activeSet, exercise?.exerciseId, resting]);
+  }, [activeSet, activeWarm, exercise?.exerciseId, resting]);
 
   const leaveSet = () => {
     setPicked(null); setRestAside(false);
@@ -382,6 +404,15 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
     setSettling(true); toTop();
     if (correcting) { leaveSet(); return; }
     setPicked(null); setBack(null); setRestAside(false); setLastLogged({ setId, exerciseId: exercise.exerciseId });
+  };
+  /** A warm-up set is ticked on this phone, then its own shorter rest starts. */
+  const logWarm = (index: number) => {
+    const { values } = readWarm(index), reps = Number(values.reps), weight = Number(values.weight || 0);
+    if (!Number.isInteger(reps) || reps < 1 || reps > 1000 || !Number.isFinite(weight) || weight < 0 || weight > 2204) { setError('Enter 1 to 1000 whole reps and a valid weight, or leave weight blank.'); return; }
+    const last = !warmSets.some(other => other !== index && !warmDone(other)), rest = warmupRest(last, exercise.restBetweenSets ?? DEFAULT_REST_SECONDS), now = Date.now();
+    changeDraft({ ...draftRef.current, units: { ...draftRef.current.units, [exercise.exerciseId]: unit }, values: { ...draftRef.current.values, [warmId(index)]: values }, warmups: { ...draftRef.current.warmups, [warmId(index)]: true } });
+    setRestNow(now); setRestUntil(rest > 0 ? now + rest * 1000 : 0);
+    setError(''); setFinished(''); setNotice(''); setSettling(true); setPicked(null); setBack(null); setRestAside(false); setLastLogged({ setId: warmId(index), exerciseId: exercise.exerciseId }); toTop();
   };
   /** Back from the rest screen to the exercise just logged, which may no longer be the open one. */
   const openLast = (set: boolean) => {
@@ -405,28 +436,28 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
 
   const trackPanel = (paused: boolean) => {
     if (!draft.camera) return null;
-    const index = nextOpenSet, setId = `${exercise.exerciseId}:${index}`, prescribed = prescribedWork(exercise.prescription);
+    const index = nextOpenSet, warm = activeWarm === nextWarm ? nextWarm : undefined, setId = warm !== undefined ? warmId(warm) : `${exercise.exerciseId}:${index}`, prescribed = prescribedWork(exercise.prescription);
     const setType = draft.setTypes?.[setId] ?? 'normal';
-    const values = index === undefined ? { reps: '', weight: '' } : defaultSetValues(undefined, draft.values[setId], setType, index);
-    return <TrackedSetPanel key={exercise.exerciseId} exercise={exercise} workoutId={workout._id} setNumber={index === undefined ? undefined : index + 1}
+    const values = warm !== undefined ? readWarm(warm).values : index === undefined ? { reps: '', weight: '' } : defaultSetValues(undefined, draft.values[setId], setType, index);
+    return <TrackedSetPanel key={exercise.exerciseId} exercise={exercise} workoutId={workout._id} setNumber={index === undefined ? undefined : index + 1} warmup={warm === undefined ? undefined : { number: warm + 1, of: warmSets.length }}
       load={bodyweight ? 'Bodyweight' : values.weight === '' ? '' : `${values.weight} ${unit}${usesEstimatedBar ? ' + bar' : ''}`} needsLoad={!bodyweight && values.weight === ''}
-      target={{ reps: prescribed.reps, seconds: prescribed.durationSeconds }} result={draft.results?.[setId]} energy={draft.energy} disabled={paused || saving || historyLoading}
+      target={{ reps: warm === undefined ? prescribed.reps : ramps[exercise.exerciseId][warm].reps, seconds: prescribed.durationSeconds }} result={draft.results?.[setId]} energy={draft.energy} disabled={paused || saving || historyLoading}
       onEnergy={energy => changeDraft({ ...draftRef.current, energy })} onEditLoad={() => setKeypad({ setId, field: 'weight', values })}
       onResult={result => changeDraft({ ...draftRef.current, results: { ...draftRef.current.results, [setId]: result }, ...(totalReps(result) > 0 ? { units: { ...draftRef.current.units, [exercise.exerciseId]: unit }, values: { ...draftRef.current.values, [setId]: { ...(draftRef.current.values[setId] ?? values), reps: String(totalReps(result)) } } } : result.holdSeconds ? { values: { ...draftRef.current.values, [setId]: { ...(draftRef.current.values[setId] ?? values), seconds: String(result.holdSeconds) } } } : {}) })}
-      onSave={() => { if (index !== undefined) void log(index); }}/>;
+      onSave={() => { if (warm !== undefined) logWarm(warm); else if (index !== undefined) void log(index); }}/>;
   };
 
   // A dumbbell goes up in smaller steps than a plate on each side of a bar.
   const small = /dumbbell|kettlebell/i.test(barDescription);
   const weightStep = unit === 'lbs' ? (small ? 2.5 : 5) : small ? 1 : 2.5;
-  const readSet = (index: number) => {
+  const readSet = (index: number): SetRow => {
     const setId = `${exercise.exerciseId}:${index}`, saved = sets.find(set => set.setId === setId), input = draft.values[setId];
     const setType = draft.setTypes?.[setId] ?? saved?.setType ?? 'normal';
-    return { setId, saved, input, setType, done: saved?.status === 'completed', values: defaultSetValues(saved, input, setType, index) };
+    return { setId, name: `set ${index + 1}`, saved, input, setType, done: saved?.status === 'completed', values: defaultSetValues(saved, input, setType, index) };
   };
 
-  const setNumbers = (index: number, paused: boolean) => {
-    const { setId, saved, input, setType, values } = readSet(index), prescribed = prescribedWork(exercise.prescription), off = paused || saving;
+  const setNumbers = (row: SetRow, paused: boolean, index?: number) => {
+    const { setId, name, saved, input, setType, values } = row, prescribed = prescribedWork(exercise.prescription), off = paused || saving;
     // The unit is stored with the first edit: without it a typed set falls back to the workout's own unit.
     const change = (key: 'reps' | 'weight' | 'seconds', value: string) => changeDraft({ ...draftRef.current, units: { ...draftRef.current.units, [exercise.exerciseId]: unit }, values: { ...draftRef.current.values, [setId]: { ...values, [key]: value } } });
     const numberRow = (field: 'weight' | 'reps' | 'seconds', label: string, step: number, allowed: RegExp, longest: number) => {
@@ -436,7 +467,7 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
       return <div className="wo-number">
         <span aria-hidden="true">{suggested ? `Suggested ${label.toLowerCase()}` : label}</span>
         <button type="button" aria-label={`Subtract ${by}`} disabled={off || amount <= lowest} onClick={() => nudge(-step)}><Icon name="minus" size={28}/></button>
-        <input type="text" inputMode="none" value={value} placeholder="0" style={{ '--chars': Math.max(2, value.length) } as CSSProperties} disabled={off} aria-label={field === 'weight' ? `Weight (${unit}), set ${index + 1}` : `${field === 'reps' ? 'Reps' : 'Seconds'}, set ${index + 1}`} aria-describedby={suggested ? 'wo-suggested' : undefined}
+        <input type="text" inputMode="none" value={value} placeholder="0" style={{ '--chars': Math.max(2, value.length) } as CSSProperties} disabled={off} aria-label={field === 'weight' ? `Weight (${unit}), ${name}` : `${field === 'reps' ? 'Reps' : 'Seconds'}, ${name}`} aria-describedby={suggested ? 'wo-suggested' : undefined}
           onClick={openPad} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); openPad(); } }} onChange={event => { if (allowed.test(event.target.value) && event.target.value.length <= longest) change(field, event.target.value); }}/>
         <button type="button" aria-label={`Add ${by}`} disabled={off || amount + step > highest} onClick={() => nudge(step)}><Icon name="plus" size={28}/></button>
       </div>;
@@ -448,40 +479,36 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
         <span id="wo-suggested" hidden>Suggested</span>
       </div>
       <div className="wo-pills">
-        <button type="button" className="wo-pill" data-set-type={setType} aria-haspopup="dialog" aria-label={`Set type for set ${index + 1}: ${SET_TYPES[setType].label}`} disabled={off} onClick={() => setSetTypeFor({ setId, index, value: setType })}>{SET_TYPES[setType].label}<Icon name="chevron-down" size={16}/></button>
-        {setType !== 'warmup' && <button type="button" className="wo-pill" disabled={off} aria-label={`${values.rpe ? effortLabel(Number(values.rpe), effortScale) : 'Add effort'}, set ${index + 1}`} onClick={() => setKeypad({ setId, field: 'rpe', values })}>{values.rpe ? effortLabel(Number(values.rpe), effortScale) : <><Icon name="plus" size={16}/>Add effort</>}</button>}
+        {index === undefined ? !row.done && <button type="button" className="wo-pill" disabled={off} onClick={() => changeDraft({ ...draftRef.current, warmups: { ...draftRef.current.warmups, [`${exercise.exerciseId}:skip`]: true } })}>Skip warm-up sets</button>
+          : <button type="button" className="wo-pill" data-set-type={setType} aria-haspopup="dialog" aria-label={`Set type for ${name}: ${SET_TYPES[setType].label}`} disabled={off} onClick={() => setSetTypeFor({ setId, index: index ?? 0, value: setType })}>{SET_TYPES[setType].label}<Icon name="chevron-down" size={16}/></button>}
+        {setType !== 'warmup' && <button type="button" className="wo-pill" disabled={off} aria-label={`${values.rpe ? effortLabel(Number(values.rpe), effortScale) : 'Add effort'}, ${name}`} onClick={() => setKeypad({ setId, field: 'rpe', values })}>{values.rpe ? effortLabel(Number(values.rpe), effortScale) : <><Icon name="plus" size={16}/>Add effort</>}</button>}
         {hasBar(saved) && <button type="button" className="wo-pill" disabled={off} aria-haspopup="dialog" onClick={() => { setError(''); setMenu(true); }}>Bar {barInput || 0} kg</button>}
       </div>
     </>;
   };
 
+  const warmChip = (index: number) => {
+    const { done, values } = readWarm(index), active = index === activeWarm, work = `${values.weight && !bodyweight ? `${values.weight} × ` : ''}${values.reps}${values.weight && !bodyweight ? '' : ' reps'}`;
+    return <button type="button" key={`w${index}`} ref={active ? chipRef : undefined} className={`wo-chip is-warmup${done ? ' is-done' : ''}`} aria-current={active ? 'step' : undefined} disabled={saving}
+      aria-label={`Warm-up set ${index + 1}: ${work}${done ? ', done' : ''}`} onClick={() => setPicked(warmId(index))}>
+      <span>{done && <Icon name="check" size={16}/>}<b>W</b>{done && work}</span>
+    </button>;
+  };
+
   const setChip = (index: number) => {
-    const { setId, saved, input, setType, done, values } = readSet(index), active = index === activeSet;
+    const { setId, saved, input, setType, done, values } = readSet(index), active = index === activeSet && activeWarm === undefined, badge = SET_TYPES[setType].badge;
     const work = timed ? `${saved?.durationSeconds ?? 0} s` : saved?.reps;
     const text = done ? saved!.loadKg === undefined || bodyweight ? timed ? work : `${work} reps` : `${Number(displayedLoad(saved!).toFixed(1))} × ${work}` : `Set ${index + 1}`;
     const state = input || (done && draft.setTypes?.[setId]) ? 'Not saved' : saved?.status === 'skipped' ? 'Skipped' : setType !== 'normal' ? SET_TYPES[setType].label : '';
     return <button type="button" key={index} ref={active ? chipRef : undefined} className={`wo-chip${done ? ' is-done' : ''}`} aria-current={active ? 'step' : undefined} disabled={saving}
       aria-label={`${done ? `Set ${index + 1}: ${text}, done` : text}${state ? `, ${state.toLowerCase()}` : ''}${done && values.rpe ? `, ${effortLabel(Number(values.rpe), effortScale)}` : ''}`} onClick={() => setPicked(`${exercise.exerciseId}:${index}`)}>
-      <span>{done && <Icon name="check" size={16}/>}{text}</span>{state && <small>{state}</small>}
+      <span>{done && <Icon name="check" size={16}/>}{badge && <b>{badge}</b>}{(done || !badge) && text}</span>{state && state !== SET_TYPES[setType].label && <small>{state}</small>}
     </button>;
   };
 
-  const warmupSets = (paused: boolean) => {
-    if (!ramps[exercise.exerciseId] || sets.some(set => set.exerciseId === exercise.exerciseId && set.setType !== 'warmup')) return null;
-    const first = defaultSetValues(sets.find(set => set.setId === `${exercise.exerciseId}:0`), draft.values[`${exercise.exerciseId}:0`], 'normal', 0);
-    // With a bar, the field holds added plates; ramp from the total and show totals.
-    const barInUnit = usesEstimatedBar ? (estimatedBarKg || 0) * (unit === 'lbs' ? 2.2046226218 : 1) : 0;
-    const working = Number(first.weight) > 0 ? Number(first.weight) + barInUnit : 0;
-    return <div className="wo-ramp" role="group" aria-labelledby="wo-ramp-title">
-      <h3 id="wo-ramp-title"><span className="visually-hidden">Warm-up sets</span><span aria-hidden="true">Warm-up{!working ? ', % of set weight' : usesEstimatedBar ? ', bar included' : ''}</span></h3>
-      {ramps[exercise.exerciseId].map((ramp, index) => { const key = `${exercise.exerciseId}:w${index}`, done = Boolean(draft.warmups?.[key]); const weight = rampWeight(working, ramp.percent, unit);
-        return <button type="button" key={key} className="k-chip" aria-pressed={done} disabled={paused || saving} onClick={() => toggleWarmup(key)} aria-label={`Warm-up set ${index + 1}: ${ramp.reps} reps at ${weight === undefined ? `about ${ramp.percent}% of your working weight` : `${weight} ${unit}`}`}>
-          {done && <Icon name="check" size={16}/>}<b>{weight === undefined ? `${ramp.percent}%` : `${weight} ${unit}`}</b> × {ramp.reps}
-        </button>; })}
-    </div>;
-  };
-
   const mainButton = (paused: boolean) => {
+    if (activeWarm !== undefined) return warmDone(activeWarm) ? <button type="button" className="pq-button" disabled={settling} onClick={leaveSet}>Back</button>
+      : <button type="button" className="pq-button is-primary wo-log" aria-label={`Log warm-up set ${activeWarm + 1}`} disabled={paused || saving || settling || historyLoading} onClick={() => logWarm(activeWarm)}>Log warm-up set</button>;
     if (activeSet === undefined) return settled ? <button type="button" className="pq-button is-primary" disabled={saving || settling} onClick={() => void end()}>Finish workout</button>
       : following && <button type="button" className="pq-button is-primary" disabled={saving || settling} onClick={() => { setPicked(null); setBack(null); select(exercises.indexOf(following)); }}>Next: {titleCase(following.name)}</button>;
     const { setId, saved, input, done } = readSet(activeSet), number = activeSet + 1;
@@ -496,22 +523,21 @@ export default function RoutineSession({ workout, thresholdSeconds, contactName,
       {restUntil > 0 && restAside && <button type="button" className="wo-rest-chip" onClick={leaveSet}><Icon name="clock" size={18}/>Rest {clock(restLeft)}<span className="visually-hidden">, back to the rest screen</span></button>}
       {exercise && <section aria-label="Current exercise" className="routine-current wo-current">
         <h2 ref={headingRef} tabIndex={-1}>{titleCase(exercise.name)}</h2>
-        <p className="wo-lead">{activeSet !== undefined && <span>Set {activeSet + 1} of {exercise.sets}. </span>}{lastSet && !timed && `Last time ${lastLoad}${lastSet.reps}${lastLoad ? '' : ' reps'}.`}</p>
+        <p className="wo-lead">{activeWarm !== undefined ? `Warm-up set ${activeWarm + 1} of ${warmSets.length}. ${bodyweight || readWarm(activeWarm).values.weight ? 'Lighter, to get ready.' : `Use about ${ramps[exercise.exerciseId][activeWarm].percent}% of your working weight.`}` : activeSet !== undefined && <span>Set {activeSet + 1} of {exercise.sets}. </span>}{activeWarm === undefined && lastSet && !timed && `Last time ${lastLoad}${lastSet.reps}${lastLoad ? '' : ' reps'}.`}</p>
         <div className="wo-links"><button type="button" className="k-text" aria-haspopup="dialog" onClick={() => setGuide(true)}><Icon name="play" size={16}/>Watch demo</button>
           <button type="button" className="k-text" aria-haspopup="dialog" aria-label={`Exercise ${selected + 1} of ${exercises.length}, show all`} onClick={() => { setError(''); setListOpen(true); }}><Icon name="tracking" size={18}/>Exercise {selected + 1} of {exercises.length}</button></div>
         {soreReport && <div className="wo-sore" role="status"><p>{soreText(soreReport, exercise.name)}</p><div><button type="button" className="k-chip is-on" disabled={paused || saving} onClick={swapSore}>Swap exercise</button><button type="button" className="k-chip" disabled={saving} onClick={() => sore.fine(soreReport)}>{fineLabel(soreReport)}</button></div></div>}
         {tip && <p className="wo-tip">{tip}</p>}
-        {warmupSets(paused)}
         {/* Hidden, not removed, while another set is corrected: it remembers a reported equipment problem. */}
-        <div hidden={activeSet !== nextOpenSet}>{trackPanel(paused)}</div>
-        {activeSet !== undefined ? setNumbers(activeSet, paused) : <div className="wo-settled"><span className="k-mark" data-tone="green" aria-hidden="true"><Icon name="check" size={26}/></span>
+        <div hidden={activeWarm !== undefined ? activeWarm !== nextWarm : activeSet !== nextOpenSet}>{trackPanel(paused)}</div>
+        {activeWarm !== undefined ? setNumbers(readWarm(activeWarm), paused) : activeSet !== undefined ? setNumbers(readSet(activeSet), paused, activeSet) : <div className="wo-settled"><span className="k-mark" data-tone="green" aria-hidden="true"><Icon name="check" size={26}/></span>
           <h3>{settled ? skipped ? 'All sets logged or skipped' : 'All sets logged' : 'Exercise finished'}</h3><p>Tap a set below to {settled && skipped ? 'log or correct' : 'correct'} it.</p></div>}
       </section>}
       <div className="k-dock wo-dock">
         {storageError && <p className="wo-alert is-error" role="alert"><Icon name="warning" size={18}/>Device draft storage is unavailable. Unsaved inputs will be lost if you close the app.</p>}
         {error && !menu && !hurting && !listOpen && <p className="wo-alert is-error" role="alert"><Icon name="warning" size={18}/>{error}</p>}
         {notice && !error && <p className="wo-alert" role="status"><Icon name="check" size={18}/>{notice}</p>}
-        {exercise && <div className="wo-chips" role="group" aria-label="Sets">{Array.from({ length: exercise.sets }, (_, index) => setChip(index))}
+        {exercise && <div className="wo-chips" role="group" aria-label="Sets">{warmSets.map(warmChip)}{Array.from({ length: exercise.sets }, (_, index) => setChip(index))}
           {exercise.sets < 10 && <button type="button" className="wo-chip is-add" aria-label="Add set" disabled={paused || saving} onClick={() => void changeRoutine(exercises.map(item => item.exerciseId === exercise.exerciseId ? { ...item, sets: item.sets + 1 } : item))}><Icon name="plus" size={20}/></button>}</div>}
         {mainButton(paused)}
         {exercise && <button type="button" className="k-text is-danger" aria-haspopup="dialog" disabled={saving} onClick={() => { setError(''); setHurting(true); }}>This hurts</button>}

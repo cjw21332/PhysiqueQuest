@@ -4,7 +4,8 @@ import { catalogTrackingMap } from './catalog-tracking.generated.ts';
 // Shared pure registry: imported by the browser, API and catalog audit. No credentials or I/O.
 export const configurationVersion = 4;
 export const providerExercises = ['squat','push_up','plank','lunge','side_lunge','deadlift','glute_bridge','calf_raise','tricep_dip','bicep_curl','hammer_curl','shoulder_press','lateral_raise','mountain_climber','high_knees','jumping_jack','low_impact_jack','leg_raise','wall_sit','balance_leg','balance_leg_left','balance_leg_right','shoulder_roll','shoulder_deep_breath','chair_forward_fold','chair_side_stretch','split','facial_split','pancake','closing','bridge','cobra','bow','tiger','camel','king_pigeon','foot_to_hand','i','needle','back_flexibility_test'] as const;
-export type CatalogExercise = { exerciseId?: string; _id?: string; name: string; bodyParts?: string[]; targetMuscles?: string[]; equipments?: string[]; instructions?: string[]; equipment?: string; targetMuscle?: string; group?: string; movement_pattern?: string };
+export type CatalogExercise = { exerciseId?: string; _id?: string; name: string; bodyParts?: string[]; targetMuscles?: string[]; equipments?: string[]; instructions?: string[]; equipment?: string; targetMuscle?: string; group?: string; movement_pattern?: string;
+  /** The movement of an exercise outside the generated catalog, found on the phone. */ tracked?: { pattern: string | null; support: 'FULLY_SUPPORTED' | 'PARTIALLY_SUPPORTED' | 'NOT_YET_VALIDATED' | 'UNSUPPORTED'; override?: Record<string, unknown> } };
 
 // Generated-angle config from GIF analysis pipeline
 export type GeneratedAngleConfig = {
@@ -112,7 +113,7 @@ export function resolveTrackingConfig(row: CatalogExercise, override?: ConfigOve
     referenceStatus: rule ? 'not-required' : 'required', validationStatus: rule ? 'documentation-mapped' : 'pending',
     limitations: rule ? ['Provider identifier and catalog metadata matched; real-person accuracy and account access are not validated.', 'Camera cannot assess pain, injury risk or equipment load.'] : [category === 'machine-occlusion' ? 'Equipment can obscure joints; camera feasibility and a specific reference require verification.' : category === 'isometric' || category === 'mobility' ? 'Duration alone does not verify the held position or stretching technique; provider configuration requires review.' : 'No verified built-in mapping. An exercise-specific reference and camera validation are required.'], configurationVersion,
   };
-  const tracked = catalogTrackingMap[exId];
+  const tracked = catalogTrackingMap[exId] ?? row.tracked;
   if (tracked?.pattern && nativePatterns.has(tracked.pattern)) {
     config.nativePattern = tracked.pattern;
     config.nativeSupport = tracked.support;

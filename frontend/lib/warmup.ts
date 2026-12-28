@@ -81,6 +81,9 @@ export function warmupSetPlan(exercises: Exercise[]): Record<string, RampSet[]> 
   return plan;
 }
 
+/** Rest after a warm-up set: short between them, longer before the first working set, never more than the person's own rest. */
+export const warmupRest = (last: boolean, ownRest: number) => Math.min(ownRest, last ? 90 : 60);
+
 /** Warm-up weight for a working weight, rounded to loadable steps; undefined when no working weight is known. */
 export function rampWeight(working: number, percent: number, unit: 'kg' | 'lbs') {
   if (!(working > 0)) return undefined;

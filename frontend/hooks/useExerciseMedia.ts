@@ -4,6 +4,7 @@ import { api } from '../lib/api';
 import { cachedExercise, saveExercises } from '../lib/exerciseCatalogDb';
 import { prepareExerciseCatalog } from '../lib/prepareExerciseCatalog';
 import gifFallbacks from '../lib/exerciseGifFallbacks.json';
+import { isTypedId, openLibrary } from '../lib/openLibrary';
 import { useBackendConnection } from './useBackendConnection';
 
 const fallbacks = gifFallbacks as Record<string, { url: string; relation: string }>;
@@ -17,7 +18,20 @@ let library: Promise<unknown> | undefined;
 /** The app downloads the whole library at the first open, so a missing exercise waits for that (8 s at most) instead of asking on its own. */
 const libraryReady = () => library ??= Promise.race([prepareExerciseCatalog().catch(() => {}), new Promise(resolve => setTimeout(resolve, 8000))]);
 
-async function find(id: string, online: boolean) {
+export type MediaRequest = { id: string; name: string; equipment?: string };
+
+async function find({ id, name, equipment }: MediaRequest, online: boolean) {
+  const open = await openLibrary().catch(() => null), own = open?.record(id);
+  if (own) { known.set(id, own.gifUrl); return; }
+  if (open && isTypedId(id)) {
+    // Typed in a note or a program: the picture of the exercise its name means.
+    const match = open.find(name, equipment);
+    if (match && !match.record) { await find({ id: match.id, name: match.name }, online); if (known.has(match.id)) known.set(id, known.get(match.id)); }
+    else known.set(id, match?.record?.gifUrl);
+    return;
+  }
+  const repaired = open?.repair({ _id: id, name });
+  if (repaired?.gifUrl) { known.set(id, repaired.gifUrl); return; }
   const exact = fallbacks[id]?.relation === 'exact' ? fallbacks[id].url : undefined;
   const saved = await cachedExercise(id).catch(() => null);
   if (saved || exact || id.startsWith('personal-')) { known.set(id, saved?.gifUrl || exact); return; }
@@ -36,19 +50,20 @@ async function find(id: string, online: boolean) {
 }
 
 /** Demo address per exercise id: from the phone's saved library first, then the network. Never blocks the page. */
-export function useExerciseMedia(ids: string[]): Record<string, string | undefined> {
+export function useExerciseMedia(exercises: MediaRequest[]): Record<string, string | undefined> {
   const online = useBackendConnection();
   const [, refresh] = useReducer((count: number) => count + 1, 0);
-  const key = JSON.stringify([...new Set(ids.filter(Boolean))]);
+  const key = JSON.stringify([...new Map(exercises.filter(row => row.id).map(({ id, name, equipment }) => [id, { id, name, equipment }])).values()]);
   useEffect(() => {
     let active = true;
-    for (const id of JSON.parse(key) as string[]) {
+    for (const row of JSON.parse(key) as MediaRequest[]) {
+      const { id } = row;
       if (known.has(id)) continue;
       let lookup = pending.get(id);
-      if (!lookup) { lookup = find(id, online).finally(() => pending.delete(id)); pending.set(id, lookup); }
+      if (!lookup) { lookup = find(row, online).finally(() => pending.delete(id)); pending.set(id, lookup); }
       void lookup.then(() => { if (active && known.get(id)) refresh(); });
     }
     return () => { active = false; };
   }, [key, online]);
-  return Object.fromEntries(ids.map(id => [id, known.get(id)]));
+  return Object.fromEntries(exercises.map(({ id }) => [id, known.get(id)]));
 }

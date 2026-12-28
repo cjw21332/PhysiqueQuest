@@ -5,12 +5,13 @@ import { Icon } from '../sections/Home/icons';
 import Sheet from './Sheet';
 import AppNotice from './AppNotice';
 
-export const WHATS_NEW_VERSION = '1.9.17';
+export const WHATS_NEW_VERSION = '1.9.18';
 export const WHATS_NEW: { icon: string; title: string; text: string }[] = [
+  { icon: 'play', title: 'Demos for far more exercises', text: '622 more exercises in the library. Exercises from your own notes now show a demo, steps and camera tracking too.' },
+  { icon: 'tab-coach', title: 'Warm-up sets in your set list', text: 'They come first, marked W, and each one starts its own shorter rest. Drop sets show D, and sets to failure show F.' },
   { icon: 'trend', title: 'Clearer charts', text: 'Weight, lifts, training and food now read at a glance. Press a chart for the exact number.' },
   { icon: 'clipboard', title: 'Smarter import from notes', text: 'Paste your notes and see what to add for every muscle, with the equipment you have.' },
   { icon: 'home', title: 'A calmer look on every page', text: 'White lists, bigger numbers and a title that stays while you scroll.' },
-  { icon: 'tab-coach', title: 'You choose how to train', text: 'Start workout always asks: camera, by hand, or review a video.' },
   { icon: 'check-circle', title: 'A cleaner Coach', text: 'Edit day, catch up, check-in and weights are behind the three dots.' },
   { icon: 'calendar', title: 'More workout splits', text: 'Eight new splits for 2 to 6 days, and every named muscle gets an exercise in workouts of 45 minutes or more.' },
 ];

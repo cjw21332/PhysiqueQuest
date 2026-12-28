@@ -16,6 +16,7 @@ const video = fileURLToPath(new URL('../../public/opening-app-animation.mp4', im
 
 async function fixture(page, { app = false } = {}) {
   const requests = [];
+  await page.addLocatorHandler(page.locator('button:enabled', { hasText: 'Skip warm-up sets' }), skip => skip.click());
   await page.addInitScript(() => {
     sessionStorage.setItem('pq-whats-new-shown', '1');
     localStorage.setItem('physiquequest-auth', JSON.stringify({ id: 'camera-user', token: 'test' }));

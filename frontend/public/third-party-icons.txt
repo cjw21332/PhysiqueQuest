@@ -152,3 +152,8 @@ trunk. The adapted shape is available under the same license, CC BY-SA 4.0. It i
 
 ==== three.js ====
 MIT License, Copyright 2010-2026 three.js authors (https://github.com/mrdoob/three.js/blob/dev/LICENSE)
+
+==== Exercise demos, steps and tips ====
+Open Exercises Dataset (https://github.com/laurentwu/open-exercises-dataset) by Laurent Wu, licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). The demos are unchanged. PhysiqueQuest uses its own words for muscles and
+equipment, leaves out some fields and adds the movement its camera follows.

@@ -3,7 +3,7 @@ const MEDIA_CACHE = 'physiquequest-viewed-exercise-media-v1';
 const MAX_MEDIA = 6;
 const candidates = new Map();
 let mediaQueue = Promise.resolve();
-const mediaUrl = value => { try { const url = new URL(value); return url.protocol === 'https:' && url.hostname === 'static.exercisedb.dev' && /^\/media\/[A-Za-z0-9_-]+\.gif$/.test(url.pathname) && !url.search && !url.hash; } catch { return false; } };
+const mediaUrl = value => { try { const url = new URL(value); return url.protocol === 'https:' && (url.hostname === 'static.exercisedb.dev' && /^\/media\/[A-Za-z0-9_-]+\.gif$/.test(url.pathname) || url.hostname === 'raw.githubusercontent.com' && /^\/laurentwu\/open-exercises-dataset\/[a-f0-9]{40}\/media\/[a-z0-9-]+\.webp$/.test(url.pathname)) && !url.search && !url.hash; } catch { return false; } };
 const ASSETS = ['/offline-exercises.html', '/offline-exercises.js', '/offline-exercises.css', '/physiquequest-icon.png'];
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS))); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('physiquequest-offline-exercises-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())); });

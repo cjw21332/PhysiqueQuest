@@ -20,6 +20,8 @@ function client(fetcher, { initialUser = {}, refresh = async current => current 
     './session': { appVersionHeaders: () => ({ 'X-App-Version': '1.0.0' }), clearAuthSession: () => { current = null; }, session: { current: () => current, refresh: async () => { current = await refresh(current); return current; } } },
     './apiBaseUrl.mjs': { resolveApiBaseUrl }, './coachBaseUrl.mjs': { resolveCoachBaseUrl },
     './deviceCache.mjs': { createDeviceCache }, './apiErrors.mjs': errors,
+    // The exercises kept on the phone are added to the server's; these tests look at the request alone.
+    './openLibrary': { openLibrary: async () => { throw new Error('not loaded'); } },
     './dataChanges.mjs': { announceDataChange: () => {} },
     // getAllWorkouts joins the server page with the local journal; with no
     // IndexedDB in this context only the module shape has to exist.

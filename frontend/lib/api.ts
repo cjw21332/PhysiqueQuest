@@ -1,6 +1,7 @@
 import { phoneFoodDetail, type LearnedChanges } from './foodLibrary';
 import { changeJournal, journals, recordAction, workoutHistorySnapshot } from './workoutJournal';
 // API client configuration
+import { openLibrary, withOpenExercises } from './openLibrary';
 import { appVersionHeaders, clearAuthSession, session } from './session';
 import { resolveApiBaseUrl } from './apiBaseUrl.mjs';
 import { resolveCoachBaseUrl } from './coachBaseUrl.mjs';
@@ -100,6 +101,8 @@ export interface ExerciseRecord {
   trackingStatus?: string; pose?: 'missing' | 'ready' | 'training';
   gifUrl?: string; description?: string; checks?: string[]; recommended?: string; source?: string;
   bodyParts?: string[]; equipments?: string[]; targetMuscles?: string[]; secondaryMuscles?: string[];
+  /** Set when the demo is of the closest exercise, not this one. */ demoNote?: string;
+  tracked?: import('../../backend/src/pose-tracker/exercise-registry').CatalogExercise['tracked'];
 }
 export interface ExerciseCatalog { items: ExerciseRecord[]; total: number; page: number; limit: number; pages: number; source?: string; coverageNote?: string; }
 export type ExerciseDiscoveryQuery = { search?: string; muscle?: string; equipment?: string; bodyPart?: string; target?: string; secondary?: string; sort?: 'name-asc' | 'name-desc' | 'body-part' | 'equipment'; page?: number; limit?: number };
@@ -1086,7 +1089,12 @@ class ApiClient {
     return this.request<AdminAlertRow[]>(`/admin/alerts?${qs.toString()}`);
   }
 
+  /** The server's library with the exercises kept on the phone. */
   async getExercises(query?: ExerciseDiscoveryQuery) {
+    const [result, library] = await Promise.all([this.getCatalogPage(query), openLibrary().catch(() => null)]);
+    return library ? withOpenExercises(result, library, query) : result;
+  }
+  async getCatalogPage(query?: ExerciseDiscoveryQuery) {
     const qs = new URLSearchParams();
     if (query?.search) qs.set('search', query.search);
     if (query?.muscle) qs.set('muscle', query.muscle);
@@ -1100,7 +1108,12 @@ class ApiClient {
     return this.request<ExerciseCatalog>(`/exercises?${qs.toString()}`, { timeoutMs: 60_000 }, getCoachApiBaseUrl());
   }
   async getExerciseFilters() { return this.request<ExerciseFilters>('/exercises/filters', { timeoutMs: 30_000 }, getCoachApiBaseUrl()); }
-  async getExercise(slug: string) { return this.request<ExerciseRecord>(`/exercises/${encodeURIComponent(slug)}`, { timeoutMs: 30_000 }, getCoachApiBaseUrl()); }
+  async getExercise(slug: string) {
+    const library = await openLibrary().catch(() => null), own = library?.record(slug);
+    if (own) return own;
+    const record = await this.request<ExerciseRecord>(`/exercises/${encodeURIComponent(slug)}`, { timeoutMs: 30_000 }, getCoachApiBaseUrl());
+    return library && record ? library.repair(record) : record;
+  }
   async getIndependentCoachPlan(profile: Record<string, unknown>) {
     const { goal, days, duration, equipment, conditions, createdAt } = profile;
     // The standalone coach validates strictly: an empty or numeric age, a

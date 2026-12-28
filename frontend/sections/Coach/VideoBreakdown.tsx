@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { followPlate, PLATE_CM, type Gray } from '../../lib/barPath';
 import { bodyScale, reviewMovement, sceneCuts, torsoLine, type Joint, type Rep, type Review, type Sample } from '../../lib/movementReview';
 import { resolveTrackingConfig } from '../../../backend/src/pose-tracker/exercise-registry';
+import { trackingRow } from '../../lib/exerciseLookup';
 import { isPatternId, patternSpec } from '../../../shared/exerciseEngine';
 import { titleCase } from '../../lib/titleCase';
 import { TrendLine } from '../../components/Charts';
@@ -202,7 +203,7 @@ export default function VideoBreakdown({ src, exercises, heightCm, onError }: { 
     if (!capture || !exercise) return;
     let active = true;
     const measure = async () => {
-      const native = resolveTrackingConfig(exercise).nativePattern, pattern = isPatternId(native) ? native : null, { width, height, shots } = capture;
+      const native = resolveTrackingConfig(await trackingRow(exercise).catch(() => exercise)).nativePattern, pattern = isPatternId(native) ? native : null, { width, height, shots } = capture;
       if (pattern && patternSpec(pattern).mode === 'hold') throw new Error(`${titleCase(exercise.name)} is a hold, so there are no reps to measure. Pick another exercise if this is not the one.`);
       if (capture.samples.filter(sample => sample.body).length < capture.samples.length * 0.4) throw new Error('Your body is hard to see in this video. Film in good light with your whole body in view.');
       const scale = bodyScale(capture.samples, heightCm ?? 170);

@@ -50,7 +50,7 @@ function Demo({ url, name }: { url?: string; name: string }) {
 }
 
 function Route({ label, stops, edit }: { label: string; stops: Stop[]; edit?: EditDay }) {
-  const media = useExerciseMedia(stops.flatMap(stop => stop.exercise ? [stop.exercise.id] : []));
+  const media = useExerciseMedia(stops.flatMap(stop => stop.exercise ? [{ id: stop.exercise.id, name: stop.title, equipment: stop.exercise.equipment }] : []));
   const [open, setOpen] = useState<string | null>(null);
   const [guide, setGuide] = useState<Stop | null>(null);
   const opened = useRef<HTMLLIElement>(null);

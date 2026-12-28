@@ -20,7 +20,7 @@ async function download() {
   const records = new Map<string, ExerciseRecord>();
   for (let page = 1; records.size < version.count; page++) {
     if (source !== getCoachApiBaseUrl()) throw new Error('Exercise catalog source changed.');
-    const result = await api.getExercises({ page, limit: 100 });
+    const result = await api.getCatalogPage({ page, limit: 100 });
     if (result.total !== version.count || result.page !== page || !result.items.length) throw new Error('Incomplete exercise catalog.');
     for (const item of result.items) {
       if (!item._id || !item.name || records.has(item._id)) throw new Error('Invalid exercise catalog page.');

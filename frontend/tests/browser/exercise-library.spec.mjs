@@ -1,7 +1,11 @@
 import { test, expect } from '@playwright/test';
 
 // The release "What's new" dialog would cover the page under test.
-test.beforeEach(async ({ page }) => { await page.addInitScript(() => sessionStorage.setItem('pq-whats-new-shown', '1')); });
+test.beforeEach(async ({ page }, info) => {
+  await page.addInitScript(() => sessionStorage.setItem('pq-whats-new-shown', '1'));
+  // Most tests are about the server's library alone; the exercises kept on the phone have their own.
+  if (!info.title.includes('kept on the phone')) await page.route('**/open-exercises.json', route => route.abort());
+});
 
 const exercise = { _id: 'api-press', slug: 'api-press', name: 'Backend seated press', targetMuscle: 'Shoulders', equipment: 'Dumbbells', trackingStatus: 'Manual', instructions: ['Keep feet planted.', 'Press overhead slowly.'], gifUrl: 'https://exercise.test/demo.gif', pose: 'missing', status: 'published', source: 'ExerciseDB V1' };
 const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
@@ -22,16 +26,31 @@ test('missing GIF uses the matching exercise video and does not use it for anoth
   await expect(page.getByText('Could not load this demonstration.')).toBeVisible();
 });
 
-test('missing API GIF uses its ID-matched archive demo and labels grip variations', async ({ page }) => {
+test('a picture that is gone uses the demo kept on the phone, and grip variations are labelled', async ({ page }) => {
   const missing = { ...exercise, _id: '0I5fUyn', name: 'Band Underhand Pulldown', gifUrl: 'https://exercise.test/missing-archive.gif' };
   await page.route('https://exercise.test/missing-archive.gif', route => route.fulfill({ status: 404 }));
-  await page.route('**/videos/1013-k6tUeqS.gif', route => route.fulfill({ contentType: 'image/gif', body: gif }));
+  await page.route('**/open-exercises-dataset/**', route => route.fulfill({ contentType: 'image/gif', body: gif }));
   await setup(page, (route, url, headers) => route.fulfill({ json: { items: [missing], total: 1, page: 1, pages: 1, limit: 12 }, headers }));
   await page.route('**/exercises/0I5fUyn', route => route.fulfill({ json: missing, headers: { 'access-control-allow-origin': '*' } }));
   await page.getByRole('button', { name: /Band Underhand Pulldown/ }).click();
-  await expect(page.locator('img.lib-gif')).toHaveAttribute('src', /videos\/1013-k6tUeqS\.gif/);
-  await expect(page.getByText('Movement shown: band underhand pulldown.')).toBeVisible();
+  await expect(page.locator('.lx-demo img')).toHaveAttribute('src', /open-exercises-dataset\/.+\.webp$/);
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'CC BY 4.0' })).toBeVisible();
   await expect(page.getByText('Movement variation · Underhand grip')).toBeVisible();
+});
+
+test('exercises kept on the phone are searched, paged and opened with the server ones', async ({ page }) => {
+  await page.route('**/open-exercises-dataset/**', route => route.fulfill({ contentType: 'image/gif', body: gif }));
+  await setup(page, (route, url, headers) => { const search = url.searchParams.get('search'), items = search || url.searchParams.get('page') !== '1' ? [] : [exercise]; return route.fulfill({ json: { items, total: search ? 0 : 1, page: 1, pages: 1, limit: 12 }, headers }); });
+  await expect(page.locator('.lib-item')).toHaveCount(12);
+  await page.locator('.lib-item').nth(1).click();
+  const sheet = page.locator('.lx-sheet');
+  await expect(sheet.locator('.lx-demo img')).toHaveAttribute('src', /open-exercises-dataset\/.+\.webp$/);
+  await expect(sheet).toContainText('Camera tracking is available.');
+  await expect(sheet.locator('.lx-steps li').first()).toBeVisible();
+  await expect(sheet.getByRole('alert')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Close exercise details' }).click();
+  await page.getByRole('searchbox', { name: 'Search exercises' }).fill('overhand dumbbell row');
+  await expect(page.locator('.lib-item').first()).toContainText('Dumbbell Bent-Over Row');
 });
 
 // Sheets slide in; measure them at rest.

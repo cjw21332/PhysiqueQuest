@@ -16,6 +16,7 @@ import { Icon } from '../Home/icons';
 import { readPersonalExercises, type PersonalExercise } from '../../lib/personalExercises';
 import { useBackendConnection } from '../../hooks/useBackendConnection';
 import ExerciseInsights from './ExerciseInsights';
+import ExerciseCredit from '../../components/ExerciseCredit';
 import ExerciseThumb from '../../components/ExerciseThumb';
 import AddToProgram from './AddToProgram';
 import { muscleLabel } from './programModel';
@@ -140,7 +141,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
       try {
         const result = await api.getExercises(query);
         const active = getCurrentUser();
-        if (current && owner && active && owner.id === active.id && owner.sessionKey === active.sessionKey) { const shown = !sort && completeLocal && local && local.total === result.total ? { ...local, coverageNote: undefined } : !sort ? { ...result, items: [...result.items].sort((a, b) => trackingPriority(a) - trackingPriority(b)) } : result; queryCache.current.set(key, { value: shown, time: Date.now() }); setCatalog(shown); setOffline(false); void saveExercises(result.items).then(() => { if (current && result.items.length) setStorageUnavailable(false); }).catch(() => { if (current) setStorageUnavailable(true); }); }
+        if (current && owner && active && owner.id === active.id && owner.sessionKey === active.sessionKey) { const shown = !sort && completeLocal && local && local.total >= result.total ? { ...local, coverageNote: undefined } : !sort ? { ...result, items: [...result.items].sort((a, b) => trackingPriority(a) - trackingPriority(b)) } : result; queryCache.current.set(key, { value: shown, time: Date.now() }); setCatalog(shown); setOffline(false); void saveExercises(result.items.filter(item => !item.tracked)).then(() => { if (current && result.items.length) setStorageUnavailable(false); }).catch(() => { if (current) setStorageUnavailable(true); }); }
       } catch (err) {
         if (current && !hasLocalRecords) setError('Could not load exercises. Check your connection and try again.');
         else if (current) { setCatalog(local); setOffline(true); }
@@ -179,7 +180,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
     const hot = detailCache.current.get(selected._id);
     if (hot && Date.now() - hot.time < 60000 && detailRetry === 0) { setDetail(hot.value); return () => { current = false; }; }
     void cachedExercise(selected._id).then(record => { if (current && record && !refreshed) setDetail(record); }).catch(() => {});
-    api.getExercise(selected._id).then(record => { const active = getCurrentUser(); if (current && owner && active && owner.id === active.id && owner.sessionKey === active.sessionKey) { refreshed = true; detailCache.current.set(record._id, { value: record, time: Date.now() }); setDetail(record); void saveExercises([record]).catch(() => {}); } }).catch(err => { if (current) setDetailError(err instanceof Error ? err.message : 'Could not refresh exercise details.'); });
+    api.getExercise(selected._id).then(record => { const active = getCurrentUser(); if (current && owner && active && owner.id === active.id && owner.sessionKey === active.sessionKey) { refreshed = true; detailCache.current.set(record._id, { value: record, time: Date.now() }); setDetail(record); if (!record.tracked) void saveExercises([record]).catch(() => {}); } }).catch(err => { if (current) setDetailError(err instanceof Error ? err.message : 'Could not refresh exercise details.'); });
     return () => { current = false; };
   }, [selected, detailRetry]);
 
@@ -245,7 +246,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
       </div>
       {catalog.pages > 1 && <nav className="lx-pages" aria-label="Exercise pages"><button type="button" className="k-text" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous page</button><span>Page {page} of {catalog.pages}</span><button type="button" className="k-text" disabled={page >= catalog.pages} onClick={() => setPage(value => value + 1)}>Next page</button></nav>}
       {catalog.coverageNote && <p className="k-note lx-credit">{catalog.coverageNote}</p>}
-      <p className="k-note lx-credit">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a></p>
+      <ExerciseCredit className="k-note lx-credit"/>
     </>}
     {selected && <dialog ref={dialogRef} className="pq-sheet is-page lx-sheet" aria-labelledby="library-exercise-title" onCancel={() => setSelected(null)} onClick={event => { if (event.target === event.currentTarget) setSelected(null); }}>
       <article className="pq-sheet-body">
@@ -264,6 +265,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
           {(!detail.gifUrl || mediaError) && videoFallbackById[detail._id] && <p className="lx-note">{videoFallbackById[detail._id].relation === 'related' ? `Related variation shown: ${videoFallbackById[detail._id].sourceName}. ` : videoFallbackById[detail._id].relation === 'equivalent' ? `Similar movement shown: ${videoFallbackById[detail._id].sourceName}. ` : `Movement shown: ${videoFallbackById[detail._id].sourceName}. `}<a href="https://github.com/harshvishu/free-exercise-db-with-videos" target="_blank" rel="noreferrer">Free Exercise DB with Videos</a>.</p>}
           {(!detail.gifUrl || mediaError) && !videoFallbackById[detail._id] && gifFallbackById[detail._id] && <p className="lx-note">{gifFallbackById[detail._id].relation === 'related' ? `Related variation shown: ${gifFallbackById[detail._id].sourceName}. ` : gifFallbackById[detail._id].relation === 'equivalent' ? `Similar movement shown: ${gifFallbackById[detail._id].sourceName}. ` : `Movement shown: ${gifFallbackById[detail._id].sourceName}. `}<a href="https://github.com/Alejor-Dev/ejercicios-dataset" target="_blank" rel="noreferrer">ExerciseDB media archive</a> (educational use).</p>}
           {(fallbackError || gifFallbackError || (mediaError && !videoFallbackById[detail._id] && !gifFallbackById[detail._id])) && <button type="button" className="k-text" onClick={() => { setFallbackError(false); setGifFallbackError(false); setDetailRetry(value => value + 1); }}>Retry demonstration</button>}
+          {detail.demoNote && !mediaError && <p className="lx-note">{detail.demoNote}.</p>}
           {detail.gifUrl && !mediaError && <p className="lx-note">{mediaCached ? 'Demonstration available offline.' : 'Demonstration requires a connection.'}</p>}
           <div><h2 className="lx-title" id="library-exercise-title">{titleCase(detail.name)}</h2><p>{metadata(detail)}</p>{exerciseVariations(detail.name).length > 0 && <p>Movement variation · {exerciseVariations(detail.name).join(' · ')}</p>}{trackingPriority(detail) < 3 && <p>Camera tracking is available.</p>}</div>
           {detail.recommended && <p>Recommended <b>{detail.recommended}</b></p>}
@@ -272,7 +274,7 @@ export default function ExerciseLibrary({ onBack, selectedEquipment = [], onStar
           <section className="lx-steps"><h3>How to do it</h3>{detail.instructions?.length ? <ol>{detail.instructions.map((step, index) => <li key={index}><span aria-hidden="true">{index + 1}</span><p>{step.replace(/^Step\s*\d+\s*[:.\-]?\s*/i, '')}</p></li>)}</ol> : <p>No instructions are available for this exercise.</p>}</section>
           {!!detail.checks?.length && <section className="lx-cues"><h3>Form cues</h3><ul>{detail.checks.map((cue, index) => <li key={index}><Icon name="check" size={18}/>{cue}</li>)}</ul></section>}
           </ExerciseInsights>
-          <p className="lx-note">Exercise data by <a href="https://ascendapi.com" target="_blank" rel="noreferrer">AscendAPI</a></p>
+          <ExerciseCredit/>
         </>}
         </div>
         {detail && <footer className="pq-sheet-foot lx-dock">

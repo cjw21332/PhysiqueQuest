@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { expectPalette, expectReferenceLayout } from './theme-layout-helpers.mjs';
 
 // The release "What's new" dialog would cover the page under test.
-test.beforeEach(async ({ page }) => { await page.addInitScript(() => sessionStorage.setItem('pq-whats-new-shown', '1')); });
+test.beforeEach(async ({ page }) => { await page.route('**/open-exercises.json', route => route.abort()); /* counts below are the server's library */ await page.addInitScript(() => sessionStorage.setItem('pq-whats-new-shown', '1')); });
 
 const exercises = [
   { exerciseId: 'push-up', name: 'Push-up', equipment: 'Bodyweight', prescription: '3 × 12', tracking: 'AI tracked' },

@@ -18,7 +18,7 @@ test('Smith bar defaults to 20 kg and preserves an entered estimate', async ({ p
 });
 test('a fresh session warms up the day muscles first, then ramps only the first loaded exercise', async ({ page }, info) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  const state = await fixture(page);
+  const state = await fixture(page, { warmupSets: true, autoEndRest: false });
   await page.goto('/coach');
   await openSaved(page);
   await page.getByRole('button', { name: 'Resume workout', exact: true }).click();
@@ -33,16 +33,27 @@ test('a fresh session warms up the day muscles first, then ramps only the first 
   await page.screenshot({ path: info.outputPath('warmup-step.png'), fullPage: true, animations: 'disabled' });
   await page.getByRole('button', { name: 'Done, start workout' }).click();
   await expect(page.getByRole('region', { name: 'Current exercise' })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Warm-up sets' })).toHaveCount(0);
+  const list = page.getByRole('group', { name: 'Sets', exact: true });
+  await expect(list.getByRole('button', { name: /^Warm-up set/ })).toHaveCount(0); // push-ups have no load to ramp
   await openExercise(page, 'Dumbbell Row');
-  const ramp = page.getByRole('group', { name: 'Warm-up sets' });
-  await expect(ramp.getByRole('button')).toHaveCount(2);
-  await ramp.getByRole('button').first().click();
-  await expect(ramp.getByRole('button').first()).toHaveAttribute('aria-pressed', 'true');
-  await ramp.screenshot({ path: info.outputPath('warmup-sets.png'), animations: 'disabled' });
-  expect(state.workout.sets).toHaveLength(0); // warm-ups are never logged
+  await expect(list.getByRole('button')).toHaveText(['W', 'W', 'Set 1', '']);
+  await expect(page.getByLabel('Reps, warm-up set 1', { exact: true })).toHaveValue('8');
+  await page.getByLabel('Weight (lbs), warm-up set 1').fill('20');
+  await page.screenshot({ path: info.outputPath('warmup-sets.png'), animations: 'disabled' });
+  await page.getByRole('button', { name: 'Log warm-up set 1' }).click();
+  const rest = page.getByRole('region', { name: 'Rest time' });
+  await expect(rest.getByRole('timer')).toHaveText(/^(1:00|0:5\d)$/);
+  await expect(rest).toContainText('Warm-up set 2, 4 reps');
+  await rest.getByRole('button', { name: 'Skip rest' }).click();
+  await expect(list.getByRole('button').first()).toHaveAccessibleName('Warm-up set 1: 20 × 8, done');
+  await page.getByRole('button', { name: 'Log warm-up set 2' }).click();
+  await expect(rest.getByRole('timer')).toHaveText(/^1:[23]\d$/);
+  await expect(rest).toContainText('Set 1');
+  expect(state.workout.sets).toHaveLength(0); // kept on the phone, so they never count as volume
   await page.reload();
-  await expect(page.getByRole('region', { name: 'Current exercise' })).toBeVisible();
+  await rest.getByRole('button', { name: 'Skip rest' }).click();
+  await expect(page.getByRole('button', { name: 'Log set 1', exact: true })).toBeVisible();
+  await expect(list.getByRole('button', { name: /^Warm-up set \d: .*done$/ })).toHaveCount(2);
   await expect(page.getByRole('heading', { name: 'Warm up first' })).toHaveCount(0);
 });
 test('previous working set fills editable values without saving them', async ({ page }) => {
@@ -161,11 +172,11 @@ test('manual workout replaces an unlogged exercise and confirms cancellation', a
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(mine.getByRole('button')).toHaveCount(1);
   await expect(mine.getByRole('button')).toContainText('Lat Pulldown Back · Cable Same muscle Mon Thu');
-  await expect(picker.getByRole('region', { name: /Exercise library/ }).getByRole('button')).toHaveCount(1);
+  await expect(picker.getByRole('region', { name: /Exercise library/ })).toContainText('Chest Press');
   // Muscle chips filter both lists; search has a clear button.
   await picker.getByRole('group', { name: 'Filter by muscle group' }).getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(picker.getByRole('region', { name: /Exercise library/ })).toContainText('No exercises found');
-  await picker.getByRole('button', { name: 'Clear search and filter' }).click();
+  await expect(picker.getByRole('region', { name: /Exercise library/ })).not.toContainText('Chest Press');
+  await picker.getByRole('group', { name: 'Filter by muscle group' }).getByRole('button', { name: 'All', exact: true }).click();
   await picker.getByLabel('Search exercises').fill('lat');
   await expect(mine.getByRole('button')).toHaveCount(1);
   await picker.getByRole('button', { name: 'Clear search' }).click();
@@ -532,11 +543,41 @@ for (const refuseForm of [false, true]) test(`a camera set reports form rep by r
   expect(state.workout.sets[0]).toMatchObject({ reps: 10, detectedReps: 11, ...(refuseForm ? {} : { form: { clean: 9 } }) });
   expect('form' in state.workout.sets[0]).toBe(!refuseForm);
 });
-async function fixture(page, { fail = false, conflict = false, failComplete = false, delaySave = 0, loseCompletionReply = false, pauseConflict = false, stale = false, staleActive = false, autoEndRest = true, transientReads = false, smith = false, camera = false, refuseForm = false } = {}) {
+test('an exercise typed in a note has a demo, and the camera counts its warm-up sets and working sets', async ({ page }, info) => {
+  const state = await fixture(page, { camera: 'note', warmupSets: true, autoEndRest: false });
+  await page.route('**/api/pose-tracker/exercises/**', route => route.fulfill({ status: 404, headers, json: { message: 'Not found' } }));
+  await page.addInitScript(() => localStorage.setItem('physiquequest-camera-tracking-consent-3', '1'));
+  await page.goto('/coach');
+  await page.evaluate(() => { const key = Object.keys(localStorage).find(name => name.startsWith('physiquequest-workout-draft:')) ?? `physiquequest-workout-draft:${location.origin}/api:routine-user:routine-1`; localStorage.setItem(key, JSON.stringify({ selected: 0, values: {}, camera: true, warmedUp: true })); });
+  await page.reload();
+  await openSaved(page);
+  const go = page.getByRole('button', { name: 'Resume workout', exact: true });
+  if (await go.waitFor({ timeout: 3000 }).then(() => true, () => false)) await go.click();
+  await page.getByRole('button', { name: 'Watch demo' }).click();
+  await expect(page.getByRole('dialog', { name: 'Overhand Dumbbell Row' }).locator('.lx-guide-media img')).toHaveAttribute('src', /dumbbell-bent-over-row\.webp$/);
+  await expect(page.getByRole('dialog', { name: 'Overhand Dumbbell Row' }).getByRole('listitem').first()).toBeVisible();
+  await page.screenshot({ path: info.outputPath('note-demo.png') });
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { window.sent = []; window.ReactNativeWebView = { postMessage: text => window.sent.push(JSON.parse(text)) }; });
+  await page.getByLabel('Weight (lbs), warm-up set 1').fill('20');
+  await page.getByRole('button', { name: 'Track warm-up set' }).click();
+  await expect.poll(() => page.evaluate(() => window.sent.find(row => row.type === 'posetracker-native-start'))).toMatchObject({ pattern: 'horizontal_pull', set: { label: 'Warm-up 1 of 2', targetReps: 8 } });
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('physiquequest-posetracker-closed', { detail: { completeReps: 8, partialReps: 0, durationSeconds: 20, holdMs: null, issues: [] } })));
+  await page.screenshot({ path: info.outputPath('warmup-camera.png') });
+  await page.getByRole('button', { name: 'Save warm-up set' }).click();
+  await expect(page.getByRole('region', { name: 'Rest time' })).toContainText('Warm-up set 2');
+  await page.getByRole('button', { name: 'Skip rest' }).click();
+  await page.getByRole('button', { name: /^Set 1/ }).first().click();
+  await expect(page.getByRole('button', { name: 'Track set 1' })).toBeVisible();
+  expect(state.workout.sets).toHaveLength(0);
+});
+async function fixture(page, { fail = false, conflict = false, failComplete = false, delaySave = 0, loseCompletionReply = false, pauseConflict = false, stale = false, staleActive = false, autoEndRest = true, transientReads = false, smith = false, camera = false, refuseForm = false, warmupSets = false } = {}) {
+  // Most tests are about working sets; the warm-up sets have their own.
+  if (!warmupSets) await page.addLocatorHandler(page.locator('button:enabled', { hasText: 'Skip warm-up sets' }), skip => skip.click());
   if (autoEndRest) await page.addLocatorHandler(page.getByRole('region', { name: 'Rest time' }), async rest => { await rest.getByRole('button', { name: 'Skip rest' }).click(); });
   const exercises = [{ exerciseId: 'push', name: 'Push-up', equipment: 'Bodyweight', prescription: '2 × 12', sets: 2 }, { exerciseId: 'row', name: 'Dumbbell row', equipment: 'Dumbbells', prescription: '1 × 10', sets: 1 }, { exerciseId: 'plank', name: 'Plank', equipment: 'Bodyweight', prescription: '1 × 45 s', sets: 1 }];
   if (smith) exercises[1] = { exerciseId: 'row', name: 'Smith machine bench press', equipment: 'Smith machine', prescription: '1 × 10', sets: 1 };
-  if (camera) exercises.splice(0, 3, { exerciseId: 'BJ0Hz5L', name: 'dumbbell bent over row', equipment: 'Dumbbell', prescription: '2 × 10', sets: 2 });
+  if (camera) exercises.splice(0, 3, { ...(camera === 'note' ? { exerciseId: 'note-pull-1-overhand-dumbbell-row', name: 'Overhand Dumbbell Row' } : { exerciseId: 'BJ0Hz5L', name: 'dumbbell bent over row' }), equipment: 'Dumbbell', prescription: '2 × 10', sets: 2 });
   let workout = { _id: 'routine-1', exerciseIds: exercises.map(e => e.exerciseId), exercises, sets: [], revision: 0, startedAt: new Date(Date.now() - (stale ? 678091000 : 0)).toISOString(), status: 'active', pausedSeconds: 0 };
   let failNext = fail, conflictNext = conflict;
   const reads = { profile: 0, nutrition: 0 };
@@ -1034,7 +1075,7 @@ test('saved routine can be logged manually while the WebView is offline', async 
 
 test('the first set starts high on the screen, and starting and leaving take few taps', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const state = await fixture(page, { autoEndRest: false });
+  const state = await fixture(page, { autoEndRest: false, warmupSets: true });
   const at = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString();
   const row = { exerciseId: 'row', name: 'Dumbbell row', equipment: 'Dumbbells', prescription: '2 × 10', sets: 2 };
   await page.route('**/api/workouts/active', route => route.fulfill({ headers, json: null }));
@@ -1046,16 +1087,18 @@ test('the first set starts high on the screen, and starting and leaving take few
   await tap('Start workout');
   await tap(/^Log manually/);
   await tap('Skip warm-up');
+  // Warm-up sets come first, at a share of last time's weight; one tap on Set 1 goes past them.
+  await expect(page.getByLabel('Weight (lbs), warm-up set 1')).toHaveValue('15');
+  await tap('Skip warm-up sets');
   await expect(page.getByText('Last time 25 lbs for 10.')).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Warm-up sets' }).getByRole('button')).toHaveCount(2);
   expect((await page.getByLabel('Weight (lbs), set 1').boundingBox()).y).toBeLessThan(844 * .45);
   await tap('Log set 1');
   const rest = page.getByRole('region', { name: 'Rest time' });
   await expect(rest).toContainText('Set 2, 25 lbs for 9 reps');
-  expect(taps).toBe(4); // Start always asks how to train
+  expect(taps).toBe(5); // Start always asks how to train
   await tap('Skip rest');
   // Warm-ups are over once a working set is logged.
-  await expect(page.getByRole('group', { name: 'Warm-up sets' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Warm-up set/ })).toHaveCount(0);
   await expect(chip(page, 1)).toHaveAccessibleName('Set 1: 25 × 10, done');
   taps = 0;
   await tap('Log set 2');

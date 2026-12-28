@@ -5,6 +5,7 @@ import type { Profile } from '../Home/types';
 import type { ProgramExercise, SavedProgram } from '../../lib/api';
 import { EQUIPMENT_CHOICES } from '../../lib/equipment';
 import { readNote } from '../../lib/noteProgram';
+import { linkToLibrary, openLibrary, type Library } from '../../lib/openLibrary';
 import { availableEquipment, completeNotes, longerDuration, newDay, withAdditions } from '../../lib/noteSuggest';
 import { sessionMinutes, suggestFor, type TrainingContext } from '../../lib/programSuggest';
 import PageBar from '../../components/PageBar';
@@ -23,6 +24,8 @@ export default function NoteImport({ profile, ctx, onCancel, onReady }: { profil
   const [switched, setSwitched] = useState<string[]>([]);
   // What was turned off, so a suggestion that is new after an equipment change starts on.
   const [skipped, setSkipped] = useState<string[]>([]);
+  const [library, setLibrary] = useState<Library | null>(null);
+  useEffect(() => { void openLibrary().then(setLibrary).catch(() => {}); }, []);
   const note = useMemo(() => { let day = 0; return text.trim() ? readNote(text, newId('prog'), () => `note_${++day}`, profile.days ?? []) : null; }, [text, profile.days]);
   useEffect(() => { document.querySelector('.k-scroll')?.scrollTo({ top: 0 }); }, [step]);
   const flip = (list: string[], item: string) => list.includes(item) ? list.filter(value => value !== item) : [...list, item];
@@ -59,11 +62,13 @@ export default function NoteImport({ profile, ctx, onCancel, onReady }: { profil
     ...program.days.map(day => ({ key: day.id, title: day.title, detail: `${day.exercises.length} in your notes${about(item => item.id === day.id)}` })),
     ...newDays.map(title => ({ key: newDay(title), title, detail: `New day${about(item => item.title === title && !program.days.some(day => day.id === item.id))}` })),
   ].map(day => ({ ...day, rows: additions.filter(item => item.day === day.key) })).filter(day => day.rows.length);
-  const finish = () => onReady({ ...done, days: done.days.map(day => ({ ...day, id: day.id.startsWith('note_') ? newId('day') : day.id })) });
+  const finish = () => { const program = { ...done, days: done.days.map(day => ({ ...day, id: day.id.startsWith('note_') ? newId('day') : day.id })) }; onReady(library ? linkToLibrary(program, library) : program); };
+  const named = program.days.flatMap(day => day.exercises), shown = library ? named.filter(row => library.find(row.name, row.equipment)).length : 0;
 
   return <div className="k-enter">
     <PageBar title="Complete your program" backLabel="Back to your notes" onBack={() => setStep('paste')}/>
-    {gear.tools.length > 0 && <section aria-labelledby="lx-tools">
+    {shown > 0 && <p className="lx-found" role="status"><Icon name="check-circle" size={18}/>{shown === named.length ? `Demos found for all ${shown}` : `Demos found for ${shown} of ${named.length}`}</p>}
+    {gear.tools.length > 0 && <section className={shown > 0 ? 'k-block' : undefined} aria-labelledby="lx-tools">
       <div className="k-head"><h2 id="lx-tools">Your equipment</h2>{gear.fullGym && <span>Full gym</span>}</div>
       <div className="k-chips" role="group" aria-labelledby="lx-tools">
         {gear.tools.map(item => <button type="button" className="k-chip" key={item} aria-pressed={!flipped(item)} onClick={() => setSwitched(current => flip(current, item))}>{EQUIPMENT_CHOICES.find(choice => choice.value === item)?.label ?? item}</button>)}

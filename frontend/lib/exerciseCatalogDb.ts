@@ -1,4 +1,5 @@
 import type { ExerciseCatalog, ExerciseRecord, ExerciseDiscoveryQuery, ExerciseFilters } from './api';
+import { openLibrary, searchOpen } from './openLibrary';
 import { canTrack, resolveTrackingConfig } from '../../backend/src/pose-tracker/exercise-registry';
 
 const priorityCache = new WeakMap<ExerciseRecord, number>();
@@ -82,6 +83,8 @@ export async function cachedCatalog(query: ExerciseDiscoveryQuery & { page: numb
     return (!query.muscle || row.targetMuscle === query.muscle || row.group === query.muscle) && (!query.equipment || row.equipment === query.equipment || row.equipments?.includes(query.equipment) || (query.equipment === 'Pull-up bar' && /\b(pull[- ]?ups?|chin[- ]?ups?|hanging|hang|muscle[- ]?ups?)\b/i.test(row.name))) &&
       (!query.bodyPart || row.bodyParts?.includes(query.bodyPart)) && (!query.target || row.targetMuscles?.includes(query.target)) && (!query.secondary || row.secondaryMuscles?.includes(query.secondary));
   });
+  const library = await openLibrary().catch(() => null);
+  if (library) { const known = new Set(rows.map(row => row._id)); rows = [...rows.map(library.repair), ...searchOpen(library, query).filter(row => !known.has(row._id))]; }
   if (!query.sort) rows.sort((a, b) => trackingPriority(a) - trackingPriority(b) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a._id.localeCompare(b._id));
   else rows.sort((a, b) => {
     const key = (item: ExerciseRecord) => query.sort === 'body-part' ? item.bodyParts?.[0] ?? '' : query.sort === 'equipment' ? item.equipments?.[0] ?? '' : item.name;
