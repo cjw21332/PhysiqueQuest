@@ -16,6 +16,11 @@ test('finds the exercise a gym name means', () => {
   })) assert.equal(named(written)?.name.toLowerCase(), meant.toLowerCase(), written);
 });
 
+test('a name that leaves out the movement, or has no demo with its equipment, gets the closest one', () => {
+  assert.deepEqual([named('Overhead Triceps', 'Dumbbells')?.name, named('Overhead Triceps', 'Dumbbells')?.exact], ['Dumbbell Overhead Triceps Extension', false]);
+  assert.deepEqual([named('Standing Low-To-High Dumbbell Fly', 'Dumbbells')?.name, named('Standing Low-To-High Dumbbell Fly')?.exact], ['Cable Low-to-High Fly', false]);
+});
+
 test('never takes another movement, stated equipment or position', () => {
   assert.equal(named('Neck Harness'), null);
   assert.equal(named('Zercher Moonwalk'), null);

@@ -70,9 +70,9 @@ export function buildMatchIndex(entries: MatchEntry[]): MatchIndex {
   return { rows, byWord, weight: word => Math.log(1 + rows.length / (1 + (count.get(word) ?? 0))) };
 }
 
-const same = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every(item => b.has(item));
 function scoreOf(wanted: Parsed, found: Parsed, tools: Set<string>, weight: MatchIndex['weight']) {
-  if (!wanted.moves.size ? !same(wanted.words, found.words) : ![...wanted.moves].every(move => found.moves.has(move)) || found.moves.size > wanted.moves.size) return 0;
+  // "Overhead Triceps" leaves the movement out: every word it does have must be there.
+  if (!wanted.moves.size ? ![...wanted.words].every(word => found.words.has(word)) || !wanted.words.size : ![...wanted.moves].every(move => found.moves.has(move)) || found.moves.size > wanted.moves.size) return 0;
   if (CLASH.some(([a, b]) => wanted.words.has(a) && found.words.has(b) || wanted.words.has(b) && found.words.has(a))) return 0;
   // A fly opens or closes the arms; the name's one word for that decides which muscles work.
   const back = (item: Parsed) => item.words.has('reverse') || item.words.has('reardelt');
@@ -93,7 +93,13 @@ function scoreOf(wanted: Parsed, found: Parsed, tools: Set<string>, weight: Matc
 
 /** `loose` accepts the closest exercise to show; without it only the same exercise counts. */
 export function matchExercise(index: MatchIndex, name: string, equipment = '', loose = true): Match | null {
-  const wanted = parseExercise(name, equipment);
+  const wanted = parseExercise(name, equipment), found = bestMatch(index, wanted, loose);
+  if (found || !loose || !wanted.tools.size) return found;
+  // Nothing with that equipment: the same movement done with another, only when the rest of the name fits well.
+  const other = bestMatch(index, { ...wanted, tools: new Set() }, true);
+  return other && other.score >= 0.75 ? { ...other, exact: false } : null;
+}
+function bestMatch(index: MatchIndex, wanted: Parsed, loose: boolean): Match | null {
   if (!wanted.words.size) return null;
   const pool = new Set<Indexed>();
   for (const word of wanted.moves.size ? wanted.moves : wanted.words) for (const row of index.byWord.get(word) ?? []) pool.add(row);

@@ -9,6 +9,8 @@ test('the camera follows the movement a written name means', async () => {
   expect(await pattern('Overhand Dumbbell Row')).toBe('horizontal_pull');
   expect(await pattern('Dumbbell Standing Neutral-Grip Press')).toBe('vertical_push');
   expect(await pattern('Cable Crossover Reverse Fly')).toBe('reverse_fly');
+  expect(await pattern('Overhead Triceps', 'Dumbbells')).toBe('triceps_extension');
+  expect(await pattern('Standing Low-To-High Dumbbell Fly', 'Dumbbells')).toBe('chest_fly');
   expect(await pattern('Zercher Moonwalk')).toBeTruthy();
   expect(await pattern('Overhand Dumbbell Row', '', true)).toBe('timed_hold');
 });
