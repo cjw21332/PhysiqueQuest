@@ -34,8 +34,8 @@ export function nativeDeviceRefresh(): Promise<NativeRefresh | null> {
       if (reply?.requestId !== requestId) return;
       finish(reply.status === 'ok' && reply.session ? { status: 'ok', session: reply.session } : { status: ['none', 'unauthorized'].includes(reply.status) ? reply.status : 'error' });
     };
-    // A sleeping hosted API can take ~40 s to answer; the shell's own request times out at 20 s.
-    const timer = setTimeout(() => finish({ status: 'error' }), 25_000);
+    // A sleeping hosted API can take ~40 s to answer; the shell's own request times out at 60 s.
+    const timer = setTimeout(() => finish({ status: 'error' }), 65_000);
     window.addEventListener('physiquequest:device-session', receive);
     window.ReactNativeWebView!.postMessage(JSON.stringify({ type: 'refresh-device-session', requestId }));
   });

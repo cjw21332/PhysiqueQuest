@@ -22,7 +22,8 @@ async function read(scope: string): Promise<Stored | null> {
 const write = (value: Stored) => SecureStore.setItemAsync(key, JSON.stringify(value), { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
 function post(url: string, body: unknown, bearer?: string) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20_000);
+  // A sleeping server takes up to about 40 s. Giving up sooner loses the new token it still issues, and the old one then counts as stolen.
+  const timer = setTimeout(() => controller.abort(), 60_000);
   return fetch(url, { method: 'POST', headers: bearer ? { ...headers, Authorization: `Bearer ${bearer}` } : headers, body: JSON.stringify(body), signal: controller.signal }).finally(() => clearTimeout(timer));
 }
 

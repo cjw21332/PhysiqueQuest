@@ -93,7 +93,7 @@ const MAIN: Record<string, Family[]> = { push: ['chest'], chest: ['chest'], pull
 /** Once in the week is enough for these. */
 const ONCE = new Set<Head>(['traps', 'lowerBack', 'core', 'glutes', 'quadsFront', 'rear']);
 // The back is several large muscles, so its day holds more.
-const ENOUGH = 6, familyDay = (family: Family) => family === 'back' ? 14 : 10, familyWeek = (family: Family) => family === 'back' ? 26 : 20, MOST_EXERCISES = 9;
+const ENOUGH = 5, familyDay = (family: Family) => family === 'back' ? 14 : 10, familyWeek = (family: Family) => family === 'back' ? 26 : 20, MOST_EXERCISES = 9;
 
 const GYM = ['Barbell', 'Cable', 'Machine', 'Smith machine'];
 /** What the notes show the person trains with, most used first. */
