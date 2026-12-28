@@ -1,15 +1,30 @@
-/* Five-tab bar. Labels always show; the active tab changes shape, weight and colour. See DESIGN.md. */
-.tabbar { position: relative; z-index: 100; display: grid; flex: none; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; padding: 8px max(6px, calc((100% - 560px) / 2)) max(10px, var(--sab, 0px)); background: var(--raised); box-shadow: 0 -6px 24px rgb(31 36 33 / .05); }
-.tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; padding: 2px 0; border: 0; background: none; color: var(--muted); font: 500 .75rem/1.25 Inter, system-ui, sans-serif; cursor: pointer; }
-.tabbar .nav-icon { display: grid; place-items: center; height: 28px; transition: scale .1s ease-out; }
+/* Five-tab bar: a white pill that floats over the page while it scrolls. Labels always show; the active tab sits in its own
+   green pill. Solid, not glass: it stays readable over anything and costs weak phones nothing. See DESIGN.md. */
+:has(> .tabbar) { --bar-gap: max(12px, calc(var(--sab, 0px) + 2px)); --bar-height: 64px; --bar: calc(var(--bar-height) + var(--bar-gap)); position: relative; }
+.tabbar { position: absolute; z-index: 100; right: 12px; bottom: var(--bar-gap); left: 12px; display: grid; box-sizing: border-box; grid-template-columns: repeat(5, minmax(0, 1fr)); width: auto; max-width: 440px; min-height: var(--bar-height); margin: 0 auto; padding: 6px; border-radius: 999px; background: var(--raised); box-shadow: 0 0 0 1px rgb(31 36 33 / .05), 0 10px 30px rgb(31 36 33 / .16); }
+.tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 52px; padding: 2px 0; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 .6875rem/1.25 Inter, system-ui, sans-serif; cursor: pointer; }
+.tabbar .nav-icon { display: grid; place-items: center; height: 26px; transition: scale .1s ease-out; }
 .tabbar svg { stroke-width: 1.8; }
 .tabbar .active svg { fill: color-mix(in srgb, var(--green) 15%, transparent); stroke-width: 2.4; }
 .tabbar small { max-width: 100%; font: inherit; overflow-wrap: anywhere; }
-.tabbar button.active { color: var(--green); font-weight: 700; }
+.tabbar button.active { background: var(--green-light); color: var(--green); font-weight: 700; }
 .tabbar button:active .nav-icon { scale: .9; }
-.tabbar button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; border-radius: var(--r-sm); }
+.tabbar button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+
+/* The page runs on behind the bar and ends above it; a soft fade keeps passing text from touching it. */
+:has(> .tabbar) > :is(.k-scroll, .home-content, .scan-content) > .k-page { padding-bottom: calc(var(--bar) + 28px); }
+:has(> .tabbar)::after { content: ""; position: absolute; z-index: 4; right: 0; bottom: 0; left: 0; height: calc(var(--bar) + 12px); background: linear-gradient(transparent, var(--bg) 85%); pointer-events: none; }
+/* A docked button, or your place on the leaderboard, fills the space down to the edge itself. */
+:has(> .tabbar):is(:has(.k-dock), :has(> .qx-you))::after { content: none; }
+:has(> .tabbar) > :is(.k-scroll, .home-content, .scan-content) > .k-page:has(> .k-dock), :has(> .tabbar):has(> .qx-you) > .k-scroll > .k-page { padding-bottom: 0; }
+:has(> .tabbar) .k-dock.k-dock.k-dock { padding-bottom: calc(var(--bar) + 12px); }
+:has(> .tabbar) > .qx-you.qx-you { padding-bottom: calc(var(--bar) + 12px); }
+
 /* Columns follow their label, so the text can double without splitting a word. */
-:root[data-large-text=true] .tabbar { grid-template-columns: repeat(5, auto); }
-:root[data-large-text=true] .tabbar button { font-size: .6875rem; letter-spacing: -.02em; white-space: nowrap; }
-@media (max-width: 359px) { :root[data-large-text=true] .tabbar { padding-inline: 0; } :root[data-large-text=true] .tabbar button { letter-spacing: -.07em; } }
+:root[data-large-text=true] :has(> .tabbar) { --bar-height: 72px; }
+:root[data-large-text=true] .tabbar { right: 6px; left: 6px; grid-template-columns: repeat(5, auto); }
+:root[data-large-text=true] .tabbar button { min-height: 60px; font-size: .625rem; letter-spacing: -.02em; white-space: nowrap; }
+@media (max-width: 359px) { :root[data-large-text=true] .tabbar { padding-inline: 4px; } :root[data-large-text=true] .tabbar button { letter-spacing: -.07em; } }
+/* Sideways there is little height: the label moves beside its icon. */
+@media (max-height: 480px) and (min-width: 560px) { :has(> .tabbar) { --bar-height: 52px; --bar-gap: max(8px, var(--sab, 0px)); } .tabbar { max-width: 560px; padding: 4px; } .tabbar button { flex-direction: row; gap: 6px; min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .tabbar .nav-icon { transition: none; } }

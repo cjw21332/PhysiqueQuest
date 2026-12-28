@@ -7,7 +7,7 @@
 
 .wr-route { display: grid; gap: 4px; }
 /* The stop carries the height: touch screens reset a button's own min-height to 48px. */
-.wr-stop { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-width: 0; min-height: 78px; scroll-margin: 12px 0 108px; }
+.wr-stop { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-width: 0; min-height: 78px; scroll-margin: 12px 0 calc(108px + var(--bar, 0px)); }
 .wr-stop::before { content: ""; position: absolute; top: -6px; bottom: -6px; left: 29px; width: 4px; background: var(--bg-tertiary); }
 .wr-stop:first-child::before { top: 50%; }
 .wr-stop:last-child::before { bottom: 50%; }
@@ -65,7 +65,7 @@ button.wr-row:active { scale: .985; }
 /* The weight goes below the name, so no word is split. */
 :root[data-large-text=true] .wr-route { gap: 16px; }
 /* The docked button can take two lines here. */
-:root[data-large-text=true] .wr-stop { scroll-margin-bottom: 152px; }
+:root[data-large-text=true] .wr-stop { scroll-margin-bottom: calc(152px + var(--bar, 0px)); }
 :root[data-large-text=true] .wr-stop::before { top: -12px; bottom: -12px; }
 :root[data-large-text=true] .wr-stop:first-child::before { top: 50%; }
 :root[data-large-text=true] .wr-stop:last-child::before { bottom: 50%; }

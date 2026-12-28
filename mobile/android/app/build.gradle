@@ -147,8 +147,10 @@ android {
             signingConfig signingConfigs.debug
             matchingFallbacks = ['release']
             debuggable false
-            minifyEnabled false
+            // R8 drops library code nothing calls. Resources stay: PQWebViewPackage finds the pose models by name.
+            minifyEnabled true
             shrinkResources false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             buildConfigField "boolean", "PQ_STANDALONE", "true"
         }
         release {
@@ -168,8 +170,17 @@ android {
         }
     }
     androidResources {
-        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~'
+        // The last one is expo-mediapipe-pose's fallback model; the app always names its own (NativeTrackingCamera).
+        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~:!pose_landmarker_full.task'
     }
+}
+
+// expo-dev-launcher scans QR codes for developers; its scanner and models do not belong in the app people install.
+configurations.matching { it.name == 'standaloneRuntimeClasspath' }.configureEach {
+    exclude group: 'com.google.mlkit', module: 'barcode-scanning'
+    exclude group: 'com.google.android.gms', module: 'play-services-mlkit-barcode-scanning'
+    exclude group: 'com.google.android.gms', module: 'play-services-code-scanner'
+    exclude group: 'com.google.android.gms', module: 'play-services-mlkit-document-scanner'
 }
 
 // Include the exported site in the standalone APK. This only packages the
@@ -187,7 +198,14 @@ def verifyMobileShellExport = tasks.register('verifyMobileShellExport') {
 }
 def prepareMobileShellAssets = tasks.register('prepareMobileShellAssets', Sync) {
     dependsOn(verifyMobileShellExport)
-    from(mobileShellExport)
+    from(mobileShellExport) {
+        // The phone's own copies in res/raw; PQWebViewPackage hands them to the page.
+        exclude 'pose/*.task'
+        // For WebViews without SIMD; the pages already need a newer one than that.
+        exclude 'pose/wasm/vision_wasm_nosimd_internal.*'
+        // Not shown by any page of the app.
+        exclude 'opening-app-animation.mp4', 'phiq-logo.png', 'google-g.png', 'logo.jpg', 'exercise-library-reference.png', 'me-profile-reference.png'
+    }
     into(mobileShellAssets.map { it.dir('physiquequest-shell') })
 }
 android.sourceSets.standalone.assets.srcDir(mobileShellAssets.get().asFile)

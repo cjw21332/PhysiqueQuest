@@ -1,6 +1,6 @@
 /* Scan: the Daylight layer on top of app/kit.css. Prefix sn-. Tokens only. */
 .sn { font-family: Inter, system-ui, sans-serif; }
-.sn > .scan-content { max-width: none; margin: 0; padding: 0; scroll-padding-bottom: 120px; }
+.sn > .scan-content { max-width: none; margin: 0; padding: 0; scroll-padding-bottom: calc(120px + var(--bar, 0px)); }
 .sn :is(dialog) :is(h2, p) { margin: 0; overflow-wrap: anywhere; }
 .sn :is(input, textarea, select) { min-width: 0; max-width: 100%; }
 .sn :is(button, a, summary, [tabindex]):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

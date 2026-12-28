@@ -14,9 +14,8 @@
 /* Positioned, so hidden labels inside scroll with the page instead of stretching the document. */
 .k-scroll { position: relative; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; }
 
-/* The bar at the bottom of a screen runs to the edge and keeps clear of the system gesture area itself. */
+/* What is at the bottom of a screen keeps clear of the system gesture area itself; the floating tab bar is in bottomNav.css. */
 .app-shell:has(.tabbar, .k-dock) { padding-bottom: 0; }
-.k-screen:has(> .tabbar) .k-dock { padding-bottom: 12px; }
 
 /* Tone: one meaning per colour. Set with data-tone on an icon tile, a stat card or any part that reads --tone and --tint.
    green = training and main actions, amber = food, streak and goals, sky = water and emergency contact,

@@ -33,6 +33,12 @@ public class PQWebViewPackage extends RNCWebViewPackage {
               return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", Collections.emptyMap(), null);
             String file = path.equals("/") ? "/index.html" : path.endsWith("/") ? path.substring(0, path.length()-1) + ".html" : path;
             if (!file.substring(file.lastIndexOf('/') + 1).contains(".")) file += ".html";
+            // The pose models are packed once, as the phone camera's own files (res/raw).
+            if (file.startsWith("/pose/") && file.endsWith(".task")) {
+              String name = "assets_" + file.substring(6, file.length() - 5);
+              int id = ctx.getResources().getIdentifier(name, "raw", ctx.getPackageName());
+              if (id != 0) return new WebResourceResponse("application/octet-stream", null, ctx.getResources().openRawResource(id));
+            }
             Uri asset = uri.buildUpon().path("/physiquequest-shell" + file).clearQuery().build();
             WebResourceResponse response = loader.shouldInterceptRequest(asset);
             return response != null ? response : new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", Collections.emptyMap(), null);

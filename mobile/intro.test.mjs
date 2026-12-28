@@ -31,7 +31,7 @@ test('the intro plays however the app is opened, can be skipped, and always leav
 
 test('every landing is heard when it is seen, and nothing breaks up', () => {
   const [, , hits, lock] = read('./intro/intro.py').match(/FPS, HITS, LOCK, HOLD, GO, END = (\d+), \(([^)]+)\), ([\d.]+)/);
-  const file = readFileSync(new URL('./android/app/src/main/res/raw/intro_open.wav', import.meta.url));
+  const file = readFileSync(new URL('./android/app/src/main/res/raw/intro_open.pcm', import.meta.url));
   assert.deepEqual([file.toString('latin1', 0, 4), file.readUInt16LE(22), file.readUInt32LE(24), file.readUInt16LE(34), file.toString('latin1', 36, 40)], ['RIFF', 2, 48000, 16, 'data']); // IntroSound.kt skips exactly these 44 bytes
   const sound = new Int16Array(file.buffer.slice(file.byteOffset + 44, file.byteOffset + file.length));
   const power = (from, to) => { let sum = 0; const a = Math.round(from * 48000) * 2, b = Math.round(to * 48000) * 2; for (let i = a; i < b; i++) sum += sound[i] ** 2; return sum / (b - a); };

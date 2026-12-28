@@ -14,6 +14,7 @@ import android.util.Log
 /**
  * The sound of the intro (mobile/intro/sound.py). It is held in memory and started from the film's own position, so a plate is heard when
  * it lands, also on a phone that starts the film late. Silent and vibrate mean no sound, and it never plays over someone's music.
+ * The files are plain 16-bit WAV under the name .pcm, because Android packs .wav uncompressed.
  * It has its own thread, so its last ring can die away after the intro has left. If anything fails the film simply plays without it.
  */
 class IntroSound(private val context: Context) {

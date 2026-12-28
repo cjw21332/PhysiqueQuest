@@ -12,3 +12,20 @@
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
+
+# The pose tracker: MediaPipe calls its Java classes from native code and reads protobuf fields by name.
+-keep class com.google.mediapipe.** { *; }
+-keep class com.google.protobuf.** { *; }
+-dontwarn com.google.mediapipe.**
+-dontwarn com.google.protobuf.**
+-keep class expo.modules.mediapipepose.** { *; }
+
+# Our own native code: the alarm, texts, lock screen card and intro are reached from JavaScript, the manifest and notifications.
+-keep class com.physiquequest.app.** { *; }
+
+# Left out of this build (see build.gradle).
+-dontwarn com.google.mlkit.**
+-dontwarn com.google.android.gms.**
+-dontwarn androidx.camera.mlkit.**
+-dontwarn javax.lang.model.**
+-dontwarn com.google.auto.value.**
