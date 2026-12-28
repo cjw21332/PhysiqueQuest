@@ -13,7 +13,7 @@ import PageBar from '../../components/PageBar';
 import { Bars, dayTick, Delta, PartsBar, RangeSwitch } from '../../components/Charts';
 import { useAnalytics } from '../../hooks/useAnalytics';
 import type { AnalyticsRange } from '../../lib/api';
-import { localDate } from '../../lib/progressDates';
+import { localDate, localDateString } from '../../lib/progressDates';
 import { targetZone } from '../../lib/chartGeometry';
 
 // Whole weeks for the longer ranges, as in the analytics endpoint.
@@ -46,7 +46,9 @@ export default function FoodHistory({ meals, onBack, targets: nutritionTargets =
     return { tick: dayTick(localDate(group[0].date)!, days.length), value, name, amount: known.length ? `${value.toLocaleString()} kcal` : group.some(day => day.count) ? 'Incomplete' : 'No meals saved' };
   });
   const zones = bars.map(bar => bar.value ? targetZone(bar.value, nutritionTargets.calories) : null);
-  const nearDays = days.filter(day => day.count && day.calories !== null && targetZone(day.calories, nutritionTargets.calories) === 'near').length, knownDays = days.filter(day => day.count && day.calories !== null).length;
+  // Today is still going, so it is not judged yet.
+  const finished = days.filter(day => day.count && day.calories !== null && day.date !== localDateString(today));
+  const knownDays = finished.length, nearDays = finished.filter(day => targetZone(day.calories!, nutritionTargets.calories) === 'near').length;
   const records = days.filter(day => day.count > 0).slice().reverse();
   const change = summary.average !== null && previous?.previousAverageCalories ? summary.average - previous.previousAverageCalories : null;
   const difference = summary.average === null ? null : nutritionTargets.calories - summary.average;

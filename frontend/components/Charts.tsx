@@ -24,6 +24,15 @@ function useWidth() {
   return [ref, size] as const;
 }
 
+let ruler: CanvasRenderingContext2D | null = null;
+/** How wide a date label is drawn, in pixels. */
+function labelWidth(text: string, scale: number) {
+  ruler ??= document.createElement('canvas').getContext('2d');
+  if (!ruler) return text.length * 8 * scale;
+  ruler.font = `${13 * scale}px Inter, system-ui, sans-serif`;
+  return ruler.measureText(text).width;
+}
+
 /** Weekday names fit under seven daily bars where dates do not. */
 export const dayTick = (date: Date, days: number) => date.toLocaleDateString(undefined, days <= 7 ? { weekday: 'short' } : { month: 'short', day: 'numeric' });
 
@@ -49,9 +58,9 @@ function Plot({ label, ticks, at, tips, height, line = false, axis, guides = [],
     // A second tap on the same point closes its readout.
     setActive(current => event.type === 'pointerdown' && event.pointerType !== 'mouse' && current === next ? null : next);
   };
-  const tickWidth = Math.max(0, ...ticks.map(tick => tick.length)) * 8.2 * scale, middle = Math.floor((count - 1) / 2);
-  const room = (index: number) => x(index) - x(0) > tickWidth * 1.7 && x(count - 1) - x(index) > tickWidth * 1.7;
-  const dates = count <= 7 && !at && tickWidth * (line ? 1.4 : 1) < slot ? ticks.map((_, index) => index) : [...new Set(room(middle) ? [0, middle, count - 1] : [0, count - 1])];
+  const widths = width ? ticks.map(tick => labelWidth(tick, scale)) : [], tickWidth = Math.max(0, ...widths), middle = Math.floor((count - 1) / 2);
+  const room = (index: number) => x(index) - x(0) > tickWidth * 1.6 && x(count - 1) - x(index) > tickWidth * 1.6;
+  const dates = count <= 7 && !at && (line ? tickWidth * 1.5 < slot : widths.every((size, index) => !index || (size + widths[index - 1]) / 2 + 5 < slot)) ? ticks.map((_, index) => index) : [...new Set(room(middle) ? [0, middle, count - 1] : [0, count - 1])];
   const index = active !== null && active < count ? active : null;
   return <div className="ch-plot" role="img" aria-label={label} style={{ '--ch-h': `${bottom}px` } as object} onPointerDown={pick} onPointerMove={pick} onPointerLeave={event => { if (event.pointerType === 'mouse') setActive(null); }}>
     <div className="ch-area" ref={ref}>{width > 0 && <>
@@ -137,6 +146,12 @@ export function Bars({ bars, label, height = 150, target, previousTarget, best =
       {peak >= 0 && <text className="ch-peak" x={Math.max(14, Math.min(plot - 14, x(peak)))} y={y(top) - 6} textAnchor="middle">{compact(top)}</text>}</>;
     }}
   </Plot>;
+}
+
+/** The sets of one exercise, a bar each. The row beside it says the numbers. */
+export function SetBars({ values }: { values: number[] }) {
+  const top = Math.max(...values, 1);
+  return <span className="ch-sets" aria-hidden="true">{values.slice(0, 8).map((value, index) => <i key={index} className={value === top ? 'is-top' : undefined} style={{ height: `${Math.max(18, value / top * 100)}%` }}/>)}</span>;
 }
 
 /** Parts of a whole as one bar. The list beside or below it names each part and carries the number. */

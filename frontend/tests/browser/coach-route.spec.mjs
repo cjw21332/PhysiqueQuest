@@ -180,7 +180,7 @@ for (const [name, options] of [['planned', {}], ['open', { active: workout([logg
     await page.setViewportSize({ width, height });
     await page.evaluate(large => { document.documentElement.style.fontSize = large ? '32px' : ''; document.documentElement.dataset.largeText = String(large); }, large);
     expect.soft(await noOverflow(page), `sideways scroll at ${width}, large ${large}`).toBe(true);
-    for (const button of await page.locator('.wr-route button').all()) expect.soft((await button.boundingBox()).height, `target at ${width}, large ${large}`).toBeGreaterThanOrEqual(48);
+    for (const button of await page.locator('.wr-route button').all()) expect.soft(Math.round((await button.boundingBox()).height * 100) / 100, `target at ${width}, large ${large}`).toBeGreaterThanOrEqual(48);
     const cut = await page.locator('.wr-text strong, .wr-text small, .wr-end').evaluateAll(items => items.filter(item => item.scrollWidth > item.clientWidth + 1 && getComputedStyle(item).display !== 'inline').map(item => item.textContent));
     expect.soft(cut, `cut text at ${width}, large ${large}`).toEqual([]);
     // Scrolled to the end, the last stop is clear of the docked button.

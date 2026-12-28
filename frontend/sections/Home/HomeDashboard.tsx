@@ -140,9 +140,9 @@ export default function HomeDashboard({ profile, onNotify }: {
         {!nutritionError && !nutritionLoading && !dietaryPlan && <button type="button" className="k-text hm-plan" onClick={() => navigate('/scan/plan')}>Set your dietary plan</button>}
 
         <div className="k-stats">
-          {activityError ? <StatCard icon="fire" tone="amber" value="Streak" label={unsaved ? 'Not loaded' : 'Try again'} onClick={() => unsaved ? navigate('/quests') : void refreshActivity()}/>
-            : <StatCard icon="fire" tone="amber" value={activityLoading ? 'Streak' : `${activity.dayStreak} ${activity.dayStreak === 1 ? 'day' : 'days'}`} label={activityLoading ? 'Loading…' : 'Streak'} onClick={() => navigate('/quests')}/>}
-          <StatCard icon="water" tone="sky" value={nutritionLoading || nutritionError ? 'Water' : `${water} of ${WATER_GOAL_GLASSES}`} label={nutritionLoading ? 'Loading…' : nutritionError ? 'Not loaded' : 'Glasses'} onClick={() => navigate('/scan#water-tracker-title')}/>
+          {activityError ? <StatCard icon="fire" tone="amber" note value={unsaved ? 'Not loaded' : 'Try again'} label="Streak" onClick={() => unsaved ? navigate('/quests') : void refreshActivity()}/>
+            : <StatCard icon="fire" tone="amber" note={activityLoading} value={activityLoading ? 'Loading…' : `${activity.dayStreak} ${activity.dayStreak === 1 ? 'day' : 'days'}`} label="Streak" onClick={() => navigate('/quests')}/>}
+          <StatCard icon="water" tone="sky" note={nutritionLoading || Boolean(nutritionError)} value={nutritionLoading ? 'Loading…' : nutritionError ? 'Not loaded' : `${water} of ${WATER_GOAL_GLASSES}`} label="Glasses" onClick={() => navigate('/scan#water-tracker-title')}/>
           <StatCard icon="trophy" tone="violet" value={rank ? `No. ${rank}` : 'View'} label="Ranking" onClick={() => navigate('/quests/leaderboard')}/>
         </div>
 

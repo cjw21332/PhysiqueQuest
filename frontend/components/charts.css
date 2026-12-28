@@ -39,6 +39,9 @@
   @keyframes ch-draw { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px -20px -20px 0); } }
   .ch-bar { transition: opacity .15s ease-out; }
 }
+.ch-sets { display: flex; flex: none; align-items: flex-end; gap: 3px; height: 28px; }
+.ch-sets i { width: 6px; border-radius: 3px; background: var(--chart-soft); }
+.ch-sets i.is-top { background: var(--green); }
 /* Parts of a whole, and named shares. */
 .ch-parts { display: flex; gap: 3px; height: 16px; overflow: hidden; border-radius: 8px; }
 .ch-parts i { flex: 0 1 0; min-width: 4px; border-radius: 4px; }

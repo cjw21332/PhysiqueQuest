@@ -39,9 +39,11 @@
 /* Streak week */
 .qx-week { padding: 8px 12px 12px; }
 .qx-week-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--t-sub); text-align: center; }
-.qx-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.qx-days { isolation: isolate; container-type: inline-size; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .qx-day { display: grid; justify-items: center; gap: 4px; color: var(--muted); font-size: var(--t-cap); }
-.qx-day > span { display: grid; place-items: center; width: 32px; max-width: 100%; aspect-ratio: 1; border: 1px solid var(--gray-mid); border-radius: 50%; }
+.qx-day > span { position: relative; display: grid; box-sizing: border-box; place-items: center; width: 32px; max-width: 100%; aspect-ratio: 1; border: 1.5px solid var(--gray-mid); border-radius: 50%; }
+/* Days in a row join into one path. */
+.qx-day:has(.is-active) + .qx-day:has(.is-active) > span::before { content: ""; position: absolute; z-index: -1; top: calc(50% - 3px); right: 50%; width: calc((100cqw - 24px) / 7 + 4px); height: 6px; background: var(--green); }
 .qx-day > span.is-active { border-color: var(--green); background: var(--green); color: var(--on-green); }
 .qx-day > span.is-unavailable { border-style: dashed; border-color: var(--line); }
 

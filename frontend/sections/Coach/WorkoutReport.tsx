@@ -15,6 +15,7 @@ import { IconTile } from '../../components/Tone';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
 import { exerciseHistory } from '../../lib/trainingProgress';
 import FormReport from './FormReport';
+import { SetBars } from '../../components/Charts';
 
 export default function WorkoutReport({ workout, title = 'Workout session', exercises = [], onBack, onHome }: { workout: WorkoutSessionRecord; title?: string; exercises?: CoachExercise[]; onBack: () => void; onHome: () => void }) {
   const [sharing, setSharing] = useState(false);
@@ -95,6 +96,7 @@ export default function WorkoutReport({ workout, title = 'Workout session', exer
         <div><dt>Sets logged</dt><dd>{completed.length}{expected > 0 && <small>of {expected}</small>}</dd></div>
         {hasVolume && <div><dt>Volume</dt><dd>{Math.round(volume).toLocaleString()}<small>{volumeUnit}</small></dd></div>}
       </dl>
+      {expected > 0 && <span className="k-track" aria-hidden="true"><span style={{ width: `${Math.min(100, completed.length / expected * 100)}%` }}/></span>}
     </section>
     <p className="k-note ch-when">{dateLabel}, {startedAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}{skipped > 0 && `. ${skipped} ${skipped === 1 ? 'set' : 'sets'} skipped.`}</p>
     {local && <p className="ch-sync" role="status"><Icon name={sync?.pending === 0 ? 'check' : sync?.error ? 'warning' : 'refresh'} size={18}/>{sync?.pending === 0 ? 'Synced with your account.' : sync?.error ? 'Saved on this device. Sync failed: ' + sync.error : 'Saved on this device. Waiting to sync.'}</p>}
@@ -105,7 +107,7 @@ export default function WorkoutReport({ workout, title = 'Workout session', exer
       <div className="k-head"><h3>Exercise breakdown</h3></div>
       <div className="k-group">{rows.map(row => { const done = row.sets.filter(set => set.status === 'completed'), top = best(row); return <article className="ch-result" key={row.id}>
         <details><summary className="k-row"><span className="k-grow"><strong role="heading" aria-level={4}>{titleCase(row.name)}</strong>
-          <small>{done.length ? `${done.length} ${done.length === 1 ? 'set' : 'sets'}, best ${top.loadKg === undefined ? brief(top) : `${loadText(top)} for ${brief(top)}`}` : row.sets.length ? 'Skipped' : row.result ? `${row.result.reps} reps recorded${row.result.loadKg === undefined ? '' : `, ${row.result.loadKg} kg`}` : 'No sets logged'}</small></span><Icon name="chevron-down" size={20}/></summary>
+          <small>{done.length ? `${done.length} ${done.length === 1 ? 'set' : 'sets'}, best ${top.loadKg === undefined ? brief(top) : `${loadText(top)} for ${brief(top)}`}` : row.sets.length ? 'Skipped' : row.result ? `${row.result.reps} reps recorded${row.result.loadKg === undefined ? '' : `, ${row.result.loadKg} kg`}` : 'No sets logged'}</small></span>{done.length > 1 && <SetBars values={done.map(set => set.durationSeconds ?? set.reps * (set.loadKg || 1))}/>}<Icon name="chevron-down" size={20}/></summary>
         {row.sets.length > 0 && <ul>{row.sets.map((set, index) => <li key={set.setId ?? index}><span>{set.setType === 'warmup' ? 'Warm-up' : set.setType === 'drop' ? 'Drop' : set.setType === 'failure' ? 'Failure' : 'Set ' + (set.setIndex + 1)}</span>{set.status === 'skipped' ? <span>Skipped</span> : <strong>{brief(set)}, {loadText(set)}{set.rpe !== undefined && `, ${effortLabel(set.rpe, readEffortScale())}`}</strong>}{set.form && <FormReport report={set.form}/>}</li>)}</ul>}
           <WorkoutFeedback source="manual" exercise={row.name} sessionRef={workout._id} saved={answers[answerKey(row.name)]}/></details>
       </article>; })}</div>
